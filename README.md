@@ -6,6 +6,12 @@
 
 ## 本機啟動
 
+這個儲存庫現在是獨立遊戲的固定開發專案。日後只修改同一份資料夾，不再從舊專案重新匯出；舊來源、金鑰與孩子進度不會自動搬入。
+
+安裝依賴後執行一次 `npm run setup:local`，啟用此專案專用的 Git 上傳前檢查，不會修改全域 Git 設定。
+
+平時可雙擊「檢查專案.command」只做本機檢查；需要同步時雙擊「更新到GitHub.command」。命令列分別為 `npm run check` 與 `npm run sync`。後者先檢查，通過才提交並上傳，Git 傳送前再保險複查；失敗就停止。沒有背景上傳或自動公開部署。詳細步驟見 [WORKFLOW.md](WORKFLOW.md)，協作規則見 [AGENTS.md](AGENTS.md)。
+
 先閱讀 [SETUP.md](SETUP.md)。需要相容且仍受支援的 Node.js 與 npm；目前 Next.js 依賴宣告的最低 Node.js 版本是 20.9.0，最低相容版本不代表目前仍有安全維護。
 
 ```bash

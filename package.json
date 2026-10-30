@@ -8,7 +8,13 @@
     "start": "next start",
     "lint": "eslint src",
     "island": "node outputs/sky-island-preview/server.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:workflow": "node --test scripts/*.test.mjs",
+    "audit:runtime": "node scripts/check-runtime-assets.mjs --root .",
+    "audit:security": "node scripts/check-repository-security.mjs --root .",
+    "check": "node scripts/check.mjs",
+    "sync": "node scripts/workflow.mjs",
+    "setup:local": "node scripts/setup-local.mjs"
   },
   "dependencies": {
     "next": "16.1.6",

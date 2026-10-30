@@ -12,6 +12,8 @@ build/
 coverage/
 .turbo/
 *.tsbuildinfo
+.check-artifacts/
+.local-tools/
 
 # Secrets: commit only the newly generated EMPTY example template
 .env
