@@ -1,0 +1,106 @@
+Cloudhaven local audio library, 2026-10-05
+
+ACTIVE REPLACEMENTS, checked 2026-10-26 (supersede historical mappings below):
+All six animal sources and all four scores are offered as CC0 by their uploaders.
+Source bytes, converted bytes, SHA-256, trim positions and the offline recipe:
+audio-v2.sources.json and scripts/prepare-cloudhaven-audio-v2.mjs.
+This source inventory is not a legal certification of the entire product.
+
+creatures/frog-croak-v2.wav: katzlbt / leitzordner, frog_quak.mp3, CC0.
+https://freesound.org/people/katzlbt/sounds/361117/
+Original field recording, also CC0:
+https://freesound.org/people/leitzordner/sounds/275845/
+The author recorded frogs in Hamburg on 2015-06-08. No human imitation.
+
+creatures/boar-grunt-v2.wav: JarredGibb, Pig - Grunt 5 (deep), CC0.
+https://freesound.org/people/JarredGibb/sounds/233173/
+A domestic pig from Animal Farm field recordings supports the fictional boar.
+This is not asserted to be a wild-boar field recording.
+
+creatures/wolf-call-v2.wav: betchkal, Cooper Creek solitary wolf howl, CC0.
+https://freesound.org/people/betchkal/sounds/500646/
+Recorded in Cooper Creek, Wrangell - St. Elias National Park, Alaska.
+
+creatures/fox-call-v2.wav: Bpianoholic, Fox Mating Call, CC0.
+https://freesound.org/people/Bpianoholic/sounds/511000/
+An ordinary fox call used as a fantasy game reaction, not an injury recording.
+
+creatures/hawk-call-v2.wav: 1888software, red-tailed-hawk-flying-away.wav, CC0.
+https://freesound.org/people/1888software/sounds/575525/
+
+creatures/bat-call-v2.wav: AntumDeluge / polymorpheva, Bat Screeches, CC0.
+https://opengameart.org/content/bat-screeches
+Original field recording, also CC0:
+https://freesound.org/people/polymorpheva/sounds/104205/
+Cleaned bat_01.flac from bat.zip; fruit bats recorded in Sydney in April 2010.
+
+All six calls: mono 44.1 kHz PCM with short edge fades and light band limiting.
+Gameplay peak-normalizes decoded recordings and uses original pitch/speed.
+Ordinary animal calls are reactions in a fictional game, not animal suffering.
+Non-vocal insects, rocks, shells and reptiles use cloth/material contact foley.
+Fantasy bosses and imps may retain the designed rubberduck voices below.
+
+music/town-village-v2.mp3: cynicmusic, Town Theme RPG, CC0.
+https://opengameart.org/content/town-theme-rpg
+music/harp-night-v2.mp3: Écrivain, Meadow Thoughts, CC0.
+https://opengameart.org/content/meadow-thoughts
+music/snow-garden-v2.mp3: Bobjt, Snow Globe (expanded original), CC0.
+https://opengameart.org/content/snow-globe
+music/glow-cave-v2.mp3: Indieteur, Mystical Piano, CC0.
+https://opengameart.org/content/mystical-piano
+Mystical Piano trimmed at 1:35 as the author requests. All four scores are
+loudness-matched to a -20 LUFS target, edge-faded and encoded as stereo MP3.
+Playback is at original speed/pitch, only current/fading tracks run, and all
+shared local fixed English narration ducks music. No claim of mathematically seamless loops.
+License: https://creativecommons.org/publicdomain/zero/1.0/
+
+Historical species reaction voices, 2026-10-17:
+creatures/crow-caw.wav: zeroisnotnull, Crow caw (2018), CC0.
+https://opengameart.org/content/crow-caw
+Converted from the original WAV to mono 44.1 kHz PCM.
+creatures/bird-screech.flac: popthebubbles4, submitted by qubodup,
+Peacock scream (2010), CC0; original recording retained.
+https://opengameart.org/content/peacock-scream
+creatures/*.ogg: rubberduck, 80 CC0 creature SFX (2018), CC0.
+https://opengameart.org/content/80-cc0-creature-sfx
+Selected bug, burble, grunt, bark, hurt, roar and scream recordings retained
+unchanged. Only fantasy voices remain active; burble, generic barking, bug,
+grunt and scream are no longer substituted for the six replaced animal calls.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Combat replacement, 2026-10-07:
+foley/swishes/*.wav: artisticdude, Swishes Sound Pack (2011), CC0.
+https://opengameart.org/content/swishes-sound-pack
+blade/sword - StarNinjas/*.ogg and clash/*.ogg: StarNinjas,
+20 Sword Sound Effects (Attacks and Clashes) (2021), CC0.
+https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+Author: https://opengameart.org/users/starninjas
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Files retained unchanged. Playback uses modest gain/pitch variation.
+
+impact/*.ogg: Kenney, Impact Sounds (2019), CC0.
+Source: https://kenney.nl/assets/impact-sounds
+rpg/*.ogg: Kenney, RPG Audio (2014), CC0.
+Source: https://kenney.nl/assets/rpg-audio
+Original license files are retained in each directory.
+
+music/asianoriental1.ogg and music/asianoriental2.ogg:
+Tozan, Asianoriental1 and Asianoriental2 (2015), CC0.
+https://opengameart.org/content/asianoriental1
+https://opengameart.org/content/asianoriental2
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Sound playback: gain normalization, alternating variants, modest pitch
+variation, stereo placement, and layered/reversed fragments in the game.
+Historical music used volume fades and a slowed cave track. These tracks are
+retained for provenance only; active replacements above all play at original
+speed. No commercial game soundtrack was copied.
+
+Snow Island music replacement, 2026-10-20:
+music/winter-wind.mp3: wipics, Winter Wind (2020), CC0 1.0.
+Source and author-uploaded license: https://opengameart.org/content/winter-wind
+Original download: https://opengameart.org/sites/default/files/winter-wind_0.mp3
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Author labels this recording Public Domain. Verified 2026-10-20.
+Original MP3 retained unchanged: stereo, 44.1 kHz, 192 kbps, about 82 seconds.
+Playback loops at normal pitch/speed, with crossfades on scene changes.
