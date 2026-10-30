@@ -1,0 +1,1337 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "sceneId": "water",
+      "image": "/assets/cultivation/mission-scenes/turn-v2/island/water-cup-v2.webp",
+      "alt": "Snow Lamb waits on dry land beside Moon Lake. A full jug of clean water and a complete small cup stand together on the table.",
+      "caption": "I'm thirsty. A jug of clean drinking water is beside Moon Lake. Let us stay on land.",
+      "character": {
+        "name": "Snow Lamb",
+        "image": "/assets/cultivation/snow-lamb.png"
+      },
+      "turns": {
+        "help-water-g1-1-level-1": "problem",
+        "help-water-g1-1-level-2": "problem",
+        "help-water-g1-2-level-3": "problem",
+        "help-water-g1-1": "problem",
+        "help-water-g1-2": "problem",
+        "help-water-g1-3": "problem",
+        "help-water-g2-1": "problem",
+        "help-water-g2-2": "problem",
+        "help-water-g2-3": "problem",
+        "help-water-g3-1": "problem",
+        "help-water-g3-2": "problem",
+        "help-water-g3-3": "problem",
+        "help-water-g3-2-level-10": "problem"
+      },
+      "provenance": "docs/mission-turn-refinement-v2/art/water-cup-v2.json"
+    },
+    {
+      "sceneId": "home",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/home-story-v1.webp",
+      "alt": "Peach Panda needs help in this scene. I'm tired. Can you walk home with me?",
+      "caption": "I'm tired. Can you walk home with me?",
+      "character": {
+        "name": "Peach Panda",
+        "image": "/assets/cultivation/peach-panda.png"
+      },
+      "turns": {
+        "help-home-g1-1-level-1": "problem",
+        "help-home-g1-1-level-2": "problem",
+        "help-home-g1-2-level-3": "problem",
+        "help-home-g1-1": "problem",
+        "help-home-g1-2": "problem",
+        "help-home-g1-3": "problem",
+        "help-home-g2-1": "problem",
+        "help-home-g2-2": "problem",
+        "help-home-g2-3": "problem",
+        "help-home-g3-1": "problem",
+        "help-home-g3-2": "problem",
+        "help-home-g3-3": "problem",
+        "help-home-g3-2-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/home.json"
+    },
+    {
+      "sceneId": "mist-trail",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/mist-trail-story-v1.webp",
+      "alt": "Cloud Pup needs help in this scene. I am lost in the mist. Blue flowers mark the path to the safe grove.",
+      "caption": "I am lost in the mist. Blue flowers mark the path to the safe grove.",
+      "character": {
+        "name": "Cloud Pup",
+        "image": "/assets/cultivation/cloud-pup.png"
+      },
+      "turns": {
+        "help-mist-trail-g1-1-level-1": "problem",
+        "help-mist-trail-g1-1-level-2": "problem",
+        "help-mist-trail-g1-2-level-3": "problem",
+        "help-mist-trail-g1-1": "problem",
+        "help-mist-trail-g1-2": "problem",
+        "help-mist-trail-g1-3": "problem",
+        "help-mist-trail-g2-1": "problem",
+        "help-mist-trail-g2-2": "problem",
+        "help-mist-trail-g2-3": "problem",
+        "help-mist-trail-g3-1": "problem",
+        "help-mist-trail-g3-2": "problem",
+        "help-mist-trail-g3-3": "problem",
+        "help-mist-trail-g3-2-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/mist-trail.json"
+    },
+    {
+      "sceneId": "shade",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/shade-story-v1.webp",
+      "alt": "Wind Crane needs help in this scene. I'm hot. The sun is bright. Can we rest in the shade?",
+      "caption": "I'm hot. The sun is bright. Can we rest in the shade?",
+      "character": {
+        "name": "Wind Crane",
+        "image": "/assets/cultivation/wind-crane.png"
+      },
+      "turns": {
+        "help-shade-g1-1-level-1": "problem",
+        "help-shade-g1-1-level-2": "problem",
+        "help-shade-g1-2-level-3": "problem",
+        "help-shade-g1-1": "problem",
+        "help-shade-g1-2": "problem",
+        "help-shade-g1-3": "problem",
+        "help-shade-g2-1": "problem",
+        "help-shade-g2-2": "problem",
+        "help-shade-g2-3": "problem",
+        "help-shade-g3-1": "problem",
+        "help-shade-g3-2": "problem",
+        "help-shade-g3-3": "problem",
+        "help-shade-g3-2-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/shade.json"
+    },
+    {
+      "sceneId": "waterfall-garden",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/waterfall-garden-story-v1.webp",
+      "alt": "Moss Raccoon needs help in this scene. Behind the waterfall, a tiny garden is dry. Can we help it bloom?",
+      "caption": "Behind the waterfall, a tiny garden is dry. Can we help it bloom?",
+      "character": {
+        "name": "Moss Raccoon",
+        "image": "/assets/cultivation/moss-raccoon-v1.png"
+      },
+      "turns": {
+        "help-waterfall-garden-g1-1-level-1": "problem",
+        "help-waterfall-garden-g1-1-level-2": "problem",
+        "help-waterfall-garden-g1-2-level-3": "problem",
+        "help-waterfall-garden-g1-1": "problem",
+        "help-waterfall-garden-g1-2": "problem",
+        "help-waterfall-garden-g1-3": "problem",
+        "help-waterfall-garden-g2-1": "problem",
+        "help-waterfall-garden-g2-2": "problem",
+        "help-waterfall-garden-g2-3": "problem",
+        "help-waterfall-garden-g3-1": "problem",
+        "help-waterfall-garden-g3-2": "problem",
+        "help-waterfall-garden-g3-3": "problem",
+        "help-waterfall-garden-g3-2-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/waterfall-garden.json"
+    },
+    {
+      "sceneId": "sky-seals",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/sky-seals-story-v1.webp",
+      "alt": "Jade Pangolin needs help in this scene. The stone tablet shows: Sun, Moon, Star. Touch these picture stones in that order to open the chest.",
+      "caption": "The stone tablet shows: Sun, Moon, Star. Touch these picture stones in that order to open the chest.",
+      "character": {
+        "name": "Jade Pangolin",
+        "image": "/assets/cultivation/jade-pangolin-v1.png"
+      },
+      "turns": {
+        "help-sky-seals-g1-1-level-1": "problem",
+        "help-sky-seals-g1-1-level-2": "problem",
+        "help-sky-seals-g1-2-level-3": "problem",
+        "help-sky-seals-g1-1": "problem",
+        "help-sky-seals-g1-2": "problem",
+        "help-sky-seals-g1-3": "problem",
+        "help-sky-seals-g2-1": "problem",
+        "help-sky-seals-g2-2": "problem",
+        "help-sky-seals-g2-3": "problem",
+        "help-sky-seals-g3-1": "problem",
+        "help-sky-seals-g3-2": "problem",
+        "help-sky-seals-g3-3": "problem",
+        "help-sky-seals-g3-2-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/sky-seals.json"
+    },
+    {
+      "sceneId": "cub",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cub-story-v1.webp",
+      "alt": "Moon Bunny needs help. A little Cloud Pup is lost near the forest. Can we bring it home?",
+      "caption": "A little Cloud Pup is lost near the forest. Can we bring it home?",
+      "character": {
+        "name": "Moon Bunny",
+        "image": "/assets/cultivation/moon-bunny.png"
+      },
+      "turns": {
+        "help-cub-g1-1-level-1": "problem",
+        "help-cub-g1-1-level-2": "problem",
+        "help-cub-g1-2-level-3": "problem",
+        "help-cub-g1-1": "problem",
+        "help-cub-g1-2": "problem",
+        "help-cub-g1-3": "problem",
+        "help-cub-g2-1": "problem",
+        "help-cub-g2-2": "problem",
+        "help-cub-g2-3": "problem",
+        "help-cub-g3-1": "problem",
+        "help-cub-g3-2": "problem",
+        "help-cub-g3-3": "problem",
+        "help-cub-g3-2-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cub.json"
+    },
+    {
+      "sceneId": "bridge",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/bridge-story-v1.webp",
+      "alt": "Stone Cub needs help. The wooden bridge is broken. New wood can fix it.",
+      "caption": "The wooden bridge is broken. New wood can fix it.",
+      "character": {
+        "name": "Stone Cub",
+        "image": "/assets/cultivation/stone-cub.png"
+      },
+      "turns": {
+        "help-bridge-g1-1-level-1": "problem",
+        "help-bridge-g1-1-level-2": "problem",
+        "help-bridge-g1-2-level-3": "problem",
+        "help-bridge-g1-1": "problem",
+        "help-bridge-g1-2": "problem",
+        "help-bridge-g1-3": "problem",
+        "help-bridge-g2-1": "problem",
+        "help-bridge-g2-2": "problem",
+        "help-bridge-g2-3": "problem",
+        "help-bridge-g3-1": "problem",
+        "help-bridge-g3-2": "problem",
+        "help-bridge-g3-3": "problem",
+        "help-bridge-g3-2-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/bridge.json"
+    },
+    {
+      "sceneId": "garden",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/garden-story-v1.webp",
+      "alt": "Leaf Deer needs help. The flowers are dry. Can you help me make them grow again?",
+      "caption": "The flowers are dry. Can you help me make them grow again?",
+      "character": {
+        "name": "Leaf Deer",
+        "image": "/assets/cultivation/leaf-deer.png"
+      },
+      "turns": {
+        "help-garden-g1-1-level-1": "problem",
+        "help-garden-g1-1-level-2": "problem",
+        "help-garden-g1-2-level-3": "problem",
+        "help-garden-g1-1": "problem",
+        "help-garden-g1-2": "problem",
+        "help-garden-g1-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/island/garden-filled-can-v2.webp",
+          "alt": "Leaf Deer stands beside the still-dry flower bed. The watering can now holds clean blue water, but none has been poured onto the flowers yet.",
+          "caption": "The can is full. The flowers still need water.",
+          "provenance": "docs/mission-turn-refinement-v2/art/garden-filled-can-v2.json"
+        },
+        "help-garden-g2-1": "problem",
+        "help-garden-g2-2": "problem",
+        "help-garden-g2-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/island/garden-filled-can-v2.webp",
+          "alt": "Leaf Deer stands beside the still-dry flower bed. The watering can now holds clean blue water, but none has been poured onto the flowers yet.",
+          "caption": "The can is full. The flowers still need water.",
+          "provenance": "docs/mission-turn-refinement-v2/art/garden-filled-can-v2.json"
+        },
+        "help-garden-g3-1": "problem",
+        "help-garden-g3-2": "problem",
+        "help-garden-g3-3": "problem",
+        "help-garden-g3-2-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/garden.json"
+    },
+    {
+      "sceneId": "care-rest",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/care-rest-story-v1.webp",
+      "alt": "Your companion needs help. I am tired. There is a quiet patch of grass beside us.",
+      "caption": "I am tired. There is a quiet patch of grass beside us.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-care-rest-g1-1-level-1": "problem",
+        "help-care-rest-g1-1-level-2": "problem",
+        "help-care-rest-g1-1-level-3": "problem",
+        "help-care-rest-g1-1": "problem",
+        "help-care-rest-g2-1": "problem",
+        "help-care-rest-g3-1": "problem",
+        "help-care-rest-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/care-rest.json",
+      "dynamicCharacter": true,
+      "characterAnchor": {
+        "x": 0.62,
+        "y": 0.8,
+        "width": 0.38
+      }
+    },
+    {
+      "sceneId": "care-snack",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/care-snack-story-v1.webp",
+      "alt": "Your companion needs help. I am hungry. That soft apple looks tasty.",
+      "caption": "I am hungry. That soft apple looks tasty.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-care-snack-g1-1-level-1": "problem",
+        "help-care-snack-g1-1-level-2": "problem",
+        "help-care-snack-g1-1-level-3": "problem",
+        "help-care-snack-g1-1": "problem",
+        "help-care-snack-g2-1": "problem",
+        "help-care-snack-g3-1": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/island/care-snack-pieces-v2.webp",
+          "alt": "Sharing idea: small red-skinned apple pieces wait uneaten on the same plate. Your current companion is still waiting beside the table.",
+          "caption": "Sharing idea: small apple pieces.",
+          "provenance": "docs/mission-turn-refinement-v2/art/care-snack-pieces-v2.json"
+        },
+        "help-care-snack-g2-1-level-10": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/island/care-snack-pieces-v2.webp",
+          "alt": "Sharing idea: small red-skinned apple pieces wait uneaten on the same plate. Your current companion is still waiting beside the table.",
+          "caption": "Sharing idea: small apple pieces.",
+          "provenance": "docs/mission-turn-refinement-v2/art/care-snack-pieces-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/care-snack.json",
+      "dynamicCharacter": true,
+      "characterAnchor": {
+        "x": 0.68,
+        "y": 0.8,
+        "width": 0.35
+      }
+    },
+    {
+      "sceneId": "care-house",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/care-house-story-v1.webp",
+      "alt": "Your companion needs help. I need a dry place to sleep. A little house with walls and a roof would help.",
+      "caption": "I need a dry place to sleep. A little house with walls and a roof would help.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-care-house-g1-1-level-1": "problem",
+        "help-care-house-g1-1-level-2": "problem",
+        "help-care-house-g1-1-level-3": "problem",
+        "help-care-house-g1-1": "problem",
+        "help-care-house-g2-1": "problem",
+        "help-care-house-g3-1": "problem",
+        "help-care-house-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/care-house.json",
+      "dynamicCharacter": true,
+      "characterAnchor": {
+        "x": 0.66,
+        "y": 0.82,
+        "width": 0.34
+      }
+    },
+    {
+      "sceneId": "moment-map",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-map-story-v1.webp",
+      "alt": "Cloud Fox needs help. My map is upside down. The blue arrow should point up.",
+      "caption": "My map is upside down. The blue arrow should point up.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-moment-map-g1-1-level-1": "problem",
+        "help-moment-map-g1-1-level-2": "problem",
+        "help-moment-map-g1-1-level-3": "problem",
+        "help-moment-map-g1-1": "problem",
+        "help-moment-map-g2-1": "problem",
+        "help-moment-map-g3-1": "problem",
+        "help-moment-map-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-map.json"
+    },
+    {
+      "sceneId": "moment-scarf",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-scarf-story-v1.webp",
+      "alt": "Cloud Fox needs help. My scarf is caught on a twig. Pulling hard could tear it. We can lift it gently.",
+      "caption": "My scarf is caught on a twig. Pulling hard could tear it. We can lift it gently.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-moment-scarf-g1-1-level-1": "problem",
+        "help-moment-scarf-g1-1-level-2": "problem",
+        "help-moment-scarf-g1-1-level-3": "problem",
+        "help-moment-scarf-g1-1": "problem",
+        "help-moment-scarf-g2-1": "problem",
+        "help-moment-scarf-g3-1": "problem",
+        "help-moment-scarf-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-scarf.json"
+    },
+    {
+      "sceneId": "moment-boots",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-boots-story-v1.webp",
+      "alt": "Cloud Fox needs help. My boots are muddy. A mat is by the door. We want to keep the floor clean.",
+      "caption": "My boots are muddy. A mat is by the door. We want to keep the floor clean.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-moment-boots-g1-1-level-1": "problem",
+        "help-moment-boots-g1-1-level-2": "problem",
+        "help-moment-boots-g1-1-level-3": "problem",
+        "help-moment-boots-g1-1": "problem",
+        "help-moment-boots-g2-1": "problem",
+        "help-moment-boots-g3-1": "problem",
+        "help-moment-boots-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-boots.json"
+    },
+    {
+      "sceneId": "moment-mittens",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-mittens-story-v1.webp",
+      "alt": "Cloud Fox needs help. My hands are cold. I have one mitten. The other mitten is in my bag.",
+      "caption": "My hands are cold. I have one mitten. The other mitten is in my bag.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-moment-mittens-g1-1-level-1": "problem",
+        "help-moment-mittens-g1-1-level-2": "problem",
+        "help-moment-mittens-g1-1-level-3": "problem",
+        "help-moment-mittens-g1-1": "problem",
+        "help-moment-mittens-g2-1": "problem",
+        "help-moment-mittens-g3-1": "problem",
+        "help-moment-mittens-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-mittens.json"
+    },
+    {
+      "sceneId": "moment-paint",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-paint-story-v1.webp",
+      "alt": "Cloud Fox needs help. Let us paint a yellow sun. Yellow paint is in the small pot. Blue paint is in the big pot.",
+      "caption": "Let us paint a yellow sun. Yellow paint is in the small pot. Blue paint is in the big pot.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-moment-paint-g1-1-level-1": "problem",
+        "help-moment-paint-g1-1-level-2": "problem",
+        "help-moment-paint-g1-1-level-3": "problem",
+        "help-moment-paint-g1-1": "problem",
+        "help-moment-paint-g2-1": "problem",
+        "help-moment-paint-g3-1": "problem",
+        "help-moment-paint-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-paint.json"
+    },
+    {
+      "sceneId": "moment-parcel",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-parcel-story-v1.webp",
+      "alt": "Cloud Fox needs help. This small box is for Moon Bunny. Moon Bunny lives at the blue door.",
+      "caption": "This small box is for Moon Bunny. Moon Bunny lives at the blue door.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-moment-parcel-g1-1-level-1": "problem",
+        "help-moment-parcel-g1-1-level-2": "problem",
+        "help-moment-parcel-g1-1-level-3": "problem",
+        "help-moment-parcel-g1-1": "problem",
+        "help-moment-parcel-g2-1": "problem",
+        "help-moment-parcel-g3-1": "problem",
+        "help-moment-parcel-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-parcel.json"
+    },
+    {
+      "sceneId": "moment-flag",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-flag-story-v1.webp",
+      "alt": "Cloud Fox needs help. Our flag fell down. There is a low hook on the pole. We can reach it from the ground.",
+      "caption": "Our flag fell down. There is a low hook on the pole. We can reach it from the ground.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-moment-flag-g1-1-level-1": "problem",
+        "help-moment-flag-g1-1-level-2": "problem",
+        "help-moment-flag-g1-1-level-3": "problem",
+        "help-moment-flag-g1-1": "problem",
+        "help-moment-flag-g2-1": "problem",
+        "help-moment-flag-g3-1": "problem",
+        "help-moment-flag-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-flag.json"
+    },
+    {
+      "sceneId": "moment-cart",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-cart-story-v1.webp",
+      "alt": "Cloud Fox needs help. A stone blocks my toy cart. The path beside the stone is clear. We can go around it.",
+      "caption": "A stone blocks my toy cart. The path beside the stone is clear. We can go around it.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-moment-cart-g1-1-level-1": "problem",
+        "help-moment-cart-g1-1-level-2": "problem",
+        "help-moment-cart-g1-1-level-3": "problem",
+        "help-moment-cart-g1-1": "problem",
+        "help-moment-cart-g2-1": "problem",
+        "help-moment-cart-g3-1": "problem",
+        "help-moment-cart-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-cart.json"
+    },
+    {
+      "sceneId": "moment-basket",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-basket-story-v1.webp",
+      "alt": "Bud Turtle needs help. The berries are soft. A basket has a soft cloth inside. The cloth protects the berries.",
+      "caption": "The berries are soft. A basket has a soft cloth inside. The cloth protects the berries.",
+      "character": {
+        "name": "Bud Turtle",
+        "image": "/assets/cultivation/speaking-friends-v1/bud-turtle.png"
+      },
+      "turns": {
+        "help-moment-basket-g1-1-level-1": "problem",
+        "help-moment-basket-g1-1-level-2": "problem",
+        "help-moment-basket-g1-1-level-3": "problem",
+        "help-moment-basket-g1-1": "problem",
+        "help-moment-basket-g2-1": "problem",
+        "help-moment-basket-g3-1": "problem",
+        "help-moment-basket-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-basket.json"
+    },
+    {
+      "sceneId": "moment-bridge",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-bridge-story-v1.webp",
+      "alt": "Sun Otter needs help. The stream is deep. A small bridge crosses it. The bridge keeps our feet dry.",
+      "caption": "The stream is deep. A small bridge crosses it. The bridge keeps our feet dry.",
+      "character": {
+        "name": "Sun Otter",
+        "image": "/assets/cultivation/speaking-friends-v1/sun-otter.png"
+      },
+      "turns": {
+        "help-moment-bridge-g1-1-level-1": "problem",
+        "help-moment-bridge-g1-1-level-2": "problem",
+        "help-moment-bridge-g1-1-level-3": "problem",
+        "help-moment-bridge-g1-1": "problem",
+        "help-moment-bridge-g2-1": "problem",
+        "help-moment-bridge-g3-1": "problem",
+        "help-moment-bridge-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-bridge.json"
+    },
+    {
+      "sceneId": "moment-seed",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-seed-story-v1.webp",
+      "alt": "Rain Duck needs help. This seed needs sunlight. The sunny pot is by the window. The shelf is dark.",
+      "caption": "This seed needs sunlight. The sunny pot is by the window. The shelf is dark.",
+      "character": {
+        "name": "Rain Duck",
+        "image": "/assets/cultivation/speaking-friends-v1/rain-duck.png"
+      },
+      "turns": {
+        "help-moment-seed-g1-1-level-1": "problem",
+        "help-moment-seed-g1-1-level-2": "problem",
+        "help-moment-seed-g1-1-level-3": "problem",
+        "help-moment-seed-g1-1": "problem",
+        "help-moment-seed-g2-1": "problem",
+        "help-moment-seed-g3-1": "problem",
+        "help-moment-seed-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-seed.json"
+    },
+    {
+      "sceneId": "moment-kite",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-kite-story-v1.webp",
+      "alt": "Star Mole needs help. My kite is on a low branch. A grown-up is beside us and can reach it safely.",
+      "caption": "My kite is on a low branch. A grown-up is beside us and can reach it safely.",
+      "character": {
+        "name": "Star Mole",
+        "image": "/assets/cultivation/speaking-friends-v1/star-mole.png"
+      },
+      "turns": {
+        "help-moment-kite-g1-1-level-1": "problem",
+        "help-moment-kite-g1-1-level-2": "problem",
+        "help-moment-kite-g1-1-level-3": "problem",
+        "help-moment-kite-g1-1": "problem",
+        "help-moment-kite-g2-1": "problem",
+        "help-moment-kite-g3-1": "problem",
+        "help-moment-kite-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-kite.json"
+    },
+    {
+      "sceneId": "moment-puddle",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-puddle-story-v1.webp",
+      "alt": "Tea Panda needs help. A puddle covers the path. Dry stepping stones go around it. My socks are dry now.",
+      "caption": "A puddle covers the path. Dry stepping stones go around it. My socks are dry now.",
+      "character": {
+        "name": "Tea Panda",
+        "image": "/assets/cultivation/speaking-friends-v1/tea-red-panda.png"
+      },
+      "turns": {
+        "help-moment-puddle-g1-1-level-1": "problem",
+        "help-moment-puddle-g1-1-level-2": "problem",
+        "help-moment-puddle-g1-1-level-3": "problem",
+        "help-moment-puddle-g1-1": "problem",
+        "help-moment-puddle-g2-1": "problem",
+        "help-moment-puddle-g3-1": "problem",
+        "help-moment-puddle-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-puddle.json"
+    },
+    {
+      "sceneId": "moment-soup",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-soup-story-v1.webp",
+      "alt": "Coral Seal needs help. The soup is too hot to eat. We can wait for it to cool. Hot soup can hurt our mouths.",
+      "caption": "The soup is too hot to eat. We can wait for it to cool. Hot soup can hurt our mouths.",
+      "character": {
+        "name": "Coral Seal",
+        "image": "/assets/cultivation/speaking-friends-v1/coral-seal.png"
+      },
+      "turns": {
+        "help-moment-soup-g1-1-level-1": "problem",
+        "help-moment-soup-g1-1-level-2": "problem",
+        "help-moment-soup-g1-1-level-3": "problem",
+        "help-moment-soup-g1-1": "problem",
+        "help-moment-soup-g2-1": "problem",
+        "help-moment-soup-g3-1": "problem",
+        "help-moment-soup-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-soup.json"
+    },
+    {
+      "sceneId": "moment-book",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-book-story-v1.webp",
+      "alt": "Dew Hedgehog needs help. Rain is starting. My book is outside. There is a dry table under the roof.",
+      "caption": "Rain is starting. My book is outside. There is a dry table under the roof.",
+      "character": {
+        "name": "Dew Hedgehog",
+        "image": "/assets/cultivation/speaking-friends-v1/dew-hedgehog.png"
+      },
+      "turns": {
+        "help-moment-book-g1-1-level-1": "problem",
+        "help-moment-book-g1-1-level-2": "problem",
+        "help-moment-book-g1-1-level-3": "problem",
+        "help-moment-book-g1-1": "problem",
+        "help-moment-book-g2-1": "problem",
+        "help-moment-book-g3-1": "problem",
+        "help-moment-book-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-book.json"
+    },
+    {
+      "sceneId": "moment-ribbon",
+      "image": "/assets/cultivation/mission-scenes/turn-v2/island/moment-ribbon-closed-v2.webp",
+      "alt": "Cloud Alpaca looks at a closed round box with one red ribbon end peeking from its lid. The open square box holds beige string beside a wrapped gift.",
+      "caption": "We need a red ribbon for the gift. The red ribbon is in the round box. The square box has string.",
+      "character": {
+        "name": "Cloud Alpaca",
+        "image": "/assets/cultivation/speaking-friends-v1/cloud-alpaca.png"
+      },
+      "turns": {
+        "help-moment-ribbon-g1-1-level-1": "problem",
+        "help-moment-ribbon-g1-1-level-2": "problem",
+        "help-moment-ribbon-g1-1-level-3": "problem",
+        "help-moment-ribbon-g1-1": "problem",
+        "help-moment-ribbon-g2-1": "problem",
+        "help-moment-ribbon-g3-1": "problem",
+        "help-moment-ribbon-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-turn-refinement-v2/art/moment-ribbon-closed-v2.json"
+    },
+    {
+      "sceneId": "moment-leaves",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-leaves-story-v1.webp",
+      "alt": "Glow Moth needs help. Leaves cover the path. A broom is by the fence. Sweeping the leaves will make the path clear.",
+      "caption": "Leaves cover the path. A broom is by the fence. Sweeping the leaves will make the path clear.",
+      "character": {
+        "name": "Glow Moth",
+        "image": "/assets/cultivation/speaking-friends-v1/glow-moth.png"
+      },
+      "turns": {
+        "help-moment-leaves-g1-1-level-1": "problem",
+        "help-moment-leaves-g1-1-level-2": "problem",
+        "help-moment-leaves-g1-1-level-3": "problem",
+        "help-moment-leaves-g1-1": "problem",
+        "help-moment-leaves-g2-1": "problem",
+        "help-moment-leaves-g3-1": "problem",
+        "help-moment-leaves-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-leaves.json"
+    },
+    {
+      "sceneId": "moment-cup",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-cup-story-v1.webp",
+      "alt": "Sun Otter needs help. I need one cup of water. The small cup is clean. The big cup has mud inside.",
+      "caption": "I need one cup of water. The small cup is clean. The big cup has mud inside.",
+      "character": {
+        "name": "Sun Otter",
+        "image": "/assets/cultivation/speaking-friends-v1/sun-otter.png"
+      },
+      "turns": {
+        "help-moment-cup-g1-1-level-1": "problem",
+        "help-moment-cup-g1-1-level-2": "problem",
+        "help-moment-cup-g1-1-level-3": "problem",
+        "help-moment-cup-g1-1": "problem",
+        "help-moment-cup-g2-1": "problem",
+        "help-moment-cup-g3-1": "problem",
+        "help-moment-cup-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-cup.json"
+    },
+    {
+      "sceneId": "moment-bell",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-bell-story-v1.webp",
+      "alt": "Pebble Gecko needs help. A baby bird is asleep beside our bell. Ringing the bell would wake it. We can walk past quietly.",
+      "caption": "A baby bird is asleep beside our bell. Ringing the bell would wake it. We can walk past quietly.",
+      "character": {
+        "name": "Pebble Gecko",
+        "image": "/assets/cultivation/speaking-friends-v1/pebble-gecko.png"
+      },
+      "turns": {
+        "help-moment-bell-g1-1-level-1": "problem",
+        "help-moment-bell-g1-1-level-2": "problem",
+        "help-moment-bell-g1-1-level-3": "problem",
+        "help-moment-bell-g1-1": "problem",
+        "help-moment-bell-g2-1": "problem",
+        "help-moment-bell-g3-1": "problem",
+        "help-moment-bell-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-bell.json"
+    },
+    {
+      "sceneId": "moment-blanket",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-blanket-story-v1.webp",
+      "alt": "Rain Duck needs help. My friend feels cold during a nap. A dry blanket is on the chair. It can keep my friend warm.",
+      "caption": "My friend feels cold during a nap. A dry blanket is on the chair. It can keep my friend warm.",
+      "character": {
+        "name": "Rain Duck",
+        "image": "/assets/cultivation/speaking-friends-v1/rain-duck.png"
+      },
+      "turns": {
+        "help-moment-blanket-g1-1-level-1": "problem",
+        "help-moment-blanket-g1-1-level-2": "problem",
+        "help-moment-blanket-g1-1-level-3": "problem",
+        "help-moment-blanket-g1-1": "problem",
+        "help-moment-blanket-g2-1": "problem",
+        "help-moment-blanket-g3-1": "problem",
+        "help-moment-blanket-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-blanket.json"
+    },
+    {
+      "sceneId": "moment-ladder",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-ladder-story-v1.webp",
+      "alt": "Star Mole needs help. The toy is too high for me. A grown-up can reach the shelf. Standing on a loose box is unsafe.",
+      "caption": "The toy is too high for me. A grown-up can reach the shelf. Standing on a loose box is unsafe.",
+      "character": {
+        "name": "Star Mole",
+        "image": "/assets/cultivation/speaking-friends-v1/star-mole.png"
+      },
+      "turns": {
+        "help-moment-ladder-g1-1-level-1": "problem",
+        "help-moment-ladder-g1-1-level-2": "problem",
+        "help-moment-ladder-g1-1-level-3": "problem",
+        "help-moment-ladder-g1-1": "problem",
+        "help-moment-ladder-g2-1": "problem",
+        "help-moment-ladder-g3-1": "problem",
+        "help-moment-ladder-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-ladder.json"
+    },
+    {
+      "sceneId": "moment-gate",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-gate-story-v1.webp",
+      "alt": "Tea Panda needs help. The little goat is inside the garden. The open gate leads to a busy road. Closing it keeps the goat safe.",
+      "caption": "The little goat is inside the garden. The open gate leads to a busy road. Closing it keeps the goat safe.",
+      "character": {
+        "name": "Tea Panda",
+        "image": "/assets/cultivation/speaking-friends-v1/tea-red-panda.png"
+      },
+      "turns": {
+        "help-moment-gate-g1-1-level-1": "problem",
+        "help-moment-gate-g1-1-level-2": "problem",
+        "help-moment-gate-g1-1-level-3": "problem",
+        "help-moment-gate-g1-1": "problem",
+        "help-moment-gate-g2-1": "problem",
+        "help-moment-gate-g3-1": "problem",
+        "help-moment-gate-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-gate.json"
+    },
+    {
+      "sceneId": "moment-peach",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-peach-story-v1.webp",
+      "alt": "Coral Seal needs help. The peach fell in the dirt. There is clean water in the bowl. We wash fruit before eating it.",
+      "caption": "The peach fell in the dirt. There is clean water in the bowl. We wash fruit before eating it.",
+      "character": {
+        "name": "Coral Seal",
+        "image": "/assets/cultivation/speaking-friends-v1/coral-seal.png"
+      },
+      "turns": {
+        "help-moment-peach-g1-1-level-1": "problem",
+        "help-moment-peach-g1-1-level-2": "problem",
+        "help-moment-peach-g1-1-level-3": "problem",
+        "help-moment-peach-g1-1": "problem",
+        "help-moment-peach-g2-1": "problem",
+        "help-moment-peach-g3-1": "problem",
+        "help-moment-peach-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-peach.json"
+    },
+    {
+      "sceneId": "moment-shell",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-shell-story-v1.webp",
+      "alt": "Bud Turtle needs help. This shell belongs to my friend. My friend is waiting by the rock. I want to return it.",
+      "caption": "This shell belongs to my friend. My friend is waiting by the rock. I want to return it.",
+      "character": {
+        "name": "Bud Turtle",
+        "image": "/assets/cultivation/speaking-friends-v1/bud-turtle.png"
+      },
+      "turns": {
+        "help-moment-shell-g1-1-level-1": "problem",
+        "help-moment-shell-g1-1-level-2": "problem",
+        "help-moment-shell-g1-1-level-3": "problem",
+        "help-moment-shell-g1-1": "problem",
+        "help-moment-shell-g2-1": "problem",
+        "help-moment-shell-g3-1": "problem",
+        "help-moment-shell-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-shell.json"
+    },
+    {
+      "sceneId": "moment-shadow",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-shadow-story-v1.webp",
+      "alt": "Dew Hedgehog needs help. The sun is hot. A tree makes a cool patch of shade. We need a cool place to rest.",
+      "caption": "The sun is hot. A tree makes a cool patch of shade. We need a cool place to rest.",
+      "character": {
+        "name": "Dew Hedgehog",
+        "image": "/assets/cultivation/speaking-friends-v1/dew-hedgehog.png"
+      },
+      "turns": {
+        "help-moment-shadow-g1-1-level-1": "problem",
+        "help-moment-shadow-g1-1-level-2": "problem",
+        "help-moment-shadow-g1-1-level-3": "problem",
+        "help-moment-shadow-g1-1": "problem",
+        "help-moment-shadow-g2-1": "problem",
+        "help-moment-shadow-g3-1": "problem",
+        "help-moment-shadow-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-shadow.json"
+    },
+    {
+      "sceneId": "moment-boat",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-boat-story-v1.webp",
+      "alt": "Cloud Alpaca needs help. Our toy boat is full of water. The water makes it heavy. We can tip the water out before sailing.",
+      "caption": "Our toy boat is full of water. The water makes it heavy. We can tip the water out before sailing.",
+      "character": {
+        "name": "Cloud Alpaca",
+        "image": "/assets/cultivation/speaking-friends-v1/cloud-alpaca.png"
+      },
+      "turns": {
+        "help-moment-boat-g1-1-level-1": "problem",
+        "help-moment-boat-g1-1-level-2": "problem",
+        "help-moment-boat-g1-1-level-3": "problem",
+        "help-moment-boat-g1-1": "problem",
+        "help-moment-boat-g2-1": "problem",
+        "help-moment-boat-g3-1": "problem",
+        "help-moment-boat-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-boat.json"
+    },
+    {
+      "sceneId": "moment-towel",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-towel-story-v1.webp",
+      "alt": "Glow Moth needs help. My paws are wet. A dry towel is on the bench. Dry paws will not leave wet marks inside.",
+      "caption": "My paws are wet. A dry towel is on the bench. Dry paws will not leave wet marks inside.",
+      "character": {
+        "name": "Glow Moth",
+        "image": "/assets/cultivation/speaking-friends-v1/glow-moth.png"
+      },
+      "turns": {
+        "help-moment-towel-g1-1-level-1": "problem",
+        "help-moment-towel-g1-1-level-2": "problem",
+        "help-moment-towel-g1-1-level-3": "problem",
+        "help-moment-towel-g1-1": "problem",
+        "help-moment-towel-g2-1": "problem",
+        "help-moment-towel-g3-1": "problem",
+        "help-moment-towel-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-towel.json"
+    },
+    {
+      "sceneId": "moment-picnic",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-picnic-story-v1.webp",
+      "alt": "Sun Otter needs help. The wind blows our napkins away. A basket has a lid. Keeping napkins inside stops them blowing away.",
+      "caption": "The wind blows our napkins away. A basket has a lid. Keeping napkins inside stops them blowing away.",
+      "character": {
+        "name": "Sun Otter",
+        "image": "/assets/cultivation/speaking-friends-v1/sun-otter.png"
+      },
+      "turns": {
+        "help-moment-picnic-g1-1-level-1": "problem",
+        "help-moment-picnic-g1-1-level-2": "problem",
+        "help-moment-picnic-g1-1-level-3": "problem",
+        "help-moment-picnic-g1-1": "problem",
+        "help-moment-picnic-g2-1": "problem",
+        "help-moment-picnic-g3-1": "problem",
+        "help-moment-picnic-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-picnic.json"
+    },
+    {
+      "sceneId": "moment-ticket",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-ticket-story-v1.webp",
+      "alt": "Rain Duck needs help. Our ticket is for the green train. A green train and a red train are waiting. We must match our ticket.",
+      "caption": "Our ticket is for the green train. A green train and a red train are waiting. We must match our ticket.",
+      "character": {
+        "name": "Rain Duck",
+        "image": "/assets/cultivation/speaking-friends-v1/rain-duck.png"
+      },
+      "turns": {
+        "help-moment-ticket-g1-1-level-1": "problem",
+        "help-moment-ticket-g1-1-level-2": "problem",
+        "help-moment-ticket-g1-1-level-3": "problem",
+        "help-moment-ticket-g1-1": "problem",
+        "help-moment-ticket-g2-1": "problem",
+        "help-moment-ticket-g3-1": "problem",
+        "help-moment-ticket-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-ticket.json"
+    },
+    {
+      "sceneId": "moment-button",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-button-story-v1.webp",
+      "alt": "Star Mole needs help. My coat button is loose. A grown-up has a sewing kit. The button needs sewing so it will stay on.",
+      "caption": "My coat button is loose. A grown-up has a sewing kit. The button needs sewing so it will stay on.",
+      "character": {
+        "name": "Star Mole",
+        "image": "/assets/cultivation/speaking-friends-v1/star-mole.png"
+      },
+      "turns": {
+        "help-moment-button-g1-1-level-1": "problem",
+        "help-moment-button-g1-1-level-2": "problem",
+        "help-moment-button-g1-1-level-3": "problem",
+        "help-moment-button-g1-1": "problem",
+        "help-moment-button-g2-1": "problem",
+        "help-moment-button-g3-1": "problem",
+        "help-moment-button-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-button.json"
+    },
+    {
+      "sceneId": "moment-lantern",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-lantern-story-v1.webp",
+      "alt": "Bud Turtle needs help. The steps are dark. A lantern is on the table. Its light can help us see each step.",
+      "caption": "The steps are dark. A lantern is on the table. Its light can help us see each step.",
+      "character": {
+        "name": "Bud Turtle",
+        "image": "/assets/cultivation/speaking-friends-v1/bud-turtle.png"
+      },
+      "turns": {
+        "help-moment-lantern-g1-1-level-1": "problem",
+        "help-moment-lantern-g1-1-level-2": "problem",
+        "help-moment-lantern-g1-1-level-3": "problem",
+        "help-moment-lantern-g1-1": "problem",
+        "help-moment-lantern-g2-1": "problem",
+        "help-moment-lantern-g3-1": "problem",
+        "help-moment-lantern-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-lantern.json"
+    },
+    {
+      "sceneId": "moment-pencil",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-pencil-story-v1.webp",
+      "alt": "Pebble Gecko needs help. My pencil tip broke. A sharpener is in the desk drawer. A sharp tip will help me draw.",
+      "caption": "My pencil tip broke. A sharpener is in the desk drawer. A sharp tip will help me draw.",
+      "character": {
+        "name": "Pebble Gecko",
+        "image": "/assets/cultivation/speaking-friends-v1/pebble-gecko.png"
+      },
+      "turns": {
+        "help-moment-pencil-g1-1-level-1": "problem",
+        "help-moment-pencil-g1-1-level-2": "problem",
+        "help-moment-pencil-g1-1-level-3": "problem",
+        "help-moment-pencil-g1-1": "problem",
+        "help-moment-pencil-g2-1": "problem",
+        "help-moment-pencil-g3-1": "problem",
+        "help-moment-pencil-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-pencil.json"
+    },
+    {
+      "sceneId": "moment-nest",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-nest-story-v1.webp",
+      "alt": "Tea Panda needs help. A nest is beside the path. The birds need space. We can watch from the bench far away.",
+      "caption": "A nest is beside the path. The birds need space. We can watch from the bench far away.",
+      "character": {
+        "name": "Tea Panda",
+        "image": "/assets/cultivation/speaking-friends-v1/tea-red-panda.png"
+      },
+      "turns": {
+        "help-moment-nest-g1-1-level-1": "problem",
+        "help-moment-nest-g1-1-level-2": "problem",
+        "help-moment-nest-g1-1-level-3": "problem",
+        "help-moment-nest-g1-1": "problem",
+        "help-moment-nest-g2-1": "problem",
+        "help-moment-nest-g3-1": "problem",
+        "help-moment-nest-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-nest.json"
+    },
+    {
+      "sceneId": "moment-bread",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-bread-story-v1.webp",
+      "alt": "Coral Seal needs help. Two friends want bread. We have one loaf. We can split it into two pieces so both friends have some.",
+      "caption": "Two friends want bread. We have one loaf. We can split it into two pieces so both friends have some.",
+      "character": {
+        "name": "Coral Seal",
+        "image": "/assets/cultivation/speaking-friends-v1/coral-seal.png"
+      },
+      "turns": {
+        "help-moment-bread-g1-1-level-1": "problem",
+        "help-moment-bread-g1-1-level-2": "problem",
+        "help-moment-bread-g1-1-level-3": "problem",
+        "help-moment-bread-g1-1": "problem",
+        "help-moment-bread-g2-1": "problem",
+        "help-moment-bread-g3-1": "problem",
+        "help-moment-bread-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-bread.json"
+    },
+    {
+      "sceneId": "moment-clock",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-clock-story-v1.webp",
+      "alt": "Dew Hedgehog needs help. We meet at three. The clock says two. We still have one hour before our meeting.",
+      "caption": "We meet at three. The clock says two. We still have one hour before our meeting.",
+      "character": {
+        "name": "Dew Hedgehog",
+        "image": "/assets/cultivation/speaking-friends-v1/dew-hedgehog.png"
+      },
+      "turns": {
+        "help-moment-clock-g1-1-level-1": "problem",
+        "help-moment-clock-g1-1-level-2": "problem",
+        "help-moment-clock-g1-1-level-3": "problem",
+        "help-moment-clock-g1-1": "problem",
+        "help-moment-clock-g2-1": "problem",
+        "help-moment-clock-g3-1": "problem",
+        "help-moment-clock-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-clock.json"
+    },
+    {
+      "sceneId": "moment-paintbrush",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-paintbrush-story-v1.webp",
+      "alt": "Cloud Alpaca needs help. My brush has blue paint on it. I want pure yellow next. Clean water can wash the blue paint off.",
+      "caption": "My brush has blue paint on it. I want pure yellow next. Clean water can wash the blue paint off.",
+      "character": {
+        "name": "Cloud Alpaca",
+        "image": "/assets/cultivation/speaking-friends-v1/cloud-alpaca.png"
+      },
+      "turns": {
+        "help-moment-paintbrush-g1-1-level-1": "problem",
+        "help-moment-paintbrush-g1-1-level-2": "problem",
+        "help-moment-paintbrush-g1-1-level-3": "problem",
+        "help-moment-paintbrush-g1-1": "problem",
+        "help-moment-paintbrush-g2-1": "problem",
+        "help-moment-paintbrush-g3-1": "problem",
+        "help-moment-paintbrush-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-paintbrush.json"
+    },
+    {
+      "sceneId": "moment-snowball",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-snowball-story-v1.webp",
+      "alt": "Pebble Gecko needs help. My friend wants to throw a snowball. People are near the door. An empty target is away from everyone.",
+      "caption": "My friend wants to throw a snowball. People are near the door. An empty target is away from everyone.",
+      "character": {
+        "name": "Pebble Gecko",
+        "image": "/assets/cultivation/speaking-friends-v1/pebble-gecko.png"
+      },
+      "turns": {
+        "help-moment-snowball-g1-1-level-1": "problem",
+        "help-moment-snowball-g1-1-level-2": "problem",
+        "help-moment-snowball-g1-1-level-3": "problem",
+        "help-moment-snowball-g1-1": "problem",
+        "help-moment-snowball-g2-1": "problem",
+        "help-moment-snowball-g3-1": "problem",
+        "help-moment-snowball-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-snowball.json"
+    },
+    {
+      "sceneId": "moment-bootshelf",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-bootshelf-story-v1.webp",
+      "alt": "Glow Moth needs help. One red boot is on the shelf. Its matching red boot is under the chair. I need both boots to go out.",
+      "caption": "One red boot is on the shelf. Its matching red boot is under the chair. I need both boots to go out.",
+      "character": {
+        "name": "Glow Moth",
+        "image": "/assets/cultivation/speaking-friends-v1/glow-moth.png"
+      },
+      "turns": {
+        "help-moment-bootshelf-g1-1-level-1": "problem",
+        "help-moment-bootshelf-g1-1-level-2": "problem",
+        "help-moment-bootshelf-g1-1-level-3": "problem",
+        "help-moment-bootshelf-g1-1": "problem",
+        "help-moment-bootshelf-g2-1": "problem",
+        "help-moment-bootshelf-g3-1": "problem",
+        "help-moment-bootshelf-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-bootshelf.json"
+    },
+    {
+      "sceneId": "moment-jar",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-jar-story-v1.webp",
+      "alt": "Bud Turtle needs help. The empty jar is open. We want to keep our beads inside. Its lid is beside it and fits the jar.",
+      "caption": "The empty jar is open. We want to keep our beads inside. Its lid is beside it and fits the jar.",
+      "character": {
+        "name": "Bud Turtle",
+        "image": "/assets/cultivation/speaking-friends-v1/bud-turtle.png"
+      },
+      "turns": {
+        "help-moment-jar-g1-1-level-1": "problem",
+        "help-moment-jar-g1-1-level-2": "problem",
+        "help-moment-jar-g1-1-level-3": "problem",
+        "help-moment-jar-g1-1": "problem",
+        "help-moment-jar-g2-1": "problem",
+        "help-moment-jar-g3-1": "problem",
+        "help-moment-jar-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-jar.json"
+    },
+    {
+      "sceneId": "moment-rope",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-rope-story-v1.webp",
+      "alt": "Sun Otter needs help. A rope lies across the walking path. Someone could trip over it. We can coil it beside the fence.",
+      "caption": "A rope lies across the walking path. Someone could trip over it. We can coil it beside the fence.",
+      "character": {
+        "name": "Sun Otter",
+        "image": "/assets/cultivation/speaking-friends-v1/sun-otter.png"
+      },
+      "turns": {
+        "help-moment-rope-g1-1-level-1": "problem",
+        "help-moment-rope-g1-1-level-2": "problem",
+        "help-moment-rope-g1-1-level-3": "problem",
+        "help-moment-rope-g1-1": "problem",
+        "help-moment-rope-g2-1": "problem",
+        "help-moment-rope-g3-1": "problem",
+        "help-moment-rope-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-rope.json"
+    },
+    {
+      "sceneId": "moment-music",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-music-story-v1.webp",
+      "alt": "Rain Duck needs help. Our friend is reading. Loud music makes reading hard. We can turn the music down.",
+      "caption": "Our friend is reading. Loud music makes reading hard. We can turn the music down.",
+      "character": {
+        "name": "Rain Duck",
+        "image": "/assets/cultivation/speaking-friends-v1/rain-duck.png"
+      },
+      "turns": {
+        "help-moment-music-g1-1-level-1": "problem",
+        "help-moment-music-g1-1-level-2": "problem",
+        "help-moment-music-g1-1-level-3": "problem",
+        "help-moment-music-g1-1": "problem",
+        "help-moment-music-g2-1": "problem",
+        "help-moment-music-g3-1": "problem",
+        "help-moment-music-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-music.json"
+    },
+    {
+      "sceneId": "moment-trail",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-trail-story-v1.webp",
+      "alt": "Star Mole needs help. A sign says the pond is left and the hill is right. We want to visit the pond.",
+      "caption": "A sign says the pond is left and the hill is right. We want to visit the pond.",
+      "character": {
+        "name": "Star Mole",
+        "image": "/assets/cultivation/speaking-friends-v1/star-mole.png"
+      },
+      "turns": {
+        "help-moment-trail-g1-1-level-1": "problem",
+        "help-moment-trail-g1-1-level-2": "problem",
+        "help-moment-trail-g1-1-level-3": "problem",
+        "help-moment-trail-g1-1": "problem",
+        "help-moment-trail-g2-1": "problem",
+        "help-moment-trail-g3-1": "problem",
+        "help-moment-trail-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-trail.json"
+    },
+    {
+      "sceneId": "moment-cookie",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-cookie-story-v1.webp",
+      "alt": "Tea Panda needs help. There are four cookies and two friends. Giving two to each friend makes the shares equal.",
+      "caption": "There are four cookies and two friends. Giving two to each friend makes the shares equal.",
+      "character": {
+        "name": "Tea Panda",
+        "image": "/assets/cultivation/speaking-friends-v1/tea-red-panda.png"
+      },
+      "turns": {
+        "help-moment-cookie-g1-1-level-1": "problem",
+        "help-moment-cookie-g1-1-level-2": "problem",
+        "help-moment-cookie-g1-1-level-3": "problem",
+        "help-moment-cookie-g1-1": "problem",
+        "help-moment-cookie-g2-1": "problem",
+        "help-moment-cookie-g3-1": "problem",
+        "help-moment-cookie-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-cookie.json"
+    },
+    {
+      "sceneId": "moment-glasses",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-glasses-story-v1.webp",
+      "alt": "Dew Hedgehog needs help. My glasses have dust on them. A soft cloth is in my pocket. Wiping the dust off helps me see.",
+      "caption": "My glasses have dust on them. A soft cloth is in my pocket. Wiping the dust off helps me see.",
+      "character": {
+        "name": "Dew Hedgehog",
+        "image": "/assets/cultivation/speaking-friends-v1/dew-hedgehog.png"
+      },
+      "turns": {
+        "help-moment-glasses-g1-1-level-1": "problem",
+        "help-moment-glasses-g1-1-level-2": "problem",
+        "help-moment-glasses-g1-1-level-3": "problem",
+        "help-moment-glasses-g1-1": "problem",
+        "help-moment-glasses-g2-1": "problem",
+        "help-moment-glasses-g3-1": "problem",
+        "help-moment-glasses-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-glasses.json"
+    },
+    {
+      "sceneId": "moment-basketball",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-basketball-story-v1.webp",
+      "alt": "Coral Seal needs help. Our ball is flat. A pump is beside the shed. Air from the pump will help the ball bounce.",
+      "caption": "Our ball is flat. A pump is beside the shed. Air from the pump will help the ball bounce.",
+      "character": {
+        "name": "Coral Seal",
+        "image": "/assets/cultivation/speaking-friends-v1/coral-seal.png"
+      },
+      "turns": {
+        "help-moment-basketball-g1-1-level-1": "problem",
+        "help-moment-basketball-g1-1-level-2": "problem",
+        "help-moment-basketball-g1-1-level-3": "problem",
+        "help-moment-basketball-g1-1": "problem",
+        "help-moment-basketball-g2-1": "problem",
+        "help-moment-basketball-g3-1": "problem",
+        "help-moment-basketball-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-basketball.json"
+    },
+    {
+      "sceneId": "moment-sand",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-sand-story-v1.webp",
+      "alt": "Cloud Alpaca needs help. Our sand is too dry to hold together. A little water will help it stick. Too much water would wash it away.",
+      "caption": "Our sand is too dry to hold together. A little water will help it stick. Too much water would wash it away.",
+      "character": {
+        "name": "Cloud Alpaca",
+        "image": "/assets/cultivation/speaking-friends-v1/cloud-alpaca.png"
+      },
+      "turns": {
+        "help-moment-sand-g1-1-level-1": "problem",
+        "help-moment-sand-g1-1-level-2": "problem",
+        "help-moment-sand-g1-1-level-3": "problem",
+        "help-moment-sand-g1-1": "problem",
+        "help-moment-sand-g2-1": "problem",
+        "help-moment-sand-g3-1": "problem",
+        "help-moment-sand-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-sand.json"
+    },
+    {
+      "sceneId": "moment-appletree",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-appletree-story-v1.webp",
+      "alt": "Pebble Gecko needs help. A ripe apple is on the ground. Another apple is high in the tree. We can pick up the fallen apple without climbing.",
+      "caption": "A ripe apple is on the ground. Another apple is high in the tree. We can pick up the fallen apple without climbing.",
+      "character": {
+        "name": "Pebble Gecko",
+        "image": "/assets/cultivation/speaking-friends-v1/pebble-gecko.png"
+      },
+      "turns": {
+        "help-moment-appletree-g1-1-level-1": "problem",
+        "help-moment-appletree-g1-1-level-2": "problem",
+        "help-moment-appletree-g1-1-level-3": "problem",
+        "help-moment-appletree-g1-1": "problem",
+        "help-moment-appletree-g2-1": "problem",
+        "help-moment-appletree-g3-1": "problem",
+        "help-moment-appletree-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-appletree.json"
+    },
+    {
+      "sceneId": "moment-chess",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-chess-story-v1.webp",
+      "alt": "Glow Moth needs help. A game piece is missing. We saw it roll under the table. We need it before we can finish our game.",
+      "caption": "A game piece is missing. We saw it roll under the table. We need it before we can finish our game.",
+      "character": {
+        "name": "Glow Moth",
+        "image": "/assets/cultivation/speaking-friends-v1/glow-moth.png"
+      },
+      "turns": {
+        "help-moment-chess-g1-1-level-1": "problem",
+        "help-moment-chess-g1-1-level-2": "problem",
+        "help-moment-chess-g1-1-level-3": "problem",
+        "help-moment-chess-g1-1": "problem",
+        "help-moment-chess-g2-1": "problem",
+        "help-moment-chess-g3-1": "problem",
+        "help-moment-chess-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-chess.json"
+    },
+    {
+      "sceneId": "moment-raincoat",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-raincoat-story-v1.webp",
+      "alt": "Sun Otter needs help. Rain is falling outside. My raincoat hangs by the door. It will keep my clothes dry.",
+      "caption": "Rain is falling outside. My raincoat hangs by the door. It will keep my clothes dry.",
+      "character": {
+        "name": "Sun Otter",
+        "image": "/assets/cultivation/speaking-friends-v1/sun-otter.png"
+      },
+      "turns": {
+        "help-moment-raincoat-g1-1-level-1": "problem",
+        "help-moment-raincoat-g1-1-level-2": "problem",
+        "help-moment-raincoat-g1-1-level-3": "problem",
+        "help-moment-raincoat-g1-1": "problem",
+        "help-moment-raincoat-g2-1": "problem",
+        "help-moment-raincoat-g3-1": "problem",
+        "help-moment-raincoat-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-raincoat.json"
+    },
+    {
+      "sceneId": "moment-wheel",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moment-wheel-story-v1.webp",
+      "alt": "Bud Turtle needs help. A twig is stuck in the toy wheel. The twig stops it turning. We can gently take the twig out.",
+      "caption": "A twig is stuck in the toy wheel. The twig stops it turning. We can gently take the twig out.",
+      "character": {
+        "name": "Bud Turtle",
+        "image": "/assets/cultivation/speaking-friends-v1/bud-turtle.png"
+      },
+      "turns": {
+        "help-moment-wheel-g1-1-level-1": "problem",
+        "help-moment-wheel-g1-1-level-2": "problem",
+        "help-moment-wheel-g1-1-level-3": "problem",
+        "help-moment-wheel-g1-1": "problem",
+        "help-moment-wheel-g2-1": "problem",
+        "help-moment-wheel-g3-1": "problem",
+        "help-moment-wheel-g2-1-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moment-wheel.json"
+    }
+  ]
+}

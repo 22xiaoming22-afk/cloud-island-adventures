@@ -1,0 +1,1510 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "sceneId": "cultivation-moon-bunny-lantern",
+      "image": "/assets/cultivation/mission-scenes/turn-v2/moon-bunny-clear-lantern-problem.webp",
+      "alt": "An upright tall framed lantern with pale window panels and an obvious loop handle replaces the chest-like prop. It is unlit and the bridge stays dark, preserving the before-help problem.",
+      "caption": "The path is dark. An unlit lantern can help us see.",
+      "character": {
+        "name": "Moon Bunny",
+        "image": "/assets/cultivation/moon-bunny.png"
+      },
+      "turns": {
+        "cultivation-moon-bunny-dark-level-1": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/moon-bunny-clear-lantern-problem.webp",
+          "alt": "An upright tall framed lantern with pale window panels and an obvious loop handle replaces the chest-like prop. It is unlit and the bridge stays dark, preserving the before-help problem.",
+          "caption": "The path is dark. An unlit lantern can help us see.",
+          "provenance": "docs/mission-turn-refinement-v2/art/moon-bunny-clear-lantern-problem.json"
+        },
+        "cultivation-moon-bunny-dark-level-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/moon-bunny-clear-lantern-problem.webp",
+          "alt": "An upright tall framed lantern with pale window panels and an obvious loop handle replaces the chest-like prop. It is unlit and the bridge stays dark, preserving the before-help problem.",
+          "caption": "The path is dark. An unlit lantern can help us see.",
+          "provenance": "docs/mission-turn-refinement-v2/art/moon-bunny-clear-lantern-problem.json"
+        },
+        "cultivation-moon-bunny-offer-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/moon-bunny-clear-lantern-problem.webp",
+          "alt": "An upright tall framed lantern with pale window panels and an obvious loop handle replaces the chest-like prop. It is unlit and the bridge stays dark, preserving the before-help problem.",
+          "caption": "The path is dark. An unlit lantern can help us see.",
+          "provenance": "docs/mission-turn-refinement-v2/art/moon-bunny-clear-lantern-problem.json"
+        },
+        "cultivation-moon-bunny-dark": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/moon-bunny-clear-lantern-problem.webp",
+          "alt": "An upright tall framed lantern with pale window panels and an obvious loop handle replaces the chest-like prop. It is unlit and the bridge stays dark, preserving the before-help problem.",
+          "caption": "The path is dark. An unlit lantern can help us see.",
+          "provenance": "docs/mission-turn-refinement-v2/art/moon-bunny-clear-lantern-problem.json"
+        },
+        "cultivation-moon-bunny-offer": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/moon-bunny-clear-lantern-problem.webp",
+          "alt": "An upright tall framed lantern with pale window panels and an obvious loop handle replaces the chest-like prop. It is unlit and the bridge stays dark, preserving the before-help problem.",
+          "caption": "The path is dark. An unlit lantern can help us see.",
+          "provenance": "docs/mission-turn-refinement-v2/art/moon-bunny-clear-lantern-problem.json"
+        },
+        "cultivation-moon-bunny-reason": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-0-after.webp",
+          "alt": "A lit framed lantern with a carry handle stands at the bridge entrance, and its amber light reveals the planks and railing. Moon Bunny smiles while the surrounding night remains dark.",
+          "caption": "The lantern helps us see the safe bridge.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-0-after.json"
+        }
+      },
+      "provenance": "docs/mission-turn-refinement-v2/art/moon-bunny-clear-lantern-problem.json",
+      "portraitCaption": "Let's help Moon Bunny."
+    },
+    {
+      "sceneId": "cultivation-leaf-deer-rain",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-leaf-deer-rain.webp",
+      "alt": "Leaf Deer notices gentle rain falling onto a little sparrow's uncovered nest. A broad leaf lies nearby, ready to help.",
+      "caption": "Rain is falling on the little bird's nest.",
+      "character": {
+        "name": "Leaf Deer",
+        "image": "/assets/cultivation/leaf-deer.png"
+      },
+      "turns": {
+        "cultivation-leaf-deer-weather-level-1": "problem",
+        "cultivation-leaf-deer-weather-level-2": "problem",
+        "cultivation-leaf-deer-help-level-3": "problem",
+        "cultivation-leaf-deer-weather": "problem",
+        "cultivation-leaf-deer-help": "problem",
+        "cultivation-leaf-deer-create": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-1-after.webp",
+          "alt": "A broad leaf roof sits over the nest. Rain lands above it while the small bird and nest beneath are dry; Leaf Deer keeps its recognizable cream-green design.",
+          "caption": "The leaf keeps the little bird and its nest dry.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-1-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-leaf-deer-rain.json",
+      "portraitCaption": "Let's help Leaf Deer."
+    },
+    {
+      "sceneId": "cultivation-fire-bird-sunstone",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-fire-bird-sunstone.webp",
+      "alt": "Fire Bird huddles on a chilly mountain path with a faint glow. A warm amber sunstone rests on a nearby rock.",
+      "caption": "My warm glow is small. I feel cold.",
+      "character": {
+        "name": "Fire Bird",
+        "image": "/assets/cultivation/fire-bird.png"
+      },
+      "turns": {
+        "cultivation-fire-bird-feeling-level-1": "problem",
+        "cultivation-fire-bird-feeling-level-2": "problem",
+        "cultivation-fire-bird-offer-level-3": "problem",
+        "cultivation-fire-bird-feeling": "problem",
+        "cultivation-fire-bird-offer": "problem",
+        "cultivation-fire-bird-change": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-2-after.webp",
+          "alt": "Fire Bird stands upright with restored warm golden glow beside the sunstone. Its original red-gold feather pattern is unchanged, without a dangerous open fire.",
+          "caption": "Fire Bird feels warm and glows again.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-2-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-fire-bird-sunstone.json",
+      "portraitCaption": "Let's help Fire Bird."
+    },
+    {
+      "sceneId": "cultivation-g1-leaf-deer-hungry",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-leaf-deer-hungry.webp",
+      "alt": "Lantern Lynx watches a hungry sparrow beside an empty little dish. Ripe berries grow on a nearby low bush.",
+      "caption": "The little sparrow has an empty tummy. It is hungry.",
+      "character": {
+        "name": "Lantern Lynx",
+        "image": "/assets/cultivation/lantern-lynx.png"
+      },
+      "turns": {
+        "cultivation-g1-leaf-hungry-feeling-level-1": "problem",
+        "cultivation-g1-leaf-hungry-feeling-level-2": "problem",
+        "cultivation-g1-leaf-hungry-offer-level-3": "problem",
+        "cultivation-g1-leaf-hungry-feeling": "problem",
+        "cultivation-g1-leaf-hungry-offer": "problem",
+        "cultivation-g1-leaf-hungry-kind": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-3-after.webp",
+          "alt": "The little sparrow is settled contentedly beside its food dish after eating. Lantern Lynx remains beside the dish, and no distressed hungry pose is left as the result.",
+          "caption": "The little bird has eaten. Its tummy is not empty now.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-3-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-leaf-deer-hungry.json",
+      "portraitCaption": "Let's help Lantern Lynx."
+    },
+    {
+      "sceneId": "cultivation-g1-fire-bird-nest",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-fire-bird-nest.webp",
+      "alt": "River Turtle looks at a large hole in its broken twig nest. Loose twigs and a bundle for repair lie beside it.",
+      "caption": "The wind broke my nest. There is a big hole in it.",
+      "character": {
+        "name": "River Turtle",
+        "image": "/assets/cultivation/river-turtle.png"
+      },
+      "turns": {
+        "cultivation-g1-fire-nest-problem-level-1": "problem",
+        "cultivation-g1-fire-nest-problem-level-2": "problem",
+        "cultivation-g1-fire-nest-plan-level-3": "problem",
+        "cultivation-g1-fire-nest-problem": "problem",
+        "cultivation-g1-fire-nest-plan": "problem",
+        "cultivation-g1-fire-nest-result": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-4-after.webp",
+          "alt": "The woven nest has an intact twig wall where the hole had been. River Turtle rests beside the repaired nest and spare twigs, without an unresolved open gap.",
+          "caption": "The nest is fixed and safe again.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-4-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-fire-bird-nest.json",
+      "portraitCaption": "Let's help River Turtle."
+    },
+    {
+      "sceneId": "cultivation-g1-dew-frog-pond",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-dew-frog-pond.webp",
+      "alt": "Dew Frog sits beside a low pond with exposed muddy edges and drooping lotus flowers. A bucket of clean water waits nearby.",
+      "caption": "My little pond is low. The lotus flowers need water.",
+      "character": {
+        "name": "Dew Frog",
+        "image": "/assets/cultivation/dew-frog.png"
+      },
+      "turns": {
+        "cultivation-g1-dew-pond-problem-level-1": "problem",
+        "cultivation-g1-dew-pond-problem-level-2": "problem",
+        "cultivation-g1-dew-pond-offer-level-3": "problem",
+        "cultivation-g1-dew-pond-problem": "problem",
+        "cultivation-g1-dew-pond-offer": "problem",
+        "cultivation-g1-dew-pond-result": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-5-after.webp",
+          "alt": "The pond is full to a normal waterline, with upright lotus stems and healthy flowers. Dew Frog and the used bucket remain on the bank.",
+          "caption": "The pond is full. The lotus flowers have water.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-5-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-dew-frog-pond.json",
+      "portraitCaption": "Let's help Dew Frog."
+    },
+    {
+      "sceneId": "cultivation-g1-peach-panda-basket",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-peach-panda-basket.webp",
+      "alt": "Peach Panda looks at an empty fruit basket beneath a low branch of ripe peaches. Its paws and basket are still empty.",
+      "caption": "My peach basket is empty. I want to share fruit with my friends.",
+      "character": {
+        "name": "Peach Panda",
+        "image": "/assets/cultivation/peach-panda.png"
+      },
+      "turns": {
+        "cultivation-g1-peach-basket-problem-level-1": "problem",
+        "cultivation-g1-peach-basket-problem-level-2": "problem",
+        "cultivation-g1-peach-basket-offer-level-3": "problem",
+        "cultivation-g1-peach-basket-problem": "problem",
+        "cultivation-g1-peach-basket-offer": "problem",
+        "cultivation-g1-peach-basket-share": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-peach-panda-basket.json",
+      "portraitCaption": "Let's help Peach Panda."
+    },
+    {
+      "sceneId": "cultivation-g1-snow-lamb-scarf",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-snow-lamb-scarf.webp",
+      "alt": "Snow Lamb shivers gently on a cold mountain path. A warm knitted scarf waits on a dry stone beside its uncovered neck.",
+      "caption": "The mountain path is cold. My neck feels chilly.",
+      "character": {
+        "name": "Snow Lamb",
+        "image": "/assets/cultivation/snow-lamb.png"
+      },
+      "turns": {
+        "cultivation-g1-snow-scarf-feeling-level-1": "problem",
+        "cultivation-g1-snow-scarf-feeling-level-2": "problem",
+        "cultivation-g1-snow-scarf-offer-level-3": "problem",
+        "cultivation-g1-snow-scarf-feeling": "problem",
+        "cultivation-g1-snow-scarf-offer": "problem",
+        "cultivation-g1-snow-scarf-result": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-7-after.webp",
+          "alt": "Snow Lamb wears the knitted scarf around its neck, rather than leaving it on the rock. Its curved horns, cloud fleece, face, sword, and blue accessories remain recognizable.",
+          "caption": "The warm scarf keeps Snow Lamb cozy.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-7-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-snow-lamb-scarf.json",
+      "portraitCaption": "Let's help Snow Lamb."
+    },
+    {
+      "sceneId": "cultivation-stone-cub-teamwork",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-stone-cub-teamwork.webp",
+      "alt": "Stone Cub braces both paws against a closed heavy garden gate, unable to push it open alone.",
+      "caption": "This gate is too heavy for me to move alone.",
+      "character": {
+        "name": "Stone Cub",
+        "image": "/assets/cultivation/stone-cub.png"
+      },
+      "turns": {
+        "cultivation-stone-cub-plan-level-3": "problem",
+        "cultivation-stone-cub-request": "problem",
+        "cultivation-stone-cub-plan": "problem",
+        "cultivation-stone-cub-reason": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-8-after.webp",
+          "alt": "The garden gate stands fully open, revealing clear passage. Stone Cub and a small rear-facing child in a cream-jade robe are together beside it, rather than straining at a closed gate.",
+          "caption": "The heavy gate is open. We helped each other.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-8-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-stone-cub-teamwork.json",
+      "portraitCaption": "Let's help Stone Cub."
+    },
+    {
+      "sceneId": "cultivation-g1-cloud-fox-ice",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-cloud-fox-ice.webp",
+      "alt": "Mist Otter touches the solid ice filling its drinking bowl. A sunny warm spot lies nearby on the terrace.",
+      "caption": "My water is frozen. It is hard ice now.",
+      "character": {
+        "name": "Mist Otter",
+        "image": "/assets/cultivation/mist-otter.png"
+      },
+      "turns": {
+        "cultivation-g1-cloud-ice-help-level-3": "problem",
+        "cultivation-g1-cloud-ice-state": "problem",
+        "cultivation-g1-cloud-ice-help": "problem",
+        "cultivation-g1-cloud-ice-change": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-9-after.webp",
+          "alt": "The bowl now contains liquid water with reflections and ripples, not an ice block. It remains in the sunny warm spot beside Mist Otter.",
+          "caption": "The hard ice melted into water.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-9-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-cloud-fox-ice.json",
+      "portraitCaption": "Let's help Mist Otter."
+    },
+    {
+      "sceneId": "cultivation-g1-moon-bunny-bell",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-moon-bunny-bell.webp",
+      "alt": "Jade Owl holds a small bell beside a mist-covered garden trail. A little friend is faintly visible in the fog, needing help finding the way.",
+      "caption": "My friend is lost in the mist. She can hear me, but she cannot see me.",
+      "character": {
+        "name": "Jade Owl",
+        "image": "/assets/cultivation/jade-owl.png"
+      },
+      "turns": {
+        "cultivation-g1-moon-bell-action-level-3": "problem",
+        "cultivation-g1-moon-bell-problem": "problem",
+        "cultivation-g1-moon-bell-action": "problem",
+        "cultivation-g1-moon-bell-result": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-10-after.webp",
+          "alt": "The previously hidden small white friend is now beside Jade Owl on the clear path. The bell is still present, while the fog has receded into the background.",
+          "caption": "The bell helped our friend find the path.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-10-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-moon-bunny-bell.json",
+      "portraitCaption": "Let's help Jade Owl."
+    },
+    {
+      "sceneId": "cultivation-g1-stone-cub-shelf",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-stone-cub-shelf.webp",
+      "alt": "Bamboo Panda reaches toward a blue scroll on a high shelf. A sturdy wooden stepladder waits nearby on the library floor.",
+      "caption": "The blue scroll is on a high shelf. I cannot reach it.",
+      "character": {
+        "name": "Bamboo Panda",
+        "image": "/assets/cultivation/bamboo-panda.png"
+      },
+      "turns": {
+        "cultivation-g1-stone-shelf-tool-level-3": "problem",
+        "cultivation-g1-stone-shelf-place": "problem",
+        "cultivation-g1-stone-shelf-tool": "problem",
+        "cultivation-g1-stone-shelf-safety": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-stone-cub-shelf.json",
+      "portraitCaption": "Let's help Bamboo Panda."
+    },
+    {
+      "sceneId": "cultivation-g1-star-cat-kite",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-star-cat-kite.webp",
+      "alt": "Star Cat looks up at a paper kite caught in a low tree branch. A sturdy little stepladder rests nearby on flat ground.",
+      "caption": "My paper kite is caught in a low tree branch.",
+      "character": {
+        "name": "Star Cat",
+        "image": "/assets/cultivation/star-cat.png"
+      },
+      "turns": {
+        "cultivation-g1-star-kite-tool-level-3": "problem",
+        "cultivation-g1-star-kite-place": "problem",
+        "cultivation-g1-star-kite-tool": "problem",
+        "cultivation-g1-star-kite-result": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-12-after.webp",
+          "alt": "Star Cat has the released kite in its paws on the ground. No string is snagged in the tree, and the ladder remains standing safely on flat ground.",
+          "caption": "Star Cat has the kite. It is safe and free.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-12-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-star-cat-kite.json",
+      "portraitCaption": "Let's help Star Cat."
+    },
+    {
+      "sceneId": "cultivation-g1-wind-crane-feather",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-wind-crane-feather.webp",
+      "alt": "Wind Crane stands safely inside a bridge rail while a loose blue feather is caught beyond it. A long grabber rests on the safe side.",
+      "caption": "A strong wind blew my blue feather behind the bridge rail.",
+      "character": {
+        "name": "Wind Crane",
+        "image": "/assets/cultivation/wind-crane.png"
+      },
+      "turns": {
+        "cultivation-g1-wind-feather-plan-level-3": "problem",
+        "cultivation-g1-wind-feather-place": "problem",
+        "cultivation-g1-wind-feather-plan": "problem",
+        "cultivation-g1-wind-feather-kind": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-13-after.webp",
+          "alt": "Wind Crane receives its retrieved blue feather from inside the bridge railing. The long retrieval tool is nearby and no one leans out over the rail.",
+          "caption": "Here is your blue feather. You are safe.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-13-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-wind-crane-feather.json",
+      "portraitCaption": "Let's help Wind Crane."
+    },
+    {
+      "sceneId": "cultivation-g1-pearl-koi-rock",
+      "image": "/assets/cultivation/mission-scenes/turn-v2/pearl-koi-blocked-stream-problem.webp",
+      "alt": "A boulder blocks the entire narrow stream. Water pools above it while exposed dry stones separate it from the lower partly filled koi pond; there is no bypass flow and the lever pole lies unused on the bank.",
+      "caption": "A big rock blocks the stream. No new water reaches the pond.",
+      "character": {
+        "name": "Pearl Koi",
+        "image": "/assets/cultivation/pearl-koi.png"
+      },
+      "turns": {
+        "cultivation-g1-koi-rock-tool-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/pearl-koi-blocked-stream-problem.webp",
+          "alt": "A boulder blocks the entire narrow stream. Water pools above it while exposed dry stones separate it from the lower partly filled koi pond; there is no bypass flow and the lever pole lies unused on the bank.",
+          "caption": "A big rock blocks the stream. No new water reaches the pond.",
+          "provenance": "docs/mission-turn-refinement-v2/art/pearl-koi-blocked-stream-problem.json"
+        },
+        "cultivation-g1-koi-rock-problem": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/pearl-koi-blocked-stream-problem.webp",
+          "alt": "A boulder blocks the entire narrow stream. Water pools above it while exposed dry stones separate it from the lower partly filled koi pond; there is no bypass flow and the lever pole lies unused on the bank.",
+          "caption": "A big rock blocks the stream. No new water reaches the pond.",
+          "provenance": "docs/mission-turn-refinement-v2/art/pearl-koi-blocked-stream-problem.json"
+        },
+        "cultivation-g1-koi-rock-tool": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/pearl-koi-blocked-stream-problem.webp",
+          "alt": "A boulder blocks the entire narrow stream. Water pools above it while exposed dry stones separate it from the lower partly filled koi pond; there is no bypass flow and the lever pole lies unused on the bank.",
+          "caption": "A big rock blocks the stream. No new water reaches the pond.",
+          "provenance": "docs/mission-turn-refinement-v2/art/pearl-koi-blocked-stream-problem.json"
+        },
+        "cultivation-g1-koi-rock-result": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-14-after.webp",
+          "alt": "The blocking boulder is moved to the dry bank. Water runs through the now-open channel into Pearl Koi pond, with the lever pole safely out of the flow.",
+          "caption": "The stream flows into the pond again.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-14-after.json"
+        }
+      },
+      "provenance": "docs/mission-turn-refinement-v2/art/pearl-koi-blocked-stream-problem.json",
+      "portraitCaption": "Let's help Pearl Koi."
+    },
+    {
+      "sceneId": "cultivation-g1-amber-beetle-light",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-amber-beetle-light.webp",
+      "alt": "Amber Beetle waits beside a dark bamboo path home. An unlit lantern rests nearby, ready to help it see the trail.",
+      "caption": "The bamboo grove is dark. I cannot see the little path home.",
+      "character": {
+        "name": "Amber Beetle",
+        "image": "/assets/cultivation/amber-beetle.png"
+      },
+      "turns": {
+        "cultivation-g1-amber-light-offer-level-3": "problem",
+        "cultivation-g1-amber-light-problem": "problem",
+        "cultivation-g1-amber-light-offer": "problem",
+        "cultivation-g1-amber-light-result": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-15-after.webp",
+          "alt": "A warm lantern lights the bamboo path directly ahead of Amber Beetle. The surrounding forest remains dark, showing how the lantern helps rather than changing night to day.",
+          "caption": "The lantern helps Amber Beetle see the way home.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-15-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-amber-beetle-light.json",
+      "portraitCaption": "Let's help Amber Beetle."
+    },
+    {
+      "sceneId": "cultivation-g1-cloud-pup-letter",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-cloud-pup-letter.webp",
+      "alt": "Cloud Pup looks at a damp letter with a wet curled corner on a porch table. A sunny dry spot nearby could help it dry.",
+      "caption": "A rain drop made my letter wet. I want to keep the words safe.",
+      "character": {
+        "name": "Cloud Pup",
+        "image": "/assets/cultivation/cloud-pup.png"
+      },
+      "turns": {
+        "cultivation-g1-cloud-letter-help-level-3": "problem",
+        "cultivation-g1-cloud-letter-problem": "problem",
+        "cultivation-g1-cloud-letter-help": "problem",
+        "cultivation-g1-cloud-letter-result": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-16-after.webp",
+          "alt": "The letter lies dry and flat on the sunny porch table, with no wet stain or dripping corner. Cloud Pup remains beside the preserved paper and its decorative ink marks.",
+          "caption": "The letter is dry. The words are safe.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-16-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-cloud-pup-letter.json",
+      "portraitCaption": "Let's help Cloud Pup."
+    },
+    {
+      "sceneId": "cultivation-g1-plum-turtle-steps",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-plum-turtle-steps.webp",
+      "alt": "Plum Turtle pauses before low wet stone steps after rain. Dry non-slip mats rest on the safe landing nearby.",
+      "caption": "Rain made the stone steps slippery. I need to cross them slowly.",
+      "character": {
+        "name": "Plum Turtle",
+        "image": "/assets/cultivation/plum-turtle.png"
+      },
+      "turns": {
+        "cultivation-g1-plum-steps-tool-level-3": "problem",
+        "cultivation-g1-plum-steps-problem": "problem",
+        "cultivation-g1-plum-steps-tool": "problem",
+        "cultivation-g1-plum-steps-safety": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-plum-turtle-steps.json",
+      "portraitCaption": "Let's help Plum Turtle."
+    },
+    {
+      "sceneId": "cultivation-g1-moss-raccoon-rescue",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-moss-raccoon-rescue.webp",
+      "alt": "Moss Raccoon holds up muddy paws beside a washbasin with a tap and clean towel before helping make lunch.",
+      "caption": "My paws are muddy. I want to help make lunch.",
+      "character": {
+        "name": "Moss Raccoon",
+        "image": "/assets/cultivation/moss-raccoon-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-moss-raccoon-turn-2-level-3": "problem",
+        "cultivation-g1-moss-raccoon-turn-1": "problem",
+        "cultivation-g1-moss-raccoon-turn-2": "problem",
+        "cultivation-g1-moss-raccoon-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-18-after.webp",
+          "alt": "Moss Raccoon holds up clean paws beside the washbasin and towel. Visible mud has been removed, so the result is readiness to help with lunch.",
+          "caption": "Your paws are clean and ready to help.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-18-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-moss-raccoon-rescue.json",
+      "portraitCaption": "Let's help Moss Raccoon."
+    },
+    {
+      "sceneId": "cultivation-g1-petal-squirrel-rescue",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-petal-squirrel-rescue.webp",
+      "alt": "Petal Squirrel watches nuts fall through a hole in its cloth bag. An empty sound basket sits beside it.",
+      "caption": "My bag has a hole. The nuts keep falling out.",
+      "character": {
+        "name": "Petal Squirrel",
+        "image": "/assets/cultivation/petal-squirrel-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-petal-squirrel-turn-2-level-3": "problem",
+        "cultivation-g1-petal-squirrel-turn-1": "problem",
+        "cultivation-g1-petal-squirrel-turn-2": "problem",
+        "cultivation-g1-petal-squirrel-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-19-after.webp",
+          "alt": "Nuts are contained in the intact woven basket. The old torn bag is empty beside it, so the same loss problem is not still happening in the result.",
+          "caption": "The basket keeps the nuts inside.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-19-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-petal-squirrel-rescue.json",
+      "portraitCaption": "Let's help Petal Squirrel."
+    },
+    {
+      "sceneId": "cultivation-g1-dew-hedgehog-rescue",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-dew-hedgehog-rescue.webp",
+      "alt": "Dew Hedgehog touches dry cracked soil beneath a drooping flower. A little watering can waits nearby.",
+      "caption": "My flower is droopy. The soil feels dry.",
+      "character": {
+        "name": "Dew Hedgehog",
+        "image": "/assets/cultivation/dew-hedgehog-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-dew-hedgehog-turn-2-level-3": "problem",
+        "cultivation-g1-dew-hedgehog-turn-1": "problem",
+        "cultivation-g1-dew-hedgehog-turn-2": "problem",
+        "cultivation-g1-dew-hedgehog-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-20-after.webp",
+          "alt": "Water has darkened the soil around the flower roots, and the bloom is beginning to stand taller. Dew Hedgehog holds the used watering can; the growth is modest rather than magical.",
+          "caption": "The roots have water to help the flower grow.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-20-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-dew-hedgehog-rescue.json",
+      "portraitCaption": "Let's help Dew Hedgehog."
+    },
+    {
+      "sceneId": "cultivation-g1-rain-dragon-rescue",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-rain-dragon-rescue.webp",
+      "alt": "Rain Dragon inspects fallen leaves blocking a shallow garden channel, stopping water from reaching its little pond.",
+      "caption": "Leaves block the little water channel. My pond is not getting water.",
+      "character": {
+        "name": "Rain Dragon",
+        "image": "/assets/cultivation/rain-dragon-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-rain-dragon-turn-2-level-3": "problem",
+        "cultivation-g1-rain-dragon-turn-1": "problem",
+        "cultivation-g1-rain-dragon-turn-2": "problem",
+        "cultivation-g1-rain-dragon-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-21-after.webp",
+          "alt": "Fallen leaves are gathered on the bank outside the channel. Water flows down the cleared channel into Rain Dragon pond, without a remaining leaf blockage.",
+          "caption": "The channel is clear. Water flows into the pond.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-21-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-rain-dragon-rescue.json",
+      "portraitCaption": "Let's help Rain Dragon."
+    },
+    {
+      "sceneId": "cultivation-g1-dawn-phoenix-rescue",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-dawn-phoenix-rescue.webp",
+      "alt": "Dawn Phoenix has landed with tired drooping wings. A low wooden perch beside it offers a safe place for a quiet break.",
+      "caption": "I flew a long way. My wings are tired, and I need a break.",
+      "character": {
+        "name": "Dawn Phoenix",
+        "image": "/assets/cultivation/dawn-phoenix-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-dawn-phoenix-turn-2-level-3": "problem",
+        "cultivation-g1-dawn-phoenix-turn-1": "problem",
+        "cultivation-g1-dawn-phoenix-turn-2": "problem",
+        "cultivation-g1-dawn-phoenix-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-22-after.webp",
+          "alt": "Dawn Phoenix stands refreshed beside the low resting perch with its wings folded comfortably. The original peach-gold plumage and forehead gem are preserved.",
+          "caption": "Rest helped Dawn Phoenix tired wings feel better.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-22-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-dawn-phoenix-rescue.json",
+      "portraitCaption": "Let's help Dawn Phoenix."
+    },
+    {
+      "sceneId": "cultivation-g1-jade-qilin-rescue",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-jade-qilin-rescue.webp",
+      "alt": "Jade Qilin listens beside tall grass where a fallen wind chime is partly hidden near the ground.",
+      "caption": "My wind chime fell into the tall grass. It still rings in the breeze, but I cannot see it.",
+      "character": {
+        "name": "Jade Qilin",
+        "image": "/assets/cultivation/jade-qilin-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-jade-qilin-turn-2-level-3": "problem",
+        "cultivation-g1-jade-qilin-turn-1": "problem",
+        "cultivation-g1-jade-qilin-turn-2": "problem",
+        "cultivation-g1-jade-qilin-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-23-after.webp",
+          "alt": "Jade Qilin holds the complete wind chime above the grass, including the visible hanging tubes. There is no duplicate chime still hidden as an unresolved problem.",
+          "caption": "We found the ringing chime in the grass.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-23-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-jade-qilin-rescue.json",
+      "portraitCaption": "Let's help Jade Qilin."
+    },
+    {
+      "sceneId": "cultivation-g1-crystal-snail-low-door",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-crystal-snail-low-door.webp",
+      "alt": "Crystal Snail's large shell is blocked by the lintel of a very low open passage. The adjacent tall open gate has enough clearance.",
+      "caption": "My shell bumps the top of this little door. The garden gate beside it is tall and open.",
+      "character": {
+        "name": "Crystal Snail",
+        "image": "/assets/cultivation/crystal-snail-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-crystal-snail-low-door-turn-2-level-3": "problem",
+        "cultivation-g1-crystal-snail-low-door-turn-1": "problem",
+        "cultivation-g1-crystal-snail-low-door-turn-2": "problem",
+        "cultivation-g1-crystal-snail-low-door-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-24-after.webp",
+          "alt": "Crystal Snail is beside the tall open gate with obvious clearance above the shell. The adjacent low opening remains for comparison and is not depicted trapping the snail.",
+          "caption": "The tall gate has room for Crystal Snail shell.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-24-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-crystal-snail-low-door.json",
+      "portraitCaption": "Let's help Crystal Snail."
+    },
+    {
+      "sceneId": "cultivation-g1-lantern-moth-loose-ribbon",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-lantern-moth-loose-ribbon.webp",
+      "alt": "Lantern Moth looks at a gift box whose ribbon has two loose untied ends, allowing the lid to lift.",
+      "caption": "The ribbon on my gift box came untied. The ends hang loose.",
+      "character": {
+        "name": "Lantern Moth",
+        "image": "/assets/cultivation/lantern-moth-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-lantern-moth-loose-ribbon-turn-2-level-3": "problem",
+        "cultivation-g1-lantern-moth-loose-ribbon-turn-1": "problem",
+        "cultivation-g1-lantern-moth-loose-ribbon-turn-2": "problem",
+        "cultivation-g1-lantern-moth-loose-ribbon-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-25-after.webp",
+          "alt": "A clear ribbon bow secures the closed gift lid. Lantern Moth hovers beside it with its original pale-gold wings, and the ribbon is no longer two loose ends.",
+          "caption": "The tied ribbon holds the lid closed.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-25-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-lantern-moth-loose-ribbon.json",
+      "portraitCaption": "Let's help Lantern Moth."
+    },
+    {
+      "sceneId": "cultivation-g1-lotus-duck-toy-boat",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-lotus-duck-toy-boat.webp",
+      "alt": "Lotus Duck stays on a wooden dock while its toy boat drifts away, still connected to a long string coiled beside its feet.",
+      "caption": "My toy boat floats away from the dock. Its long string is still beside my feet.",
+      "character": {
+        "name": "Lotus Duck",
+        "image": "/assets/cultivation/lotus-duck-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-lotus-duck-toy-boat-turn-2-level-3": "problem",
+        "cultivation-g1-lotus-duck-toy-boat-turn-1": "problem",
+        "cultivation-g1-lotus-duck-toy-boat-turn-2": "problem",
+        "cultivation-g1-lotus-duck-toy-boat-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-26-after.webp",
+          "alt": "Lotus Duck has retrieved the whole toy boat at the dock edge above the water. A dry dock space is visible and the string is slack, ready for the next placement suggestion.",
+          "caption": "The boat is back. The dry dock is a safe place for it.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-26-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-lotus-duck-toy-boat.json",
+      "portraitCaption": "Let's help Lotus Duck."
+    },
+    {
+      "sceneId": "cultivation-g1-reed-ferret-rolling-bead",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-reed-ferret-rolling-bead.webp",
+      "alt": "Reed Ferret cannot reach a blue bead under a low wooden bench. A long soft brush rests beside its paw.",
+      "caption": "My blue bead rolled under a low bench. I can see it, but my paw cannot reach it.",
+      "character": {
+        "name": "Reed Ferret",
+        "image": "/assets/cultivation/reed-ferret-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-reed-ferret-rolling-bead-turn-2-level-3": "problem",
+        "cultivation-g1-reed-ferret-rolling-bead-turn-1": "problem",
+        "cultivation-g1-reed-ferret-rolling-bead-turn-2": "problem",
+        "cultivation-g1-reed-ferret-rolling-bead-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-27-after.webp",
+          "alt": "Reed Ferret holds the one blue bead above a shallow bowl on the bench. The brush rests below, and no bead remains under the bench.",
+          "caption": "The bead is out. A small bowl can keep it safe.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-27-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-reed-ferret-rolling-bead.json",
+      "portraitCaption": "Let's help Reed Ferret."
+    },
+    {
+      "sceneId": "cultivation-g1-honey-bee-little-help",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-honey-bee-little-help.webp",
+      "alt": "Honey Bee rests with a sticky honey drop on one wing. A soft damp cloth waits beside it for gentle cleaning.",
+      "caption": "A drop of honey is stuck on my wing. My wing feels sticky. A soft wet cloth is beside me.",
+      "character": {
+        "name": "Honey Bee",
+        "image": "/assets/cultivation/honey-bee-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-honey-bee-little-help-turn-2-level-3": "problem",
+        "cultivation-g1-honey-bee-little-help-turn-1": "problem",
+        "cultivation-g1-honey-bee-little-help-turn-2": "problem",
+        "cultivation-g1-honey-bee-little-help-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-28-after.webp",
+          "alt": "Honey Bee hovers above the table with clear intact wings. The sticky honey has been removed and the used damp cloth sits below, making flight possible again.",
+          "caption": "The clean wing can move. Honey Bee can fly.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-28-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-honey-bee-little-help.json",
+      "portraitCaption": "Let's help Honey Bee."
+    },
+    {
+      "sceneId": "cultivation-g1-acorn-mouse-little-help",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-acorn-mouse-little-help.webp",
+      "alt": "Acorn Mouse looks for its missing brown coat button. A round brown button and a long green leaf lie on the woven mat.",
+      "caption": "One button fell off my coat. It is round and brown. I see a brown button and a long green leaf on the mat.",
+      "character": {
+        "name": "Acorn Mouse",
+        "image": "/assets/cultivation/acorn-mouse-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-acorn-mouse-little-help-turn-2-level-3": "problem",
+        "cultivation-g1-acorn-mouse-little-help-turn-1": "problem",
+        "cultivation-g1-acorn-mouse-little-help-turn-2": "problem",
+        "cultivation-g1-acorn-mouse-little-help-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-29-button-pocket.webp",
+          "alt": "Acorn Mouse holds the found brown button directly above a clearly open stitched green pocket on the front of its cape. The pocket has a visible top opening and pouch, not merely a round buttonhole. The unrelated leaf remains on the mat.",
+          "caption": "The button is found. Put it in your pocket.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-29-button-pocket.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-acorn-mouse-little-help.json",
+      "portraitCaption": "Let's help Acorn Mouse."
+    },
+    {
+      "sceneId": "cultivation-g1-fern-gecko-little-help",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-fern-gecko-little-help.webp",
+      "alt": "Fern Gecko waits beside its wet little seat. A dry towel hangs on a hook by the porch door.",
+      "caption": "Rain left water on my little seat. I want to sit down. A dry towel hangs by the door.",
+      "character": {
+        "name": "Fern Gecko",
+        "image": "/assets/cultivation/fern-gecko-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-fern-gecko-little-help-turn-2-level-3": "problem",
+        "cultivation-g1-fern-gecko-little-help-turn-1": "problem",
+        "cultivation-g1-fern-gecko-little-help-turn-2": "problem",
+        "cultivation-g1-fern-gecko-little-help-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-30-after.webp",
+          "alt": "Fern Gecko sits on the dry wooden seat beside a hanging towel. No puddle or droplets remain on the seat surface.",
+          "caption": "The seat is dry and ready to sit on.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-30-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-fern-gecko-little-help.json",
+      "portraitCaption": "Let's help Fern Gecko."
+    },
+    {
+      "sceneId": "cultivation-g1-coral-crab-little-help",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-coral-crab-little-help.webp",
+      "alt": "Coral Crab looks inside an empty sand pail on a beach with soft sand all around, ready to make a sand cake.",
+      "caption": "I want to make a sand cake. My pail is empty. Soft sand is all around me.",
+      "character": {
+        "name": "Coral Crab",
+        "image": "/assets/cultivation/coral-crab-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-coral-crab-little-help-turn-2-level-3": "problem",
+        "cultivation-g1-coral-crab-little-help-turn-1": "problem",
+        "cultivation-g1-coral-crab-little-help-turn-2": "problem",
+        "cultivation-g1-coral-crab-little-help-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-31-after.webp",
+          "alt": "Coral Crab pauses beside a blue pail filled with sand to its rim. The pail is not overflowing, showing that adding more is not needed.",
+          "caption": "The pail is full. Stop adding sand.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-31-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-coral-crab-little-help.json",
+      "portraitCaption": "Let's help Coral Crab."
+    },
+    {
+      "sceneId": "cultivation-g1-mint-koala-meadow-help",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-mint-koala-meadow-help.webp",
+      "alt": "Mint Koala holds a picnic cloth whose corners lift in the breeze. Four separate smooth stones lie beside it.",
+      "caption": "The wind keeps lifting my picnic cloth. Four smooth stones are beside me.",
+      "character": {
+        "name": "Mint Koala",
+        "image": "/assets/cultivation/mint-koala-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-mint-koala-meadow-help-turn-2-level-3": "problem",
+        "cultivation-g1-mint-koala-meadow-help-turn-1": "problem",
+        "cultivation-g1-mint-koala-meadow-help-turn-2": "problem",
+        "cultivation-g1-mint-koala-meadow-help-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-32-after.webp",
+          "alt": "Exactly four smooth stones hold the four picnic-cloth corners down. The cloth lies flat despite loose leaves blowing nearby, and Mint Koala waits beside it.",
+          "caption": "The stones hold the cloth down. The picnic can begin.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-32-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-mint-koala-meadow-help.json",
+      "portraitCaption": "Let's help Mint Koala."
+    },
+    {
+      "sceneId": "cultivation-g1-peach-piglet-meadow-help",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-peach-piglet-meadow-help.webp",
+      "alt": "Peach Piglet reaches toward a red apple rolling off a flat plate. An empty deep bowl waits on the same table.",
+      "caption": "My round apple keeps rolling off a flat plate. There is an empty bowl on the table.",
+      "character": {
+        "name": "Peach Piglet",
+        "image": "/assets/cultivation/peach-piglet-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-peach-piglet-meadow-help-turn-2-level-3": "problem",
+        "cultivation-g1-peach-piglet-meadow-help-turn-1": "problem",
+        "cultivation-g1-peach-piglet-meadow-help-turn-2": "problem",
+        "cultivation-g1-peach-piglet-meadow-help-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-33-after.webp",
+          "alt": "The one red apple sits safely within the deep bowl. The former flat plate is empty beside it, so the apple is no longer about to roll off.",
+          "caption": "The apple stays safely in the bowl.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-33-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-peach-piglet-meadow-help.json",
+      "portraitCaption": "Let's help Peach Piglet."
+    },
+    {
+      "sceneId": "cultivation-g1-willow-pony-meadow-help",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-willow-pony-meadow-help.webp",
+      "alt": "Willow Pony struggles gently with a cart full of heavy boxes. A dry low shelf beside it has room for some of the load.",
+      "caption": "My cart has too many boxes. It is too heavy to pull. A dry shelf is beside us.",
+      "character": {
+        "name": "Willow Pony",
+        "image": "/assets/cultivation/willow-pony-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-willow-pony-meadow-help-turn-2-level-3": "problem",
+        "cultivation-g1-willow-pony-meadow-help-turn-1": "problem",
+        "cultivation-g1-willow-pony-meadow-help-turn-2": "problem",
+        "cultivation-g1-willow-pony-meadow-help-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-34-after.webp",
+          "alt": "Some boxes have moved from Willow Pony cart onto the low shelf. A smaller load remains in the cart, visually making it lighter without making it entirely empty.",
+          "caption": "Fewer boxes make the cart easier to pull.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-34-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-willow-pony-meadow-help.json",
+      "portraitCaption": "Let's help Willow Pony."
+    },
+    {
+      "sceneId": "cultivation-g1-pebble-penguin-meadow-help",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-pebble-penguin-meadow-help.webp",
+      "alt": "Pebble Penguin wears one red mitten and searches for the other. A red mitten and a blue sock lie on the wooden bench.",
+      "caption": "I lost one red mitten. My other mitten is red. A red mitten and a blue sock are on the bench.",
+      "character": {
+        "name": "Pebble Penguin",
+        "image": "/assets/cultivation/pebble-penguin-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-pebble-penguin-meadow-help-turn-2-level-3": "problem",
+        "cultivation-g1-pebble-penguin-meadow-help-turn-1": "problem",
+        "cultivation-g1-pebble-penguin-meadow-help-turn-2": "problem",
+        "cultivation-g1-pebble-penguin-meadow-help-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-35-after.webp",
+          "alt": "Pebble Penguin wears two matching red mittens, one on each flipper. Only the unrelated blue sock remains on the bench; there is no third mitten.",
+          "caption": "There are two red mittens in the pair.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-35-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-pebble-penguin-meadow-help.json",
+      "portraitCaption": "Let's help Pebble Penguin."
+    },
+    {
+      "sceneId": "cultivation-g1-apricot-monkey-meadow-help",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-apricot-monkey-meadow-help.webp",
+      "alt": "Apricot Monkey looks at an open lunchbox with its separate lid resting beside it before carrying lunch home.",
+      "caption": "My lunch box is open. I need to carry it home. Its lid is right beside it.",
+      "character": {
+        "name": "Apricot Monkey",
+        "image": "/assets/cultivation/apricot-monkey-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-apricot-monkey-meadow-help-turn-2-level-3": "problem",
+        "cultivation-g1-apricot-monkey-meadow-help-turn-1": "problem",
+        "cultivation-g1-apricot-monkey-meadow-help-turn-2": "problem",
+        "cultivation-g1-apricot-monkey-meadow-help-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-36-after.webp",
+          "alt": "Apricot Monkey holds the same lunchbox upright with its matching floral lid firmly closed. No food is spilling and no lid lies separately on the table.",
+          "caption": "The closed lid keeps the food inside.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-36-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-apricot-monkey-meadow-help.json",
+      "portraitCaption": "Let's help Apricot Monkey."
+    },
+    {
+      "sceneId": "cultivation-g1-rose-flamingo-meadow-help",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-rose-flamingo-meadow-help.webp",
+      "alt": "Rose Flamingo looks at wet grass lining its nest. A bundle of dry grass rests under the nearby porch roof.",
+      "caption": "Rain made the grass in my nest wet. There is dry grass under the porch.",
+      "character": {
+        "name": "Rose Flamingo",
+        "image": "/assets/cultivation/rose-flamingo-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-rose-flamingo-meadow-help-turn-2-level-3": "problem",
+        "cultivation-g1-rose-flamingo-meadow-help-turn-1": "problem",
+        "cultivation-g1-rose-flamingo-meadow-help-turn-2": "problem",
+        "cultivation-g1-rose-flamingo-meadow-help-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/core-37-after.webp",
+          "alt": "Dry golden grass now lines the nest. The removed wet green grass is piled separately beside it, leaving no puddle in the nest.",
+          "caption": "The nest is dry and ready for a rest.",
+          "provenance": "docs/mission-turn-refinement-v2/art/core-37-after.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-rose-flamingo-meadow-help.json",
+      "portraitCaption": "Let's help Rose Flamingo."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-snack",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-snack.webp",
+      "alt": "Berry Hamster tries to twist the closed lid of a berry jam jar beside plain bread on a snack table.",
+      "caption": "I have bread and a jar of jam. The lid screws on. I cannot get it open.",
+      "character": {
+        "name": "Berry Hamster",
+        "image": "/assets/cultivation/berry-hamster-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-snack-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-snack-turn-2-v2.webp",
+          "alt": "Berry Hamster holds the loose gold lid beside an open jam jar. Plain bread waits on the table.",
+          "caption": "The jar is open. The lid is in my paw.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-snack-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-snack-turn-1": "problem",
+        "cultivation-g1-everyday-snack-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-snack-turn-2-v2.webp",
+          "alt": "Berry Hamster holds the loose gold lid beside an open jam jar. Plain bread waits on the table.",
+          "caption": "The jar is open. The lid is in my paw.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-snack-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-snack-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-snack-turn-3-v2.webp",
+          "alt": "Berry Hamster holds a spoonful of jam above plain bread. The jar is open and its lid rests on the table.",
+          "caption": "The jar is open. The spoon has jam.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-snack-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-snack-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-snack-turn-4-v2.webp",
+          "alt": "Berry Hamster reaches toward the only napkin on a far ledge. Jam is spread on the ready bread.",
+          "caption": "The snack is ready. The napkin is far away.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-snack-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-snack.json",
+      "portraitCaption": "Let's help Berry Hamster."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-toys",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-toys.webp",
+      "alt": "Pebble Badger notices a toy car on the floor blocking the way to its chair. An empty toy box waits nearby.",
+      "caption": "A toy car is on the path to my chair. Its box is empty.",
+      "character": {
+        "name": "Pebble Badger",
+        "image": "/assets/cultivation/pebble-badger-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-toys-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-toys-turn-2-v2.webp",
+          "alt": "Pebble Badger holds the red toy car above its empty open storage box.",
+          "caption": "The car is in my paw. Its box is empty.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-toys-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-toys-turn-1": "problem",
+        "cultivation-g1-everyday-toys-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-toys-turn-2-v2.webp",
+          "alt": "Pebble Badger holds the red toy car above its empty open storage box.",
+          "caption": "The car is in my paw. Its box is empty.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-toys-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-toys-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-toys-turn-3-v2.webp",
+          "alt": "Pebble Badger looks at the toy car inside its box. The hinged lid is still open.",
+          "caption": "The car is in the box. The lid is open.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-toys-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-toys-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-toys-turn-4-v2.webp",
+          "alt": "Pebble Badger stands beside the closed toy box and an empty low shelf.",
+          "caption": "The box is closed. Its low shelf is empty.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-toys-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-toys.json",
+      "portraitCaption": "Let's help Pebble Badger."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-rain",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-rain.webp",
+      "alt": "Clover Alpaca looks from its raincoat on a porch hook toward the rain outside, preparing for the walk home.",
+      "caption": "I need to walk home in the rain. My coat is on the hook.",
+      "character": {
+        "name": "Clover Alpaca",
+        "image": "/assets/cultivation/clover-alpaca-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-rain-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-rain-turn-2-v2.webp",
+          "alt": "Clover Alpaca wears the raincoat with its front zipper open before going outside.",
+          "caption": "My coat is on. Its zipper is open.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-rain-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-rain-turn-1": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-rain-turn-1-v2.webp",
+          "alt": "Clover Alpaca holds an unworn zippered raincoat beside an empty wall hook.",
+          "caption": "The coat is off the hook. It is not on yet.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-rain-turn-1-v2.json"
+        },
+        "cultivation-g1-everyday-rain-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-rain-turn-2-v2.webp",
+          "alt": "Clover Alpaca wears the raincoat with its front zipper open before going outside.",
+          "caption": "My coat is on. Its zipper is open.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-rain-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-rain-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-rain-turn-3-v2.webp",
+          "alt": "Clover Alpaca is home wearing a wet zipped raincoat. Drops fall from the coat onto the rug.",
+          "caption": "We are home. My wet coat is dripping.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-rain-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-rain-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-rain-turn-4-v2.webp",
+          "alt": "Clover Alpaca holds the removed wet zippered raincoat over a drip tray beside an empty hook.",
+          "caption": "The wet coat is off. The hook is empty.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-rain-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-rain.json",
+      "portraitCaption": "Let's help Clover Alpaca."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-table",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-table.webp",
+      "alt": "Maple Beaver looks at a used paper wrapper left beside its plate. An open bin stands beside the snack table.",
+      "caption": "Snack time is over. A used paper wrapper is on the table. The bin is beside us.",
+      "character": {
+        "name": "Maple Beaver",
+        "image": "/assets/cultivation/maple-beaver-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-table-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-table-turn-2-v2.webp",
+          "alt": "Maple Beaver holds the used wrapper above the table beside an open rubbish bin.",
+          "caption": "The wrapper is in my paw. The bin is open.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-table-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-table-turn-1": "problem",
+        "cultivation-g1-everyday-table-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-table-turn-2-v2.webp",
+          "alt": "Maple Beaver holds the used wrapper above the table beside an open rubbish bin.",
+          "caption": "The wrapper is in my paw. The bin is open.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-table-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-table-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-table-turn-3-v2.webp",
+          "alt": "The used wrapper is in the bin. Maple Beaver sees spilled water and a dry cloth on the table.",
+          "caption": "The wrapper is gone. Water is on the table.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-table-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-table-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-table-turn-4-v2.webp",
+          "alt": "Maple Beaver holds a chair pulled out into the walking path beside a clean dry table.",
+          "caption": "The table is dry. The chair blocks our path.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-table-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-table.json",
+      "portraitCaption": "Let's help Maple Beaver."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-bag",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-bag.webp",
+      "alt": "Daisy Duckling prepares to go home with an open book on the table and an empty open backpack beside it.",
+      "caption": "It is time to go home. My book is on the table, and my bag is empty.",
+      "character": {
+        "name": "Daisy Duckling",
+        "image": "/assets/cultivation/daisy-duckling-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-bag-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-bag-turn-2-v2.webp",
+          "alt": "Daisy Duckling looks at a closed book beside an open empty backpack.",
+          "caption": "The book is closed. My bag is open.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-bag-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-bag-turn-1": "problem",
+        "cultivation-g1-everyday-bag-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-bag-turn-2-v2.webp",
+          "alt": "Daisy Duckling looks at a closed book beside an open empty backpack.",
+          "caption": "The book is closed. My bag is open.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-bag-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-bag-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-bag-turn-3-v2.webp",
+          "alt": "Daisy Duckling holds the zipper pull. The book is inside the backpack and the main opening is still open.",
+          "caption": "The book is in my bag. The zipper is open.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-bag-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-bag-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-bag-turn-4-v2.webp",
+          "alt": "Daisy Duckling stands beside a zipped backpack with visible shoulder straps. A railing is outside.",
+          "caption": "My bag is ready. I need my wings free.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-bag-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-bag.json",
+      "portraitCaption": "Let's help Daisy Duckling."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-wash",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-wash.webp",
+      "alt": "Petal Elephant shows muddy hands at a washbasin. The tap is off, with soap and a clean towel nearby.",
+      "caption": "My hands are muddy after playing. I want to eat an apple.",
+      "character": {
+        "name": "Petal Elephant",
+        "image": "/assets/cultivation/petal-elephant-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-wash-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-wash-turn-2-v2.webp",
+          "alt": "Petal Elephant holds wet soapy hands apart beside a running tap, ready to rub them together.",
+          "caption": "My hands are wet and soapy.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-wash-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-wash-turn-1": "problem",
+        "cultivation-g1-everyday-wash-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-wash-turn-2-v2.webp",
+          "alt": "Petal Elephant holds wet soapy hands apart beside a running tap, ready to rub them together.",
+          "caption": "My hands are wet and soapy.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-wash-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-wash-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-wash-turn-3-v2.webp",
+          "alt": "Petal Elephant's hands are covered in bubbles beside the running water, ready for rinsing.",
+          "caption": "My hands have bubbles. The water is running.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-wash-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-wash-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-wash-turn-4-v2.webp",
+          "alt": "Petal Elephant's clean hands drip clear water beside a clean towel. The tap is off.",
+          "caption": "The tap is off. My clean hands are wet.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-wash-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-wash.json",
+      "portraitCaption": "Let's help Petal Elephant."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-seed",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-seed.webp",
+      "alt": "Peach Goat studies a flower seed beside a pot full of soil, with a small round-bowled wooden spoon ready to make a planting hole.",
+      "caption": "I have a flower seed and a pot of soil. I do not know where the seed goes.",
+      "character": {
+        "name": "Peach Goat",
+        "image": "/assets/cultivation/peach-goat-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-seed-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-seed-turn-2-v2.webp",
+          "alt": "Peach Goat holds a seed above a small open hole in the soil. The seed is not planted yet.",
+          "caption": "The hole is ready. The seed is in my hoof.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-seed-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-seed-turn-1": "problem",
+        "cultivation-g1-everyday-seed-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-seed-turn-2-v2.webp",
+          "alt": "Peach Goat holds a seed above a small open hole in the soil. The seed is not planted yet.",
+          "caption": "The hole is ready. The seed is in my hoof.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-seed-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-seed-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-seed-turn-3-v2.webp",
+          "alt": "Peach Goat looks at a seed visible inside an uncovered planting hole.",
+          "caption": "The seed is in the hole. It is not covered.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-seed-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-seed-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-seed-turn-4-v2.webp",
+          "alt": "Peach Goat holds an upright cup of water above dry soil covering the seed.",
+          "caption": "The seed is covered. The soil is dry.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-seed-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-seed.json",
+      "portraitCaption": "Let's help Peach Goat."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-bed",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-bed.webp",
+      "alt": "Mint Tapir looks at a pillow on the bedroom floor and a blanket piled at the foot of its untidy bed.",
+      "caption": "My pillow fell on the floor. My blanket is in a pile. I want a tidy bed.",
+      "character": {
+        "name": "Mint Tapir",
+        "image": "/assets/cultivation/mint-tapir-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-bed-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-bed-turn-2-v2.webp",
+          "alt": "Mint Tapir holds the pillow beside the bare bed. The blanket is still in a pile at its feet.",
+          "caption": "The pillow is in my paws. Where does it go?",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-bed-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-bed-turn-1": "problem",
+        "cultivation-g1-everyday-bed-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-bed-turn-2-v2.webp",
+          "alt": "Mint Tapir holds the pillow beside the bare bed. The blanket is still in a pile at its feet.",
+          "caption": "The pillow is in my paws. Where does it go?",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-bed-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-bed-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-bed-turn-3-v2.webp",
+          "alt": "Mint Tapir sees the pillow at the head of the bed and the blanket still piled on the floor.",
+          "caption": "The pillow is ready. The blanket is in a pile.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-bed-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-bed-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-bed-turn-4-v2.webp",
+          "alt": "Mint Tapir holds a picture book at night. The bed is ready and its bedside lamp is off.",
+          "caption": "It is dark. My lamp is off.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-bed-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-bed.json",
+      "portraitCaption": "Let's help Mint Tapir."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-picnic",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-picnic.webp",
+      "alt": "Amber Kangaroo holds a folded dry picnic mat beside a closed lunch basket, looking at wet grass before lunch.",
+      "caption": "My friend and I have lunch in a basket. The grass is wet. We have a dry picnic mat.",
+      "character": {
+        "name": "Amber Kangaroo",
+        "image": "/assets/cultivation/amber-kangaroo-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-picnic-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-picnic-turn-2-v2.webp",
+          "alt": "Amber Kangaroo stands beside a closed picnic basket on an unfolded mat.",
+          "caption": "The mat is flat. The basket is closed.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-picnic-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-picnic-turn-1": "problem",
+        "cultivation-g1-everyday-picnic-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-picnic-turn-2-v2.webp",
+          "alt": "Amber Kangaroo stands beside a closed picnic basket on an unfolded mat.",
+          "caption": "The mat is flat. The basket is closed.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-picnic-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-picnic-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-picnic-turn-3-v2.webp",
+          "alt": "Amber Kangaroo looks at two closed lunch boxes inside an open picnic basket.",
+          "caption": "The basket is open. Our boxes are inside.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-picnic-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-picnic-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-picnic-turn-4-v2.webp",
+          "alt": "Amber Kangaroo is ready to fold the clean flat mat after packing lunch into the closed basket.",
+          "caption": "Lunch is packed. The clean mat is still flat.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-picnic-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-picnic.json",
+      "portraitCaption": "Let's help Amber Kangaroo."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-plant",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-plant.webp",
+      "alt": "Moss Sloth looks between a jug of water and an empty watering can beside its dry drooping potted plant.",
+      "caption": "My small plant has droopy leaves. Its soil is very dry. There is water in a jug.",
+      "character": {
+        "name": "Moss Sloth",
+        "image": "/assets/cultivation/moss-sloth-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-plant-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-plant-turn-2-v2.webp",
+          "alt": "Moss Sloth holds the full watering can upright beside a pot with dry soil.",
+          "caption": "The can has water. The soil is dry.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-plant-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-plant-turn-1": "problem",
+        "cultivation-g1-everyday-plant-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-plant-turn-2-v2.webp",
+          "alt": "Moss Sloth holds the full watering can upright beside a pot with dry soil.",
+          "caption": "The can has water. The soil is dry.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-plant-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-plant-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-plant-turn-3-v2.webp",
+          "alt": "Moss Sloth holds a cloth beside water spilled on the stone floor. The pot soil has been watered.",
+          "caption": "The soil is wet. Water spilled on the floor.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-plant-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-plant-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-plant-turn-4-v2.webp",
+          "alt": "Moss Sloth looks at closed curtains blocking the window. The plant soil is moist and the floor is dry.",
+          "caption": "The floor is dry. The curtains are closed.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-plant-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-plant.json",
+      "portraitCaption": "Let's help Moss Sloth."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-door",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-door.webp",
+      "alt": "Hazel Chipmunk waits outside a friend's closed door with one paw raised, ready to knock.",
+      "caption": "I am outside my friend's house. The door is closed. My friend is inside.",
+      "character": {
+        "name": "Hazel Chipmunk",
+        "image": "/assets/cultivation/hazel-chipmunk-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-door-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-door-turn-2-v2.webp",
+          "alt": "Hazel Chipmunk grips the unlocked door's ring handle from outside. The door opens toward it.",
+          "caption": "The door is unlocked. It opens toward me.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-door-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-door-turn-1": "problem",
+        "cultivation-g1-everyday-door-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-door-turn-2-v2.webp",
+          "alt": "Hazel Chipmunk grips the unlocked door's ring handle from outside. The door opens toward it.",
+          "caption": "The door is unlocked. It opens toward me.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-door-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-door-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-door-turn-3-v2.webp",
+          "alt": "Hazel Chipmunk stands outside the wide open doorway, ready to go inside.",
+          "caption": "The door is open. I can go inside.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-door-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-door-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-door-turn-4-v2.webp",
+          "alt": "Hazel Chipmunk is inside beside the open door. Wind blows its scarf and small leaves into the room.",
+          "caption": "I am inside. Cold wind comes through the open door.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-door-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-door.json",
+      "portraitCaption": "Let's help Hazel Chipmunk."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-paint",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-paint.webp",
+      "alt": "Ink Tanuki holds a brush still covered in blue paint beside a cup of clean rinsing water after finishing a painting.",
+      "caption": "I finished painting. My brush is covered in paint. There is clean water in a cup.",
+      "character": {
+        "name": "Ink Tanuki",
+        "image": "/assets/cultivation/ink-tanuki-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-paint-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-paint-turn-2-v2.webp",
+          "alt": "Ink Tanuki holds a clean wet brush with clear drops above a folded dry cloth.",
+          "caption": "The brush is clean but wet. The cloth is ready.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-paint-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-paint-turn-1": "problem",
+        "cultivation-g1-everyday-paint-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-paint-turn-2-v2.webp",
+          "alt": "Ink Tanuki holds a clean wet brush with clear drops above a folded dry cloth.",
+          "caption": "The brush is clean but wet. The cloth is ready.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-paint-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-paint-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-paint-turn-3-v2.webp",
+          "alt": "Ink Tanuki holds a clean dry pale-bristled brush beside its empty brush pot.",
+          "caption": "The brush is dry. Its pot is empty.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-paint-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-paint-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-paint-turn-4-v2.webp",
+          "alt": "Ink Tanuki's clean dry brush is in its pot. The shiny wet painting lies separately from the dry paper stack.",
+          "caption": "The brush is away. The painting is still wet.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-paint-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-paint.json",
+      "portraitCaption": "Let's help Ink Tanuki."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-shoes",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-shoes.webp",
+      "alt": "Rust Red Panda stands in socks beside a low shelf holding its pair of shoes, with a sturdy bench ready for sitting.",
+      "caption": "I want to walk outside. I am wearing socks, but my shoes are on the shelf.",
+      "character": {
+        "name": "Rust Red Panda",
+        "image": "/assets/cultivation/rust-red-panda-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-shoes-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-shoes-turn-2-v2.webp",
+          "alt": "Rust Red Panda wobbles on one socked foot beside the bench. Both shoes wait on the floor.",
+          "caption": "My shoes are by the bench. I wobble on one foot.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-shoes-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-shoes-turn-1": "problem",
+        "cultivation-g1-everyday-shoes-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-shoes-turn-2-v2.webp",
+          "alt": "Rust Red Panda wobbles on one socked foot beside the bench. Both shoes wait on the floor.",
+          "caption": "My shoes are by the bench. I wobble on one foot.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-shoes-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-shoes-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-shoes-turn-3-v2.webp",
+          "alt": "Rust Red Panda sits on the bench with socked feet above two shoes waiting on the floor.",
+          "caption": "I am sitting. My shoes are beside my feet.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-shoes-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-shoes-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-shoes-turn-4-v2.webp",
+          "alt": "Rust Red Panda wears both shoes while sitting. Their sticky straps are loose and lifted.",
+          "caption": "My shoes are on. Their straps are loose.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-shoes-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-shoes.json",
+      "portraitCaption": "Let's help Rust Red Panda."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-drink",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-drink.webp",
+      "alt": "Lilac Hippo steadies a jug of cool water beside a clean empty cup, ready to help a thirsty friend.",
+      "caption": "My friend is thirsty. A jug of cool water and a clean empty cup are on the table.",
+      "character": {
+        "name": "Lilac Hippo",
+        "image": "/assets/cultivation/lilac-hippo-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-drink-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-drink-turn-2-v2.webp",
+          "alt": "Lilac Hippo is pouring a narrow stream into a nearly full cup without spilling.",
+          "caption": "The cup is nearly full. I am still pouring.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-drink-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-drink-turn-1": "problem",
+        "cultivation-g1-everyday-drink-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-drink-turn-2-v2.webp",
+          "alt": "Lilac Hippo is pouring a narrow stream into a nearly full cup without spilling.",
+          "caption": "The cup is nearly full. I am still pouring.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-drink-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-drink-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-drink-turn-3-v2.webp",
+          "alt": "Lilac Hippo has put the jug down. The full cup waits beside a seated cream rabbit friend.",
+          "caption": "The cup is ready. My friend sits beside me.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-drink-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-drink-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-drink-turn-4-v2.webp",
+          "alt": "Lilac Hippo holds the empty used cup beside a nearby washing sink.",
+          "caption": "The cup is empty. It needs washing.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-drink-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-drink.json",
+      "portraitCaption": "Let's help Lilac Hippo."
+    },
+    {
+      "sceneId": "cultivation-g1-everyday-laundry",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g1-everyday-laundry.webp",
+      "alt": "Cocoa Wombat looks at the muddy shirt it is still wearing beside an open laundry basket and a drawer of clean folded shirts.",
+      "caption": "My shirt is muddy. A laundry basket is beside me. Clean shirts are in the drawer.",
+      "character": {
+        "name": "Cocoa Wombat",
+        "image": "/assets/cultivation/cocoa-wombat-v1.png"
+      },
+      "turns": {
+        "cultivation-g1-everyday-laundry-turn-2-level-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-laundry-turn-2-v2.webp",
+          "alt": "Cocoa Wombat holds its removed muddy shirt above an open laundry basket.",
+          "caption": "The muddy shirt is off. The basket is open.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-laundry-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-laundry-turn-1": "problem",
+        "cultivation-g1-everyday-laundry-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-laundry-turn-2-v2.webp",
+          "alt": "Cocoa Wombat holds its removed muddy shirt above an open laundry basket.",
+          "caption": "The muddy shirt is off. The basket is open.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-laundry-turn-2-v2.json"
+        },
+        "cultivation-g1-everyday-laundry-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-laundry-turn-3-v2.webp",
+          "alt": "Cocoa Wombat wears a clean shirt. Another clean dry shirt lies unfolded on the dresser top.",
+          "caption": "I have a clean shirt on. Another clean shirt is flat.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-laundry-turn-3-v2.json"
+        },
+        "cultivation-g1-everyday-laundry-turn-4": {
+          "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-laundry-turn-4-v2.webp",
+          "alt": "Cocoa Wombat holds a folded clean shirt above an open drawer. The muddy shirt is in the basket.",
+          "caption": "The clean shirt is folded. Its drawer is open.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-laundry-turn-4-v2.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g1-everyday-laundry.json",
+      "portraitCaption": "Let's help Cocoa Wombat."
+    }
+  ]
+}

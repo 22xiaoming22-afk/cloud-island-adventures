@@ -1,0 +1,146 @@
+.page{min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 20% 40%,#344d49,#101b25 65%,#070e15);color:#f8f2dc}.card{width:min(1060px,100%);padding:24px;border:1px solid #76948066;border-radius:28px;background:#152b32dd;box-shadow:0 20px 90px #0008}.card header{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:12px;letter-spacing:1.5px;color:#c8d9c1}.content{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}.portrait{text-align:center;background:radial-gradient(ellipse,#66816b44,transparent 65%)}.portrait img{width:100%;height:auto;max-height:510px;object-fit:contain}.portrait h1{margin:0;color:#f4d797;font:36px Georgia}.dialogue h2{font-size:27px;line-height:1.4}.dialogue p{line-height:1.6;font-size:20px}.card button{padding:13px 18px;border-radius:15px;border:1px solid #88a58c;background:#f3edd8;color:#183c38;cursor:pointer;font-weight:600}.card button:disabled{opacity:.55}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card .clue{background:transparent;color:#cadabf;font-size:14px}.card .listening{background:#b9e7ce;box-shadow:0 0 0 5px #83c6a133}.dialogue small{color:#b3c2b1}.card button:focus-visible{outline:3px solid #ecc773;outline-offset:3px}@media(max-width:700px){.page{padding:12px}.content{grid-template-columns:1fr;gap:10px}.portrait img{height:210px}.dialogue h2{font-size:23px}.card{padding:18px}.card header{letter-spacing:0}.dialogue p{font-size:18px}}
+.card :global(.speakable-word){display:inline;margin:0;padding:0 1px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;line-height:inherit}.card :global(.speakable-word):hover,.card :global(.speakable-word):focus-visible{color:#f6d98e;background:#6c795933;outline:1px solid #dfb767}
+
+/* Quiet scene column; one question and one primary action in the reading column. */
+.questionCard{padding:22px 24px;border:1px solid #aabeaa44;border-radius:20px;background:linear-gradient(145deg,#264044,#1c333a);box-shadow:0 8px 28px #06161e22}
+.questionProgress{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px;color:#c9d8c4;font:600 13px system-ui}
+.questionProgress ol{display:flex;gap:6px;list-style:none;padding:0;margin:0}
+.questionProgress li{width:20px;height:5px;background:#6d887c55;border-radius:8px}
+.questionProgress li[data-current=true]{background:#f0cf87}.questionProgress li[data-done=true]{background:#8dbea7}
+.friendCaption{font:13px/1.6 system-ui;color:#b7cbbd;margin:12px 0}
+.srOnly{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.previewControls{display:grid;gap:12px;padding:16px;border:1px dashed #769486;border-radius:16px}
+.previewControls>div{display:flex;gap:10px;flex-wrap:wrap}.previewControls button{flex:1;font-size:14px}
+.dialogue .hintCard{padding:14px 18px;border-radius:14px;border:1px solid #e9cb8644;background:#dfc17810;color:#f0daa8}
+.voiceStatus:before{content:'';display:inline-block;width:8px;height:8px;background:#78968c;border-radius:50%;margin-right:8px}
+.voiceControls[data-state=listening] .voiceStatus:before{background:#a5e0b9;box-shadow:0 0 0 4px #a5e0b91c}
+.voiceControls[data-state=thinking] .voiceStatus:before,.voiceControls[data-state=connecting] .voiceStatus:before{background:#e7c982}
+.voiceControls[data-state=error]{border-color:#d9a58888}
+@media(max-width:700px){.questionCard{padding:18px}.portrait .friendCaption{display:none}.questionProgress{margin-bottom:12px}.previewControls button{font-size:13px}}
+.page{padding:clamp(12px,3vw,36px)}.card{box-sizing:border-box;width:min(1080px,100%);padding:clamp(18px,3vw,32px);min-width:0}
+.card header{padding-bottom:22px;margin-bottom:24px;border-bottom:1px solid #88a58c33;line-height:1.6}.card header span{min-width:0}.card header button{flex-shrink:0}
+.content{grid-template-columns:minmax(180px,.7fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}.portrait{position:sticky;top:24px}.portrait img{display:block;max-height:380px;border-radius:22px}.portrait h1{margin:16px 0 0;font-size:clamp(24px,3vw,34px)}
+.dialogue{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:16px}.dialogue h2{font-size:clamp(23px,2.5vw,30px);margin:0;overflow-wrap:anywhere}.dialogue p{font-size:18px;margin:0;line-height:1.65}.dialogue p:empty{display:none}.dialogue small{display:block;font-size:13px;line-height:1.6}
+.card button{min-height:48px;font:600 16px system-ui;touch-action:manipulation;line-height:1.4}.card button:disabled{cursor:default}.choices{gap:12px}.card .clue{align-self:flex-start}
+.story{border:1px solid #88a58c33;border-radius:14px;padding:12px 16px;color:#bdcfc3}.story summary{cursor:pointer;font-size:14px;min-height:24px}.story p{margin-top:12px;font-size:16px}.card summary:focus-visible{outline:3px solid #ecc773;outline-offset:3px}
+.voiceControls{display:grid;gap:12px;padding:18px;background:#071c2266;border:1px solid #88a58c33;border-radius:18px}.voiceStatus{font-size:13px!important;color:#b7d5c4;min-height:22px}.voiceControls progress{width:100%;height:6px;accent-color:#96d5b3}.voiceControls .secondary{background:transparent;color:#d9e3ce;font-size:14px}.feedback{padding:12px 16px;border-left:3px solid #e2c580;background:#bdcfaa0a;border-radius:0 10px 10px 0;font-size:16px!important}
+.card :global(.speakable-word){min-height:0}
+@media(max-width:700px){.content{grid-template-columns:1fr;gap:22px}.portrait{position:static;display:flex;align-items:center;gap:18px;text-align:left}.portrait img{width:100px;height:110px;flex-shrink:0}.portrait h1{margin:0;font-size:26px}.card header{font-size:11px;margin-bottom:18px;padding-bottom:16px}.card header button{font-size:14px;padding:10px 12px}.choices{grid-template-columns:1fr}.page{place-items:start center}.card{border-radius:20px}.dialogue p{font-size:17px}}
+@media(max-height:600px) and (min-width:701px){.page{place-items:start center}.portrait img{max-height:230px}.content{grid-template-columns:minmax(150px,.5fr) minmax(0,1fr)}}
+.page[data-beginner=true] .content{grid-template-columns:minmax(180px,.65fr) minmax(340px,1.3fr);align-items:start}.page[data-beginner=true] .portrait{position:sticky;top:24px}.page[data-beginner=true] .portrait>img{max-height:330px}.page[data-beginner=true] .portrait h1{font-size:29px}.page[data-beginner=true] .dialogue h2{font-size:24px}.beginnerChoice{display:block;font-size:42px;line-height:1.4;margin-bottom:9px}.page[data-beginner=true] .choices button{min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px}.page[data-beginner=true] .voiceControls>button{min-height:58px;font-size:22px;min-width:150px}@media(max-width:700px){.page[data-beginner=true] .content{grid-template-columns:1fr}.page[data-beginner=true] .portrait{position:static;display:flex;gap:14px;align-items:center;text-align:left}.page[data-beginner=true] .portrait>img{width:105px;height:105px}.page[data-beginner=true] .portrait h1{font-size:24px}.page[data-beginner=true] .friendCaption{display:none}.page[data-beginner=true] .choices button{min-height:110px}}
+.page[data-beginner=true]{padding:18px}.page[data-beginner=true] .card{padding:22px}.page[data-beginner=true] .card header{padding-bottom:12px;margin-bottom:16px}.page[data-beginner=true] .dialogue{gap:12px}.page[data-beginner=true] .questionCard{padding:15px 18px}.page[data-beginner=true] .questionProgress{margin-bottom:10px}.page[data-beginner=true] .voiceControls{padding:12px 16px;gap:7px}.page[data-beginner=true] .voiceControls>button{min-height:52px}.page[data-beginner=true] .voiceStatus{min-height:19px}.page[data-beginner=true] .story{padding:9px 14px}
+.page[data-visual-story=true] .content{grid-template-columns:165px minmax(0,1fr);align-items:start}.page[data-visual-story=true] .portrait{padding-top:26px}.page[data-visual-story=true] .portrait img{max-height:160px}.page[data-visual-story=true] .portrait h1{font-size:26px}.page[data-visual-story=true] .friendCaption{font-size:13px}.page[data-visual-story=true] .questionCard{padding:14px 18px}.page[data-visual-story=true] .questionCard h2{font-size:24px;margin:10px 0}.page[data-visual-story=true] .dialogue{min-width:0}@media(max-width:700px){.page[data-visual-story=true] .content{grid-template-columns:minmax(0,1fr)}.page[data-visual-story=true] .portrait{padding-top:0;display:flex;align-items:center;gap:10px;text-align:left}.page[data-visual-story=true] .portrait>img{width:60px;height:60px}.page[data-visual-story=true] .portrait h1{font-size:22px}.page[data-visual-story=true] .friendCaption{display:none}.page[data-visual-story=true] .card{padding:14px}.page[data-visual-story=true] .questionCard h2{font-size:20px}}
+.page[data-story-illustrated=true] .card{width:min(1280px,100%)}
+.page[data-story-illustrated=true] .content{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(22px,3vw,40px)}
+.page .storyPortrait{display:block;min-width:0;padding:0;text-align:center;background:none}
+.page .storyPortrait img{max-height:none;width:100%;height:auto;object-fit:contain}
+.page .storyPortrait h1{margin-top:16px}
+@media(max-width:700px){.page[data-story-illustrated=true] .content{grid-template-columns:minmax(0,1fr)}.page .storyPortrait{position:static;max-width:520px;width:100%;margin-inline:auto}.page .storyPortrait h1{font-size:24px}}
+
+/* INK JADE PRESENTATION — generated by scripts/apply-jade-theme.mjs */
+:global(html[data-game-theme="ink-jade"]) .page {
+    background: radial-gradient(ellipse at 20% 40%,#141619,#141619 65%,#141619);
+    color: #faf5e9
+}
+:global(html[data-game-theme="ink-jade"]) .card {
+    border: 1px solid #89765066;
+    background: #141619dd;
+    box-shadow: 0 20px 90px #00000088
+}
+:global(html[data-game-theme="ink-jade"]) .card header {
+    color: #faf5e9
+}
+:global(html[data-game-theme="ink-jade"]) .portrait {
+    background: radial-gradient(ellipse,#2c2e3344,transparent 65%)
+}
+:global(html[data-game-theme="ink-jade"]) .portrait h1 {
+    color: #faf5e9;
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .card button {
+    border: 1px solid #897650;
+    background: #232529;
+    color: #f1ede5
+}
+:global(html[data-game-theme="ink-jade"]) .card .clue {
+    color: #faf5e9
+}
+:global(html[data-game-theme="ink-jade"]) .card .listening {
+    background: #232529;
+    box-shadow: 0 0 0 5px #00000033
+}
+:global(html[data-game-theme="ink-jade"]) .dialogue small {
+    color: #faf5e9
+}
+:global(html[data-game-theme="ink-jade"]) .card button:focus-visible {
+    outline: 3px solid #897650
+}
+:global(html[data-game-theme="ink-jade"]) .card :global(.speakable-word) {
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .card :global(.speakable-word):hover,:global(html[data-game-theme="ink-jade"]) .card :global(.speakable-word):focus-visible {
+    color: #faf5e9;
+    background: #2c2e3333;
+    outline: 1px solid #897650
+}
+:global(html[data-game-theme="ink-jade"]) .questionCard {
+    border: 1px solid #89765044;
+    background: linear-gradient(145deg,#141619,#141619);
+    box-shadow: 0 8px 28px #00000022
+}
+:global(html[data-game-theme="ink-jade"]) .questionProgress {
+    color: #faf5e9;
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .friendCaption {
+    font-family: var(--game-font) !important;
+    color: #faf5e9
+}
+:global(html[data-game-theme="ink-jade"]) .previewControls {
+    border: 1px dashed #897650
+}
+:global(html[data-game-theme="ink-jade"]) .dialogue .hintCard {
+    border: 1px solid #89765044;
+    background: #23252910;
+    color: #faf5e9
+}
+:global(html[data-game-theme="ink-jade"]) .voiceStatus:before {
+    background: #2c2e33
+}
+:global(html[data-game-theme="ink-jade"]) .voiceControls[data-state=listening] .voiceStatus:before {
+    background: #232529;
+    box-shadow: 0 0 0 4px #0000001c
+}
+:global(html[data-game-theme="ink-jade"]) .voiceControls[data-state=thinking] .voiceStatus:before,:global(html[data-game-theme="ink-jade"]) .voiceControls[data-state=connecting] .voiceStatus:before {
+    background: #232529
+}
+:global(html[data-game-theme="ink-jade"]) .voiceControls[data-state=error] {
+    border-color: #89765088
+}
+:global(html[data-game-theme="ink-jade"]) .card header {
+    border-bottom: 1px solid #89765033
+}
+:global(html[data-game-theme="ink-jade"]) .card button {
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .story {
+    border: 1px solid #89765033;
+    color: #faf5e9
+}
+:global(html[data-game-theme="ink-jade"]) .card summary:focus-visible {
+    outline: 3px solid #897650
+}
+:global(html[data-game-theme="ink-jade"]) .voiceControls {
+    background: #14161966;
+    border: 1px solid #89765033
+}
+:global(html[data-game-theme="ink-jade"]) .voiceStatus {
+    color: #faf5e9
+}
+:global(html[data-game-theme="ink-jade"]) .voiceControls .secondary {
+    color: #faf5e9
+}
+:global(html[data-game-theme="ink-jade"]) .feedback {
+    border-left: 3px solid #897650;
+    background: #2325290a
+}

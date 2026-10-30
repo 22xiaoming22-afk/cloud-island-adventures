@@ -1,0 +1,151 @@
+.cave-panel{padding:18px;border:1px solid #b8c9b4;border-radius:18px;background:#e6eddd}.cave-panel h3{margin:8px 0}.cave-panel p{font-size:14px;margin:8px 0 12px}.cave-panel small{font-size:10px;letter-spacing:1.1px}.cave-panel details{margin-top:12px;font-size:12px}.cave-panel select{margin-left:8px}.cave-overlay[hidden]{display:none}.cave-overlay{position:fixed;z-index:80;inset:0;background:#071015;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#efe8d2}.cave-overlay header{display:flex;align-items:center;gap:20px;justify-content:space-between;padding:12px 20px;background:#101e27;border-bottom:1px solid #334637}.cave-overlay header div{display:grid;gap:3px}.cave-overlay small{font-size:10px;letter-spacing:1.5px;color:#b8c0ad}.cave-overlay strong{font:24px Georgia}.cave-overlay button{border:1px solid #819a82;border-radius:14px;padding:11px 18px;background:#eee6cf;color:#173b35;font:600 16px system-ui;cursor:pointer}.cave-overlay button:disabled{opacity:.38;cursor:default}.cave-overlay button:focus-visible{outline:3px solid #e2bb65;outline-offset:3px}.cave-overlay canvas{display:block;width:100%;height:100%;min-height:0;outline:none}.cave-overlay footer{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;background:#0e1c24;border-top:1px solid #253934}.cave-overlay footer span{font-size:12px;color:#b1c2b6;margin-right:12px}.cave-hint{position:absolute;pointer-events:none;top:90px;left:50%;transform:translateX(-50%);max-width:80%;padding:10px 18px;border:1px solid #6d816266;border-radius:18px;background:#12272cdb;color:#f4e6bc;text-align:center;font-size:15px}.cave-wait{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;background:#06131ade;gap:14px;padding:24px;text-align:center}.cave-wait[hidden]{display:none}.cave-health{font:600 16px system-ui;color:#d4e6cb}@media(max-width:600px){.cave-overlay header{padding:10px;gap:8px}.cave-overlay strong{font-size:20px}.cave-overlay button{padding:10px 13px;font-size:14px}.cave-overlay footer{gap:8px}.cave-overlay footer span{display:none}.cave-hint{top:78px;font-size:13px;width:max-content;max-width:85%}}
+.cave-overlay>canvas{position:relative;inset:auto;grid-row:2;z-index:0}.cave-overlay>header{position:relative;grid-row:1;z-index:1;height:74px}.cave-overlay>footer{position:relative;grid-row:3;z-index:1;height:auto;min-height:68px}
+.cave-outside{position:absolute;top:137px;left:50%;transform:translateX(-50%);border:1px solid #b88558;padding:8px 15px;border-radius:14px;background:#452b20df;color:#ffe4bc;font:13px system-ui}.cave-outside[hidden]{display:none}
+
+.cave-overlay .cave-health{display:grid;gap:7px;min-width:156px;padding:9px 14px;background:#193a36;border:2px solid #a7d4ac;border-radius:13px;color:#fffce8}
+.cave-hp-caption{display:flex;align-items:center;justify-content:space-between;gap:16px;font:750 18px system-ui}
+.cave-hp-caption b{font:800 23px/1 system-ui;font-variant-numeric:tabular-nums}
+.cave-hp-track,.cave-boss-track{display:block;height:12px;background:#243a35;border-radius:7px;overflow:hidden;border:1px solid #7e9a85}
+.cave-hp-track i,.cave-boss-track i{display:block;height:100%;width:100%;background:#a7e6ba;transition:width .12s linear}
+.cave-health[data-low="true"]{border-color:#ff9d88!important;background:#482b2b!important}
+.cave-health[data-low="true"] .cave-hp-track i{background:#ff786c}
+.cave-overlay>.cave-boss-health{position:absolute;grid-row:2/3;top:12px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;width:min(590px,calc(100% - 32px));padding:13px 18px;background:#201b2bf5;border:2px solid #e5c58a;border-radius:15px;box-shadow:0 5px 24px #0008}
+.cave-overlay>.cave-boss-health[hidden]{display:none}
+.cave-boss-name{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:9px}
+.cave-boss-name small{color:#f4d084;letter-spacing:1px}
+.cave-overlay .cave-boss-name strong{font:750 clamp(20px,2.5vw,26px)/1.3 system-ui;color:#fff5dd;flex:1;min-width:0;overflow-wrap:anywhere}
+.cave-boss-name b{font:800 20px/1 system-ui;color:#fffce8;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cave-boss-track{height:19px;border-color:#e4a9a3;background:#49262d}
+.cave-boss-track i{background:linear-gradient(#ff8f83,#e44749)}
+.cave-overlay[data-boss-active="true"]>.cave-hint{display:none}
+@media(max-width:600px){.cave-overlay .cave-health{min-width:150px;padding:8px 10px}.cave-hp-caption{font-size:18px;gap:10px}.cave-hp-caption b{font-size:23px}.cave-overlay>.cave-boss-health{padding:10px 12px}.cave-boss-name{gap:8px}.cave-boss-name b{font-size:20px}.cave-boss-name small{display:none}}
+
+/* Hints belong to the map row so they never overlap a wrapped header or footer. */
+.cave-overlay>header{height:auto;min-height:74px;flex-wrap:wrap;row-gap:8px}
+.cave-overlay>header>div:first-child{flex:1 1 180px;min-width:0}
+.cave-overlay>header>.cave-health{margin-left:auto}
+.cave-overlay>header>button{flex-shrink:0}
+.cave-overlay>.cave-hint{
+ grid-row:2/3;top:14px;width:max-content;max-width:min(680px,calc(100% - 40px));padding:14px 20px;
+ border:2px solid #b9c8a4;border-radius:18px;background:#12272c;color:#fff8df;
+ font:700 22px/1.5 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;
+ box-shadow:0 7px 26px #061b1a66;pointer-events:none;
+}
+.cave-overlay>.cave-outside{grid-row:2/3;top:auto;bottom:14px;width:max-content;max-width:min(650px,calc(100% - 40px));background:#452b20;color:#fff4df;font:650 18px/1.45 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;pointer-events:none;box-shadow:0 5px 20px #061b1a55}
+.cave-overlay>footer{flex-wrap:wrap;row-gap:8px}
+.cave-overlay>footer>span{font:650 18px/1.4 system-ui,sans-serif;color:#fff8df}
+@media(max-width:760px){
+ .cave-overlay>header{padding:10px 12px;gap:8px}
+ .cave-overlay>.cave-hint{top:12px;max-width:min(680px,calc(100% - 24px));padding:12px 14px;font-size:18px;line-height:1.5}
+ .cave-overlay>.cave-outside{bottom:12px;max-width:min(650px,calc(100% - 24px));font-size:16px}
+ .cave-overlay>footer>span{font-size:16px}
+}
+
+/* INK JADE PRESENTATION — generated by scripts/apply-jade-theme.mjs */
+html[data-game-theme="ink-jade"] .cave-panel {
+    border: 1px solid #897650;
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .cave-overlay {
+    background: #141619;
+    color: #faf5e9
+}
+html[data-game-theme="ink-jade"] .cave-overlay header {
+    background: #141619;
+    border-bottom: 1px solid #897650
+}
+html[data-game-theme="ink-jade"] .cave-overlay small {
+    color: #faf5e9
+}
+html[data-game-theme="ink-jade"] .cave-overlay strong {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .cave-overlay button {
+    border: 1px solid #897650;
+    background: #232529;
+    color: #f1ede5;
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .cave-overlay button:focus-visible {
+    outline: 3px solid #897650
+}
+html[data-game-theme="ink-jade"] .cave-overlay footer {
+    background: #141619;
+    border-top: 1px solid #897650
+}
+html[data-game-theme="ink-jade"] .cave-overlay footer span {
+    color: #faf5e9
+}
+html[data-game-theme="ink-jade"] .cave-hint {
+    border: 1px solid #89765066;
+    background: #141619db;
+    color: #faf5e9
+}
+html[data-game-theme="ink-jade"] .cave-wait {
+    background: #141619de
+}
+html[data-game-theme="ink-jade"] .cave-health {
+    font-family: var(--game-font) !important;
+    color: #faf5e9
+}
+html[data-game-theme="ink-jade"] .cave-outside {
+    border: 1px solid #897650;
+    background: #141619df;
+    color: #faf5e9;
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .cave-overlay .cave-health {
+    border: 2px solid #897650;
+    color: #faf5e9
+}
+html[data-game-theme="ink-jade"] .cave-hp-caption {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .cave-hp-caption b {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .cave-hp-track,html[data-game-theme="ink-jade"] .cave-boss-track {
+    border: 1px solid #897650
+}
+html[data-game-theme="ink-jade"] .cave-health[data-low="true"] {
+    border-color: #897650 !important;
+    background: #552f32 !important
+}
+html[data-game-theme="ink-jade"] .cave-health[data-low="true"] .cave-hp-track i {
+    background: #552f32
+}
+html[data-game-theme="ink-jade"] .cave-overlay>.cave-boss-health {
+    border: 2px solid #897650;
+    box-shadow: 0 5px 24px #00000088
+}
+html[data-game-theme="ink-jade"] .cave-boss-name small {
+    color: #faf5e9
+}
+html[data-game-theme="ink-jade"] .cave-overlay .cave-boss-name strong {
+    font-family: var(--game-font) !important;
+    color: #faf5e9
+}
+html[data-game-theme="ink-jade"] .cave-boss-name b {
+    font-family: var(--game-font) !important;
+    color: #faf5e9
+}
+html[data-game-theme="ink-jade"] .cave-boss-track {
+    border-color: #897650
+}
+html[data-game-theme="ink-jade"] .cave-overlay>.cave-hint {
+    border: 2px solid #897650;
+    background: #141619;
+    color: #faf5e9;
+    font-family: var(--game-font) !important;
+    box-shadow: 0 7px 26px #00000066
+}
+html[data-game-theme="ink-jade"] .cave-overlay>.cave-outside {
+    background: #141619;
+    color: #faf5e9;
+    font-family: var(--game-font) !important;
+    box-shadow: 0 5px 20px #00000055
+}
+html[data-game-theme="ink-jade"] .cave-overlay>footer>span {
+    font-family: var(--game-font) !important;
+    color: #faf5e9
+}

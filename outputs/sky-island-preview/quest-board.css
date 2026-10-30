@@ -1,0 +1,303 @@
+/* One illustrated next step, with the rest behind a calm picture directory. */
+.quest-stage-guide{position:absolute;z-index:5;right:16px;top:84px;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:min(400px,calc(100% - 320px));padding:13px 15px;border:2px solid #e8ca75;border-radius:19px;background:#fff9e9f5;color:#244f42;box-shadow:0 5px 18px #183f3626;pointer-events:auto}
+.quest-stage-guide[hidden]{display:none}
+.quest-stage-guide>span{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:#f4d77b;font:bold 25px system-ui;color:#675020}
+.quest-stage-guide small{display:block;font:750 10px system-ui;letter-spacing:1px;color:#806d3d}
+.quest-stage-guide strong{display:block;font:750 17px/1.3 system-ui;margin:4px 0}
+.quest-stage-guide p{font:14px/1.4 system-ui;margin:0;max-width:280px}
+.quest-stage-guide button{flex:none;min-height:46px;padding:8px 12px;border-radius:12px;background:#315c48;color:#fffbed;border:0;font:750 14px system-ui}
+@media(max-width:900px){.quest-stage-guide{top:auto;bottom:105px;left:10px;right:auto;width:calc(100% - 20px);gap:8px;padding:10px}.quest-stage-guide p{font-size:12px}.quest-stage-guide strong{font-size:15px}}
+.quest-picture{position:relative;overflow:hidden;display:grid;place-items:center;aspect-ratio:1;min-width:0;border-radius:17px;background:#edf1e3;background-repeat:no-repeat}
+.quest-picture img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;max-height:none}
+.quest-picture-portrait{aspect-ratio:2/3}
+.quest-picture-cutout img{object-fit:contain}
+.quest-picture-illustration{aspect-ratio:3/2}
+.quest-picture svg{display:block;width:100%;height:100%}
+.quest-picture-crop{aspect-ratio:1;background-color:#e7eee0}
+.quest-sprite-frame{height:100%;width:auto;aspect-ratio:1;max-width:100%;background-repeat:no-repeat}
+.quest-home{margin:15px 0 20px}
+.quest-suggestion{padding:17px;border-radius:21px;border:1px solid #d9cc91;background:linear-gradient(140deg,#fff5ce,#f2f0dd);box-shadow:0 4px 0 #dfdeca}
+.quest-next-label{display:block;font:750 10px/1.5 system-ui;letter-spacing:1.5px;color:#887442;margin-bottom:12px}
+.quest-home .quest-choice{border:0;padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:minmax(104px,.46fr) minmax(0,.54fr);gap:12px;align-items:start}
+.quest-home .quest-picture{height:auto;margin:0;background:#f7f7e8}
+.quest-home .quest-picture img{max-height:none}
+.quest-home .quest-choice h3{font:750 19px/1.3 system-ui;margin:0 0 8px;color:#294f42;letter-spacing:0}
+.quest-home .quest-status,.quest-home .quest-gift{display:none}
+.quest-home .quest-choice p{font:13px/1.5 system-ui;margin:0 0 13px;color:#657761}
+.quest-home .quest-go{width:100%;white-space:normal;padding:12px 8px}
+.quest-home .quest-contact{margin-top:0;margin-bottom:6px;font-size:11px}
+.quest-open{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;margin-top:12px;border-radius:14px;background:#fffdf2;border:1px solid #cbd6bf;color:#315343;font:750 15px system-ui;box-shadow:0 2px 0 #d9dfcc}
+.quest-open>span{display:grid;place-items:center;background:#f4d77b;color:#665222;border-radius:50%;width:26px;height:26px;font-size:20px}
+.quest-open small{font:700 12px system-ui;min-width:24px;padding:4px;border-radius:20px;background:#eef2e4}
+.quest-home-note{font:13px/1.5 system-ui;color:#7c683f;margin:10px 0 0}
+.game-sidebar[data-quest-guided] .home-adventure{display:none}
+.game-sidebar .island-task[data-task-phase=offer]{display:none}
+.game-sidebar .cave-panel .task-current-heading{display:flex;align-items:center;gap:12px;margin:12px 0}
+.game-sidebar .cave-panel .task-current-art{width:104px;height:auto;flex:none;border-radius:15px;align-self:flex-start}
+.game-sidebar .cave-panel .task-current-art .quest-picture{height:auto;width:100%;background:#f7f6e5}
+.game-sidebar .cave-panel .task-current-art img{max-height:none}
+.game-sidebar .cave-panel .task-current-art>span{display:grid;place-items:center;height:100%;font-size:38px}
+.game-sidebar .cave-panel .task-current-heading h3{font-size:20px;margin:0}
+.game-sidebar .cave-panel .task-current-status{display:block;font:650 11px/1.5 system-ui;margin-top:7px;color:#8b7239}
+.game-sidebar .cave-panel .task-current-copy{font-size:15px;line-height:1.55;margin:0 0 14px}
+.game-sidebar .cave-panel .task-current-actions [data-primary]{width:100%;min-height:52px;background:#315c48;color:#fffbed;border-color:#315c48;font-size:15px}
+.game-sidebar .workspace-tabs .nav-name{white-space:normal;font-size:12px;line-height:1.3}
+.quest-board{box-sizing:border-box;width:min(800px,calc(100vw - 28px));max-height:calc(100dvh - 32px);margin:auto;padding:26px;border:1px solid #b9ccac;border-radius:27px;color:#2b4d40;background:#faf9ed;box-shadow:0 25px 85px #142f4555;overflow:auto}
+.quest-board::backdrop{background:#102f3c99}
+.quest-board-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.quest-board-head small{font:750 10px system-ui;letter-spacing:2px;color:#8b7848}
+.quest-board-head h2{font:750 30px/1.2 system-ui;margin:9px 0}
+.quest-board-head p{font:15px/1.5 system-ui;margin:0;color:#72816b}
+.quest-board button{cursor:pointer;border-radius:13px;min-height:48px;font:700 14px system-ui;border:1px solid #c2d0b8;padding:12px 16px;color:#2a5141;background:#fffef4}
+.quest-board button:disabled,.quest-home button:disabled{cursor:default;opacity:.55}
+.quest-board .quest-image-action,.quest-home .quest-image-action{display:block;width:100%;min-width:0;padding:0;border:0;border-radius:17px;background:none;align-self:center;box-shadow:none;overflow:hidden}
+.quest-board .quest-image-action:hover:not(:disabled){outline:2px solid #b3c997;outline-offset:2px}
+.quest-home .quest-image-action{height:auto;margin:0;align-self:start}
+.quest-home .quest-image-action .quest-picture{height:auto;margin:0;width:100%}
+.quest-board button:focus-visible,.quest-home button:focus-visible,.quest-board summary:focus-visible{outline:3px solid #b6852d;outline-offset:3px}
+.quest-board-head [data-close]{flex:none;display:flex;align-items:center;gap:12px;font-size:12px}
+.quest-board-head [data-close] span{font-size:24px;line-height:1}
+.quest-board-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:24px 0 18px}
+.quest-board-tabs button[aria-selected=true]{background:#2e5845;color:#fff9df;border-color:#2e5845}
+.quest-board-tabs small{display:inline-grid;place-items:center;min-width:21px;margin-left:8px;border-radius:50%;background:#ffffff22;font-size:11px}
+.quest-board-note{padding:13px 15px;border-radius:12px;background:#f5e9c7;font:14px/1.5 system-ui;margin:0 0 16px}
+.quest-recommend-label{margin:0 0 12px;font:750 13px system-ui;color:#937a3d}
+.quest-choice{display:grid;grid-template-columns:1fr;gap:15px;min-width:0;padding:16px;border:1px solid #d1dcc4;border-radius:21px;background:#fffef5;box-shadow:0 3px 0 #e5e8d8}
+.quest-featured{grid-template-columns:minmax(0,240px) 1fr;border-color:#cdbd7c;background:linear-gradient(130deg,#fff9df,#f3f5e7);align-items:center}
+.quest-featured .quest-picture{max-height:none}
+.quest-choice-copy{min-width:0}
+.quest-contact{display:block;margin:8px 0 5px;font:650 12px/1.4 system-ui;color:#71805e}
+.quest-choice h3{font:750 20px/1.35 system-ui;margin:10px 0 7px;color:#2f5341}
+.quest-choice p{font:14px/1.55 system-ui;margin:0 0 12px;color:#6c7c64}
+.quest-status{display:inline-flex;align-items:center;padding:5px 10px;border-radius:20px;font:750 10px/1.4 system-ui;color:#8b6a24;background:#f4e5ae}
+.quest-status[data-status=doing]{background:#dcebdd;color:#446c48}
+.quest-status[data-status=reward]{background:#f8daa1;color:#896322}
+.quest-status[data-status=done]{background:#e6eddf;color:#738267}
+.quest-gift{display:flex;align-items:center;gap:7px;min-height:24px;margin:8px 0 14px;font:650 12px/1.4 system-ui;color:#82906f}
+.quest-gift img{width:30px;height:38px;object-fit:contain}
+.quest-board .quest-go,.quest-home .quest-go{background:#315c48;border-color:#315c48;color:#fffbed;min-height:50px;font:750 15px system-ui;border-radius:13px}
+.quest-more,.quest-history{margin-top:18px;border:1px solid #d8dfcb;border-radius:15px;background:#f3f5e8}
+.quest-more>summary,.quest-history>summary{padding:15px 18px;cursor:pointer;min-height:24px;font:700 14px system-ui}
+.quest-card-grid,.quest-history>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 14px 16px}
+.quest-card-grid .quest-picture,.quest-history .quest-picture{max-height:none}
+.quest-card-grid .quest-choice,.quest-history .quest-choice{padding:12px;gap:5px}
+.quest-card-grid .quest-choice h3,.quest-history .quest-choice h3{font-size:16px}
+.quest-card-grid .quest-choice p,.quest-history .quest-choice p{font-size:12px}
+.quest-card-grid .quest-go,.quest-history .quest-go{font-size:13px;width:100%}
+.quest-empty{padding:30px;text-align:center;background:#edf2e3;border-radius:17px;font:16px/1.6 system-ui}
+.quest-board-foot{font:12px/1.6 system-ui;color:#8b947c;text-align:center;margin:20px 0 0}
+@media(max-width:600px){
+ .quest-board{padding:18px;border-radius:21px}
+ .quest-board-head{gap:10px}
+ .quest-board-head h2{font-size:23px}
+ .quest-board-head [data-close]{font-size:0;padding:7px 13px}
+ .quest-board-head [data-close] span{font-size:26px}
+ .quest-board-tabs{gap:5px;margin-top:18px}
+ .quest-board-tabs button{font-size:12px;padding:10px 3px}
+ .quest-featured{grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px}
+ .quest-featured .quest-picture{max-height:none}
+ .quest-choice h3{font-size:18px}
+ .quest-card-grid,.quest-history>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 9px 12px}
+ .quest-gift{font-size:11px}
+ .quest-home .quest-choice{grid-template-columns:minmax(104px,.46fr) minmax(0,.54fr);gap:12px}
+ .quest-home .quest-image-action,.quest-home .quest-image-action .quest-picture{height:auto;margin:0}
+ .quest-home .quest-choice h3{font-size:19px;margin-top:0}
+ .quest-home .quest-choice p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.quest-board *{scroll-behavior:auto}}
+
+/* INK JADE PRESENTATION — generated by scripts/apply-jade-theme.mjs */
+html[data-game-theme="ink-jade"] .quest-stage-guide {
+    border: 2px solid #897650;
+    background: #232529f5;
+    color: #f1ede5;
+    box-shadow: 0 5px 18px #00000026
+}
+html[data-game-theme="ink-jade"] .quest-stage-guide>span {
+    background: #232529;
+    font-family: var(--game-font) !important;
+    color: #f1ede5
+}
+html[data-game-theme="ink-jade"] .quest-stage-guide small {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .quest-stage-guide strong {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .quest-stage-guide p {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .quest-stage-guide button {
+    background: #2c2e33;
+    color: #faf5e9;
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .quest-picture {
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .quest-picture-crop {
+    background-color: #232529
+}
+html[data-game-theme="ink-jade"] .quest-suggestion {
+    border: 1px solid #897650;
+    background: linear-gradient(140deg,#232529,#232529);
+    box-shadow: 0 4px 0 #00000055
+}
+html[data-game-theme="ink-jade"] .quest-next-label {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .quest-home .quest-picture {
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .quest-home .quest-choice h3 {
+    font-family: var(--game-font) !important;
+    color: #f1ede5
+}
+html[data-game-theme="ink-jade"] .quest-home .quest-choice p {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .quest-open {
+    background: #232529;
+    border: 1px solid #897650;
+    color: #f1ede5;
+    font-family: var(--game-font) !important;
+    box-shadow: 0 2px 0 #00000055
+}
+html[data-game-theme="ink-jade"] .quest-open>span {
+    background: #232529;
+    color: #f1ede5
+}
+html[data-game-theme="ink-jade"] .quest-open small {
+    font-family: var(--game-font) !important;
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .quest-home-note {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .game-sidebar .cave-panel .task-current-art .quest-picture {
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .game-sidebar .cave-panel .task-current-status {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .game-sidebar .cave-panel .task-current-actions [data-primary] {
+    background: #2c2e33;
+    color: #faf5e9;
+    border-color: #897650
+}
+html[data-game-theme="ink-jade"] .quest-board {
+    border: 1px solid #897650;
+    color: #f1ede5;
+    background: #232529;
+    box-shadow: 0 25px 85px #00000055
+}
+html[data-game-theme="ink-jade"] .quest-board::backdrop {
+    background: #14161999
+}
+html[data-game-theme="ink-jade"] .quest-board-head small {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .quest-board-head h2 {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .quest-board-head p {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .quest-board button {
+    font-family: var(--game-font) !important;
+    border: 1px solid #897650;
+    color: #f1ede5;
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .quest-board .quest-image-action:hover:not(:disabled) {
+    outline: 2px solid #897650
+}
+html[data-game-theme="ink-jade"] .quest-board button:focus-visible,html[data-game-theme="ink-jade"] .quest-home button:focus-visible,html[data-game-theme="ink-jade"] .quest-board summary:focus-visible {
+    outline: 3px solid #897650
+}
+html[data-game-theme="ink-jade"] .quest-board-tabs button[aria-selected=true] {
+    background: #2c2e33;
+    color: #faf5e9;
+    border-color: #897650
+}
+html[data-game-theme="ink-jade"] .quest-board-tabs small {
+    background: #23252922
+}
+html[data-game-theme="ink-jade"] .quest-board-note {
+    background: #232529;
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .quest-recommend-label {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .quest-choice {
+    border: 1px solid #897650;
+    background: #232529;
+    box-shadow: 0 3px 0 #00000055
+}
+html[data-game-theme="ink-jade"] .quest-featured {
+    border-color: #897650;
+    background: linear-gradient(130deg,#232529,#232529)
+}
+html[data-game-theme="ink-jade"] .quest-contact {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .quest-choice h3 {
+    font-family: var(--game-font) !important;
+    color: #f1ede5
+}
+html[data-game-theme="ink-jade"] .quest-choice p {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .quest-status {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf;
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .quest-status[data-status=doing] {
+    background: #232529;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .quest-status[data-status=reward] {
+    background: #232529;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .quest-status[data-status=done] {
+    background: #232529;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .quest-gift {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .quest-board .quest-go,html[data-game-theme="ink-jade"] .quest-home .quest-go {
+    background: #2c2e33;
+    border-color: #897650;
+    color: #faf5e9;
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .quest-more,html[data-game-theme="ink-jade"] .quest-history {
+    border: 1px solid #897650;
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .quest-more>summary,html[data-game-theme="ink-jade"] .quest-history>summary {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .quest-empty {
+    background: #232529;
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .quest-board-foot {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}

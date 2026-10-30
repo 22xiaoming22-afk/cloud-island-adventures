@@ -1,0 +1,2101 @@
+{
+  "format": 1,
+  "originalBytes": 629706218,
+  "deliveryBytes": 94009060,
+  "assets": {
+    "/assets/room/labs/hero-dress-walk-v1/hero.png": {
+      "file": "/assets/room/cloudhaven-optimized/7d25621f10ccae97.webp",
+      "version": "7d25621f10ccae97",
+      "bytes": 264560,
+      "originalBytes": 2157057
+    },
+    "/assets/room/avatars/cloud-robes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/8bb55c018f0bec28.webp",
+      "version": "8bb55c018f0bec28",
+      "bytes": 266706,
+      "originalBytes": 2147810
+    },
+    "/assets/room/avatars/phoenix-robes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/96842fda51a65db2.webp",
+      "version": "96842fda51a65db2",
+      "bytes": 251372,
+      "originalBytes": 2124828
+    },
+    "/assets/room/avatars/jade-sword-outfit-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/e4145d904adcf417.webp",
+      "version": "e4145d904adcf417",
+      "bytes": 243314,
+      "originalBytes": 2289399
+    },
+    "/assets/room/avatars/jade-swordsman-adventure-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/454124477ec6b2a7.webp",
+      "version": "454124477ec6b2a7",
+      "bytes": 249946,
+      "originalBytes": 2145805
+    },
+    "/assets/room/avatars/star-ranger-outfit-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/6454be1174e0b1eb.webp",
+      "version": "6454be1174e0b1eb",
+      "bytes": 214108,
+      "originalBytes": 2108042
+    },
+    "/assets/room/avatars/star-ranger-adventure-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d666b944c0115815.webp",
+      "version": "d666b944c0115815",
+      "bytes": 250360,
+      "originalBytes": 2041154
+    },
+    "/assets/room/avatars/cloud-lantern-outfit-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/9e93a34cdc9220c7.webp",
+      "version": "9e93a34cdc9220c7",
+      "bytes": 196228,
+      "originalBytes": 2142997
+    },
+    "/assets/room/avatars/cloud-mage-adventure-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/014d7abfcbf921f7.webp",
+      "version": "014d7abfcbf921f7",
+      "bytes": 237986,
+      "originalBytes": 2069828
+    },
+    "/assets/room/avatars/cloud-mail-coat-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/af4fe9aef5c328b8.webp",
+      "version": "af4fe9aef5c328b8",
+      "bytes": 281296,
+      "originalBytes": 2144724
+    },
+    "/assets/room/avatars/pearl-tide-tunic-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/2b1621bd20aef959.webp",
+      "version": "2b1621bd20aef959",
+      "bytes": 254214,
+      "originalBytes": 2089423
+    },
+    "/assets/room/avatars/ribbon-dance-suit-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/edcc2ab8eefb9fda.webp",
+      "version": "edcc2ab8eefb9fda",
+      "bytes": 286442,
+      "originalBytes": 2121473
+    },
+    "/assets/room/avatars/little-beekeeper-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/2eefa664112a41d8.webp",
+      "version": "2eefa664112a41d8",
+      "bytes": 249786,
+      "originalBytes": 2085639
+    },
+    "/assets/room/avatars/tea-host-jacket-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/800b5b987d057f42.webp",
+      "version": "800b5b987d057f42",
+      "bytes": 239480,
+      "originalBytes": 2030542
+    },
+    "/assets/room/avatars/petal-bubble-suit-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/a1ee01f492484439.webp",
+      "version": "a1ee01f492484439",
+      "bytes": 240394,
+      "originalBytes": 2027079
+    },
+    "/assets/room/avatars/cloud-flight-suit-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/8ed0c4506d1e7d29.webp",
+      "version": "8ed0c4506d1e7d29",
+      "bytes": 244376,
+      "originalBytes": 2030808
+    },
+    "/assets/room/avatars/festival-jester-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/ec551f22ad8d87f8.webp",
+      "version": "ec551f22ad8d87f8",
+      "bytes": 264668,
+      "originalBytes": 2087878
+    },
+    "/assets/room/avatars/silk-waist-wrap-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/43b7574e147dfd50.webp",
+      "version": "43b7574e147dfd50",
+      "bytes": 231316,
+      "originalBytes": 2002512
+    },
+    "/assets/room/avatars/little-band-leader-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/86b120357b69c411.webp",
+      "version": "86b120357b69c411",
+      "bytes": 251366,
+      "originalBytes": 1998778
+    },
+    "/assets/room/avatars/wool-pinafore-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/561d9ce78b8a316e.webp",
+      "version": "561d9ce78b8a316e",
+      "bytes": 243198,
+      "originalBytes": 2082432
+    },
+    "/assets/room/avatars/cloud-duffel-set-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b4c110e61408cd6b.webp",
+      "version": "b4c110e61408cd6b",
+      "bytes": 226616,
+      "originalBytes": 2016095
+    },
+    "/assets/room/avatars/sleeve-scarf-set-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/9168a47e4c4ff6f5.webp",
+      "version": "9168a47e4c4ff6f5",
+      "bytes": 293412,
+      "originalBytes": 2158605
+    },
+    "/assets/room/avatars/silk-cocoon-coat-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/44f1242138a96b4a.webp",
+      "version": "44f1242138a96b4a",
+      "bytes": 234012,
+      "originalBytes": 2083062
+    },
+    "/assets/room/avatars/quilted-samue-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/8b6b9ecf6a2e38c2.webp",
+      "version": "8b6b9ecf6a2e38c2",
+      "bytes": 230306,
+      "originalBytes": 2025717
+    },
+    "/assets/room/avatars/tassel-trouser-set-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/355cc6c7ca1433d2.webp",
+      "version": "355cc6c7ca1433d2",
+      "bytes": 266682,
+      "originalBytes": 2091960
+    },
+    "/assets/room/avatars/acorn-dungaree-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/13fecb709a880e6e.webp",
+      "version": "13fecb709a880e6e",
+      "bytes": 228518,
+      "originalBytes": 2015212
+    },
+    "/assets/room/avatars/paper-fold-jacket-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/a44743f751deaa94.webp",
+      "version": "a44743f751deaa94",
+      "bytes": 238348,
+      "originalBytes": 2027578
+    },
+    "/assets/room/avatars/cloud-suspender-set-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b06017a1375ed6c1.webp",
+      "version": "b06017a1375ed6c1",
+      "bytes": 238486,
+      "originalBytes": 2005129
+    },
+    "/assets/room/avatars/bell-sleeve-suit-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/8ccb6c1d011dadef.webp",
+      "version": "8ccb6c1d011dadef",
+      "bytes": 268622,
+      "originalBytes": 2115440
+    },
+    "/assets/room/avatars/apron-cook-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f4dadd31843613eb.webp",
+      "version": "f4dadd31843613eb",
+      "bytes": 219290,
+      "originalBytes": 1945886
+    },
+    "/assets/room/avatars/sailor-suit-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/3c2393bbc2e515cc.webp",
+      "version": "3c2393bbc2e515cc",
+      "bytes": 238826,
+      "originalBytes": 1994167
+    },
+    "/assets/room/avatars/storybook-pajamas-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f5fdae97f665e6ab.webp",
+      "version": "f5fdae97f665e6ab",
+      "bytes": 224660,
+      "originalBytes": 1989652
+    },
+    "/assets/room/avatars/festival-hanfu-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f573c88506d5decb.webp",
+      "version": "f573c88506d5decb",
+      "bytes": 278128,
+      "originalBytes": 2138434
+    },
+    "/assets/room/avatars/riding-jacket-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/1eaff78d2c996622.webp",
+      "version": "1eaff78d2c996622",
+      "bytes": 237252,
+      "originalBytes": 1997457
+    },
+    "/assets/room/avatars/workshop-smock-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b6a9a9811043f50a.webp",
+      "version": "b6a9a9811043f50a",
+      "bytes": 240062,
+      "originalBytes": 2053091
+    },
+    "/assets/room/avatars/cloud-raincoat-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/81a94ec6185da643.webp",
+      "version": "81a94ec6185da643",
+      "bytes": 229464,
+      "originalBytes": 2001795
+    },
+    "/assets/room/avatars/nomad-vest-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/04892671def77016.webp",
+      "version": "04892671def77016",
+      "bytes": 272204,
+      "originalBytes": 2116505
+    },
+    "/assets/room/avatars/kungfu-jumpsuit-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/81e928c8eaadad65.webp",
+      "version": "81e928c8eaadad65",
+      "bytes": 235968,
+      "originalBytes": 2019890
+    },
+    "/assets/room/avatars/festival-drummer-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/fc98fb4510fd13b7.webp",
+      "version": "fc98fb4510fd13b7",
+      "bytes": 247390,
+      "originalBytes": 2054699
+    },
+    "/assets/room/avatars/trail-tunic-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/69f7e1c05ddca3c5.webp",
+      "version": "69f7e1c05ddca3c5",
+      "bytes": 239234,
+      "originalBytes": 2014908
+    },
+    "/assets/room/avatars/garden-overalls-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/9db715478c06ee82.webp",
+      "version": "9db715478c06ee82",
+      "bytes": 228188,
+      "originalBytes": 2017937
+    },
+    "/assets/room/avatars/winter-coat-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/849d5bf9e344ece1.webp",
+      "version": "849d5bf9e344ece1",
+      "bytes": 237896,
+      "originalBytes": 2113822
+    },
+    "/assets/room/avatars/jade-armor-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/75f258904f9638af.webp",
+      "version": "75f258904f9638af",
+      "bytes": 248612,
+      "originalBytes": 2079572
+    },
+    "/assets/room/avatars/patchwork-poncho-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/67b0f1271683e191.webp",
+      "version": "67b0f1271683e191",
+      "bytes": 296110,
+      "originalBytes": 2201851
+    },
+    "/assets/room/avatars/martial-wrap-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/88c0954b5d70564f.webp",
+      "version": "88c0954b5d70564f",
+      "bytes": 245620,
+      "originalBytes": 2048153
+    },
+    "/assets/room/accessories/dragon-cloud-arch-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/6096f548eef0ec19.webp",
+      "version": "6096f548eef0ec19",
+      "bytes": 380446,
+      "originalBytes": 1728439
+    },
+    "/assets/room/accessories/floating-book-orbit-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/07c20a5a2d5217da.webp",
+      "version": "07c20a5a2d5217da",
+      "bytes": 446852,
+      "originalBytes": 1577219
+    },
+    "/assets/room/accessories/jellyfish-halo-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/a36bfbdce8f70c85.webp",
+      "version": "a36bfbdce8f70c85",
+      "bytes": 337318,
+      "originalBytes": 1453003
+    },
+    "/assets/room/accessories/rainbow-shell-gate-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b24663387e8ab42b.webp",
+      "version": "b24663387e8ab42b",
+      "bytes": 406790,
+      "originalBytes": 1584674
+    },
+    "/assets/room/accessories/firefly-lantern-orbit-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/214f91565148312a.webp",
+      "version": "214f91565148312a",
+      "bytes": 401692,
+      "originalBytes": 2273992
+    },
+    "/assets/room/accessories/peach-blossom-throne-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/a763eaea96efd69a.webp",
+      "version": "a763eaea96efd69a",
+      "bytes": 324292,
+      "originalBytes": 1367464
+    },
+    "/assets/room/accessories/cloud-stair-steps-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/2828b9965fbd69cf.webp",
+      "version": "2828b9965fbd69cf",
+      "bytes": 169214,
+      "originalBytes": 1532939
+    },
+    "/assets/room/accessories/moon-sail-boat-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/8798938566a1cbf6.webp",
+      "version": "8798938566a1cbf6",
+      "bytes": 323290,
+      "originalBytes": 1399220
+    },
+    "/assets/room/accessories/star-sand-swirl-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/def254f2b16117e8.webp",
+      "version": "def254f2b16117e8",
+      "bytes": 402092,
+      "originalBytes": 2209022
+    },
+    "/assets/room/accessories/bubble-spirit-orbit-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f19a19726daf0a4c.webp",
+      "version": "f19a19726daf0a4c",
+      "bytes": 416358,
+      "originalBytes": 2384317
+    },
+    "/assets/room/accessories/lotus-petal-rain-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b776bfea5f3004a0.webp",
+      "version": "b776bfea5f3004a0",
+      "bytes": 300020,
+      "originalBytes": 1990926
+    },
+    "/assets/room/accessories/jade-rune-tiles-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/9644cb7ece3c138e.webp",
+      "version": "9644cb7ece3c138e",
+      "bytes": 354096,
+      "originalBytes": 2298625
+    },
+    "/assets/room/accessories/cloud-whale-guard-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/3b6876c872e5efaa.webp",
+      "version": "3b6876c872e5efaa",
+      "bytes": 381584,
+      "originalBytes": 1386790
+    },
+    "/assets/room/accessories/sunflower-halo-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f0380698137a0c18.webp",
+      "version": "f0380698137a0c18",
+      "bytes": 517388,
+      "originalBytes": 1850208
+    },
+    "/assets/room/accessories/crystal-snow-canopy-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/dfe916977e78fcb2.webp",
+      "version": "dfe916977e78fcb2",
+      "bytes": 440558,
+      "originalBytes": 2300154
+    },
+    "/assets/room/accessories/ribbon-mobius-aura-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/01e7213325e0977e.webp",
+      "version": "01e7213325e0977e",
+      "bytes": 356120,
+      "originalBytes": 1404637
+    },
+    "/assets/room/accessories/gold-gear-orbit-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f528cf6d5260bdf9.webp",
+      "version": "f528cf6d5260bdf9",
+      "bytes": 479326,
+      "originalBytes": 1652545
+    },
+    "/assets/room/accessories/cloud-rabbit-guard-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/7694597ace226952.webp",
+      "version": "7694597ace226952",
+      "bytes": 365734,
+      "originalBytes": 2333074
+    },
+    "/assets/room/accessories/lotus-wind-chimes-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b3af57ce13033827.webp",
+      "version": "b3af57ce13033827",
+      "bytes": 493042,
+      "originalBytes": 1698974
+    },
+    "/assets/room/accessories/aurora-curtain-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d59eb73bcefb396f.webp",
+      "version": "d59eb73bcefb396f",
+      "bytes": 401914,
+      "originalBytes": 1428180
+    },
+    "/assets/room/accessories/koi-spirit-orbit-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/aeb9bb2cc1ff1bd1.webp",
+      "version": "aeb9bb2cc1ff1bd1",
+      "bytes": 465432,
+      "originalBytes": 1913142
+    },
+    "/assets/room/accessories/butterfly-waltz-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/2a781ecf3f0f1fcc.webp",
+      "version": "2a781ecf3f0f1fcc",
+      "bytes": 488874,
+      "originalBytes": 1876109
+    },
+    "/assets/room/accessories/crane-cloud-guard-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/0c4c33207358ff05.webp",
+      "version": "0c4c33207358ff05",
+      "bytes": 472136,
+      "originalBytes": 1846604
+    },
+    "/assets/room/accessories/bamboo-grove-aura-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/87702404b4761553.webp",
+      "version": "87702404b4761553",
+      "bytes": 434022,
+      "originalBytes": 2407251
+    },
+    "/assets/room/accessories/crystal-lotus-pedestal-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f33ac75e20a29855.webp",
+      "version": "f33ac75e20a29855",
+      "bytes": 254748,
+      "originalBytes": 2180932
+    },
+    "/assets/room/accessories/moon-bridge-aura-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/9e8cc29a6a8b6d5f.webp",
+      "version": "9e8cc29a6a8b6d5f",
+      "bytes": 293148,
+      "originalBytes": 2139845
+    },
+    "/assets/room/accessories/water-ripple-steps-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/e082c15767a6b261.webp",
+      "version": "e082c15767a6b261",
+      "bytes": 315062,
+      "originalBytes": 2300039
+    },
+    "/assets/room/accessories/pearl-constellation-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d6a780a3449350b6.webp",
+      "version": "d6a780a3449350b6",
+      "bytes": 541690,
+      "originalBytes": 1646436
+    },
+    "/assets/room/shoes/lotus-ballet-slippers-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/9185888e0cd3a0b9.webp",
+      "version": "9185888e0cd3a0b9",
+      "bytes": 262090,
+      "originalBytes": 2105980
+    },
+    "/assets/room/shoes/cloud-sport-sandals-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/16be70fe3b00fda0.webp",
+      "version": "16be70fe3b00fda0",
+      "bytes": 441090,
+      "originalBytes": 2332058
+    },
+    "/assets/room/shoes/jade-monk-straps-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d5b5fcfa273ee450.webp",
+      "version": "d5b5fcfa273ee450",
+      "bytes": 441032,
+      "originalBytes": 2315092
+    },
+    "/assets/room/shoes/moon-chelsea-boots-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/17ac50792830afa9.webp",
+      "version": "17ac50792830afa9",
+      "bytes": 263114,
+      "originalBytes": 2103708
+    },
+    "/assets/room/shoes/pearl-fisherman-sandals-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/42b59ba1457127ef.webp",
+      "version": "42b59ba1457127ef",
+      "bytes": 404610,
+      "originalBytes": 2242402
+    },
+    "/assets/room/shoes/bamboo-canvas-socks-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f306e770bf3df39b.webp",
+      "version": "f306e770bf3df39b",
+      "bytes": 260920,
+      "originalBytes": 2120181
+    },
+    "/assets/room/shoes/cloud-wing-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/5e2213f48ed8a86d.webp",
+      "version": "5e2213f48ed8a86d",
+      "bytes": 475172,
+      "originalBytes": 2390688
+    },
+    "/assets/room/shoes/lotus-petal-boots-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f7680fe06a876949.webp",
+      "version": "f7680fe06a876949",
+      "bytes": 270130,
+      "originalBytes": 2133618
+    },
+    "/assets/room/shoes/jade-scale-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/9e21f4e27d84860f.webp",
+      "version": "9e21f4e27d84860f",
+      "bytes": 430530,
+      "originalBytes": 2307340
+    },
+    "/assets/room/shoes/moon-bell-slippers-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/88a6b8573332e833.webp",
+      "version": "88a6b8573332e833",
+      "bytes": 300860,
+      "originalBytes": 1238700
+    },
+    "/assets/room/shoes/bamboo-rope-boots-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/1af54d2a099b55d6.webp",
+      "version": "1af54d2a099b55d6",
+      "bytes": 267284,
+      "originalBytes": 2149587
+    },
+    "/assets/room/shoes/cloud-cuff-sneakers-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/da43e80a0f02330c.webp",
+      "version": "da43e80a0f02330c",
+      "bytes": 264014,
+      "originalBytes": 2123345
+    },
+    "/assets/room/shoes/lotus-platform-clogs-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/a62c809737a54dba.webp",
+      "version": "a62c809737a54dba",
+      "bytes": 267938,
+      "originalBytes": 2142317
+    },
+    "/assets/room/shoes/jade-pouch-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/e1226b642c44ee79.webp",
+      "version": "e1226b642c44ee79",
+      "bytes": 264992,
+      "originalBytes": 2118663
+    },
+    "/assets/room/shoes/moon-button-spats-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/dc3342afab1021a0.webp",
+      "version": "dc3342afab1021a0",
+      "bytes": 258862,
+      "originalBytes": 2096409
+    },
+    "/assets/room/shoes/bamboo-net-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/4f005262d3581399.webp",
+      "version": "4f005262d3581399",
+      "bytes": 271108,
+      "originalBytes": 2141392
+    },
+    "/assets/room/shoes/cloud-frog-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/684bed73e7ebb712.webp",
+      "version": "684bed73e7ebb712",
+      "bytes": 450020,
+      "originalBytes": 2344891
+    },
+    "/assets/room/shoes/lotus-carved-sabots-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/90b11c5dad8af2d5.webp",
+      "version": "90b11c5dad8af2d5",
+      "bytes": 268064,
+      "originalBytes": 2150058
+    },
+    "/assets/room/shoes/jade-cross-wraps-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/e182c875e9088fc5.webp",
+      "version": "e182c875e9088fc5",
+      "bytes": 262452,
+      "originalBytes": 2121053
+    },
+    "/assets/room/shoes/moon-quilted-mules-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b66d2a9cdeaace49.webp",
+      "version": "b66d2a9cdeaace49",
+      "bytes": 267246,
+      "originalBytes": 2123670
+    },
+    "/assets/room/shoes/buckle-maryjanes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/a4d7e569d42ce209.webp",
+      "version": "a4d7e569d42ce209",
+      "bytes": 263460,
+      "originalBytes": 2116420
+    },
+    "/assets/room/shoes/woven-espadrilles-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/3cc2ff12bf1ecca6.webp",
+      "version": "3cc2ff12bf1ecca6",
+      "bytes": 269022,
+      "originalBytes": 2143837
+    },
+    "/assets/room/shoes/ankle-gaiters-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b29f31186ce52abf.webp",
+      "version": "b29f31186ce52abf",
+      "bytes": 264416,
+      "originalBytes": 2133754
+    },
+    "/assets/room/shoes/pom-pom-slippers-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/1cb824355e392d78.webp",
+      "version": "1cb824355e392d78",
+      "bytes": 263166,
+      "originalBytes": 2137907
+    },
+    "/assets/room/shoes/split-toe-tabi-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/2b5a663f347e26fb.webp",
+      "version": "2b5a663f347e26fb",
+      "bytes": 259252,
+      "originalBytes": 2106226
+    },
+    "/assets/room/shoes/bamboo-straw-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/57d86feb562d2ca3.webp",
+      "version": "57d86feb562d2ca3",
+      "bytes": 264056,
+      "originalBytes": 2149001
+    },
+    "/assets/room/shoes/little-loafers-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/491abccb323aa68c.webp",
+      "version": "491abccb323aa68c",
+      "bytes": 257162,
+      "originalBytes": 2122094
+    },
+    "/assets/room/shoes/shell-toe-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/bf1e65dcb492247c.webp",
+      "version": "bf1e65dcb492247c",
+      "bytes": 270082,
+      "originalBytes": 2148900
+    },
+    "/assets/room/shoes/lace-up-high-tops-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/42ce52091f379868.webp",
+      "version": "42ce52091f379868",
+      "bytes": 267558,
+      "originalBytes": 2128010
+    },
+    "/assets/room/shoes/toggle-felt-boots-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/1cdd01907f697d19.webp",
+      "version": "1cdd01907f697d19",
+      "bytes": 266110,
+      "originalBytes": 2142638
+    },
+    "/assets/room/shoes/cloud-slippers-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/5866b1ad19f0ede7.webp",
+      "version": "5866b1ad19f0ede7",
+      "bytes": 266048,
+      "originalBytes": 2122264
+    },
+    "/assets/room/shoes/trail-sandals-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/3b93e1f8b0da2366.webp",
+      "version": "3b93e1f8b0da2366",
+      "bytes": 262882,
+      "originalBytes": 2120522
+    },
+    "/assets/room/shoes/wooden-clogs-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/963451bc82450cb0.webp",
+      "version": "963451bc82450cb0",
+      "bytes": 261124,
+      "originalBytes": 2118142
+    },
+    "/assets/room/shoes/lace-sneakers-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/9e5a37d57a5144ac.webp",
+      "version": "9e5a37d57a5144ac",
+      "bytes": 264540,
+      "originalBytes": 2124275
+    },
+    "/assets/room/shoes/rain-galoshes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/0093041635d56d07.webp",
+      "version": "0093041635d56d07",
+      "bytes": 256786,
+      "originalBytes": 2102253
+    },
+    "/assets/room/shoes/fur-moccasins-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/76cf2ce0f339598a.webp",
+      "version": "76cf2ce0f339598a",
+      "bytes": 266508,
+      "originalBytes": 2144038
+    },
+    "/assets/room/shoes/guardian-greaves-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/50bccf9bdf8b55ad.webp",
+      "version": "50bccf9bdf8b55ad",
+      "bytes": 273198,
+      "originalBytes": 2153604
+    },
+    "/assets/room/shoes/ribbon-flats-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b78e7acd72637896.webp",
+      "version": "b78e7acd72637896",
+      "bytes": 261060,
+      "originalBytes": 2114763
+    },
+    "/assets/room/shoes/cloth-kungfu-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/092d74a9770afb4b.webp",
+      "version": "092d74a9770afb4b",
+      "bytes": 261308,
+      "originalBytes": 2104151
+    },
+    "/assets/room/shoes/lotus-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/a4e958689f318168.webp",
+      "version": "a4e958689f318168",
+      "bytes": 259332,
+      "originalBytes": 2126629
+    },
+    "/assets/room/shoes/star-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/5e9431da7f51e23a.webp",
+      "version": "5e9431da7f51e23a",
+      "bytes": 260732,
+      "originalBytes": 2112312
+    },
+    "/assets/room/shoes/bamboo-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/e64b658d1b36d0c8.webp",
+      "version": "e64b658d1b36d0c8",
+      "bytes": 264156,
+      "originalBytes": 2123210
+    },
+    "/assets/room/shoes/snow-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/fb048abd8d94d2bb.webp",
+      "version": "fb048abd8d94d2bb",
+      "bytes": 258784,
+      "originalBytes": 2107463
+    },
+    "/assets/room/shoes/ember-shoes-atlas-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/60b226f81a9466b4.webp",
+      "version": "60b226f81a9466b4",
+      "bytes": 260856,
+      "originalBytes": 2112942
+    },
+    "/assets/room/accessories/lotus-hairpins-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/89909254a49146a6.webp",
+      "version": "89909254a49146a6",
+      "bytes": 209018,
+      "originalBytes": 1869525
+    },
+    "/assets/room/accessories/acorn-helmet-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d58ec494ad8e94e7.webp",
+      "version": "d58ec494ad8e94e7",
+      "bytes": 287106,
+      "originalBytes": 1773852
+    },
+    "/assets/room/accessories/scroll-hair-crown-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b100008f5803a16d.webp",
+      "version": "b100008f5803a16d",
+      "bytes": 326454,
+      "originalBytes": 1599318
+    },
+    "/assets/room/accessories/tea-leaf-fascinator-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/5ab1c1fe19da22aa.webp",
+      "version": "5ab1c1fe19da22aa",
+      "bytes": 181346,
+      "originalBytes": 1814710
+    },
+    "/assets/room/accessories/silk-sleep-mask-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/2e45ff598d6989d8.webp",
+      "version": "2e45ff598d6989d8",
+      "bytes": 275376,
+      "originalBytes": 1421275
+    },
+    "/assets/room/accessories/goggle-headband-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/6f107e549fc4a6e3.webp",
+      "version": "6f107e549fc4a6e3",
+      "bytes": 296036,
+      "originalBytes": 2333306
+    },
+    "/assets/room/accessories/crane-wing-hairclip-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b05520057c96b172.webp",
+      "version": "b05520057c96b172",
+      "bytes": 192148,
+      "originalBytes": 1867144
+    },
+    "/assets/room/accessories/lantern-head-knot-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/7e53a086a3362bf7.webp",
+      "version": "7e53a086a3362bf7",
+      "bytes": 309546,
+      "originalBytes": 1429376
+    },
+    "/assets/room/accessories/bamboo-crown-fence-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/765e4a33643db599.webp",
+      "version": "765e4a33643db599",
+      "bytes": 261176,
+      "originalBytes": 2129668
+    },
+    "/assets/room/accessories/star-sail-cap-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d32990744b770d1a.webp",
+      "version": "d32990744b770d1a",
+      "bytes": 302426,
+      "originalBytes": 2574796
+    },
+    "/assets/room/accessories/lotus-shower-cap-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/421023f45b752677.webp",
+      "version": "421023f45b752677",
+      "bytes": 392316,
+      "originalBytes": 2546266
+    },
+    "/assets/room/accessories/cloud-chef-toque-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/289701395381e47f.webp",
+      "version": "289701395381e47f",
+      "bytes": 328600,
+      "originalBytes": 2319904
+    },
+    "/assets/room/accessories/tiny-top-hat-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/81fc3bdba2554afa.webp",
+      "version": "81fc3bdba2554afa",
+      "bytes": 411074,
+      "originalBytes": 2459503
+    },
+    "/assets/room/accessories/garden-visored-cap-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/48e0bb8929bd55fc.webp",
+      "version": "48e0bb8929bd55fc",
+      "bytes": 257422,
+      "originalBytes": 2356885
+    },
+    "/assets/room/accessories/snow-fur-ushanka-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/6855c9b8422aef85.webp",
+      "version": "6855c9b8422aef85",
+      "bytes": 321220,
+      "originalBytes": 1812091
+    },
+    "/assets/room/accessories/shell-sailor-cap-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/83ea530bae855567.webp",
+      "version": "83ea530bae855567",
+      "bytes": 232952,
+      "originalBytes": 2287975
+    },
+    "/assets/room/accessories/feather-quill-crown-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/e367da6b8f856723.webp",
+      "version": "e367da6b8f856723",
+      "bytes": 228010,
+      "originalBytes": 969668
+    },
+    "/assets/room/accessories/moon-hair-rolls-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/e36b7320110ef2db.webp",
+      "version": "e36b7320110ef2db",
+      "bytes": 245410,
+      "originalBytes": 2082204
+    },
+    "/assets/room/accessories/plum-blossom-cloche-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/98617be110f8fa90.webp",
+      "version": "98617be110f8fa90",
+      "bytes": 308972,
+      "originalBytes": 1967111
+    },
+    "/assets/room/accessories/woven-melon-cap-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/7689126daac89a8a.webp",
+      "version": "7689126daac89a8a",
+      "bytes": 331660,
+      "originalBytes": 2068754
+    },
+    "/assets/room/accessories/fox-ear-cap-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/514de2a2a2e40ce6.webp",
+      "version": "514de2a2a2e40ce6",
+      "bytes": 322440,
+      "originalBytes": 2045515
+    },
+    "/assets/room/accessories/lotus-sunbonnet-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b084e830144e8fc4.webp",
+      "version": "b084e830144e8fc4",
+      "bytes": 288722,
+      "originalBytes": 1836570
+    },
+    "/assets/room/accessories/crystal-comb-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d7ec67c13fa20285.webp",
+      "version": "d7ec67c13fa20285",
+      "bytes": 207220,
+      "originalBytes": 2077730
+    },
+    "/assets/room/accessories/scholar-square-cap-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/8aea6a0ae9959097.webp",
+      "version": "8aea6a0ae9959097",
+      "bytes": 282166,
+      "originalBytes": 1718723
+    },
+    "/assets/room/accessories/winged-helmet-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/812e394efd114d30.webp",
+      "version": "812e394efd114d30",
+      "bytes": 273620,
+      "originalBytes": 1663157
+    },
+    "/assets/room/accessories/mushroom-beret-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/356dc0710398dcb8.webp",
+      "version": "356dc0710398dcb8",
+      "bytes": 260522,
+      "originalBytes": 1851435
+    },
+    "/assets/room/accessories/pearl-shell-crown-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/5e5f113f13f37b1d.webp",
+      "version": "5e5f113f13f37b1d",
+      "bytes": 274092,
+      "originalBytes": 1593242
+    },
+    "/assets/room/accessories/cloud-earmuffs-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/dfcc79264a9f123e.webp",
+      "version": "dfcc79264a9f123e",
+      "bytes": 277804,
+      "originalBytes": 1518478
+    },
+    "/assets/room/accessories/silk-turban-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/390575bf922c11f3.webp",
+      "version": "390575bf922c11f3",
+      "bytes": 267454,
+      "originalBytes": 1861939
+    },
+    "/assets/room/accessories/dragon-scale-crest-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f7ecdcb1eb475ab6.webp",
+      "version": "f7ecdcb1eb475ab6",
+      "bytes": 302210,
+      "originalBytes": 1780096
+    },
+    "/assets/room/accessories/lotus-circlet-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/66603f6220637acd.webp",
+      "version": "66603f6220637acd",
+      "bytes": 293112,
+      "originalBytes": 1352453
+    },
+    "/assets/room/accessories/star-moon-band-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/fb0c53c8257919e3.webp",
+      "version": "fb0c53c8257919e3",
+      "bytes": 167096,
+      "originalBytes": 903107
+    },
+    "/assets/room/accessories/bamboo-hairband-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/e19499950866a522.webp",
+      "version": "e19499950866a522",
+      "bytes": 133334,
+      "originalBytes": 1598612
+    },
+    "/assets/room/accessories/little-antlers-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/684d5488f4f47974.webp",
+      "version": "684d5488f4f47974",
+      "bytes": 154350,
+      "originalBytes": 679776
+    },
+    "/assets/room/accessories/bunny-ear-band-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d2523a8220738fc6.webp",
+      "version": "d2523a8220738fc6",
+      "bytes": 200310,
+      "originalBytes": 1136573
+    },
+    "/assets/room/accessories/silk-bow-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f3daf0bd8d3a2014.webp",
+      "version": "f3daf0bd8d3a2014",
+      "bytes": 284256,
+      "originalBytes": 2554857
+    },
+    "/assets/room/accessories/bamboo-travel-hat-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/067f468f4153ff13.webp",
+      "version": "067f468f4153ff13",
+      "bytes": 153882,
+      "originalBytes": 1755691
+    },
+    "/assets/room/accessories/feather-adventure-cap-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/0601eeec32daeb9f.webp",
+      "version": "0601eeec32daeb9f",
+      "bytes": 237964,
+      "originalBytes": 2156627
+    },
+    "/assets/room/accessories/moon-phoenix-crowns-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/0f22d0a6406dbe64.webp",
+      "version": "0f22d0a6406dbe64",
+      "bytes": 303160,
+      "originalBytes": 1092875
+    },
+    "/assets/room/labs/hero-dress-walk-v1/headwear.png": {
+      "file": "/assets/room/cloudhaven-optimized/b1369f16e2726370.webp",
+      "version": "b1369f16e2726370",
+      "bytes": 185150,
+      "originalBytes": 725628
+    },
+    "/assets/room/accessories/jade-training-axe-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/336cd523686dbdc4.webp",
+      "version": "336cd523686dbdc4",
+      "bytes": 153882,
+      "originalBytes": 1775073
+    },
+    "/assets/room/accessories/cloud-trident-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/a57109a0c4251bb4.webp",
+      "version": "a57109a0c4251bb4",
+      "bytes": 152266,
+      "originalBytes": 1639813
+    },
+    "/assets/room/accessories/lotus-ladle-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/65fa0eaa502151e5.webp",
+      "version": "65fa0eaa502151e5",
+      "bytes": 109330,
+      "originalBytes": 1417275
+    },
+    "/assets/room/accessories/moon-magnifier-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/0adc8c1e71774f5f.webp",
+      "version": "0adc8c1e71774f5f",
+      "bytes": 196958,
+      "originalBytes": 1721198
+    },
+    "/assets/room/accessories/bamboo-butterfly-net-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/a33ec029dd64531d.webp",
+      "version": "a33ec029dd64531d",
+      "bytes": 241484,
+      "originalBytes": 1752459
+    },
+    "/assets/room/accessories/crane-signal-baton-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/0293559cfd61c16e.webp",
+      "version": "0293559cfd61c16e",
+      "bytes": 88742,
+      "originalBytes": 1251684
+    },
+    "/assets/room/accessories/cloud-wood-paddle-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f46f3d91f40a690a.webp",
+      "version": "f46f3d91f40a690a",
+      "bytes": 207742,
+      "originalBytes": 2083600
+    },
+    "/assets/room/accessories/star-key-scepter-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d5477aac1040e0a9.webp",
+      "version": "d5477aac1040e0a9",
+      "bytes": 198926,
+      "originalBytes": 1948202
+    },
+    "/assets/room/accessories/lotus-sun-disc-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/365c37dd464f0509.webp",
+      "version": "365c37dd464f0509",
+      "bytes": 279284,
+      "originalBytes": 2300498
+    },
+    "/assets/room/accessories/dragon-hand-drum-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/ad61c792bab89a3f.webp",
+      "version": "ad61c792bab89a3f",
+      "bytes": 192744,
+      "originalBytes": 1897910
+    },
+    "/assets/room/accessories/moon-telescope-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/2f10ad2eafaf0c49.webp",
+      "version": "2f10ad2eafaf0c49",
+      "bytes": 157938,
+      "originalBytes": 1719350
+    },
+    "/assets/room/accessories/bamboo-rain-stick-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/7ce0ff8c5b91612d.webp",
+      "version": "7ce0ff8c5b91612d",
+      "bytes": 136448,
+      "originalBytes": 1591071
+    },
+    "/assets/room/accessories/cloud-scoop-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/ccd91172397b3edf.webp",
+      "version": "ccd91172397b3edf",
+      "bytes": 112112,
+      "originalBytes": 1486344
+    },
+    "/assets/room/accessories/jade-compass-staff-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/88f4b1d474534483.webp",
+      "version": "88f4b1d474534483",
+      "bytes": 181958,
+      "originalBytes": 1816294
+    },
+    "/assets/room/accessories/lotus-hand-mirror-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/4fa6fe5c7780f7b8.webp",
+      "version": "4fa6fe5c7780f7b8",
+      "bytes": 129672,
+      "originalBytes": 1597742
+    },
+    "/assets/room/accessories/ribbon-gym-baton-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/c135326d427623ab.webp",
+      "version": "c135326d427623ab",
+      "bytes": 231306,
+      "originalBytes": 2131403
+    },
+    "/assets/room/accessories/moon-tambourine-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b8170e81b7444097.webp",
+      "version": "b8170e81b7444097",
+      "bytes": 173740,
+      "originalBytes": 1781764
+    },
+    "/assets/room/accessories/cloud-rake-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/6779b138cd4e4871.webp",
+      "version": "6779b138cd4e4871",
+      "bytes": 115382,
+      "originalBytes": 1491738
+    },
+    "/assets/room/accessories/silk-lantern-pole-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/826318107c6d7393.webp",
+      "version": "826318107c6d7393",
+      "bytes": 163114,
+      "originalBytes": 1705822
+    },
+    "/assets/room/accessories/pearl-maraca-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/20f9ea85a65793dd.webp",
+      "version": "20f9ea85a65793dd",
+      "bytes": 156226,
+      "originalBytes": 1730301
+    },
+    "/assets/room/accessories/cloud-brush-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d7dd744a0a8b1c0a.webp",
+      "version": "d7dd744a0a8b1c0a",
+      "bytes": 77232,
+      "originalBytes": 1214383
+    },
+    "/assets/room/accessories/moon-scepter-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/9ec26401b899b962.webp",
+      "version": "9ec26401b899b962",
+      "bytes": 210924,
+      "originalBytes": 1833045
+    },
+    "/assets/room/accessories/lotus-rattle-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/81cffc70f9e04746.webp",
+      "version": "81cffc70f9e04746",
+      "bytes": 166096,
+      "originalBytes": 1759885
+    },
+    "/assets/room/accessories/jade-flute-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/3aaa0a6f91886ec1.webp",
+      "version": "3aaa0a6f91886ec1",
+      "bytes": 99594,
+      "originalBytes": 1341664
+    },
+    "/assets/room/accessories/bamboo-training-mallet-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/bf2bc2602c17d407.webp",
+      "version": "bf2bc2602c17d407",
+      "bytes": 219732,
+      "originalBytes": 2041982
+    },
+    "/assets/room/accessories/crystal-tuning-fork-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/87546bc0eaac30db.webp",
+      "version": "87546bc0eaac30db",
+      "bytes": 145224,
+      "originalBytes": 1614751
+    },
+    "/assets/room/accessories/pearl-hand-bell-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/41641a0feb7b1e7d.webp",
+      "version": "41641a0feb7b1e7d",
+      "bytes": 160078,
+      "originalBytes": 1640802
+    },
+    "/assets/room/accessories/feather-whisk-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/75729a3e0f43f02a.webp",
+      "version": "75729a3e0f43f02a",
+      "bytes": 211474,
+      "originalBytes": 1830391
+    },
+    "/assets/room/accessories/cloud-pinwheel-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d26671c5b130409d.webp",
+      "version": "d26671c5b130409d",
+      "bytes": 156084,
+      "originalBytes": 1729182
+    },
+    "/assets/room/accessories/pearl-shell-wand-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/cae147db0c369844.webp",
+      "version": "cae147db0c369844",
+      "bytes": 87846,
+      "originalBytes": 1241396
+    },
+    "/assets/room/accessories/sunflower-staff-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/a96719ab0759c8b7.webp",
+      "version": "a96719ab0759c8b7",
+      "bytes": 101548,
+      "originalBytes": 1257941
+    },
+    "/assets/room/accessories/snow-crystal-wand-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/a32f376fc6511ac8.webp",
+      "version": "a32f376fc6511ac8",
+      "bytes": 104434,
+      "originalBytes": 1285694
+    },
+    "/assets/room/accessories/rainbow-cloud-wand-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/37c9d18d619b4ab5.webp",
+      "version": "37c9d18d619b4ab5",
+      "bytes": 71438,
+      "originalBytes": 1180186
+    },
+    "/assets/room/accessories/amber-bell-staff-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/bb2ee6e36090119b.webp",
+      "version": "bb2ee6e36090119b",
+      "bytes": 80242,
+      "originalBytes": 1179220
+    },
+    "/assets/room/accessories/lotus-wand-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/1f1b40cbe48fef02.webp",
+      "version": "1f1b40cbe48fef02",
+      "bytes": 90162,
+      "originalBytes": 1262767
+    },
+    "/assets/room/accessories/star-wand-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/240b27940ef6feae.webp",
+      "version": "240b27940ef6feae",
+      "bytes": 80026,
+      "originalBytes": 1238041
+    },
+    "/assets/room/accessories/bamboo-sheath-sword-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/cbbd059efce576b2.webp",
+      "version": "cbbd059efce576b2",
+      "bytes": 69396,
+      "originalBytes": 1137598
+    },
+    "/assets/room/accessories/moon-lantern.png": {
+      "file": "/assets/room/cloudhaven-optimized/7d942a82d6c9f96e.webp",
+      "version": "7d942a82d6c9f96e",
+      "bytes": 174832,
+      "originalBytes": 929026
+    },
+    "/assets/room/accessories/wooden-spirit-sword.png": {
+      "file": "/assets/room/cloudhaven-optimized/ff4c77f002252678.webp",
+      "version": "ff4c77f002252678",
+      "bytes": 93870,
+      "originalBytes": 1398425
+    },
+    "/assets/room/accessories/jade-bamboo-staff-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/4282b92521a34960.webp",
+      "version": "4282b92521a34960",
+      "bytes": 58774,
+      "originalBytes": 228835
+    },
+    "/assets/room/accessories/cloud-folding-fan-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/77660e346e9d1ecd.webp",
+      "version": "77660e346e9d1ecd",
+      "bytes": 240222,
+      "originalBytes": 1410616
+    },
+    "/assets/room/accessories/moon-practice-sword-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/0c4e56e065276b18.webp",
+      "version": "0c4e56e065276b18",
+      "bytes": 74710,
+      "originalBytes": 388452
+    },
+    "/assets/room/accessories/star-cape.png": {
+      "file": "/assets/room/cloudhaven-optimized/1919d179c6952f55.webp",
+      "version": "1919d179c6952f55",
+      "bytes": 145174,
+      "originalBytes": 1255417
+    },
+    "/assets/room/accessories/rose-petal-cape-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/358bd1bbf71bcbf5.webp",
+      "version": "358bd1bbf71bcbf5",
+      "bytes": 305846,
+      "originalBytes": 2625944
+    },
+    "/assets/room/accessories/snow-feather-cape-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/a31c82eb06243404.webp",
+      "version": "a31c82eb06243404",
+      "bytes": 270708,
+      "originalBytes": 2320669
+    },
+    "/assets/room/accessories/autumn-leaf-cape-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d712a6e4e5e6a8ea.webp",
+      "version": "d712a6e4e5e6a8ea",
+      "bytes": 338540,
+      "originalBytes": 2663058
+    },
+    "/assets/room/accessories/ocean-wave-cape-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/5e1c71eddd302303.webp",
+      "version": "5e1c71eddd302303",
+      "bytes": 257096,
+      "originalBytes": 2326307
+    },
+    "/assets/room/accessories/violet-moon-cape-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/6cb33684f228f96d.webp",
+      "version": "6cb33684f228f96d",
+      "bytes": 239354,
+      "originalBytes": 2273260
+    },
+    "/assets/room/accessories/woven-bedroll-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/7f3c76f3512515b8.webp",
+      "version": "7f3c76f3512515b8",
+      "bytes": 341592,
+      "originalBytes": 1925458
+    },
+    "/assets/room/accessories/cloud-sundial-pack-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/c6fce4dac45e2d4b.webp",
+      "version": "c6fce4dac45e2d4b",
+      "bytes": 379238,
+      "originalBytes": 2164561
+    },
+    "/assets/room/accessories/bamboo-panpipes-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/0056ae2bb47c6218.webp",
+      "version": "0056ae2bb47c6218",
+      "bytes": 387792,
+      "originalBytes": 2092233
+    },
+    "/assets/room/accessories/paper-windmill-pack-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/1fa7684c34e6c251.webp",
+      "version": "1fa7684c34e6c251",
+      "bytes": 229416,
+      "originalBytes": 2121866
+    },
+    "/assets/room/accessories/lotus-leaf-shelter-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/4f9b0c5ccce18a1a.webp",
+      "version": "4f9b0c5ccce18a1a",
+      "bytes": 353998,
+      "originalBytes": 1753010
+    },
+    "/assets/room/accessories/jade-abacus-pack-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/16a2e7d2ac053d57.webp",
+      "version": "16a2e7d2ac053d57",
+      "bytes": 382304,
+      "originalBytes": 2145487
+    },
+    "/assets/room/accessories/cloud-bell-frame-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/6b65864552aeb452.webp",
+      "version": "6b65864552aeb452",
+      "bytes": 430904,
+      "originalBytes": 1933428
+    },
+    "/assets/room/accessories/acorn-house-pack-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/46e739108c351ea7.webp",
+      "version": "46e739108c351ea7",
+      "bytes": 362746,
+      "originalBytes": 2065029
+    },
+    "/assets/room/accessories/silk-fan-tail-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/26223ee3bf735264.webp",
+      "version": "26223ee3bf735264",
+      "bytes": 394958,
+      "originalBytes": 1968918
+    },
+    "/assets/room/accessories/mountain-map-case-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/ee41b716cc1718b9.webp",
+      "version": "ee41b716cc1718b9",
+      "bytes": 367954,
+      "originalBytes": 2575540
+    },
+    "/assets/room/accessories/cloud-turtle-shell-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/24767caf70891992.webp",
+      "version": "24767caf70891992",
+      "bytes": 337246,
+      "originalBytes": 2118640
+    },
+    "/assets/room/accessories/star-astrolabe-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/f461c4abfee89e87.webp",
+      "version": "f461c4abfee89e87",
+      "bytes": 414068,
+      "originalBytes": 1892633
+    },
+    "/assets/room/accessories/bamboo-ladder-pack-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/180da7086f14c20b.webp",
+      "version": "180da7086f14c20b",
+      "bytes": 460206,
+      "originalBytes": 2184613
+    },
+    "/assets/room/accessories/tea-travel-box-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/2cb1b6adfe9055fc.webp",
+      "version": "2cb1b6adfe9055fc",
+      "bytes": 481772,
+      "originalBytes": 2363583
+    },
+    "/assets/room/accessories/cloud-feather-mantle-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/9eb6a506046cc478.webp",
+      "version": "9eb6a506046cc478",
+      "bytes": 268912,
+      "originalBytes": 2352515
+    },
+    "/assets/room/accessories/lotus-net-shawl-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/15c256204c376835.webp",
+      "version": "15c256204c376835",
+      "bytes": 315186,
+      "originalBytes": 1776304
+    },
+    "/assets/room/accessories/moon-chain-drape-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/9c129e4eda46a4ff.webp",
+      "version": "9c129e4eda46a4ff",
+      "bytes": 480888,
+      "originalBytes": 1881653
+    },
+    "/assets/room/accessories/folding-kite-pack-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/4ad6d4ba902ee482.webp",
+      "version": "4ad6d4ba902ee482",
+      "bytes": 340382,
+      "originalBytes": 1721026
+    },
+    "/assets/room/accessories/cloud-hourglass-pack-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/5a20bf39e025f3be.webp",
+      "version": "5a20bf39e025f3be",
+      "bytes": 434712,
+      "originalBytes": 2339307
+    },
+    "/assets/room/accessories/garden-seed-pack-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/733e50c5cf12815d.webp",
+      "version": "733e50c5cf12815d",
+      "bytes": 359164,
+      "originalBytes": 1896216
+    },
+    "/assets/room/accessories/travel-umbrella-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/ffd35e766878646f.webp",
+      "version": "ffd35e766878646f",
+      "bytes": 139952,
+      "originalBytes": 756708
+    },
+    "/assets/room/accessories/mountain-dulcimer-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/4ac1a42b97dfed2b.webp",
+      "version": "4ac1a42b97dfed2b",
+      "bytes": 205088,
+      "originalBytes": 966796
+    },
+    "/assets/room/accessories/lotus-parasol-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/273de7da06a8349a.webp",
+      "version": "273de7da06a8349a",
+      "bytes": 325902,
+      "originalBytes": 2033331
+    },
+    "/assets/room/accessories/crystal-geode-pack-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/12179dc6bc00757f.webp",
+      "version": "12179dc6bc00757f",
+      "bytes": 423350,
+      "originalBytes": 2388546
+    },
+    "/assets/room/accessories/moon-shield-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/010085f9f3ae8b26.webp",
+      "version": "010085f9f3ae8b26",
+      "bytes": 335300,
+      "originalBytes": 2015877
+    },
+    "/assets/room/accessories/bamboo-fishing-pack-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/2fa8e6120cb0968d.webp",
+      "version": "2fa8e6120cb0968d",
+      "bytes": 329246,
+      "originalBytes": 1622634
+    },
+    "/assets/room/accessories/butterfly-wing-frame-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/cfd637f9a1817a6c.webp",
+      "version": "cfd637f9a1817a6c",
+      "bytes": 343428,
+      "originalBytes": 1746060
+    },
+    "/assets/room/accessories/twin-banner-pack-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/788623bd0ca11db4.webp",
+      "version": "788623bd0ca11db4",
+      "bytes": 349726,
+      "originalBytes": 1561264
+    },
+    "/assets/room/accessories/shell-satchel-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/ecbeef1a303ef86b.webp",
+      "version": "ecbeef1a303ef86b",
+      "bytes": 313058,
+      "originalBytes": 1946066
+    },
+    "/assets/room/accessories/peacock-feather-fan-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/e56afe7edc367c6b.webp",
+      "version": "e56afe7edc367c6b",
+      "bytes": 448362,
+      "originalBytes": 2161086
+    },
+    "/assets/room/accessories/traveller-scroll-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/ae36f2a229ef56f3.webp",
+      "version": "ae36f2a229ef56f3",
+      "bytes": 257152,
+      "originalBytes": 1495745
+    },
+    "/assets/room/accessories/jade-gourd-pack-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/0a71d126d2760049.webp",
+      "version": "0a71d126d2760049",
+      "bytes": 288306,
+      "originalBytes": 1643717
+    },
+    "/assets/room/accessories/lotus-back-ring-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/853ea4104586d7fd.webp",
+      "version": "853ea4104586d7fd",
+      "bytes": 212006,
+      "originalBytes": 2164210
+    },
+    "/assets/room/accessories/paper-crane-wings-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/b1c2034028391455.webp",
+      "version": "b1c2034028391455",
+      "bytes": 137682,
+      "originalBytes": 1815388
+    },
+    "/assets/room/accessories/crescent-moon-lute-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/49c953fedd74cab4.webp",
+      "version": "49c953fedd74cab4",
+      "bytes": 174266,
+      "originalBytes": 928174
+    },
+    "/assets/room/accessories/little-dragon-kite-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/07d9313560f376be.webp",
+      "version": "07d9313560f376be",
+      "bytes": 342094,
+      "originalBytes": 1910800
+    },
+    "/assets/room/accessories/herbalist-basket-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/7375cffefc45b1a9.webp",
+      "version": "7375cffefc45b1a9",
+      "bytes": 443650,
+      "originalBytes": 2109983
+    },
+    "/assets/room/accessories/comet-ribbon-mantle-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/1e6d067a87dd104f.webp",
+      "version": "1e6d067a87dd104f",
+      "bytes": 206626,
+      "originalBytes": 955183
+    },
+    "/assets/room/accessories/cloud-wing-pack.png": {
+      "file": "/assets/room/cloudhaven-optimized/67d775c6ef6f7b9d.webp",
+      "version": "67d775c6ef6f7b9d",
+      "bytes": 164218,
+      "originalBytes": 1342877
+    },
+    "/assets/room/accessories/jade-silk-cape-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/10c412b609d8de13.webp",
+      "version": "10c412b609d8de13",
+      "bytes": 240798,
+      "originalBytes": 1841876
+    },
+    "/assets/room/accessories/night-silk-cape-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/777b3cd595de225f.webp",
+      "version": "777b3cd595de225f",
+      "bytes": 225704,
+      "originalBytes": 1696342
+    },
+    "/assets/room/accessories/star-aura.png": {
+      "file": "/assets/room/cloudhaven-optimized/843565f0f00b2770.webp",
+      "version": "843565f0f00b2770",
+      "bytes": 273830,
+      "originalBytes": 937034
+    },
+    "/assets/room/accessories/cloud-aura.png": {
+      "file": "/assets/room/cloudhaven-optimized/384a0a4368c90b5a.webp",
+      "version": "384a0a4368c90b5a",
+      "bytes": 163610,
+      "originalBytes": 826981
+    },
+    "/assets/room/accessories/tiny-top-hat-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/872de0cc85694eca.webp",
+      "version": "872de0cc85694eca",
+      "bytes": 369444,
+      "originalBytes": 2353827
+    },
+    "/assets/room/accessories/lotus-hairpins-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/b907936b5e9f62f8.webp",
+      "version": "b907936b5e9f62f8",
+      "bytes": 239282,
+      "originalBytes": 1020641
+    },
+    "/assets/room/accessories/acorn-helmet-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/df48bb893eea0612.webp",
+      "version": "df48bb893eea0612",
+      "bytes": 261634,
+      "originalBytes": 1610701
+    },
+    "/assets/room/accessories/scroll-hair-crown-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/d45073042599c0a4.webp",
+      "version": "d45073042599c0a4",
+      "bytes": 251198,
+      "originalBytes": 1362301
+    },
+    "/assets/room/accessories/tea-leaf-fascinator-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/9b77cd120509961c.webp",
+      "version": "9b77cd120509961c",
+      "bytes": 195968,
+      "originalBytes": 1890784
+    },
+    "/assets/room/accessories/silk-sleep-mask-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/a2a6a46e0b673dda.webp",
+      "version": "a2a6a46e0b673dda",
+      "bytes": 180400,
+      "originalBytes": 971040
+    },
+    "/assets/room/accessories/goggle-headband-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/4ba5fbe66a76c4fe.webp",
+      "version": "4ba5fbe66a76c4fe",
+      "bytes": 205122,
+      "originalBytes": 1991030
+    },
+    "/assets/room/accessories/crane-wing-hairclip-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/f73cb87852010d92.webp",
+      "version": "f73cb87852010d92",
+      "bytes": 188844,
+      "originalBytes": 1888762
+    },
+    "/assets/room/accessories/lantern-head-knot-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/9ae08c2a942c801a.webp",
+      "version": "9ae08c2a942c801a",
+      "bytes": 166230,
+      "originalBytes": 832656
+    },
+    "/assets/room/accessories/bamboo-crown-fence-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/296feec51fbe9853.webp",
+      "version": "296feec51fbe9853",
+      "bytes": 312270,
+      "originalBytes": 2414673
+    },
+    "/assets/room/accessories/star-sail-cap-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/f87a693ac99875bd.webp",
+      "version": "f87a693ac99875bd",
+      "bytes": 257374,
+      "originalBytes": 2302109
+    },
+    "/assets/room/accessories/lotus-shower-cap-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/bf1e566281de1b48.webp",
+      "version": "bf1e566281de1b48",
+      "bytes": 275678,
+      "originalBytes": 1860133
+    },
+    "/assets/room/accessories/cloud-chef-toque-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/e411d10bf39e26d5.webp",
+      "version": "e411d10bf39e26d5",
+      "bytes": 268652,
+      "originalBytes": 1894890
+    },
+    "/assets/room/accessories/garden-visored-cap-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/19db29242041b717.webp",
+      "version": "19db29242041b717",
+      "bytes": 302350,
+      "originalBytes": 2546467
+    },
+    "/assets/room/accessories/snow-fur-ushanka-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/91676ff04b2fd7b2.webp",
+      "version": "91676ff04b2fd7b2",
+      "bytes": 205838,
+      "originalBytes": 1344812
+    },
+    "/assets/room/accessories/shell-sailor-cap-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/32336f0d5f584919.webp",
+      "version": "32336f0d5f584919",
+      "bytes": 276954,
+      "originalBytes": 2470647
+    },
+    "/assets/room/accessories/feather-quill-crown-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/f698410f50b07cd6.webp",
+      "version": "f698410f50b07cd6",
+      "bytes": 129266,
+      "originalBytes": 663969
+    },
+    "/assets/room/accessories/moon-hair-rolls-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/507b38a40bfae639.webp",
+      "version": "507b38a40bfae639",
+      "bytes": 300420,
+      "originalBytes": 1485546
+    },
+    "/assets/room/accessories/plum-blossom-cloche-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/e06f9f51b55f035a.webp",
+      "version": "e06f9f51b55f035a",
+      "bytes": 306226,
+      "originalBytes": 1989153
+    },
+    "/assets/room/accessories/woven-melon-cap-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/8759d928ba48adb9.webp",
+      "version": "8759d928ba48adb9",
+      "bytes": 323168,
+      "originalBytes": 2140700
+    },
+    "/assets/room/accessories/fox-ear-cap-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/b8b2f9fceb6a3d12.webp",
+      "version": "b8b2f9fceb6a3d12",
+      "bytes": 281576,
+      "originalBytes": 1759751
+    },
+    "/assets/room/accessories/lotus-sunbonnet-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/315e5b3986b9b2b2.webp",
+      "version": "315e5b3986b9b2b2",
+      "bytes": 285798,
+      "originalBytes": 1779853
+    },
+    "/assets/room/accessories/crystal-comb-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/3bb273d4383e64eb.webp",
+      "version": "3bb273d4383e64eb",
+      "bytes": 123682,
+      "originalBytes": 1512411
+    },
+    "/assets/room/accessories/scholar-square-cap-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/52b1570c554db7c8.webp",
+      "version": "52b1570c554db7c8",
+      "bytes": 340748,
+      "originalBytes": 2034819
+    },
+    "/assets/room/accessories/winged-helmet-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/fc6d9b41c7d064cd.webp",
+      "version": "fc6d9b41c7d064cd",
+      "bytes": 265458,
+      "originalBytes": 1707224
+    },
+    "/assets/room/accessories/mushroom-beret-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/4ece7b1ea3a19891.webp",
+      "version": "4ece7b1ea3a19891",
+      "bytes": 322608,
+      "originalBytes": 2105300
+    },
+    "/assets/room/accessories/pearl-shell-crown-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/4328fb96dfc57194.webp",
+      "version": "4328fb96dfc57194",
+      "bytes": 226810,
+      "originalBytes": 1326984
+    },
+    "/assets/room/accessories/cloud-earmuffs-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/bb52caa0998b8d4b.webp",
+      "version": "bb52caa0998b8d4b",
+      "bytes": 205706,
+      "originalBytes": 1257391
+    },
+    "/assets/room/accessories/silk-turban-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/2fbe82ef59717d9c.webp",
+      "version": "2fbe82ef59717d9c",
+      "bytes": 304010,
+      "originalBytes": 2037940
+    },
+    "/assets/room/accessories/dragon-scale-crest-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/c3001c3c4f4d98fb.webp",
+      "version": "c3001c3c4f4d98fb",
+      "bytes": 231900,
+      "originalBytes": 1434409
+    },
+    "/assets/room/accessories/lotus-circlet-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/dd2a73d023eb02db.webp",
+      "version": "dd2a73d023eb02db",
+      "bytes": 177232,
+      "originalBytes": 1898086
+    },
+    "/assets/room/accessories/star-moon-band-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/6e5eb400937b36be.webp",
+      "version": "6e5eb400937b36be",
+      "bytes": 158056,
+      "originalBytes": 1741883
+    },
+    "/assets/room/accessories/bamboo-hairband-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/b4541f826888bd00.webp",
+      "version": "b4541f826888bd00",
+      "bytes": 178392,
+      "originalBytes": 1003688
+    },
+    "/assets/room/accessories/little-antlers-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/7f13d3b01520d394.webp",
+      "version": "7f13d3b01520d394",
+      "bytes": 150582,
+      "originalBytes": 757508
+    },
+    "/assets/room/accessories/bunny-ear-band-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/aa6e916e1078727a.webp",
+      "version": "aa6e916e1078727a",
+      "bytes": 101812,
+      "originalBytes": 644073
+    },
+    "/assets/room/accessories/silk-bow-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/550ffaf7456ea98d.webp",
+      "version": "550ffaf7456ea98d",
+      "bytes": 235272,
+      "originalBytes": 2132322
+    },
+    "/assets/room/accessories/bamboo-travel-hat-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/6b0fd47bbd7c824d.webp",
+      "version": "6b0fd47bbd7c824d",
+      "bytes": 205404,
+      "originalBytes": 2188818
+    },
+    "/assets/room/accessories/feather-adventure-cap-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/0e5d1bdf17b9bea4.webp",
+      "version": "0e5d1bdf17b9bea4",
+      "bytes": 314350,
+      "originalBytes": 2541920
+    },
+    "/assets/room/accessories/star-cape-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/73a7e60674572983.webp",
+      "version": "73a7e60674572983",
+      "bytes": 117930,
+      "originalBytes": 977805
+    },
+    "/assets/room/accessories/rose-petal-cape-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/54a4b162c58642e6.webp",
+      "version": "54a4b162c58642e6",
+      "bytes": 271222,
+      "originalBytes": 2316210
+    },
+    "/assets/room/accessories/snow-feather-cape-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/d7071f8ed768feaa.webp",
+      "version": "d7071f8ed768feaa",
+      "bytes": 226152,
+      "originalBytes": 2117143
+    },
+    "/assets/room/accessories/autumn-leaf-cape-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/cc1f3a1b5821e98f.webp",
+      "version": "cc1f3a1b5821e98f",
+      "bytes": 232556,
+      "originalBytes": 2236025
+    },
+    "/assets/room/accessories/ocean-wave-cape-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/2b4b7e7aa7e4fb1e.webp",
+      "version": "2b4b7e7aa7e4fb1e",
+      "bytes": 243372,
+      "originalBytes": 2183069
+    },
+    "/assets/room/accessories/violet-moon-cape-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/f0d6d7da6330ab73.webp",
+      "version": "f0d6d7da6330ab73",
+      "bytes": 202494,
+      "originalBytes": 2113360
+    },
+    "/assets/room/accessories/woven-bedroll-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/e8bb4f0b23571ac2.webp",
+      "version": "e8bb4f0b23571ac2",
+      "bytes": 200196,
+      "originalBytes": 1150604
+    },
+    "/assets/room/accessories/cloud-sundial-pack-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/1c0cbcb7daa5bc6e.webp",
+      "version": "1c0cbcb7daa5bc6e",
+      "bytes": 265650,
+      "originalBytes": 1589201
+    },
+    "/assets/room/accessories/bamboo-panpipes-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/daf562b77a85ae6d.webp",
+      "version": "daf562b77a85ae6d",
+      "bytes": 229322,
+      "originalBytes": 1364293
+    },
+    "/assets/room/accessories/paper-windmill-pack-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/be4f8965d09c8d80.webp",
+      "version": "be4f8965d09c8d80",
+      "bytes": 232382,
+      "originalBytes": 2081361
+    },
+    "/assets/room/accessories/lotus-leaf-shelter-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/99d04967fe2438a4.webp",
+      "version": "99d04967fe2438a4",
+      "bytes": 206848,
+      "originalBytes": 1151023
+    },
+    "/assets/room/accessories/jade-abacus-pack-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/de57508709d2f9ed.webp",
+      "version": "de57508709d2f9ed",
+      "bytes": 291518,
+      "originalBytes": 1559328
+    },
+    "/assets/room/accessories/cloud-bell-frame-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/b7f271630e6fd83d.webp",
+      "version": "b7f271630e6fd83d",
+      "bytes": 258976,
+      "originalBytes": 1250438
+    },
+    "/assets/room/accessories/silk-fan-tail-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/2a08ed2056cbde4d.webp",
+      "version": "2a08ed2056cbde4d",
+      "bytes": 185874,
+      "originalBytes": 1026220
+    },
+    "/assets/room/accessories/mountain-map-case-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/c4ff2ee0688a44f6.webp",
+      "version": "c4ff2ee0688a44f6",
+      "bytes": 277862,
+      "originalBytes": 2272031
+    },
+    "/assets/room/accessories/star-astrolabe-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/10af617e5fc4fca8.webp",
+      "version": "10af617e5fc4fca8",
+      "bytes": 237326,
+      "originalBytes": 1197441
+    },
+    "/assets/room/accessories/bamboo-ladder-pack-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/0aeebd37d29ff97c.webp",
+      "version": "0aeebd37d29ff97c",
+      "bytes": 366298,
+      "originalBytes": 1861707
+    },
+    "/assets/room/accessories/cloud-feather-mantle-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/5c4f52212a3ff91b.webp",
+      "version": "5c4f52212a3ff91b",
+      "bytes": 205358,
+      "originalBytes": 2042746
+    },
+    "/assets/room/accessories/lotus-net-shawl-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/9dc352b219baad6a.webp",
+      "version": "9dc352b219baad6a",
+      "bytes": 211996,
+      "originalBytes": 1180112
+    },
+    "/assets/room/accessories/moon-chain-drape-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/1afe8a9572a42444.webp",
+      "version": "1afe8a9572a42444",
+      "bytes": 275974,
+      "originalBytes": 1173539
+    },
+    "/assets/room/accessories/folding-kite-pack-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/fbea18522ac69f9a.webp",
+      "version": "fbea18522ac69f9a",
+      "bytes": 225678,
+      "originalBytes": 1149010
+    },
+    "/assets/room/accessories/cloud-hourglass-pack-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/fbb848af9ad4a0e7.webp",
+      "version": "fbb848af9ad4a0e7",
+      "bytes": 292246,
+      "originalBytes": 1684754
+    },
+    "/assets/room/accessories/garden-seed-pack-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/0f343570f7556233.webp",
+      "version": "0f343570f7556233",
+      "bytes": 199022,
+      "originalBytes": 1052998
+    },
+    "/assets/room/accessories/travel-umbrella-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/d91ec038c257329d.webp",
+      "version": "d91ec038c257329d",
+      "bytes": 145816,
+      "originalBytes": 740559
+    },
+    "/assets/room/accessories/mountain-dulcimer-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/f60ce798d89be197.webp",
+      "version": "f60ce798d89be197",
+      "bytes": 129262,
+      "originalBytes": 650441
+    },
+    "/assets/room/accessories/lotus-parasol-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/a4f2ec51cb65847a.webp",
+      "version": "a4f2ec51cb65847a",
+      "bytes": 195666,
+      "originalBytes": 1886719
+    },
+    "/assets/room/accessories/crystal-geode-pack-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/b932572e79f35391.webp",
+      "version": "b932572e79f35391",
+      "bytes": 276136,
+      "originalBytes": 1545457
+    },
+    "/assets/room/accessories/moon-shield-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/37eb18ecea42b050.webp",
+      "version": "37eb18ecea42b050",
+      "bytes": 162662,
+      "originalBytes": 862312
+    },
+    "/assets/room/accessories/bamboo-fishing-pack-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/847b33f61b81174b.webp",
+      "version": "847b33f61b81174b",
+      "bytes": 237902,
+      "originalBytes": 1175982
+    },
+    "/assets/room/accessories/twin-banner-pack-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/0d79c246322eec99.webp",
+      "version": "0d79c246322eec99",
+      "bytes": 189436,
+      "originalBytes": 833871
+    },
+    "/assets/room/accessories/shell-satchel-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/b29f170db8d63e92.webp",
+      "version": "b29f170db8d63e92",
+      "bytes": 230906,
+      "originalBytes": 1401474
+    },
+    "/assets/room/accessories/traveller-scroll-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/1c459d9d25c300d6.webp",
+      "version": "1c459d9d25c300d6",
+      "bytes": 181114,
+      "originalBytes": 969820
+    },
+    "/assets/room/accessories/jade-gourd-pack-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/f727afbdff2f4830.webp",
+      "version": "f727afbdff2f4830",
+      "bytes": 218450,
+      "originalBytes": 1244810
+    },
+    "/assets/room/accessories/lotus-back-ring-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/ac6dc11f4b5ce6a6.webp",
+      "version": "ac6dc11f4b5ce6a6",
+      "bytes": 167790,
+      "originalBytes": 1875715
+    },
+    "/assets/room/accessories/crescent-moon-lute-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/4ddfb7ce0bd8c893.webp",
+      "version": "4ddfb7ce0bd8c893",
+      "bytes": 198696,
+      "originalBytes": 1121308
+    },
+    "/assets/room/accessories/little-dragon-kite-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/9646cd6eab7261ce.webp",
+      "version": "9646cd6eab7261ce",
+      "bytes": 283404,
+      "originalBytes": 1534181
+    },
+    "/assets/room/accessories/comet-ribbon-mantle-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/24fa7c2f2af614f2.webp",
+      "version": "24fa7c2f2af614f2",
+      "bytes": 143072,
+      "originalBytes": 813080
+    },
+    "/assets/room/accessories/jade-silk-cape-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/1dfc5689f7bc473e.webp",
+      "version": "1dfc5689f7bc473e",
+      "bytes": 209090,
+      "originalBytes": 1556046
+    },
+    "/assets/room/accessories/night-silk-cape-side-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/66850018d7a4b0ac.webp",
+      "version": "66850018d7a4b0ac",
+      "bytes": 184628,
+      "originalBytes": 1326273
+    },
+    "/assets/room/accessories/acorn-house-pack-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/6de953e43518ec53.webp",
+      "version": "6de953e43518ec53",
+      "bytes": 296132,
+      "originalBytes": 1694360
+    },
+    "/assets/room/accessories/cloud-turtle-shell-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/88e4f1156132c6c5.webp",
+      "version": "88e4f1156132c6c5",
+      "bytes": 242058,
+      "originalBytes": 1477348
+    },
+    "/assets/room/accessories/tea-travel-box-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/22ab598664c85cee.webp",
+      "version": "22ab598664c85cee",
+      "bytes": 347038,
+      "originalBytes": 1835174
+    },
+    "/assets/room/accessories/herbalist-basket-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/a0c8d512e80cf5df.webp",
+      "version": "a0c8d512e80cf5df",
+      "bytes": 347058,
+      "originalBytes": 1867526
+    },
+    "/assets/room/accessories/cloud-wing-pack-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/ed652062e9fc8ba6.webp",
+      "version": "ed652062e9fc8ba6",
+      "bytes": 133798,
+      "originalBytes": 1054196
+    },
+    "/assets/room/accessories/butterfly-wing-frame-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/296c55426fe232f9.webp",
+      "version": "296c55426fe232f9",
+      "bytes": 319470,
+      "originalBytes": 1671829
+    },
+    "/assets/room/accessories/peacock-feather-fan-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/2a817e5639866bb3.webp",
+      "version": "2a817e5639866bb3",
+      "bytes": 241904,
+      "originalBytes": 1247885
+    },
+    "/assets/room/accessories/paper-crane-wings-side-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/32414b0e77c5012e.webp",
+      "version": "32414b0e77c5012e",
+      "bytes": 123558,
+      "originalBytes": 1654627
+    },
+    "/assets/room/cloudhaven-preview/creature-walk-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/28925a9646d56608.webp",
+      "version": "28925a9646d56608",
+      "bytes": 533894,
+      "originalBytes": 1923370
+    },
+    "/assets/room/cloudhaven-preview/village-props-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/d3933535e257a060.webp",
+      "version": "d3933535e257a060",
+      "bytes": 618708,
+      "originalBytes": 2228695
+    },
+    "/assets/room/cloudhaven-preview/ground-materials-v1.png": {
+      "file": "/assets/room/cloudhaven-optimized/79a554b5272e0bba.webp",
+      "version": "79a554b5272e0bba",
+      "bytes": 831906,
+      "originalBytes": 3820950
+    },
+    "/assets/room/accessories/cloud-fan-grip-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/0abcb23cfd20f3bb.webp",
+      "version": "0abcb23cfd20f3bb",
+      "bytes": 253266,
+      "originalBytes": 1700989
+    },
+    "/assets/room/accessories/creature-combat-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/ff4940fad0911411.webp",
+      "version": "ff4940fad0911411",
+      "bytes": 534282,
+      "originalBytes": 2037471
+    },
+    "/assets/room/accessories/cloudhaven-open-gate-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/4bb851f1d264821e.webp",
+      "version": "4bb851f1d264821e",
+      "bytes": 179642,
+      "originalBytes": 952675
+    },
+    "/assets/room/companions/cloud-fox-v2.png": {
+      "file": "/assets/room/cloudhaven-optimized/1724c0d3163bad35.webp",
+      "version": "1724c0d3163bad35",
+      "bytes": 194018,
+      "originalBytes": 1376644
+    },
+    "/assets/room/companions/cloud-fox-walk-v3.png": {
+      "file": "/assets/room/cloudhaven-optimized/34fa3425db88ade9.webp",
+      "version": "34fa3425db88ade9",
+      "bytes": 276760,
+      "originalBytes": 1240541
+    },
+    "/assets/cultivation/cloudhaven-bramble-boar-v1.png": {
+      "file": "/assets/cultivation/cloudhaven-optimized/814bcdfd7c73adbb.webp",
+      "version": "814bcdfd7c73adbb",
+      "bytes": 405528,
+      "originalBytes": 1651678
+    },
+    "/assets/cultivation/cloudhaven-lantern-moth-v1.png": {
+      "file": "/assets/cultivation/cloudhaven-optimized/c226c46e2a563439.webp",
+      "version": "c226c46e2a563439",
+      "bytes": 500692,
+      "originalBytes": 1819980
+    },
+    "/assets/cultivation/cloudhaven-mirage-fox-v1.png": {
+      "file": "/assets/cultivation/cloudhaven-optimized/7f8e89aebcb71199.webp",
+      "version": "7f8e89aebcb71199",
+      "bytes": 595154,
+      "originalBytes": 1961036
+    },
+    "/assets/cultivation/cloudhaven-mountain-warden-v1.png": {
+      "file": "/assets/cultivation/cloudhaven-optimized/845c3e028d3a68ba.webp",
+      "version": "845c3e028d3a68ba",
+      "bytes": 438112,
+      "originalBytes": 1881428
+    },
+    "/assets/cultivation/cloudhaven-quartz-crab-v1.png": {
+      "file": "/assets/cultivation/cloudhaven-optimized/2a157e162ac3a2ce.webp",
+      "version": "2a157e162ac3a2ce",
+      "bytes": 477456,
+      "originalBytes": 1686471
+    },
+    "/assets/cultivation/cloudhaven-reed-toad-v1.png": {
+      "file": "/assets/cultivation/cloudhaven-optimized/edecb2e3fb6a7139.webp",
+      "version": "edecb2e3fb6a7139",
+      "bytes": 395942,
+      "originalBytes": 1575946
+    },
+    "/assets/cultivation/cloudhaven-ruin-tortoise-v1.png": {
+      "file": "/assets/cultivation/cloudhaven-optimized/09f2b5505731735e.webp",
+      "version": "09f2b5505731735e",
+      "bytes": 602544,
+      "originalBytes": 2229576
+    },
+    "/assets/cultivation/cloudhaven-thorn-knight-v1.png": {
+      "file": "/assets/cultivation/cloudhaven-optimized/d0b60674e7f7b21a.webp",
+      "version": "d0b60674e7f7b21a",
+      "bytes": 458924,
+      "originalBytes": 1538453
+    }
+  }
+}

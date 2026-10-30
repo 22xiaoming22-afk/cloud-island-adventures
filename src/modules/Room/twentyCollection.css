@@ -1,0 +1,15 @@
+/* Silhouette-specific fits. These layer behind the live character. */
+.storybook-gear--twenty-back { object-fit: contain; width: 76%; height: 56%; top: 30%; }
+.storybook-gear--travel-umbrella { width: 88%; height: 70%; top: 19%; transform: translateX(-50%) rotate(-23deg); }
+.storybook-gear--mountain-dulcimer { width: 65%; height: 76%; top: 19%; transform: translateX(-50%) rotate(22deg); }
+.storybook-gear--lotus-parasol { width: 126%; height: 65%; top: 11%; }
+.storybook-gear--crystal-geode-pack { width: 73%; height: 50%; top: 37%; }
+.storybook-gear--moon-shield { width: 86%; height: 55%; top: 30%; }
+.storybook-gear--bamboo-fishing-pack { width: 104%; height: 76%; top: 18%; }
+.storybook-gear--butterfly-wing-frame { width: 146%; height: 69%; top: 23%; }
+.storybook-gear--twin-banner-pack { width: 126%; height: 72%; top: 12%; }
+.storybook-gear--shell-satchel { width: 83%; height: 55%; top: 34%; }
+.storybook-gear--peacock-feather-fan { width: 130%; height: 76%; top: 14%; }
+.storybook-gear--crystal-lotus-pedestal, .storybook-gear--moon-bridge-aura, .storybook-gear--water-ripple-steps { width: 128%; height: 30%; top: 83%; object-fit: contain; }
+.storybook-gear--pearl-constellation { width: 83%; height: 22%; top: -12%; object-fit: contain; }
+.storybook-gear--koi-spirit-orbit, .storybook-gear--butterfly-waltz, .storybook-gear--crane-cloud-guard, .storybook-gear--bamboo-grove-aura { object-fit: contain; }

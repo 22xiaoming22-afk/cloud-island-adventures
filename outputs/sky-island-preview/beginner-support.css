@@ -1,0 +1,132 @@
+.beginner-settings{padding:22px;margin:0 0 20px;background:linear-gradient(145deg,#edf3e5,#fff9e9);border:1px solid #b7cbb4;border-radius:23px;color:#244c40}.beginner-setting-title{display:flex;align-items:center;gap:12px}.beginner-setting-title>span{display:grid;place-items:center;font-size:30px;width:52px;height:52px;border-radius:16px;background:#dce8d3}.beginner-setting-title h3{font-size:21px;margin:3px 0}.beginner-setting-title small{letter-spacing:2px;color:#72836b;font:700 10px system-ui}.beginner-settings p{font:16px/1.7 system-ui}.beginner-settings>small{display:block;font:13px/1.7 system-ui;color:#617460}.beginner-benefits{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.beginner-benefits span{padding:6px 9px;background:#ffffffa8;border:1px solid #cad6bd;border-radius:10px;font-size:12px}.beginner-setting-title [role=switch]{margin-left:auto;flex:none;width:62px;min-height:36px;padding:4px;border:0;border-radius:25px;background:#a5b0a1;cursor:pointer}.beginner-setting-title i{display:block;width:28px;height:28px;border-radius:50%;background:white;box-shadow:0 2px 5px #213d3333;transition:transform .2s}.beginner-setting-title [aria-checked=true]{background:#416f59}.beginner-setting-title [aria-checked=true] i{transform:translateX(26px)}.beginner-setting-status{font-size:13px!important;color:#416b4e}.beginner-settings [data-demo]{padding:9px 14px;min-height:44px;font-size:14px;border:1px solid #b5c7ab;border-radius:12px;background:#fffdf1;color:#2a5144;cursor:pointer}.beginner-open{position:fixed;left:20px;bottom:90px;z-index:160;display:flex;gap:8px;align-items:center;min-height:48px;border:2px solid #e6cb80;border-radius:16px;padding:8px 15px;background:#fff8df;color:#315344;box-shadow:0 5px 20px #18382e25;font:750 16px system-ui;cursor:pointer}.beginner-open[hidden]{display:none}.beginner-open>span{font-size:23px}.beginner-guide{width:min(570px,calc(100vw - 24px));max-height:calc(100dvh - 28px);box-sizing:border-box;padding:0;border:1px solid #d3d9bd;border-radius:28px;background:#faf8ec;color:#244b40;box-shadow:0 22px 90px #0b302960;overflow:auto;z-index:300}.beginner-guide::backdrop{background:#142f39b3;backdrop-filter:blur(5px)}.beginner-guide article{padding:24px}.beginner-guide header{display:flex;align-items:center;justify-content:space-between;gap:15px}.beginner-guide small{font:650 11px system-ui;letter-spacing:1px;color:#7a866f}.beginner-guide h2{font:700 29px Georgia,serif;margin:6px 0}.beginner-guide button{min-width:48px;min-height:48px;border:1px solid #b7c6ae;border-radius:14px;background:#fffdf2;color:#315445;font:750 20px system-ui;cursor:pointer}.beginner-guide button:disabled{opacity:.4;cursor:default}.beginner-guide button:focus-visible,.beginner-open:focus-visible,.beginner-settings button:focus-visible{outline:3px solid #c39939;outline-offset:3px}.beginner-guide ol{display:flex;gap:10px;list-style:none;margin:18px 0;padding:0}.beginner-guide li{flex:1;text-align:center;padding:9px;border-radius:12px;background:#e8ecde;opacity:.55;font-size:23px}.beginner-guide li[aria-current=step]{background:#f6e4b3;opacity:1;box-shadow:inset 0 0 0 1px #d8bc75}.beginner-demo{border-radius:22px;overflow:hidden;background:linear-gradient(#dce8dc,#eaf0db);border:1px solid #c5d5b8;min-height:245px}.beginner-meadow{height:245px;position:relative;background:radial-gradient(ellipse at 70% 75%,#b9d19f 0,transparent 40%),linear-gradient(155deg,#e4ebd3,#c8d9b4)}.beginner-trail{position:absolute;left:24%;right:18%;top:47%;letter-spacing:12px;font-size:37px;color:#a78c53;transform:rotate(-8deg)}.beginner-walker{position:absolute;left:8%;bottom:20%;width:125px;transition:left 1s ease-in-out;filter:drop-shadow(0 9px 6px #526d4d38)}.beginner-walk-goal{position:absolute;right:11%;bottom:25%;font-size:35px!important;border-radius:50%!important;width:76px;height:76px!important;background:#fff4c8!important;border:3px solid #d0ac51!important;box-shadow:0 0 0 12px #f9e8ae60}.beginner-tap{position:absolute;right:11%;bottom:9%;font-size:38px;animation:beginner-tap 1.2s ease-in-out infinite;pointer-events:none}.walked .beginner-walker{left:57%}.walked .beginner-tap{display:none}.beginner-friend-scene{display:flex;align-items:center;justify-content:center;gap:20px;height:145px}.beginner-friend-scene img{width:125px;max-height:140px;object-fit:contain;filter:drop-shadow(0 6px 4px #657b4c25)}.beginner-need{position:relative;font-size:55px;padding:10px 20px;border:1px solid #b9cbaa;background:#fffdf1;border-radius:22px}.beginner-need span{position:absolute;font-size:26px;right:-6px;top:-7px}.beginner-listen-line{display:flex;align-items:center;gap:16px;padding:16px;background:#fff9e8;border-top:1px solid #cbd5b5}.beginner-water{font-size:40px}.beginner-listen-line strong{display:block;font:750 25px system-ui;margin-top:4px}.beginner-listen-line button{margin-left:auto;background:#e5eedf}.beginner-battle{height:170px}.beginner-jumper{position:absolute;left:18%;bottom:12%;width:108px}.beginner-demo-monster{position:absolute;right:18%;bottom:24%;font-size:57px;filter:drop-shadow(0 5px 4px #6a516f30)}.beginner-practice-buttons{display:flex;gap:10px;padding:14px}.beginner-practice-buttons button{flex:1;font-size:16px}.beginner-practice-buttons kbd{font:11px system-ui;padding:3px 6px;background:#e8e9d9;border-radius:5px;margin-left:3px}.beginner-demo[data-action=hop] .beginner-jumper{animation:beginner-hop .7s ease-out}.beginner-demo[data-action=hit] .beginner-demo-monster{animation:beginner-hit .4s ease-out}.beginner-demo-caption{text-align:center;min-height:27px;font:700 18px/1.5 system-ui;margin:17px 0}.beginner-guide footer{display:flex;align-items:center;justify-content:space-between;gap:10px}.beginner-guide [data-next]{background:#315a47;color:#fff9de;border-color:#315a47;width:64px}.beginner-guide footer small{font-size:10px;letter-spacing:0}[data-beginner-support=true] .child-readable-hint>span:first-child{font-size:31px}[data-beginner-support=true] .child-readable-hint button{min-width:52px;min-height:48px}@keyframes beginner-tap{50%{transform:translateY(-8px)}}@keyframes beginner-hop{50%{transform:translateY(-56px)}}@keyframes beginner-hit{40%{transform:translateX(18px) rotate(8deg);opacity:.6}}@media(prefers-reduced-motion:reduce){.beginner-guide *{animation:none!important;transition:none!important}.beginner-demo[data-action=hop] .beginner-jumper{transform:translateY(-30px)}.beginner-demo[data-action=hit] .beginner-demo-monster{opacity:.55}}@media(max-width:600px){.beginner-guide article{padding:18px}.beginner-guide h2{font-size:25px}.beginner-open{left:10px;bottom:86px;padding:6px 10px}.beginner-practice-buttons kbd{display:none}.beginner-guide footer small{max-width:130px;text-align:center}}
+.beginner-friend-scene .beginner-giver{position:relative;padding:0;border:0;background:transparent}.beginner-giver>span{position:absolute;right:2px;top:2px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#ffe697;border:2px solid #ba9647;color:#72551c;font:900 25px system-ui;box-shadow:0 0 0 6px #ffe89c40}.beginner-listen-line[hidden]{display:none}
+
+/* INK JADE PRESENTATION — generated by scripts/apply-jade-theme.mjs */
+html[data-game-theme="ink-jade"] .beginner-settings {
+    background: linear-gradient(145deg,#232529,#232529);
+    border: 1px solid #897650;
+    color: #f1ede5
+}
+html[data-game-theme="ink-jade"] .beginner-setting-title>span {
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .beginner-setting-title small {
+    color: #c5c5bf;
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .beginner-settings p {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .beginner-settings>small {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .beginner-benefits span {
+    background: #232529a8;
+    border: 1px solid #897650
+}
+html[data-game-theme="ink-jade"] .beginner-setting-title [role=switch] {
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .beginner-setting-title i {
+    background: #232529;
+    box-shadow: 0 2px 5px #00000033
+}
+html[data-game-theme="ink-jade"] .beginner-setting-title [aria-checked=true] {
+    background: #2c2e33
+}
+html[data-game-theme="ink-jade"] .beginner-setting-status {
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .beginner-settings [data-demo] {
+    border: 1px solid #897650;
+    background: #232529;
+    color: #f1ede5
+}
+html[data-game-theme="ink-jade"] .beginner-open {
+    border: 2px solid #897650;
+    background: #232529;
+    color: #f1ede5;
+    box-shadow: 0 5px 20px #00000025;
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .beginner-guide {
+    border: 1px solid #897650;
+    background: #232529;
+    color: #f1ede5;
+    box-shadow: 0 22px 90px #00000060
+}
+html[data-game-theme="ink-jade"] .beginner-guide::backdrop {
+    background: #141619b3
+}
+html[data-game-theme="ink-jade"] .beginner-guide small {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .beginner-guide h2 {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .beginner-guide button {
+    border: 1px solid #897650;
+    background: #232529;
+    color: #f1ede5;
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .beginner-guide button:focus-visible,html[data-game-theme="ink-jade"] .beginner-open:focus-visible,html[data-game-theme="ink-jade"] .beginner-settings button:focus-visible {
+    outline: 3px solid #897650
+}
+html[data-game-theme="ink-jade"] .beginner-guide li {
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .beginner-guide li[aria-current=step] {
+    background: #232529;
+    box-shadow: inset 0 0 0 1px #00000055
+}
+html[data-game-theme="ink-jade"] .beginner-demo {
+    background: linear-gradient(#232529,#232529);
+    border: 1px solid #897650
+}
+html[data-game-theme="ink-jade"] .beginner-meadow {
+    background: radial-gradient(ellipse at 70% 75%,#232529 0,transparent 40%),linear-gradient(155deg,#232529,#232529)
+}
+html[data-game-theme="ink-jade"] .beginner-trail {
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .beginner-walk-goal {
+    background: #232529 !important;
+    border: 3px solid #897650 !important;
+    box-shadow: 0 0 0 12px #00000060
+}
+html[data-game-theme="ink-jade"] .beginner-need {
+    border: 1px solid #897650;
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .beginner-listen-line {
+    background: #232529;
+    border-top: 1px solid #897650
+}
+html[data-game-theme="ink-jade"] .beginner-listen-line strong {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .beginner-listen-line button {
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .beginner-practice-buttons kbd {
+    font-family: var(--game-font) !important;
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .beginner-demo-caption {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .beginner-guide [data-next] {
+    background: #2c2e33;
+    color: #faf5e9;
+    border-color: #897650
+}
+html[data-game-theme="ink-jade"] .beginner-giver>span {
+    background: #232529;
+    border: 2px solid #897650;
+    color: #f1ede5;
+    font-family: var(--game-font) !important;
+    box-shadow: 0 0 0 6px #00000040
+}

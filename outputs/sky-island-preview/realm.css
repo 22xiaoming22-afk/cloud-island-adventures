@@ -1,0 +1,114 @@
+.realm-overlay[hidden],.realm-speech[hidden]{display:none}.realm-overlay{position:fixed;inset:0;z-index:85;background:#27493e;color:#f5efd9;display:grid;grid-template-rows:74px minmax(0,1fr) auto}.realm-overlay header,.realm-overlay footer{position:relative;z-index:2;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 20px;background:#173d36f2}.realm-overlay header div{display:grid;gap:4px}.realm-overlay small{font-size:10px;letter-spacing:1.4px;color:#c5d5c4}.realm-overlay strong{font:24px Georgia}.realm-overlay>canvas{position:relative;inset:auto;width:100%;height:100%;min-height:0;grid-row:2;outline:none}.realm-overlay button{border:1px solid #d9c88f;background:#fff4d8;color:#244d43;padding:11px 18px;border-radius:12px;font:600 14px system-ui;cursor:pointer}.realm-overlay button:disabled{opacity:.5}.realm-overlay button:focus-visible{outline:3px solid #eab853;outline-offset:3px}.realm-objective{position:absolute;z-index:2;top:90px;left:50%;transform:translateX(-50%);max-width:80%;border:1px solid #cfcc9366;border-radius:18px;background:#183d38e8;padding:10px 20px;text-align:center;pointer-events:none}.realm-overlay footer span{font-size:12px}.realm-speech{position:absolute;inset:0;z-index:3;display:grid;align-content:center;justify-items:center;gap:16px;background:#0c2524e8;padding:24px;text-align:center}@media(max-width:650px){.realm-overlay header,.realm-overlay footer{padding:10px;gap:8px}.realm-overlay strong{font-size:18px}.realm-overlay header small{display:none}.realm-overlay button{padding:10px;font-size:12px}.realm-overlay footer span{display:none}.realm-objective{font-size:13px;top:84px;width:80%}}
+.realm-overlay footer[hidden],.realm-question[hidden],.realm-question [hidden],.realm-overlay button[hidden]{display:none!important}.realm-question{position:absolute;z-index:4;top:50%;left:50%;transform:translate(-50%,-50%);width:min(480px,85vw);max-height:75vh;overflow:auto;box-sizing:border-box;display:grid;gap:16px;padding:26px;border:1px solid #d7c58f;border-radius:22px;background:#fff8e8;color:#244d43;box-shadow:0 15px 90px #061b1ad9}.realm-question h2,.realm-question p{margin:0}.realm-question small{color:#8b6e34}.realm-question [data-prompt]{font:600 22px/1.45 system-ui}.realm-question button{width:100%}.realm-question details{font-size:14px}.realm-question [data-close]{background:transparent}
+.realm-overlay .realm-taskbar{justify-content:center;gap:24px;padding:10px 20px;border-top:1px solid #dcce9166}.realm-taskbar [data-step-status]{color:#d6e2cf;font:600 13px system-ui}.realm-taskbar [data-action]{min-width:220px;max-width:100%;min-height:48px;border:2px solid #e3c46e;box-shadow:0 3px 10px #102b2633;font-size:16px}.realm-taskbar [data-action]:not(:disabled):hover{background:#ffeab4}.realm-taskbar [data-action]:active{transform:translateY(1px)}@media(max-width:650px){.realm-overlay .realm-taskbar{padding:8px 12px}.realm-taskbar [data-action]{width:min(100%,360px);min-width:0;font-size:15px}}
+.realm-overlay header .realm-run{display:flex;align-items:center;gap:8px;margin-left:auto}
+.realm-run button{font-size:12px;padding:7px 10px;min-height:34px}
+.realm-run progress{display:block;width:68px;height:6px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:#415e57;accent-color:#d9bd72}
+.realm-run progress::-webkit-progress-bar{background:#415e57}
+.realm-run progress::-webkit-progress-value{background:#e4ca7e}
+.realm-run progress::-moz-progress-bar{background:#e4ca7e}
+@media(max-width:760px){.realm-run{gap:4px}.realm-run progress{width:42px}.realm-run button{font-size:10px;padding:6px}}
+
+/* Keep the current goal readable inside the map row, below any wrapped controls. */
+.realm-overlay{grid-template-rows:auto minmax(0,1fr) auto}
+.realm-overlay>header{height:auto;min-height:74px;flex-wrap:wrap;row-gap:8px}
+.realm-overlay>header>div:first-child{flex:1 1 180px;min-width:0}
+.realm-overlay>header .realm-run{flex:0 0 auto}
+.realm-overlay>header>button{flex-shrink:0}
+.realm-overlay>.realm-objective{
+ grid-row:2/3;top:14px;width:max-content;max-width:min(680px,calc(100% - 40px));padding:14px 20px;
+ border:2px solid #b9c8a4;border-radius:18px;background:#173d36;color:#fff8df;
+ font:700 22px/1.5 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;
+ box-shadow:0 7px 26px #061b1a66;pointer-events:none;
+}
+.realm-overlay .realm-taskbar{flex-wrap:wrap;row-gap:8px}
+.realm-taskbar [data-step-status]{font:650 18px/1.4 system-ui,sans-serif;color:#fff8df}
+.realm-overlay>.realm-feedback{
+ position:absolute;grid-row:2/3;align-self:end;justify-self:center;bottom:0;z-index:2;margin:16px;
+ width:max-content;max-width:min(760px,90%);padding:14px 20px;border:2px solid #9aae85;border-radius:18px;
+ background:#fffbec;color:#173f35;font:700 20px/1.5 system-ui,sans-serif;text-align:center;
+ white-space:normal;overflow-wrap:anywhere;box-shadow:0 7px 26px #061b1a66;pointer-events:none;
+}
+.realm-overlay>.realm-feedback[hidden]{display:none!important}
+@media(max-width:760px){
+ .realm-overlay>header{padding:10px 12px;gap:8px}
+ .realm-overlay>.realm-objective{top:12px;max-width:min(680px,calc(100% - 24px));padding:12px 14px;font-size:18px;line-height:1.5}
+ .realm-taskbar [data-step-status]{font-size:16px}
+ .realm-overlay .realm-taskbar{gap:8px}
+ .realm-overlay>.realm-feedback{margin:12px;padding:12px 14px;max-width:min(760px,calc(100% - 24px));font-size:18px}
+}
+
+/* INK JADE PRESENTATION — generated by scripts/apply-jade-theme.mjs */
+html[data-game-theme="ink-jade"] .realm-overlay {
+    background: #141619;
+    color: #faf5e9
+}
+html[data-game-theme="ink-jade"] .realm-overlay header,html[data-game-theme="ink-jade"] .realm-overlay footer {
+    background: #141619f2
+}
+html[data-game-theme="ink-jade"] .realm-overlay small {
+    color: #faf5e9
+}
+html[data-game-theme="ink-jade"] .realm-overlay strong {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .realm-overlay button {
+    border: 1px solid #897650;
+    background: #232529;
+    color: #f1ede5;
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .realm-overlay button:focus-visible {
+    outline: 3px solid #897650
+}
+html[data-game-theme="ink-jade"] .realm-objective {
+    border: 1px solid #89765066;
+    background: #141619e8
+}
+html[data-game-theme="ink-jade"] .realm-speech {
+    background: #141619e8
+}
+html[data-game-theme="ink-jade"] .realm-question {
+    border: 1px solid #897650;
+    background: #232529;
+    color: #f1ede5;
+    box-shadow: 0 15px 90px #000000d9
+}
+html[data-game-theme="ink-jade"] .realm-question small {
+    color: #c5c5bf
+}
+html[data-game-theme="ink-jade"] .realm-question [data-prompt] {
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .realm-overlay .realm-taskbar {
+    border-top: 1px solid #89765066
+}
+html[data-game-theme="ink-jade"] .realm-taskbar [data-step-status] {
+    color: #faf5e9;
+    font-family: var(--game-font) !important
+}
+html[data-game-theme="ink-jade"] .realm-taskbar [data-action] {
+    border: 2px solid #897650;
+    box-shadow: 0 3px 10px #00000033
+}
+html[data-game-theme="ink-jade"] .realm-taskbar [data-action]:not(:disabled):hover {
+    background: #232529
+}
+html[data-game-theme="ink-jade"] .realm-overlay>.realm-objective {
+    border: 2px solid #897650;
+    background: #141619;
+    color: #faf5e9;
+    font-family: var(--game-font) !important;
+    box-shadow: 0 7px 26px #00000066
+}
+html[data-game-theme="ink-jade"] .realm-taskbar [data-step-status] {
+    font-family: var(--game-font) !important;
+    color: #faf5e9
+}
+html[data-game-theme="ink-jade"] .realm-overlay>.realm-feedback {
+    border: 2px solid #897650;
+    background: #232529;
+    color: #f1ede5;
+    font-family: var(--game-font) !important;
+    box-shadow: 0 7px 26px #00000066
+}

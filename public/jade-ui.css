@@ -1,0 +1,42 @@
+/* Original neutral interface styling. Artwork pixels and world lighting are unchanged. */
+:root{--game-font:"Inter","Noto Sans TC",sans-serif;--ui-ink:#111315;--ui-panel:#202226;--ui-line:#8c7954;--ui-text:#f3eee3;--ui-muted:#c5c6c0;--ui-jade:#9bc9b4}
+html[data-game-theme="ink-jade"]{color-scheme:dark;background:#111315;--ink:#f3eee3;--cream:#202226;--paper:#202226;--soft:#292c30;--green:#a8ceba;--green-dark:#202a28;--gold:#d7bc82;--gold-dark:#bba16b;--ui-ink:#f3eee3;--ui-paper:#202226;--ui-line:#897650;--ui-gold:#d7bc82}
+html[data-game-theme="ink-jade"] body{background:#111315;color:var(--ui-text);font-family:var(--game-font)}
+html[data-game-theme="ink-jade"] :is(.guided-dialog,.guided-speaking){--guided-ink:#f3eee3;--guided-gold:#d7bc82;--guided-paper:#202226;--guided-soft:#292c30}
+html[data-game-theme="ink-jade"] :is(.guided-dialog,.quest-board,.homestead-dialog,.beginner-guide){border-color:#ad9464;box-shadow:inset 0 0 0 5px #101315,inset 0 0 0 6px #ad946444,0 18px 60px #0008}
+html[data-game-theme="ink-jade"] :is(h1,h2,h3,h4,p,small,strong,b,label,button,input,select,textarea,summary,kbd){font-family:var(--game-font)!important}
+.game-art-icon{display:inline-block;width:1.65em;height:1.65em;flex:0 0 1.65em;vertical-align:middle;margin-inline:.12em;background-position:center;background-size:contain;background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px #0004)}
+html[data-game-theme="ink-jade"] button{min-height:44px;line-height:1.35}
+html[data-game-theme="ink-jade"] :is(button,a,input,select,summary):focus-visible{outline:3px solid #f2d399!important;outline-offset:4px}
+html[data-game-theme="ink-jade"] :is(button,[role="button"])[aria-pressed="true"]{border-color:#e2c58d!important;box-shadow:inset 0 0 0 2px #e2c58d66,0 3px 0 #080a0b!important}
+html[data-game-theme="ink-jade"] :is(.scene-top>div:first-child,.child-current-goal,.child-readable-hint,.cave-wait,.realm-choice,.boss-outcome-card,.entry-card,.parent-settings-hub,.cave-panel){border:1px solid #8c7954;outline:1px solid #cfb68133;outline-offset:-6px;box-shadow:inset 0 1px 0 #e6d5a51c,0 8px 24px #0003;border-radius:20px;background-color:#1c1e21;color:#f4eee1}
+html[data-game-theme="ink-jade"] :is(.scene-top>div:first-child,.entry-card,.parent-settings-hub){background-image:url('/assets/ui/jade-v1/cloud-border.svg');background-position:100% 0;background-repeat:no-repeat;background-size:136px 48px}
+html[data-game-theme="ink-jade"] :is(.cave-health,.realm-health,.snow-health){background:linear-gradient(135deg,#252a29,#15191b)!important;border:1px solid #c6ab73!important;box-shadow:inset 0 0 0 4px #0e1115,inset 0 0 0 5px #9b855444,0 3px 8px #0004;color:#fff8e8!important;border-radius:12px!important}
+html[data-game-theme="ink-jade"] :is(.cave-hp-track,.cave-boss-track,.snow-boss-track,.realm-hp-track){border:1px solid #bd9f66!important;background:#090e12!important;box-shadow:inset 0 2px 4px #0009;border-radius:5px}
+html[data-game-theme="ink-jade"] .cave-hp-track i{background:linear-gradient(#c1e2cd,#83b99f 45%,#578e7c)!important}
+html[data-game-theme="ink-jade"] .cave-boss-track i{background:linear-gradient(#f1b1a1,#d97b76 45%,#a64954)!important}
+html[data-game-theme="ink-jade"] :is(.cave-boss-health,.snow-boss-health){border-color:#c4a975!important;background:#1b1b20f5!important;box-shadow:inset 0 0 0 4px #0d1015,inset 0 0 0 5px #9d865733,0 6px 20px #0006}
+html[data-game-theme="ink-jade"] :is(.health,.map-label,.resources>span){background:#1e2226;color:#f2edde;border-color:#7f7052}
+html[data-game-theme="ink-jade"] :is(.resources,.mode-switch,.bottom) .game-art-icon{width:30px;height:30px;flex-basis:30px}
+html[data-game-theme="ink-jade"] :is(.cave-overlay,.realm-overlay,.snow-island)>header{background:#14171c;color:#f1eadc;border-color:#7f7052}
+html[data-game-theme="ink-jade"] .child-readable-hint>span:first-child{font-size:22px;line-height:1}
+html[data-game-theme="ink-jade"] .game-art-icon[data-ui-icon="heart"]{filter:none}
+html[data-game-theme="ink-jade"] .game-art-icon[data-ui-icon="heart-empty"]{filter:grayscale(1);opacity:.28}
+html[data-game-theme="ink-jade"] .game-art-icon{padding:0!important;border:0!important;outline:0!important;background-color:transparent!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;border-radius:0!important;box-shadow:none!important}
+html[data-game-theme="ink-jade"] :is(.guided-top,.starter-parent-head){background-image:url('/assets/ui/jade-v1/cloud-border.svg')!important;background-repeat:no-repeat!important;background-position:calc(100% - 60px) center!important;background-size:116px 42px!important}
+html[data-game-theme="ink-jade"] .sidebar-heading{background-image:url('/assets/ui/jade-v1/cloud-border.svg')!important;background-repeat:no-repeat!important;background-position:right 15px!important;background-size:94px 38px!important;padding:22px 0 20px!important;border-bottom:1px solid #b59b6633}
+html[data-game-theme="ink-jade"] .sidebar-heading>span{display:flex;align-items:center;gap:7px;letter-spacing:2px;font-size:10px;color:#c5c6c0}
+html[data-game-theme="ink-jade"] .sidebar-heading .game-art-icon{display:inline-block!important;width:25px;height:25px;flex-basis:25px;margin:0}
+html[data-game-theme="ink-jade"] .sidebar-heading strong{font-size:24px!important;letter-spacing:-.35px;margin-top:9px;line-height:1.25}
+html[data-game-theme="ink-jade"] .brand{gap:13px;letter-spacing:2.4px;font-weight:600}
+html[data-game-theme="ink-jade"] .brand>span{display:flex;align-items:center;font-size:30px}
+html[data-game-theme="ink-jade"] .brand .game-art-icon{width:54px;height:54px;flex-basis:54px;filter:drop-shadow(0 3px 5px #0005)}
+html[data-game-theme="ink-jade"] .brand small{font-size:9px;letter-spacing:2.1px;line-height:1.6;color:#c2bcae;margin-top:5px}
+@media(max-width:760px){html[data-game-theme="ink-jade"] .brand .game-art-icon{width:40px;height:40px;flex-basis:40px}html[data-game-theme="ink-jade"] .brand{gap:8px;letter-spacing:1.4px}html[data-game-theme="ink-jade"] .sidebar-heading{background-size:80px 32px!important}}
+/* The small map card is already dense; keep decoration away from its title and travel controls. */
+html[data-game-theme="ink-jade"] .scene-top>div:first-child{background-image:none!important}
+html[data-game-theme="ink-jade"] .toggle{background:#33373e!important;border:2px solid #a19b8d!important;min-width:64px}
+html[data-game-theme="ink-jade"] .toggle[aria-checked="true"]{background:#739f8d!important;border-color:#c3ddcf!important}
+html[data-game-theme="ink-jade"] .toggle>span{background:#fff5df!important;box-shadow:0 2px 4px #0007!important}
+@media(max-width:600px){html[data-game-theme="ink-jade"] button{min-height:48px}.game-art-icon{min-width:24px;min-height:24px}html[data-game-theme="ink-jade"] .resources .game-art-icon{width:26px;height:26px;flex-basis:26px}}
+@media(prefers-reduced-motion:reduce){.game-art-icon{animation:none!important;transition:none!important}}

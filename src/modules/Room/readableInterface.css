@@ -1,0 +1,110 @@
+/* Larger controls without scaling the room canvas or changing equipment fits. */
+html[data-game-theme="ink-jade"] .sanctuary-friend {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr);
+  gap: 20px;
+  padding: 18px;
+  margin: 12px 0;
+  min-height: 184px;
+  font-size: 24px;
+  line-height: 1.35;
+}
+html[data-game-theme="ink-jade"] .sanctuary-friend > img {
+  width: 144px;
+  height: 144px;
+  object-fit: contain;
+}
+html[data-game-theme="ink-jade"] .sanctuary-friend > span { min-width: 0; overflow-wrap: anywhere; }
+html[data-game-theme="ink-jade"] .sanctuary-friend small { font-size: 17px; line-height: 1.5; margin-top: 10px; }
+html[data-game-theme="ink-jade"] .sanctuary-friend.active { border-width: 2px; box-shadow: inset 0 0 0 2px #d7c38a; }
+html[data-game-theme="ink-jade"] .sanctuary-friend:focus-visible { outline: 3px solid #f3df9f; outline-offset: 3px; }
+@media (max-width: 480px) {
+  html[data-game-theme="ink-jade"] .sanctuary-friend { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding: 12px; min-height: 132px; font-size: 22px; }
+  html[data-game-theme="ink-jade"] .sanctuary-friend > img { width: 104px; height: 104px; }
+  html[data-game-theme="ink-jade"] .sanctuary-friend small { font-size: 16px; }
+}
+html[data-game-theme="ink-jade"] .sanctuary-panel {
+  flex: 0 0 clamp(420px, 43vw, 640px);
+  max-width: 52%;
+  padding: 24px;
+  overflow: auto;
+}
+html[data-game-theme="ink-jade"] .sanctuary-panel > header { flex-shrink: 0; gap: 16px; }
+html[data-game-theme="ink-jade"] .sanctuary-panel h2 { color: #f3eee3; font-size: 32px; font-weight: 700; }
+html[data-game-theme="ink-jade"] .sanctuary-panel > header small { font-size: 12px; line-height: 1.5; }
+html[data-game-theme="ink-jade"] .sanctuary-panel > header button { width: 52px; min-width: 52px; min-height: 52px; font-size: 30px; }
+html[data-game-theme="ink-jade"] .sanctuary-panel-hint { font-size: 17px; line-height: 1.55; margin: 16px 0; }
+html[data-game-theme="ink-jade"] .sanctuary-filters { flex-shrink: 0; gap: 8px; margin-bottom: 14px; }
+html[data-game-theme="ink-jade"] .sanctuary-filters button { font-size: 16px; min-height: 48px; padding: 10px 14px; }
+html[data-game-theme="ink-jade"] .sanctuary-panel-scroll { flex: 1; min-height: 0; padding: 4px 4px 20px; }
+html[data-game-theme="ink-jade"] .sanctuary-item { grid-template-columns: 120px minmax(0,1fr); gap: 18px; padding: 18px 14px; margin-bottom: 14px; }
+html[data-game-theme="ink-jade"] .sanctuary-item > img { width: 120px; height: 164px; }
+html[data-game-theme="ink-jade"] .sanctuary-item > .outfit-thumbnail { display: block; width: 120px; height: 180px; align-self: center; overflow: hidden; }
+html[data-game-theme="ink-jade"] .sanctuary-item h3,
+html[data-game-theme="ink-jade"] .storybook-background-card h3 { color: #f3eee3; font-size: 21px; line-height: 1.4; overflow-wrap: anywhere; }
+html[data-game-theme="ink-jade"] .sanctuary-item small { font-size: 12px; line-height: 1.5; }
+html[data-game-theme="ink-jade"] .sanctuary-item p,
+html[data-game-theme="ink-jade"] .sanctuary-footnote { font-size: 16px; line-height: 1.55; }
+html[data-game-theme="ink-jade"] .sanctuary-item-actions { gap: 8px; }
+html[data-game-theme="ink-jade"] .sanctuary-item-actions button { min-height: 48px; font-size: 16px; padding: 10px 16px; }
+html[data-game-theme="ink-jade"] .sanctuary-item > img.sanctuary-decoration-preview { width: 100%; height: 220px; }
+html[data-game-theme="ink-jade"] .sanctuary-dock { flex-basis: auto; padding: 12px 20px 16px; }
+html[data-game-theme="ink-jade"] .sanctuary-dock > p { font-size: 14px; line-height: 1.4; }
+html[data-game-theme="ink-jade"] .sanctuary-dock nav { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px; max-width: 1250px; margin: auto; }
+html[data-game-theme="ink-jade"] .sanctuary-dock button { justify-content: center; flex-wrap: wrap; font-size: 17px; min-height: 64px; padding: 10px; gap: 8px; }
+html[data-game-theme="ink-jade"] .sanctuary-dock .game-art-icon { width: 36px; height: 36px; flex-basis: 36px; }
+html[data-game-theme="ink-jade"] .sanctuary-camera button { font-size: 16px; min-height: 48px; padding: 8px 14px; }
+@media (max-width: 900px) {
+  html[data-game-theme="ink-jade"] .sanctuary-panel { position: absolute; inset: 0 0 0 auto; width: min(540px,100%); max-width: 100%; padding: 18px; z-index: 6; box-shadow: -12px 0 36px #0006; }
+  html[data-game-theme="ink-jade"] .sanctuary-dock nav { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  html[data-game-theme="ink-jade"] .sanctuary-dock button { flex-direction: row; min-height: 48px; font-size: 15px; }
+  html[data-game-theme="ink-jade"] .sanctuary-dock .game-art-icon { width: 28px; height: 28px; flex-basis: 28px; }
+}
+@media (max-width: 480px) {
+  html[data-game-theme="ink-jade"] .sanctuary-panel { padding: 14px; }
+  html[data-game-theme="ink-jade"] .sanctuary-item { grid-template-columns: 88px minmax(0,1fr); gap: 12px; padding: 14px 10px; }
+  html[data-game-theme="ink-jade"] .sanctuary-item > img { width: 88px; height: 132px; }
+  html[data-game-theme="ink-jade"] .sanctuary-item > .outfit-thumbnail { width: 88px; height: 132px; }
+  html[data-game-theme="ink-jade"] .sanctuary-item h3 { font-size: 19px; }
+  html[data-game-theme="ink-jade"] .sanctuary-dock { padding: 8px; }
+  html[data-game-theme="ink-jade"] .sanctuary-dock > p { display: none; }
+}
+@media (max-height: 700px) {
+  html[data-game-theme="ink-jade"] .sanctuary-panel { display: block; }
+  html[data-game-theme="ink-jade"] .sanctuary-panel > header { position: sticky; top: -1px; padding-bottom: 10px; z-index: 2; background: #232529; }
+  html[data-game-theme="ink-jade"] .sanctuary-panel-scroll { overflow: visible; }
+}
+html[data-game-theme="ink-jade"] .sanctuary-title h1,
+html[data-game-theme="ink-jade"] .sanctuary-wallet,
+html[data-game-theme="ink-jade"] .sanctuary-location strong,
+html[data-game-theme="ink-jade"] .sanctuary-hero-label strong {
+  color: #f3eee3;
+}
+
+/* This is the child's local nickname, not the outfit's catalogue name. Its
+   anchor follows the stationary hero and the existing zoom without moving art. */
+.storybook-player-name {
+  position: absolute;
+  left: 50%;
+  bottom: 93%;
+  transform: translateX(-50%);
+  z-index: 8;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 32px));
+  padding: 7px 12px;
+  border: 1px solid #d8c48c;
+  border-radius: 12px;
+  color: #fff7dc;
+  background: #20272bf2;
+  box-shadow: 0 3px 12px #0005;
+  font-family: Inter, "Noto Sans TC", sans-serif;
+  font-size: clamp(18px, 2.4vw, 20px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+

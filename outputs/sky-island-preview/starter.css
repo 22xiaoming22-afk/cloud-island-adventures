@@ -1,0 +1,120 @@
+:root{color-scheme:light;--ink:#214e42;--paper:#fffbed;--gold:#bd913b;--soft:#e8eedc}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#f4edcf,transparent 55%),#e4ede2;color:var(--ink);font-family:system-ui,sans-serif;min-height:100dvh}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible{outline:4px solid #397e99;outline-offset:5px}button:disabled{opacity:.45;cursor:default}#starter{max-width:1120px;margin:auto;padding:22px 28px 18px}.starter-loading{max-width:600px;margin:20vh auto;text-align:center}.starter-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.starter-brand{font:22px Georgia,serif;letter-spacing:.13em}.starter-brand small{display:block;font:10px system-ui;letter-spacing:.18em;margin-top:6px;color:#718366}.starter-header>div:last-child{display:flex;gap:12px}.starter-icon{width:52px;height:52px;border-radius:50%;border:1px solid #c9d5bb;background:#fffdf1;display:grid;place-items:center}.starter-icon svg{height:27px;width:27px}.starter-card{background:var(--paper);border:1px solid #cdd8bd;border-radius:32px;overflow:hidden;box-shadow:0 18px 65px #294b3420}.starter-title{text-align:center;padding:26px 20px 20px}.starter-title small{font-size:10px;letter-spacing:.17em;color:#8b794b}.starter-title h1{font:500 clamp(27px,4vw,42px)/1.16 Georgia,serif;margin:10px 0 0}.starter-cover{position:relative;min-height:430px;background:#ccddac url('/assets/cultivation/scenes/grove-v1.png') center/cover;isolation:isolate;display:flex;align-items:center;padding:36px 6%}.starter-cover:after{content:'';inset:0;position:absolute;z-index:-1;background:linear-gradient(90deg,#f9f4dfed,#fbf5dfb0 45%,transparent 75%)}.starter-cover-copy{max-width:50%}.starter-cover-copy h1{font:500 clamp(36px,5vw,61px)/1.08 Georgia,serif;margin:0 0 22px;letter-spacing:-.025em}.starter-cover-copy p{font-size:17px;line-height:1.65;color:#587154}.starter-cover-fox{position:absolute;right:2%;bottom:4%;width:45%;height:86%;background:url('/assets/cultivation/guided-adventure/fox-idle-v2.png') 0 0/400% 300% no-repeat;aspect-ratio:1}.starter-choices{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:24px 30px}.starter-choice{padding:22px;border:2px solid #d6dcbc;border-radius:23px;background:#f1f4e3;text-align:left;display:flex;align-items:center;gap:18px;min-height:112px;box-shadow:0 5px 0 #314c2a0a}.starter-choice:first-child{background:#fbefc8;border-color:#d8be72}.starter-choice svg{width:47px;height:47px;flex:none;color:#aa8232}.starter-choice strong{display:block;font-size:20px}.starter-choice small{display:block;font-size:14px;line-height:1.6;color:#718269;margin-top:6px}.starter-actions{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:20px 24px 26px}.starter-main{border:1px solid #ccaa5a;background:linear-gradient(#ffe9ad,#efd184);border-radius:21px;min-height:66px;padding:13px 28px;display:flex;gap:13px;align-items:center;justify-content:center;font-size:20px;font-weight:750;box-shadow:0 5px 0 #bda66b44}.starter-main svg{width:34px;height:34px}.starter-secondary{border:1px solid #cad6bd;background:#f6f8ed;border-radius:18px;min-height:52px;padding:12px 20px}.starter-pictures{display:flex;justify-content:center;gap:24px;padding:20px 24px 30px}.starter-picture{width:180px;height:160px;display:grid;place-items:center;padding:8px;border:2px solid #d5ddc6;border-radius:24px;background:#fffef6;box-shadow:0 7px 0 #d2d8c155;transition:transform .15s}.starter-picture:hover{transform:translateY(-4px)}.starter-picture .guided-prop{width:135px;height:135px}.starter-picture img{width:100%;height:100%;max-height:140px;object-fit:cover;border-radius:17px}.starter-picture[data-clue=true]{border-color:#c49a39;box-shadow:0 0 0 6px #e8c87542}.starter-hint{font-size:17px;text-align:center;color:#697e61;min-height:28px;margin:8px 20px}.starter-card .guided-stage{border-radius:22px;margin:0 24px;height:clamp(250px,42vh,400px)}.starter-card .guided-shell{padding:0 0 4px}.starter-small-fox{height:240px;max-width:500px;margin:auto;position:relative}.starter-small-fox .guided-stage{height:240px;margin:0;background-position:center 65%}.starter-result{padding:22px 30px;background:#f1f3e5;border-top:1px solid #dce2cc}.starter-result summary{cursor:pointer;font-size:14px;color:#64775c}.starter-result p{font-size:14px;line-height:1.7}.starter-result a{color:#396d76}.starter-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:20px 5px;color:#78856d;font-size:12px}.starter-footer details{max-width:650px}.starter-footer summary{cursor:pointer}.starter-footer details p{line-height:1.7}.starter-footer button{border:1px solid #c3ceb6;padding:10px 14px;border-radius:12px;background:#fffbed;margin-right:8px}.starter-status{min-height:24px;text-align:center;font-size:14px;color:#6e7c65;margin:14px 15px}.starter-status[data-error=true]{color:#a44431}.starter-preview{font-size:12px;padding:12px;border:1px dashed #b3c1a2;border-radius:14px;background:#fff5d4;text-align:center;margin:12px 0}.starter-preview button{margin-left:12px}.starter-road{position:relative;min-height:440px;overflow:hidden;background:#c7d8b1 url('/assets/cultivation/scenes/grove-v1.png') center 70%/cover;border-radius:23px;margin:0 24px}.starter-road[data-place=home]{background-image:url('/assets/cultivation/scenes/courtyard-v1.png')}.starter-road:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 55%,#dce6b533)}.starter-road svg.road-line{position:absolute;left:12%;top:37%;width:72%;height:42%;color:#fff1b2;overflow:visible;filter:drop-shadow(0 3px 2px #375c3122)}.starter-road .road-line path{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}.starter-node{position:absolute;width:76px;height:76px;border-radius:50%;border:3px solid #f9d878;background:#fff7d1ef;display:grid;place-items:center;box-shadow:0 0 0 12px #ffe79e33,0 8px 20px #30452630;z-index:3;color:#967428}.starter-node svg{width:38px;height:38px}.starter-node[data-current=true]{animation:starter-node 2.8s ease-in-out infinite}.starter-node[disabled]{box-shadow:none;opacity:.3}.starter-node[data-step='0']{left:19%;bottom:14%}.starter-node[data-step='1']{left:46%;bottom:24%}.starter-node[data-step='2']{left:72%;bottom:14%}.starter-actor{position:absolute;width:200px;height:200px;background:url('/assets/cultivation/moon-bunny-motion-v1.png') 0 0/200% 200% no-repeat;right:7%;bottom:20%;pointer-events:none;z-index:2;filter:drop-shadow(0 7px 4px #20392525)}.starter-actor.pup{background-image:url('/assets/cultivation/cloud-pup-motion-v1.png');right:auto;left:17%;bottom:12%}.starter-road .starter-node.friend-target{right:7%;left:auto;bottom:15%;width:160px;height:170px;border-radius:45%;background:transparent;box-shadow:0 0 0 3px #ffe79e80;border-color:#fff0b4}.starter-road .friend-target .starter-actor{inset:-30px 0 auto;right:auto;left:-24px}.starter-road .friend-target>svg{position:absolute;width:40px;height:40px;top:-48px;right:0;background:#fff7dd;padding:5px;border-radius:50%}.starter-house-target{right:12%;bottom:16%;width:110px;height:110px}.starter-house-target svg{width:65px;height:65px}.starter-road[data-place=home] .pup{left:62%}.starter-road.moving .pup{animation:starter-pup .7s steps(1,end) infinite}.starter-voice{position:fixed;inset:0;background:#e8eee0;z-index:100;display:grid;place-items:center}.starter-voice iframe{width:100%;height:100dvh;border:0;background:#fffbed}.starter-voice[hidden]{display:none}.starter-gift{position:relative;display:flex;align-items:center;justify-content:center;gap:28px;min-height:270px;background:radial-gradient(ellipse,#fff2c4,transparent 70%)}.starter-gift img{width:180px;height:180px;object-fit:contain}.starter-gift strong{font:40px Georgia,serif;display:block}.starter-gift span{font-size:20px;line-height:1.8}.starter-running button{pointer-events:none}.starter-card[data-lesson] .starter-title small{letter-spacing:.1em}.starter-parent-gate{padding:18px 26px}.starter-parent-gate button{margin:8px;min-height:48px}.starter-progress{display:flex;gap:9px;justify-content:center;margin:0 0 20px}.starter-progress i{width:10px;height:10px;border-radius:50%;background:#d5ddc9}.starter-progress i[data-done=true]{background:#7e9e61}.starter-progress i[data-current=true]{background:#d5ad4c;box-shadow:0 0 0 4px #ecd7a744}@keyframes starter-node{50%{transform:translateY(-3px);box-shadow:0 0 0 17px #ffe79e18,0 8px 20px #30452630}}@keyframes starter-pup{0%{background-position:0 0}25%{background-position:100% 0}50%{background-position:0 100%}75%{background-position:100% 100%}}
+@media(max-width:650px){#starter{padding:15px 12px}.starter-header{margin-bottom:14px}.starter-brand{font-size:17px}.starter-icon{width:46px;height:46px}.starter-cover{min-height:390px;padding:28px;align-items:start}.starter-cover-copy{max-width:65%;z-index:1}.starter-cover-copy h1{font-size:36px}.starter-cover-copy p{font-size:15px}.starter-cover-fox{right:-8%;width:80%;height:75%;bottom:-4%}.starter-cover:after{background:linear-gradient(145deg,#f9f4dfed,#fbf5df90 55%,transparent)}.starter-choices{grid-template-columns:1fr;padding:18px;gap:13px}.starter-choice{min-height:96px;padding:17px}.starter-choice strong{font-size:18px}.starter-title{padding:20px 15px 18px}.starter-pictures{gap:9px;padding:15px 12px 23px}.starter-picture{width:30%;height:105px;padding:4px;border-radius:17px}.starter-picture .guided-prop{width:85px;height:85px;max-width:100%}.starter-picture img{max-height:90px}.starter-road{margin:0 12px;min-height:350px}.starter-road .starter-node[data-step='0']{left:9%}.starter-road .starter-node[data-step='1']{left:39%;bottom:33%}.starter-road .starter-node[data-step='2']{left:68%}.starter-node{width:62px;height:62px}.starter-card .guided-stage{margin:0 12px;height:260px}.starter-actor{width:170px;height:170px;right:0}.starter-road .starter-node.friend-target{right:3%;width:130px;height:140px}.starter-road .friend-target .starter-actor{width:180px;height:180px;left:-23px;top:-27px}.starter-gift{gap:13px;padding:15px}.starter-gift img{width:140px;height:140px}.starter-gift strong{font-size:30px}.starter-footer{align-items:start;flex-direction:column;gap:12px}.starter-actions{padding:16px 14px 22px}.starter-main{font-size:18px;min-height:60px;padding:13px 22px}.starter-house-target{width:90px;height:90px}.starter-road .pup{left:3%}.starter-result{padding:18px}.starter-title h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.starter-picture:hover{transform:none}}body[data-paused=true] .starter-road *{animation-play-state:paused!important}
+.starter-cover{min-height:clamp(300px,46dvh,430px)}.starter-cover-fox{width:auto;height:90%;aspect-ratio:1}.starter-card[data-phase=listen] .guided-need{display:none}.starter-card[data-phase=listen]{display:grid;grid-template-columns:.9fr 1.1fr;align-items:center}.starter-card[data-phase=listen] .starter-title{grid-column:1/-1;padding:20px 15px 14px}.starter-card[data-phase=listen] .starter-small-fox{grid-column:1;grid-row:2/5;width:100%;max-width:none;height:300px;margin:0}.starter-card[data-phase=listen] .starter-small-fox .guided-stage{height:280px}.starter-card[data-phase=listen] .starter-hint,.starter-card[data-phase=listen] .starter-pictures,.starter-card[data-phase=listen] .starter-actions{grid-column:2}.starter-card[data-phase=listen] .starter-status{grid-column:1/-1}.starter-card[data-phase=listen] .starter-pictures{gap:12px;padding:12px}.starter-card[data-phase=listen] .starter-picture{width:31%;height:145px}.starter-card[data-phase=listen] .starter-picture .guided-prop{width:115px;height:115px}.starter-card[data-phase=guided] .starter-title{padding:18px 15px 14px}.starter-card[data-phase=guided] .guided-stage{height:clamp(200px,34dvh,320px)}.starter-road{min-height:clamp(270px,43dvh,390px)}.starter-card[data-phase=gift] .starter-road{min-height:clamp(220px,32dvh,280px)}.starter-footer{margin-top:15px}@media(max-width:650px){.starter-cover{min-height:350px}.starter-cover-fox{width:auto;height:70%;bottom:0;right:-9%}.starter-card[data-phase=listen]{display:block}.starter-card[data-phase=listen] .starter-small-fox,.starter-card[data-phase=listen] .starter-small-fox .guided-stage{height:155px}.starter-card[data-phase=listen] .starter-picture{height:100px}.starter-card[data-phase=listen] .starter-picture .guided-prop{width:85px;height:85px}.starter-card[data-phase=listen] .starter-title{padding:15px 12px 10px}.starter-card[data-phase=listen] .starter-hint{font-size:14px;margin:5px}.starter-card[data-phase=listen] .starter-actions{padding:8px 14px 12px}.starter-road{min-height:300px}.starter-card[data-phase=guided] .guided-stage{height:240px}}
+.starter-voice-close{position:fixed;z-index:101;left:18px;top:12px;border:2px solid #c9d3b4;border-radius:16px;min-height:48px;padding:12px 18px;color:#254d40;background:#fff9e6;font:600 15px system-ui;cursor:pointer}.starter-voice-close:focus-visible{outline:4px solid #5d9bb2;outline-offset:3px}
+.starter-road.moving .pup{transform:scaleX(-1)}
+
+/* INK JADE PRESENTATION — generated by scripts/apply-jade-theme.mjs */
+html[data-game-theme="ink-jade"] body{
+    background: radial-gradient(ellipse at 15% 0,#232529,transparent 55%),#232529;
+    font-family: var(--game-font) !important}
+html[data-game-theme="ink-jade"] button{
+    font-family: var(--game-font) !important}
+html[data-game-theme="ink-jade"] button:focus-visible,html[data-game-theme="ink-jade"] a:focus-visible,html[data-game-theme="ink-jade"] summary:focus-visible{
+    outline: 4px solid #897650}
+html[data-game-theme="ink-jade"] .starter-brand{
+    font-family: var(--game-font) !important}
+html[data-game-theme="ink-jade"] .starter-brand small{
+    font-family: var(--game-font) !important;
+    color: #c5c5bf}
+html[data-game-theme="ink-jade"] .starter-icon{
+    border: 1px solid #897650;
+    background: #232529}
+html[data-game-theme="ink-jade"] .starter-card{
+    border: 1px solid #897650;
+    box-shadow: 0 18px 65px #00000020}
+html[data-game-theme="ink-jade"] .starter-title small{
+    color: #c5c5bf}
+html[data-game-theme="ink-jade"] .starter-title h1{
+    font-family: var(--game-font) !important}
+html[data-game-theme="ink-jade"] .starter-cover{
+    background: #232529 url('/assets/cultivation/scenes/grove-v1.png') center/cover}
+html[data-game-theme="ink-jade"] .starter-cover:after{
+    background: linear-gradient(90deg,#232529ed,#232529b0 45%,transparent 75%)}
+html[data-game-theme="ink-jade"] .starter-cover-copy h1{
+    font-family: var(--game-font) !important}
+html[data-game-theme="ink-jade"] .starter-cover-copy p{
+    color: #c5c5bf}
+html[data-game-theme="ink-jade"] .starter-choice{
+    border: 2px solid #897650;
+    background: #232529;
+    box-shadow: 0 5px 0 #0000000a}
+html[data-game-theme="ink-jade"] .starter-choice:first-child{
+    background: #232529;
+    border-color: #897650}
+html[data-game-theme="ink-jade"] .starter-choice svg{
+    color: #c5c5bf}
+html[data-game-theme="ink-jade"] .starter-choice small{
+    color: #c5c5bf}
+html[data-game-theme="ink-jade"] .starter-main{
+    border: 1px solid #897650;
+    background: linear-gradient(#232529,#232529);
+    box-shadow: 0 5px 0 #00000044}
+html[data-game-theme="ink-jade"] .starter-secondary{
+    border: 1px solid #897650;
+    background: #232529}
+html[data-game-theme="ink-jade"] .starter-picture{
+    border: 2px solid #897650;
+    background: #232529;
+    box-shadow: 0 7px 0 #00000055}
+html[data-game-theme="ink-jade"] .starter-picture[data-clue=true]{
+    border-color: #897650;
+    box-shadow: 0 0 0 6px #00000042}
+html[data-game-theme="ink-jade"] .starter-hint{
+    color: #c5c5bf}
+html[data-game-theme="ink-jade"] .starter-result{
+    background: #232529;
+    border-top: 1px solid #897650}
+html[data-game-theme="ink-jade"] .starter-result summary{
+    color: #c5c5bf}
+html[data-game-theme="ink-jade"] .starter-result a{
+    color: #c5c5bf}
+html[data-game-theme="ink-jade"] .starter-footer{
+    color: #c5c5bf}
+html[data-game-theme="ink-jade"] .starter-footer button{
+    border: 1px solid #897650;
+    background: #232529}
+html[data-game-theme="ink-jade"] .starter-status{
+    color: #c5c5bf}
+html[data-game-theme="ink-jade"] .starter-status[data-error=true]{
+    color: #f1ede5}
+html[data-game-theme="ink-jade"] .starter-preview{
+    border: 1px dashed #897650;
+    background: #232529}
+html[data-game-theme="ink-jade"] .starter-road{
+    background: #232529 url('/assets/cultivation/scenes/grove-v1.png') center 70%/cover}
+html[data-game-theme="ink-jade"] .starter-road:after{
+    background: linear-gradient(transparent 55%,#23252933)}
+html[data-game-theme="ink-jade"] .starter-road svg.road-line{
+    color: #faf5e9}
+html[data-game-theme="ink-jade"] .starter-node{
+    border: 3px solid #897650;
+    background: #232529ef;
+    box-shadow: 0 0 0 12px #00000033,0 8px 20px #00000030;
+    color: #c5c5bf}
+html[data-game-theme="ink-jade"] .starter-road .starter-node.friend-target{
+    box-shadow: 0 0 0 3px #00000080;
+    border-color: #897650}
+html[data-game-theme="ink-jade"] .starter-road .friend-target>svg{
+    background: #232529}
+html[data-game-theme="ink-jade"] .starter-voice{
+    background: #232529}
+html[data-game-theme="ink-jade"] .starter-voice iframe{
+    background: #232529}
+html[data-game-theme="ink-jade"] .starter-gift{
+    background: radial-gradient(ellipse,#232529,transparent 70%)}
+html[data-game-theme="ink-jade"] .starter-gift strong{
+    font-family: var(--game-font) !important}
+html[data-game-theme="ink-jade"] .starter-progress i[data-current=true]{
+    box-shadow: 0 0 0 4px #00000044}
+@media(max-width:650px){
+    html[data-game-theme="ink-jade"] .starter-cover:after{
+        background: linear-gradient(145deg,#232529ed,#23252990 55%,transparent)}}
+html[data-game-theme="ink-jade"] .starter-voice-close{
+    border: 2px solid #897650;
+    color: #f1ede5;
+    background: #232529;
+    font-family: var(--game-font) !important}
+html[data-game-theme="ink-jade"] .starter-voice-close:focus-visible{
+    outline: 4px solid #897650}

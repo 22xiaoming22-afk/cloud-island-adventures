@@ -1,0 +1,1370 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "name": "Cloud Fox",
+      "image": "/assets/cultivation/cloud-fox.png",
+      "source": "/assets/cultivation/guided-adventure/fox-idle-v2.png",
+      "frame": 1,
+      "region": {
+        "x": 384,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "bounds": {
+        "x": 76,
+        "y": 80,
+        "w": 233,
+        "h": 264
+      },
+      "registered": false,
+      "sourceWidth": 1536,
+      "sourceHeight": 1152
+    },
+    {
+      "name": "Moon Bunny",
+      "image": "/assets/cultivation/moon-bunny.png",
+      "source": "/assets/cultivation/moon-bunny-motion-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 27,
+        "y": 47,
+        "w": 604,
+        "h": 598
+      },
+      "bounds": {
+        "x": 36,
+        "y": 5,
+        "w": 560,
+        "h": 578
+      },
+      "registered": true,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Leaf Deer",
+      "image": "/assets/cultivation/leaf-deer.png",
+      "source": "/assets/cultivation/leaf-deer-motion-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 681,
+        "h": 632
+      },
+      "bounds": {
+        "x": 179,
+        "y": 6,
+        "w": 439,
+        "h": 613
+      },
+      "registered": true,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Fire Bird",
+      "image": "/assets/cultivation/fire-bird.png",
+      "source": "/assets/cultivation/mission-scenes/care-cutouts/fire-bird-story-cutout-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 1,
+        "y": 25,
+        "w": 1240,
+        "h": 1214
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Stone Cub",
+      "image": "/assets/cultivation/stone-cub.png",
+      "source": "/assets/cultivation/stone-cub-motion-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 627,
+        "h": 627
+      },
+      "bounds": {
+        "x": 74,
+        "y": 57,
+        "w": 544,
+        "h": 546
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Mist Otter",
+      "image": "/assets/cultivation/mist-otter.png",
+      "source": "/assets/cultivation/mist-otter-motion-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 627,
+        "h": 627
+      },
+      "bounds": {
+        "x": 106,
+        "y": 9,
+        "w": 482,
+        "h": 590
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Jade Owl",
+      "image": "/assets/cultivation/jade-owl.png",
+      "source": "/assets/cultivation/mission-scenes/care-cutouts/jade-owl-story-cutout-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 120,
+        "y": 16,
+        "w": 1072,
+        "h": 1227
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Lantern Lynx",
+      "image": "/assets/cultivation/lantern-lynx.png",
+      "source": "/assets/cultivation/lantern-lynx-motion-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 627,
+        "h": 627
+      },
+      "bounds": {
+        "x": 68,
+        "y": 9,
+        "w": 554,
+        "h": 602
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "River Turtle",
+      "image": "/assets/cultivation/river-turtle.png",
+      "source": "/assets/cultivation/mission-scenes/care-cutouts/river-turtle-story-cutout-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 3,
+        "y": 73,
+        "w": 1251,
+        "h": 1119
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Bamboo Panda",
+      "image": "/assets/cultivation/bamboo-panda.png",
+      "source": "/assets/cultivation/bamboo-panda-motion-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 627,
+        "h": 627
+      },
+      "bounds": {
+        "x": 103,
+        "y": 16,
+        "w": 454,
+        "h": 596
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Dew Frog",
+      "image": "/assets/cultivation/dew-frog.png",
+      "source": "/assets/cultivation/dew-frog-motion-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 627,
+        "h": 627
+      },
+      "bounds": {
+        "x": 71,
+        "y": 115,
+        "w": 522,
+        "h": 478
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Star Cat",
+      "image": "/assets/cultivation/star-cat.png",
+      "source": "/assets/cultivation/star-cat-motion-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 627,
+        "h": 627
+      },
+      "bounds": {
+        "x": 39,
+        "y": 21,
+        "w": 588,
+        "h": 581
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Wind Crane",
+      "image": "/assets/cultivation/wind-crane.png",
+      "source": "/assets/cultivation/wind-crane-task-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 1536
+      },
+      "bounds": {
+        "x": 161,
+        "y": 12,
+        "w": 737,
+        "h": 1495
+      },
+      "registered": false,
+      "sourceWidth": 1024,
+      "sourceHeight": 1536
+    },
+    {
+      "name": "Peach Panda",
+      "image": "/assets/cultivation/peach-panda.png",
+      "source": "/assets/cultivation/peach-panda-motion-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 627,
+        "h": 627
+      },
+      "bounds": {
+        "x": 103,
+        "y": 15,
+        "w": 442,
+        "h": 596
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Pearl Koi",
+      "image": "/assets/cultivation/pearl-koi.png",
+      "source": "/assets/cultivation/pearl-koi-motion-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 669,
+        "h": 617
+      },
+      "bounds": {
+        "x": 16,
+        "y": 14,
+        "w": 579,
+        "h": 596
+      },
+      "registered": true,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Snow Lamb",
+      "image": "/assets/cultivation/snow-lamb.png",
+      "source": "/assets/cultivation/mission-scenes/care-cutouts/snow-lamb-story-cutout-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 1536
+      },
+      "bounds": {
+        "x": 60,
+        "y": 76,
+        "w": 944,
+        "h": 1380
+      },
+      "registered": false,
+      "sourceWidth": 1024,
+      "sourceHeight": 1536
+    },
+    {
+      "name": "Amber Beetle",
+      "image": "/assets/cultivation/amber-beetle.png",
+      "source": "/assets/cultivation/amber-beetle-motion-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 627,
+        "h": 627
+      },
+      "bounds": {
+        "x": 42,
+        "y": 38,
+        "w": 568,
+        "h": 557
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Cloud Pup",
+      "image": "/assets/cultivation/cloud-pup.png",
+      "source": "/assets/cultivation/cloud-pup-motion-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 661,
+        "h": 623
+      },
+      "bounds": {
+        "x": 31,
+        "y": 18,
+        "w": 607,
+        "h": 579
+      },
+      "registered": true,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Plum Turtle",
+      "image": "/assets/cultivation/plum-turtle.png",
+      "source": "/assets/cultivation/mission-scenes/care-cutouts/plum-turtle-story-cutout-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 1536
+      },
+      "bounds": {
+        "x": 40,
+        "y": 311,
+        "w": 982,
+        "h": 985
+      },
+      "registered": false,
+      "sourceWidth": 1024,
+      "sourceHeight": 1536
+    },
+    {
+      "name": "Moss Raccoon",
+      "image": "/assets/cultivation/moss-raccoon-v1.png",
+      "source": "/assets/cultivation/moss-raccoon-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1214,
+        "h": 1295
+      },
+      "bounds": {
+        "x": 27,
+        "y": 7,
+        "w": 1160,
+        "h": 1271
+      },
+      "registered": false,
+      "sourceWidth": 1214,
+      "sourceHeight": 1295
+    },
+    {
+      "name": "Petal Squirrel",
+      "image": "/assets/cultivation/petal-squirrel-v1.png",
+      "source": "/assets/cultivation/petal-squirrel-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1312,
+        "h": 1199
+      },
+      "bounds": {
+        "x": 96,
+        "y": 31,
+        "w": 1130,
+        "h": 1125
+      },
+      "registered": false,
+      "sourceWidth": 1312,
+      "sourceHeight": 1199
+    },
+    {
+      "name": "Dew Hedgehog",
+      "image": "/assets/cultivation/dew-hedgehog-v1.png",
+      "source": "/assets/cultivation/dew-hedgehog-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1312,
+        "h": 1199
+      },
+      "bounds": {
+        "x": 59,
+        "y": 31,
+        "w": 1225,
+        "h": 1111
+      },
+      "registered": false,
+      "sourceWidth": 1312,
+      "sourceHeight": 1199
+    },
+    {
+      "name": "Rain Dragon",
+      "image": "/assets/cultivation/rain-dragon-v1.png",
+      "source": "/assets/cultivation/rain-dragon-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1224,
+        "h": 1285
+      },
+      "bounds": {
+        "x": 68,
+        "y": 57,
+        "w": 1129,
+        "h": 1169
+      },
+      "registered": false,
+      "sourceWidth": 1224,
+      "sourceHeight": 1285
+    },
+    {
+      "name": "Dawn Phoenix",
+      "image": "/assets/cultivation/dawn-phoenix-v1.png",
+      "source": "/assets/cultivation/dawn-phoenix-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1230,
+        "h": 1278
+      },
+      "bounds": {
+        "x": 49,
+        "y": 24,
+        "w": 1134,
+        "h": 1218
+      },
+      "registered": false,
+      "sourceWidth": 1230,
+      "sourceHeight": 1278
+    },
+    {
+      "name": "Jade Qilin",
+      "image": "/assets/cultivation/jade-qilin-v1.png",
+      "source": "/assets/cultivation/jade-qilin-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1214,
+        "h": 1295
+      },
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "w": 1214,
+        "h": 1284
+      },
+      "registered": false,
+      "sourceWidth": 1214,
+      "sourceHeight": 1295
+    },
+    {
+      "name": "Crystal Snail",
+      "image": "/assets/cultivation/crystal-snail-v1.png",
+      "source": "/assets/cultivation/crystal-snail-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 150,
+        "y": 150,
+        "w": 997,
+        "h": 991
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Lantern Moth",
+      "image": "/assets/cultivation/lantern-moth-v1.png",
+      "source": "/assets/cultivation/lantern-moth-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 79,
+        "y": 69,
+        "w": 1107,
+        "h": 1114
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Lotus Duck",
+      "image": "/assets/cultivation/lotus-duck-v1.png",
+      "source": "/assets/cultivation/lotus-duck-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 288,
+        "y": 57,
+        "w": 742,
+        "h": 1149
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Reed Ferret",
+      "image": "/assets/cultivation/reed-ferret-v1.png",
+      "source": "/assets/cultivation/reed-ferret-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 43,
+        "y": 114,
+        "w": 1179,
+        "h": 1010
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Sun Capybara",
+      "image": "/assets/cultivation/sun-capybara-v1.png",
+      "source": "/assets/cultivation/sun-capybara-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1247,
+        "h": 1261
+      },
+      "bounds": {
+        "x": 74,
+        "y": 80,
+        "w": 1072,
+        "h": 1109
+      },
+      "registered": false,
+      "sourceWidth": 1247,
+      "sourceHeight": 1261
+    },
+    {
+      "name": "Maple Bat",
+      "image": "/assets/cultivation/maple-bat-v1.png",
+      "source": "/assets/cultivation/maple-bat-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1241,
+        "h": 1267
+      },
+      "bounds": {
+        "x": 55,
+        "y": 38,
+        "w": 1155,
+        "h": 1118
+      },
+      "registered": false,
+      "sourceWidth": 1241,
+      "sourceHeight": 1267
+    },
+    {
+      "name": "Silver Seal",
+      "image": "/assets/cultivation/silver-seal-v1.png",
+      "source": "/assets/cultivation/silver-seal-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1374,
+        "h": 1145
+      },
+      "bounds": {
+        "x": 64,
+        "y": 76,
+        "w": 1252,
+        "h": 993
+      },
+      "registered": false,
+      "sourceWidth": 1374,
+      "sourceHeight": 1145
+    },
+    {
+      "name": "Plum Parrot",
+      "image": "/assets/cultivation/plum-parrot-v1.png",
+      "source": "/assets/cultivation/plum-parrot-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1223,
+        "h": 1286
+      },
+      "bounds": {
+        "x": 52,
+        "y": 41,
+        "w": 1129,
+        "h": 1191
+      },
+      "registered": false,
+      "sourceWidth": 1223,
+      "sourceHeight": 1286
+    },
+    {
+      "name": "Jade Pangolin",
+      "image": "/assets/cultivation/jade-pangolin-v1.png",
+      "source": "/assets/cultivation/jade-pangolin-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1374,
+        "h": 1145
+      },
+      "bounds": {
+        "x": 60,
+        "y": 163,
+        "w": 1291,
+        "h": 872
+      },
+      "registered": false,
+      "sourceWidth": 1374,
+      "sourceHeight": 1145
+    },
+    {
+      "name": "Silk Spider",
+      "image": "/assets/cultivation/silk-spider-v1.png",
+      "source": "/assets/cultivation/silk-spider-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1374,
+        "h": 1145
+      },
+      "bounds": {
+        "x": 118,
+        "y": 119,
+        "w": 1154,
+        "h": 931
+      },
+      "registered": false,
+      "sourceWidth": 1374,
+      "sourceHeight": 1145
+    },
+    {
+      "name": "Tide Axolotl",
+      "image": "/assets/cultivation/tide-axolotl-v1.png",
+      "source": "/assets/cultivation/tide-axolotl-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1374,
+        "h": 1145
+      },
+      "bounds": {
+        "x": 40,
+        "y": 100,
+        "w": 1301,
+        "h": 943
+      },
+      "registered": false,
+      "sourceWidth": 1374,
+      "sourceHeight": 1145
+    },
+    {
+      "name": "Sand Meerkat",
+      "image": "/assets/cultivation/sand-meerkat-v1.png",
+      "source": "/assets/cultivation/sand-meerkat-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1155,
+        "h": 1362
+      },
+      "bounds": {
+        "x": 75,
+        "y": 65,
+        "w": 1046,
+        "h": 1222
+      },
+      "registered": false,
+      "sourceWidth": 1155,
+      "sourceHeight": 1362
+    },
+    {
+      "name": "Honey Bee",
+      "image": "/assets/cultivation/honey-bee-v1.png",
+      "source": "/assets/cultivation/honey-bee-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1355,
+        "h": 1161
+      },
+      "bounds": {
+        "x": 102,
+        "y": 54,
+        "w": 1154,
+        "h": 1019
+      },
+      "registered": false,
+      "sourceWidth": 1355,
+      "sourceHeight": 1161
+    },
+    {
+      "name": "Acorn Mouse",
+      "image": "/assets/cultivation/acorn-mouse-v1.png",
+      "source": "/assets/cultivation/acorn-mouse-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1206,
+        "h": 1305
+      },
+      "bounds": {
+        "x": 78,
+        "y": 80,
+        "w": 1066,
+        "h": 1150
+      },
+      "registered": false,
+      "sourceWidth": 1206,
+      "sourceHeight": 1305
+    },
+    {
+      "name": "Fern Gecko",
+      "image": "/assets/cultivation/fern-gecko-v1.png",
+      "source": "/assets/cultivation/fern-gecko-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1374,
+        "h": 1145
+      },
+      "bounds": {
+        "x": 36,
+        "y": 33,
+        "w": 1299,
+        "h": 1085
+      },
+      "registered": false,
+      "sourceWidth": 1374,
+      "sourceHeight": 1145
+    },
+    {
+      "name": "Coral Crab",
+      "image": "/assets/cultivation/coral-crab-v1.png",
+      "source": "/assets/cultivation/coral-crab-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 98,
+        "y": 276,
+        "w": 1074,
+        "h": 706
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Mint Koala",
+      "image": "/assets/cultivation/mint-koala-v1.png",
+      "source": "/assets/cultivation/mint-koala-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "bounds": {
+        "x": 42,
+        "y": 14,
+        "w": 416,
+        "h": 485
+      },
+      "registered": false,
+      "sourceWidth": 512,
+      "sourceHeight": 512
+    },
+    {
+      "name": "Peach Piglet",
+      "image": "/assets/cultivation/peach-piglet-v1.png",
+      "source": "/assets/cultivation/peach-piglet-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "bounds": {
+        "x": 54,
+        "y": 18,
+        "w": 417,
+        "h": 475
+      },
+      "registered": false,
+      "sourceWidth": 512,
+      "sourceHeight": 512
+    },
+    {
+      "name": "Willow Pony",
+      "image": "/assets/cultivation/willow-pony-v1.png",
+      "source": "/assets/cultivation/willow-pony-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "bounds": {
+        "x": 29,
+        "y": 5,
+        "w": 475,
+        "h": 499
+      },
+      "registered": false,
+      "sourceWidth": 512,
+      "sourceHeight": 512
+    },
+    {
+      "name": "Pebble Penguin",
+      "image": "/assets/cultivation/pebble-penguin-v1.png",
+      "source": "/assets/cultivation/pebble-penguin-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "bounds": {
+        "x": 64,
+        "y": 9,
+        "w": 407,
+        "h": 494
+      },
+      "registered": false,
+      "sourceWidth": 512,
+      "sourceHeight": 512
+    },
+    {
+      "name": "Apricot Monkey",
+      "image": "/assets/cultivation/apricot-monkey-v1.png",
+      "source": "/assets/cultivation/apricot-monkey-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "bounds": {
+        "x": 19,
+        "y": 18,
+        "w": 477,
+        "h": 475
+      },
+      "registered": false,
+      "sourceWidth": 512,
+      "sourceHeight": 512
+    },
+    {
+      "name": "Rose Flamingo",
+      "image": "/assets/cultivation/rose-flamingo-v1.png",
+      "source": "/assets/cultivation/rose-flamingo-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "bounds": {
+        "x": 150,
+        "y": 2,
+        "w": 282,
+        "h": 504
+      },
+      "registered": false,
+      "sourceWidth": 512,
+      "sourceHeight": 512
+    },
+    {
+      "name": "Berry Hamster",
+      "image": "/assets/cultivation/berry-hamster-v1.png",
+      "source": "/assets/cultivation/berry-hamster-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 77,
+        "y": 36,
+        "w": 1160,
+        "h": 1158
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Pebble Badger",
+      "image": "/assets/cultivation/pebble-badger-v1.png",
+      "source": "/assets/cultivation/pebble-badger-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 130,
+        "y": 110,
+        "w": 1045,
+        "h": 1041
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Clover Alpaca",
+      "image": "/assets/cultivation/clover-alpaca-v1.png",
+      "source": "/assets/cultivation/clover-alpaca-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1145,
+        "h": 1374
+      },
+      "bounds": {
+        "x": 277,
+        "y": 27,
+        "w": 666,
+        "h": 1299
+      },
+      "registered": false,
+      "sourceWidth": 1145,
+      "sourceHeight": 1374
+    },
+    {
+      "name": "Maple Beaver",
+      "image": "/assets/cultivation/maple-beaver-v1.png",
+      "source": "/assets/cultivation/maple-beaver-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1312,
+        "h": 1199
+      },
+      "bounds": {
+        "x": 56,
+        "y": 124,
+        "w": 1200,
+        "h": 997
+      },
+      "registered": false,
+      "sourceWidth": 1312,
+      "sourceHeight": 1199
+    },
+    {
+      "name": "Daisy Duckling",
+      "image": "/assets/cultivation/daisy-duckling-v1.png",
+      "source": "/assets/cultivation/daisy-duckling-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1145,
+        "h": 1374
+      },
+      "bounds": {
+        "x": 264,
+        "y": 97,
+        "w": 667,
+        "h": 1197
+      },
+      "registered": false,
+      "sourceWidth": 1145,
+      "sourceHeight": 1374
+    },
+    {
+      "name": "Petal Elephant",
+      "image": "/assets/cultivation/petal-elephant-v1.png",
+      "source": "/assets/cultivation/petal-elephant-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1374,
+        "h": 1145
+      },
+      "bounds": {
+        "x": 62,
+        "y": 11,
+        "w": 1262,
+        "h": 1108
+      },
+      "registered": false,
+      "sourceWidth": 1374,
+      "sourceHeight": 1145
+    },
+    {
+      "name": "Peach Goat",
+      "image": "/assets/cultivation/peach-goat-v1.png",
+      "source": "/assets/cultivation/peach-goat-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1312,
+        "h": 1199
+      },
+      "bounds": {
+        "x": 77,
+        "y": 7,
+        "w": 1119,
+        "h": 1159
+      },
+      "registered": false,
+      "sourceWidth": 1312,
+      "sourceHeight": 1199
+    },
+    {
+      "name": "Mint Tapir",
+      "image": "/assets/cultivation/mint-tapir-v1.png",
+      "source": "/assets/cultivation/mint-tapir-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1376,
+        "h": 1143
+      },
+      "bounds": {
+        "x": 96,
+        "y": 20,
+        "w": 1216,
+        "h": 1092
+      },
+      "registered": false,
+      "sourceWidth": 1376,
+      "sourceHeight": 1143
+    },
+    {
+      "name": "Amber Kangaroo",
+      "image": "/assets/cultivation/amber-kangaroo-v1.png",
+      "source": "/assets/cultivation/amber-kangaroo-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1224,
+        "h": 1285
+      },
+      "bounds": {
+        "x": 179,
+        "y": 0,
+        "w": 988,
+        "h": 1275
+      },
+      "registered": false,
+      "sourceWidth": 1224,
+      "sourceHeight": 1285
+    },
+    {
+      "name": "Moss Sloth",
+      "image": "/assets/cultivation/moss-sloth-v1.png",
+      "source": "/assets/cultivation/moss-sloth-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1312,
+        "h": 1199
+      },
+      "bounds": {
+        "x": 100,
+        "y": 49,
+        "w": 1171,
+        "h": 1113
+      },
+      "registered": false,
+      "sourceWidth": 1312,
+      "sourceHeight": 1199
+    },
+    {
+      "name": "Hazel Chipmunk",
+      "image": "/assets/cultivation/hazel-chipmunk-v1.png",
+      "source": "/assets/cultivation/hazel-chipmunk-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 6,
+        "y": 39,
+        "w": 1243,
+        "h": 1177
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Ink Tanuki",
+      "image": "/assets/cultivation/ink-tanuki-v1.png",
+      "source": "/assets/cultivation/ink-tanuki-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 34,
+        "y": 90,
+        "w": 1208,
+        "h": 1085
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Rust Red Panda",
+      "image": "/assets/cultivation/rust-red-panda-v1.png",
+      "source": "/assets/cultivation/rust-red-panda-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 8,
+        "y": 129,
+        "w": 1241,
+        "h": 957
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Lilac Hippo",
+      "image": "/assets/cultivation/lilac-hippo-v1.png",
+      "source": "/assets/cultivation/lilac-hippo-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 51,
+        "y": 103,
+        "w": 1167,
+        "h": 1102
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Cocoa Wombat",
+      "image": "/assets/cultivation/cocoa-wombat-v1.png",
+      "source": "/assets/cultivation/cocoa-wombat-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "bounds": {
+        "x": 35,
+        "y": 83,
+        "w": 1179,
+        "h": 1044
+      },
+      "registered": false,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    {
+      "name": "Glowtail",
+      "image": "/assets/cultivation/cave-glowtail-rescued-v1.png",
+      "source": "/assets/cultivation/cave-glowtail-rescued-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1246,
+        "h": 1263
+      },
+      "bounds": {
+        "x": 83,
+        "y": 83,
+        "w": 1122,
+        "h": 1111
+      },
+      "registered": false,
+      "sourceWidth": 1246,
+      "sourceHeight": 1263
+    },
+    {
+      "name": "Crystal Pip",
+      "image": "/assets/cultivation/cave-crystal-pip-v1.png",
+      "source": "/assets/cultivation/cave-crystal-pip-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1278,
+        "h": 1230
+      },
+      "bounds": {
+        "x": 130,
+        "y": 89,
+        "w": 995,
+        "h": 1069
+      },
+      "registered": false,
+      "sourceWidth": 1278,
+      "sourceHeight": 1230
+    },
+    {
+      "name": "Moss Puff",
+      "image": "/assets/cultivation/cave-moss-puff-v1.png",
+      "source": "/assets/cultivation/cave-moss-puff-v1.png",
+      "frame": 0,
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 1230,
+        "h": 1278
+      },
+      "bounds": {
+        "x": 164,
+        "y": 132,
+        "w": 892,
+        "h": 1030
+      },
+      "registered": false,
+      "sourceWidth": 1230,
+      "sourceHeight": 1278
+    }
+  ]
+}

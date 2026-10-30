@@ -1,0 +1,871 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "sceneId": "cultivation-g2-cloud-fox-scroll",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-cloud-fox-scroll-v1.webp",
+      "alt": "Cloud Fox reaches toward blank pages lifted by wind through the open study window. An unused paper clip lies on the desk.",
+      "caption": "The window is open, and the wind is lifting every page.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "cultivation-g2-cloud-scroll-before": "problem",
+        "cultivation-g2-cloud-scroll-after": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/scroll-secured.webp",
+          "alt": "All loose pages are gathered under a visible large metal clip on the desk. The open window remains, but no pages fly; Cloud Fox has the same white-blue coat and jade pendant.",
+          "caption": "The clip holds the pages together.",
+          "provenance": "docs/mission-turn-refinement-v2/art/scroll-secured.json"
+        },
+        "cultivation-g2-cloud-scroll-reason": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/scroll-secured.webp",
+          "alt": "All loose pages are gathered under a visible large metal clip on the desk. The open window remains, but no pages fly; Cloud Fox has the same white-blue coat and jade pendant.",
+          "caption": "The clip holds the pages together.",
+          "provenance": "docs/mission-turn-refinement-v2/art/scroll-secured.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-cloud-fox-scroll.json"
+    },
+    {
+      "sceneId": "cultivation-g2-moon-bunny-bridge",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-moon-bunny-bridge-v1.webp",
+      "alt": "Moon Bunny waits on the bank beside a wide strong bridge and a narrow cracked bridge.",
+      "caption": "One bridge is wide and strong. The other is narrow and cracked.",
+      "character": {
+        "name": "Moon Bunny",
+        "image": "/assets/cultivation/moon-bunny.png"
+      },
+      "turns": {
+        "cultivation-g2-moon-compare": "problem",
+        "cultivation-g2-moon-choose": "problem",
+        "cultivation-g2-moon-reason": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-moon-bunny-bridge.json"
+    },
+    {
+      "sceneId": "cultivation-g2-leaf-deer-seed",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-leaf-deer-seed-v1.webp",
+      "alt": "Leaf Deer looks at a seed in a prepared soil bed with an unused watering jug beside it.",
+      "caption": "First, we made the soil ready. Then we planted the seed. It needs the next step to grow.",
+      "character": {
+        "name": "Leaf Deer",
+        "image": "/assets/cultivation/leaf-deer.png"
+      },
+      "turns": {
+        "cultivation-g2-leaf-first": "problem",
+        "cultivation-g2-leaf-next": "problem",
+        "cultivation-g2-leaf-order": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-leaf-deer-seed.json"
+    },
+    {
+      "sceneId": "cultivation-g2-fire-bird-lanterns",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-fire-bird-lanterns-v1.webp",
+      "alt": "Fire Bird looks at a red lantern above a blue lantern on one temple post.",
+      "caption": "The sign says: Put the red lantern above the blue lantern.",
+      "character": {
+        "name": "Fire Bird",
+        "image": "/assets/cultivation/fire-bird.png"
+      },
+      "turns": {
+        "cultivation-g2-fire-position": "problem",
+        "cultivation-g2-fire-opposite": "problem",
+        "cultivation-g2-fire-follow": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-fire-bird-lanterns.json"
+    },
+    {
+      "sceneId": "cultivation-g2-stone-cub-cart",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-stone-cub-cart-v1.webp",
+      "alt": "Stone Cub tries to pull a cart containing a large heavy rock and a small empty basket.",
+      "caption": "The cart is too heavy. A small basket and a large rock are inside.",
+      "character": {
+        "name": "Stone Cub",
+        "image": "/assets/cultivation/stone-cub.png"
+      },
+      "turns": {
+        "cultivation-g2-stone-compare": "problem",
+        "cultivation-g2-stone-change": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/cart-light.webp",
+          "alt": "The large boulder rests outside the cart on the ground. Only the small basket remains in the cart, and Stone Cub pulls it with a relaxed posture on level paving.",
+          "caption": "The rock is out. The cart is lighter.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cart-light.json"
+        },
+        "cultivation-g2-stone-reason": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/cart-light.webp",
+          "alt": "The large boulder rests outside the cart on the ground. Only the small basket remains in the cart, and Stone Cub pulls it with a relaxed posture on level paving.",
+          "caption": "The rock is out. The cart is lighter.",
+          "provenance": "docs/mission-turn-refinement-v2/art/cart-light.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-stone-cub-cart.json"
+    },
+    {
+      "sceneId": "cultivation-g2-cloud-fox-echo",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-cloud-fox-echo-v1.webp",
+      "alt": "Mist Otter listens at two similar cave tunnels; a bronze bell is visible deeper in the left passage.",
+      "caption": "Two tunnels look the same, but a water bell rings beyond one of them.",
+      "character": {
+        "name": "Mist Otter",
+        "image": "/assets/cultivation/mist-otter.png"
+      },
+      "turns": {
+        "cultivation-g2-cloud-echo-compare": "problem",
+        "cultivation-g2-cloud-echo-choice": "problem",
+        "cultivation-g2-cloud-echo-reason": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-cloud-fox-echo.json"
+    },
+    {
+      "sceneId": "cultivation-g2-leaf-deer-seeds",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-leaf-deer-seeds-v1.webp",
+      "alt": "Lantern Lynx looks at round bean seeds and long rice grains mixed in one basket beside empty sorting bowls.",
+      "caption": "Round bean seeds and long rice seeds are mixed in one basket.",
+      "character": {
+        "name": "Lantern Lynx",
+        "image": "/assets/cultivation/lantern-lynx.png"
+      },
+      "turns": {
+        "cultivation-g2-leaf-seeds-feature": "problem",
+        "cultivation-g2-leaf-seeds-sort": "problem",
+        "cultivation-g2-leaf-seeds-result": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/seeds-sorted.webp",
+          "alt": "Two foreground bowls visibly separate round bean seeds from elongated rice grains. The two prepared beds remain behind Lantern Lynx, supporting one group per bed rather than a neutral portrait.",
+          "caption": "Round seeds and long seeds are in two groups.",
+          "provenance": "docs/mission-turn-refinement-v2/art/seeds-sorted.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-leaf-deer-seeds.json"
+    },
+    {
+      "sceneId": "cultivation-g2-moon-bunny-tea",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-moon-bunny-tea-v1.webp",
+      "alt": "Jade Owl compares five separate mint leaves in a bowl with a recipe picture showing two leaves.",
+      "caption": "The recipe needs two mint leaves, but the bowl has five.",
+      "character": {
+        "name": "Jade Owl",
+        "image": "/assets/cultivation/jade-owl.png"
+      },
+      "turns": {
+        "cultivation-g2-moon-tea-need": "problem",
+        "cultivation-g2-moon-tea-compare": "problem",
+        "cultivation-g2-moon-tea-process": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-moon-bunny-tea.json"
+    },
+    {
+      "sceneId": "cultivation-g2-stone-cub-canal",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-stone-cub-canal-v1.webp",
+      "alt": "Bamboo Panda watches water leak through a cracked canal before it reaches a dry garden.",
+      "caption": "Water leaks through a crack before it reaches the dry field.",
+      "character": {
+        "name": "Bamboo Panda",
+        "image": "/assets/cultivation/bamboo-panda.png"
+      },
+      "turns": {
+        "cultivation-g2-stone-canal-problem": "problem",
+        "cultivation-g2-stone-canal-first": "problem",
+        "cultivation-g2-stone-canal-after": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/canal-repaired.webp",
+          "alt": "A visible patch closes the broken channel wall. Water stays within the channel and reaches the garden bed; Bamboo Panda and the original mountain garden are preserved.",
+          "caption": "The crack is sealed. Water reaches the plants.",
+          "provenance": "docs/mission-turn-refinement-v2/art/canal-repaired.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-stone-cub-canal.json"
+    },
+    {
+      "sceneId": "cultivation-g2-dew-frog-measure",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-dew-frog-measure-v1.webp",
+      "alt": "Dew Frog sees water at the third mark in a measuring bowl; the recipe pictures one cup.",
+      "caption": "The healing tea needs one cup of water, but the bowl has three cups.",
+      "character": {
+        "name": "Dew Frog",
+        "image": "/assets/cultivation/dew-frog.png"
+      },
+      "turns": {
+        "cultivation-g2-dew-measure-need": "problem",
+        "cultivation-g2-dew-measure-compare": "problem",
+        "cultivation-g2-dew-measure-plan": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-dew-frog-measure.json"
+    },
+    {
+      "sceneId": "cultivation-g2-fire-bird-shadow",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-fire-bird-shadow-v1.webp",
+      "alt": "River Turtle observes the tower in morning sunlight from the right, casting a long shadow left across the courtyard.",
+      "caption": "In the morning, the tower shadow points west. Later, it points east.",
+      "character": {
+        "name": "River Turtle",
+        "image": "/assets/cultivation/river-turtle.png"
+      },
+      "turns": {
+        "cultivation-g2-fire-shadow-before": "problem",
+        "cultivation-g2-fire-shadow-after": {
+          "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-fire-bird-shadow-later-v1.webp",
+          "alt": "River Turtle sees the later-day tower shadow pointing right, opposite the morning shadow.",
+          "caption": "Later, the shadow points east.",
+          "provenance": "docs/mission-scene-art-v1/cultivation-g2-fire-bird-shadow.json"
+        },
+        "cultivation-g2-fire-shadow-cause": {
+          "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-fire-bird-shadow-later-v1.webp",
+          "alt": "River Turtle sees the later-day tower shadow pointing right, opposite the morning shadow.",
+          "caption": "Later, the shadow points east.",
+          "provenance": "docs/mission-scene-art-v1/cultivation-g2-fire-bird-shadow.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-fire-bird-shadow.json"
+    },
+    {
+      "sceneId": "cultivation-g2-star-cat-map",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-star-cat-map-v1.webp",
+      "alt": "Star Cat studies a garden map showing herbs to the right of a red gate and beside a pond.",
+      "caption": "The map shows the herb garden east of the red gate and beside the pond.",
+      "character": {
+        "name": "Star Cat",
+        "image": "/assets/cultivation/star-cat.png"
+      },
+      "turns": {
+        "cultivation-g2-star-map-place": "problem",
+        "cultivation-g2-star-map-direction": "problem",
+        "cultivation-g2-star-map-reason": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-star-cat-map.json"
+    },
+    {
+      "sceneId": "cultivation-g2-wind-crane-shelter",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-wind-crane-shelter-v1.webp",
+      "alt": "Wind Crane watches a paper shelter folding in strong wind, with unused rope on the ground.",
+      "caption": "The wind is strong, and the paper shelter keeps folding over.",
+      "character": {
+        "name": "Wind Crane",
+        "image": "/assets/cultivation/wind-crane.png"
+      },
+      "turns": {
+        "cultivation-g2-wind-shelter-problem": "problem",
+        "cultivation-g2-wind-shelter-solution": "problem",
+        "cultivation-g2-wind-shelter-result": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/shelter-tied.webp",
+          "alt": "The shelter is upright with taut ropes running from the roof frame to ground stakes. Wind Crane stands beside it while wind still moves the surrounding vegetation.",
+          "caption": "The ropes hold the shelter steady.",
+          "provenance": "docs/mission-turn-refinement-v2/art/shelter-tied.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-wind-crane-shelter.json"
+    },
+    {
+      "sceneId": "cultivation-g2-crystal-snail-parcel-ramp",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-crystal-snail-parcel-ramp-v1.webp",
+      "alt": "Sun Capybara considers a long gentle ramp and a short steep ramp leading to the same low shelf.",
+      "caption": "My parcel must go onto a low shelf. One board reaches the shelf gently. Another is short and very steep.",
+      "character": {
+        "name": "Sun Capybara",
+        "image": "/assets/cultivation/sun-capybara-v1.png"
+      },
+      "turns": {
+        "cultivation-g2-crystal-snail-parcel-ramp-turn-1": "problem",
+        "cultivation-g2-crystal-snail-parcel-ramp-turn-2": "problem",
+        "cultivation-g2-crystal-snail-parcel-ramp-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/parcel-on-shelf.webp",
+          "alt": "The parcel now rests on the elevated shelf above the long gentle board. The shorter steeper board remains available for comparison, and Sun Capybara has paws against the parcel rather than lifting it.",
+          "caption": "The parcel is on the shelf. We pushed it up the ramp.",
+          "provenance": "docs/mission-turn-refinement-v2/art/parcel-on-shelf.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-crystal-snail-parcel-ramp.json"
+    },
+    {
+      "sceneId": "cultivation-g2-lantern-moth-gift-order",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-lantern-moth-gift-order-v1.webp",
+      "alt": "Maple Bat looks at an empty gift box, one bead outside, a loose lid and untied ribbon.",
+      "caption": "I have an empty gift box, a bead, a lid, and a ribbon. The bead must go inside before the box is closed.",
+      "character": {
+        "name": "Maple Bat",
+        "image": "/assets/cultivation/maple-bat-v1.png"
+      },
+      "turns": {
+        "cultivation-g2-lantern-moth-gift-order-turn-1": "problem",
+        "cultivation-g2-lantern-moth-gift-order-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/bead-inside-box.webp",
+          "alt": "One bead is clearly inside the open gift box. The lid lies separately and the ribbon remains loose, so the next request to add the lid is not contradicted.",
+          "caption": "The bead is inside. The lid is still off.",
+          "provenance": "docs/mission-turn-refinement-v2/art/bead-inside-box.json"
+        },
+        "cultivation-g2-lantern-moth-gift-order-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/gift-box-closed.webp",
+          "alt": "The same decorative gift box is closed with a ribbon secured around it. No second bead remains outside, and Maple Bat retains its brown fur, green eyes, and leaf collar.",
+          "caption": "The gift is inside the closed box.",
+          "provenance": "docs/mission-turn-refinement-v2/art/gift-box-closed.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-lantern-moth-gift-order.json"
+    },
+    {
+      "sceneId": "cultivation-g2-lotus-duck-leaking-cup",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-lotus-duck-leaking-cup-v1.webp",
+      "alt": "Silver Seal sees water drip from a crack in one cup while another cup is intact.",
+      "caption": "I filled a cup for my thirsty friend. Drops fall through a crack near the bottom. Another cup has no cracks.",
+      "character": {
+        "name": "Silver Seal",
+        "image": "/assets/cultivation/silver-seal-v1.png"
+      },
+      "turns": {
+        "cultivation-g2-lotus-duck-leaking-cup-turn-1": "problem",
+        "cultivation-g2-lotus-duck-leaking-cup-turn-2": "problem",
+        "cultivation-g2-lotus-duck-leaking-cup-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/new-cup-full.webp",
+          "alt": "Silver Seal holds the intact cup full of water with no drip below it. The old cup is visibly cracked and empty on the table, preserving the reason for changing containers.",
+          "caption": "The new cup holds the water. It is ready to take to a friend.",
+          "provenance": "docs/mission-turn-refinement-v2/art/new-cup-full.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-lotus-duck-leaking-cup.json"
+    },
+    {
+      "sceneId": "cultivation-g2-reed-ferret-tool-labels",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-reed-ferret-tool-labels-v1.webp",
+      "alt": "Plum Parrot looks at paintbrushes and soup spoons mixed together beside two empty sorting pots.",
+      "caption": "My paintbrushes and spoons got mixed together. I need the brushes for painting and the spoons for stirring soup.",
+      "character": {
+        "name": "Plum Parrot",
+        "image": "/assets/cultivation/plum-parrot-v1.png"
+      },
+      "turns": {
+        "cultivation-g2-reed-ferret-tool-labels-turn-1": "problem",
+        "cultivation-g2-reed-ferret-tool-labels-turn-2": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/brushes-in-pot.webp",
+          "alt": "Paintbrushes stand together in the first pot. Rounded soup spoons are still outside, next to the separate empty pot, so the child can propose that next sorting step.",
+          "caption": "Brushes are in one pot. The other pot is ready for spoons.",
+          "provenance": "docs/mission-turn-refinement-v2/art/brushes-in-pot.json"
+        },
+        "cultivation-g2-reed-ferret-tool-labels-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/tools-sorted.webp",
+          "alt": "Brushes and rounded soup spoons occupy separate pots. Small attached picture labels show a brush and a spoon, making the contents visible without invented written labels.",
+          "caption": "The picture labels show where each tool belongs.",
+          "provenance": "docs/mission-turn-refinement-v2/art/tools-sorted.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g2-reed-ferret-tool-labels.json"
+    },
+    {
+      "sceneId": "cultivation-g3-cloud-fox-tracks",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-cloud-fox-tracks-v1.webp",
+      "alt": "Cloud Fox follows fresh wet pawprints from the river bank toward a warmly lit cave; the missing cub remains unseen.",
+      "caption": "Fresh wet footprints lead from the river toward a warm cave.",
+      "character": {
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "cultivation-g3-cloud-evidence": "problem",
+        "cultivation-g3-cloud-infer": "problem",
+        "cultivation-g3-cloud-plan": "problem",
+        "cultivation-g3-cloud-infer-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-cloud-fox-tracks.json"
+    },
+    {
+      "sceneId": "cultivation-g3-moon-bunny-shade",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-moon-bunny-shade-v1.webp",
+      "alt": "Moon Bunny observes upright flowers in sunlight and drooping flowers beneath an opaque dark cloth.",
+      "caption": "Flowers in sunlight stand tall, but flowers under the dark cloth are drooping.",
+      "character": {
+        "name": "Moon Bunny",
+        "image": "/assets/cultivation/moon-bunny.png"
+      },
+      "turns": {
+        "cultivation-g3-moon-observe": "problem",
+        "cultivation-g3-moon-cause": "problem",
+        "cultivation-g3-moon-effect": "problem",
+        "cultivation-g3-moon-cause-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-moon-bunny-shade.json"
+    },
+    {
+      "sceneId": "cultivation-g3-leaf-deer-stream",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-leaf-deer-stream-v1.webp",
+      "alt": "Leaf Deer sees loose soil slide from a bare bank into the stream, turning the downstream water muddy.",
+      "caption": "After heavy rain, loose soil slides from the bare bank into the clear stream.",
+      "character": {
+        "name": "Leaf Deer",
+        "image": "/assets/cultivation/leaf-deer.png"
+      },
+      "turns": {
+        "cultivation-g3-leaf-cause": "problem",
+        "cultivation-g3-leaf-solution": "problem",
+        "cultivation-g3-leaf-result": "problem",
+        "cultivation-g3-leaf-solution-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-leaf-deer-stream.json"
+    },
+    {
+      "sceneId": "cultivation-g3-fire-bird-pattern",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-fire-bird-pattern-v1.webp",
+      "alt": "Fire Bird studies five lanterns in order: red, gold, red, gold, red, with empty cord beyond.",
+      "caption": "The lantern code repeats: red, gold, red, gold, red. We are planning the next lights.",
+      "character": {
+        "name": "Fire Bird",
+        "image": "/assets/cultivation/fire-bird.png"
+      },
+      "turns": {
+        "cultivation-g3-fire-notice": "problem",
+        "cultivation-g3-fire-predict": "problem",
+        "cultivation-g3-fire-extend": "problem",
+        "cultivation-g3-fire-predict-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-fire-bird-pattern.json"
+    },
+    {
+      "sceneId": "cultivation-g3-stone-cub-bridge",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-stone-cub-bridge-v1.webp",
+      "alt": "Stone Cub compares flexible bamboo in a small cart with a heavy stone block beside unfinished bridge footings.",
+      "caption": "The cart can carry only light material, and the bridge must bend safely in strong wind.",
+      "character": {
+        "name": "Stone Cub",
+        "image": "/assets/cultivation/stone-cub.png"
+      },
+      "turns": {
+        "cultivation-g3-stone-needs": "problem",
+        "cultivation-g3-stone-decide": "problem",
+        "cultivation-g3-stone-tradeoff": "problem",
+        "cultivation-g3-stone-decide-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-stone-cub-bridge.json"
+    },
+    {
+      "sceneId": "cultivation-g3-cloud-fox-signal",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-cloud-fox-signal-v1.webp",
+      "alt": "Mist Otter holds a bell on the shore while a rescue boat is barely visible through thick fog.",
+      "caption": "A rescue boat is hidden by thick fog. The crew can hear sounds but cannot see the shore.",
+      "character": {
+        "name": "Mist Otter",
+        "image": "/assets/cultivation/mist-otter.png"
+      },
+      "turns": {
+        "cultivation-g3-cloud-signal-limit": "problem",
+        "cultivation-g3-cloud-signal-choice": "problem",
+        "cultivation-g3-cloud-signal-pattern": "problem",
+        "cultivation-g3-cloud-signal-choice-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-cloud-fox-signal.json"
+    },
+    {
+      "sceneId": "cultivation-g3-moon-bunny-map",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-moon-bunny-map-v1.webp",
+      "alt": "Jade Owl compares two torn map pieces whose blue river edges can join; one shows a temple and the other a bridge.",
+      "caption": "One map piece shows a river beside the temple. Another shows the same river below a bridge.",
+      "character": {
+        "name": "Jade Owl",
+        "image": "/assets/cultivation/jade-owl.png"
+      },
+      "turns": {
+        "cultivation-g3-moon-map-detail": "problem",
+        "cultivation-g3-moon-map-evidence": "problem",
+        "cultivation-g3-moon-map-rule": "problem",
+        "cultivation-g3-moon-map-evidence-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-moon-bunny-map.json"
+    },
+    {
+      "sceneId": "cultivation-g3-leaf-deer-habitat",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-leaf-deer-habitat-v1.webp",
+      "alt": "Lantern Lynx sees an empty meadow with removed berry-bush stumps and only one small visiting bird.",
+      "caption": "After all the berry bushes were removed, fewer birds visited the meadow.",
+      "character": {
+        "name": "Lantern Lynx",
+        "image": "/assets/cultivation/lantern-lynx.png"
+      },
+      "turns": {
+        "cultivation-g3-leaf-habitat-cause": "problem",
+        "cultivation-g3-leaf-habitat-solution": "problem",
+        "cultivation-g3-leaf-habitat-predict": "problem",
+        "cultivation-g3-leaf-habitat-solution-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-leaf-deer-habitat.json"
+    },
+    {
+      "sceneId": "cultivation-g3-fire-bird-test",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-fire-bird-test-v1.webp",
+      "alt": "River Turtle prepares two identical seed pots, one on a warm glowing pad and one on an unlit pad.",
+      "caption": "River Turtle wants to test whether warmth helps seeds sprout faster.",
+      "character": {
+        "name": "River Turtle",
+        "image": "/assets/cultivation/river-turtle.png"
+      },
+      "turns": {
+        "cultivation-g3-fire-test-question": "problem",
+        "cultivation-g3-fire-test-control": "problem",
+        "cultivation-g3-fire-test-variable": "problem",
+        "cultivation-g3-fire-test-control-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-fire-bird-test.json"
+    },
+    {
+      "sceneId": "cultivation-g3-stone-cub-budget",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-stone-cub-budget-v1.webp",
+      "alt": "Bamboo Panda counts eight separate thick rope loops beside an unfinished bridge.",
+      "caption": "The bridge needs ten strong rope loops, but Bamboo Panda has material for only eight.",
+      "character": {
+        "name": "Bamboo Panda",
+        "image": "/assets/cultivation/bamboo-panda.png"
+      },
+      "turns": {
+        "cultivation-g3-stone-budget-constraint": "problem",
+        "cultivation-g3-stone-budget-risk": "problem",
+        "cultivation-g3-stone-budget-decision": "problem",
+        "cultivation-g3-stone-budget-risk-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-stone-cub-budget.json"
+    },
+    {
+      "sceneId": "cultivation-g3-dew-frog-filter",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-dew-frog-filter-v1.webp",
+      "alt": "Dew Frog sees brown muddy runoff enter a pond where fish live, while nearby grass roots hold the bank.",
+      "caption": "After rain, mud flows into the pond. The water looks brown, but the fish need a safe home.",
+      "character": {
+        "name": "Dew Frog",
+        "image": "/assets/cultivation/dew-frog.png"
+      },
+      "turns": {
+        "cultivation-g3-dew-filter-cause": "problem",
+        "cultivation-g3-dew-filter-solution": "problem",
+        "cultivation-g3-dew-filter-predict": "problem",
+        "cultivation-g3-dew-filter-solution-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-dew-frog-filter.json"
+    },
+    {
+      "sceneId": "cultivation-g3-star-cat-signals",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-star-cat-signals-v1.webp",
+      "alt": "Star Cat waits at the edge of a night courtyard watching one elevated signal lantern.",
+      "caption": "At night, one lantern flash means wait, and two lantern flashes mean cross the courtyard.",
+      "character": {
+        "name": "Star Cat",
+        "image": "/assets/cultivation/star-cat.png"
+      },
+      "turns": {
+        "cultivation-g3-star-signal-rule": "problem",
+        "cultivation-g3-star-signal-compare": "problem",
+        "cultivation-g3-star-signal-reason": "problem",
+        "cultivation-g3-star-signal-compare-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-star-cat-signals.json"
+    },
+    {
+      "sceneId": "cultivation-g3-wind-crane-weather",
+      "image": "/assets/cultivation/mission-scenes/turn-v2/weather-flags-west.webp",
+      "alt": "All three flags extend visibly left from their poles, with dark clouds approaching from the right. Wind Crane remains safely on the terrace rather than flying across in the changing weather.",
+      "caption": "The flags point west now. Dark clouds are coming.",
+      "character": {
+        "name": "Wind Crane",
+        "image": "/assets/cultivation/wind-crane.png"
+      },
+      "turns": {
+        "cultivation-g3-wind-weather-observe": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/weather-flags-west.webp",
+          "alt": "All three flags extend visibly left from their poles, with dark clouds approaching from the right. Wind Crane remains safely on the terrace rather than flying across in the changing weather.",
+          "caption": "The flags point west now. Dark clouds are coming.",
+          "provenance": "docs/mission-turn-refinement-v2/art/weather-flags-west.json"
+        },
+        "cultivation-g3-wind-weather-infer": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/weather-flags-west.webp",
+          "alt": "All three flags extend visibly left from their poles, with dark clouds approaching from the right. Wind Crane remains safely on the terrace rather than flying across in the changing weather.",
+          "caption": "The flags point west now. Dark clouds are coming.",
+          "provenance": "docs/mission-turn-refinement-v2/art/weather-flags-west.json"
+        },
+        "cultivation-g3-wind-weather-decision": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/weather-flags-west.webp",
+          "alt": "All three flags extend visibly left from their poles, with dark clouds approaching from the right. Wind Crane remains safely on the terrace rather than flying across in the changing weather.",
+          "caption": "The flags point west now. Dark clouds are coming.",
+          "provenance": "docs/mission-turn-refinement-v2/art/weather-flags-west.json"
+        },
+        "cultivation-g3-wind-weather-infer-level-10": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/weather-flags-west.webp",
+          "alt": "All three flags extend visibly left from their poles, with dark clouds approaching from the right. Wind Crane remains safely on the terrace rather than flying across in the changing weather.",
+          "caption": "The flags point west now. Dark clouds are coming.",
+          "provenance": "docs/mission-turn-refinement-v2/art/weather-flags-west.json"
+        }
+      },
+      "provenance": "docs/mission-turn-refinement-v2/art/weather-flags-west.json"
+    },
+    {
+      "sceneId": "cultivation-g3-crystal-snail-dry-route",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-crystal-snail-dry-route-v1.webp",
+      "alt": "Jade Pangolin protects a paper invitation while considering a flooded low path and a raised dry stone walkway.",
+      "caption": "The low garden path floods after rain. The raised stone path stays dry. Rain clouds are coming, and I carry a paper invitation.",
+      "character": {
+        "name": "Jade Pangolin",
+        "image": "/assets/cultivation/jade-pangolin-v1.png"
+      },
+      "turns": {
+        "cultivation-g3-crystal-snail-dry-route-turn-1": "problem",
+        "cultivation-g3-crystal-snail-dry-route-turn-2": "problem",
+        "cultivation-g3-crystal-snail-dry-route-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/invitation-arrived.webp",
+          "alt": "Jade Pangolin has reached a raised dry terrace holding a clean covered invitation. The lower path still contains water, preserving the reason the higher route protected the paper.",
+          "caption": "We used the raised path. The invitation stayed dry.",
+          "provenance": "docs/mission-turn-refinement-v2/art/invitation-arrived.json"
+        },
+        "cultivation-g3-crystal-snail-dry-route-turn-2-level-10": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/invitation-arrived.webp",
+          "alt": "Jade Pangolin has reached a raised dry terrace holding a clean covered invitation. The lower path still contains water, preserving the reason the higher route protected the paper.",
+          "caption": "We used the raised path. The invitation stayed dry.",
+          "provenance": "docs/mission-turn-refinement-v2/art/invitation-arrived.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-crystal-snail-dry-route.json"
+    },
+    {
+      "sceneId": "cultivation-g3-lantern-moth-ribbon-test",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-lantern-moth-ribbon-test-v1.webp",
+      "alt": "Silk Spider compares same-sized ribbons in the same rain: paper has torn while woven cloth remains whole.",
+      "caption": "My paper ribbons tear when wet. I want to compare paper and cloth ribbons in rain. Their width and length can be the same.",
+      "character": {
+        "name": "Silk Spider",
+        "image": "/assets/cultivation/silk-spider-v1.png"
+      },
+      "turns": {
+        "cultivation-g3-lantern-moth-ribbon-test-turn-1": "problem",
+        "cultivation-g3-lantern-moth-ribbon-test-turn-2": "problem",
+        "cultivation-g3-lantern-moth-ribbon-test-turn-3": "problem",
+        "cultivation-g3-lantern-moth-ribbon-test-turn-2-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-lantern-moth-ribbon-test.json"
+    },
+    {
+      "sceneId": "cultivation-g3-lotus-duck-boat-clues",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-lotus-duck-boat-clues-v1.webp",
+      "alt": "Tide Axolotl sees a blue cup by reeds and only a small red sail tip peeking behind a stone; the boat stays hidden.",
+      "caption": "My toy boat has one red sail. I see a blue cup by the reeds and a small red triangle behind a low stone. The rest is hidden.",
+      "character": {
+        "name": "Tide Axolotl",
+        "image": "/assets/cultivation/tide-axolotl-v1.png"
+      },
+      "turns": {
+        "cultivation-g3-lotus-duck-boat-clues-turn-1": "problem",
+        "cultivation-g3-lotus-duck-boat-clues-turn-2": "problem",
+        "cultivation-g3-lotus-duck-boat-clues-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/boat-found.webp",
+          "alt": "The entire toy boat with its attached red triangular sail is exposed in front of the shore stone. The blue cup remains separate, so a partial clue is now visibly confirmed.",
+          "caption": "We checked behind the stone and found the whole boat.",
+          "provenance": "docs/mission-turn-refinement-v2/art/boat-found.json"
+        },
+        "cultivation-g3-lotus-duck-boat-clues-turn-2-level-10": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/boat-found.webp",
+          "alt": "The entire toy boat with its attached red triangular sail is exposed in front of the shore stone. The blue cup remains separate, so a partial clue is now visibly confirmed.",
+          "caption": "We checked behind the stone and found the whole boat.",
+          "provenance": "docs/mission-turn-refinement-v2/art/boat-found.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-lotus-duck-boat-clues.json"
+    },
+    {
+      "sceneId": "cultivation-g3-reed-ferret-falling-tools",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-reed-ferret-falling-tools-v1.webp",
+      "alt": "Sand Meerkat sees a tall narrow pot tipping with long brushes on a flat shelf; a short wide pot is beside it.",
+      "caption": "A tall tool pot tips over when I add long brushes. Its base is narrow. The shelf is flat, and nobody bumps it.",
+      "character": {
+        "name": "Sand Meerkat",
+        "image": "/assets/cultivation/sand-meerkat-v1.png"
+      },
+      "turns": {
+        "cultivation-g3-reed-ferret-falling-tools-turn-1": "problem",
+        "cultivation-g3-reed-ferret-falling-tools-turn-2": "problem",
+        "cultivation-g3-reed-ferret-falling-tools-turn-3": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/wide-pot-steady.webp",
+          "alt": "The original long brushes stand upright in the short wide pot. The empty tall narrow pot is beside it on the same flat surface, making the changed container rather than changed brushes the evidence.",
+          "caption": "The same brushes stay upright in the wider pot.",
+          "provenance": "docs/mission-turn-refinement-v2/art/wide-pot-steady.json"
+        },
+        "cultivation-g3-reed-ferret-falling-tools-turn-2-level-10": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/wide-pot-steady.webp",
+          "alt": "The original long brushes stand upright in the short wide pot. The empty tall narrow pot is beside it on the same flat surface, making the changed container rather than changed brushes the evidence.",
+          "caption": "The same brushes stay upright in the wider pot.",
+          "provenance": "docs/mission-turn-refinement-v2/art/wide-pot-steady.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/cultivation-g3-reed-ferret-falling-tools.json"
+    },
+    {
+      "sceneId": "crystal-hollow",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/crystal-hollow-v1.webp",
+      "alt": "Crystal Pip holds a sore paw beside a sharp crystal path and a smooth stone path leading toward the exit.",
+      "caption": "My paw hurts. Sharp crystals cover one path. The other path has smooth stones. Help me get out.",
+      "character": {
+        "id": "spirit-crystal-pip",
+        "name": "Crystal Pip",
+        "image": "/assets/cultivation/cave-crystal-pip-v1.png",
+        "trappedImage": "/assets/cultivation/cave-crystal-pip-v1.png"
+      },
+      "turns": {
+        "crystal-hollow-g1-1-level-1": "problem",
+        "crystal-hollow-g1-1-level-2": "problem",
+        "crystal-hollow-g1-2-level-3": "problem",
+        "crystal-hollow-g1-1": "problem",
+        "crystal-hollow-g1-2": "problem",
+        "crystal-hollow-g1-3": "problem",
+        "crystal-hollow-g2-1": "problem",
+        "crystal-hollow-g2-2": "problem",
+        "crystal-hollow-g2-3": "problem",
+        "crystal-hollow-g3-1": "problem",
+        "crystal-hollow-g3-2": "problem",
+        "crystal-hollow-g3-3": "problem",
+        "crystal-hollow-g3-2-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/crystal-hollow.json"
+    },
+    {
+      "sceneId": "moss-den",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/moss-den-v1.webp",
+      "alt": "Moss Puff's tail is held by a dry tight vine; an unused water jug is nearby.",
+      "caption": "A vine is holding my tail. Pulling my tail makes it tighter. Water can soften the vine. Please help!",
+      "character": {
+        "id": "spirit-moss-puff",
+        "name": "Moss Puff",
+        "image": "/assets/cultivation/cave-moss-puff-v1.png",
+        "trappedImage": "/assets/cultivation/cave-moss-puff-v1.png"
+      },
+      "turns": {
+        "moss-den-g1-1-level-1": "problem",
+        "moss-den-g1-1-level-2": "problem",
+        "moss-den-g1-2-level-3": "problem",
+        "moss-den-g1-1": "problem",
+        "moss-den-g1-2": "problem",
+        "moss-den-g1-3": "problem",
+        "moss-den-g2-1": "problem",
+        "moss-den-g2-2": "problem",
+        "moss-den-g2-3": "problem",
+        "moss-den-g3-1": "problem",
+        "moss-den-g3-2": "problem",
+        "moss-den-g3-3": "problem",
+        "moss-den-g3-2-level-10": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/moss-den.json"
+    },
+    {
+      "sceneId": "guided-hello",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/guided-hello-v1.webp",
+      "alt": "Cloud Fox smiles and raises one front paw in a friendly wave in a sunny meadow.",
+      "caption": "Cloud Fox waves to you.",
+      "character": {
+        "id": "spirit-cloud-fox",
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-guided-hello-g1-1": "problem",
+        "help-guided-hello-g2-1": "problem",
+        "help-guided-hello-g3-1": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/guided-hello.json"
+    },
+    {
+      "sceneId": "guided-snack",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/guided-snack-v1.webp",
+      "alt": "A hungry Cloud Fox reaches toward one red apple ready on a low picnic stone.",
+      "caption": "Cloud Fox is hungry. An apple is ready.",
+      "character": {
+        "id": "spirit-cloud-fox",
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-guided-snack-g1-1": "problem",
+        "help-guided-snack-g2-1": "problem",
+        "help-guided-snack-g3-1": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/guided-snack.json"
+    },
+    {
+      "sceneId": "guided-water",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/guided-water-v1.webp",
+      "alt": "A thirsty Cloud Fox looks at a jug of clean water and an empty cup on a picnic table.",
+      "caption": "Cloud Fox is thirsty. Clean water is in the jug.",
+      "character": {
+        "id": "spirit-cloud-fox",
+        "name": "Cloud Fox",
+        "image": "/assets/cultivation/cloud-fox.png"
+      },
+      "turns": {
+        "help-guided-water-g1-1": "problem",
+        "help-guided-water-g2-1": "problem",
+        "help-guided-water-g3-1": "problem"
+      },
+      "provenance": "docs/mission-scene-art-v1/guided-water.json"
+    },
+    {
+      "sceneId": "glow-grotto",
+      "image": "/assets/cultivation/mission-scenes/batch-v1/glow-grotto-v1.webp",
+      "alt": "Glowtail's tail light is dim in a dark cave, while a hand lantern nearby offers a brighter light.",
+      "caption": "My tail light is weak. I cannot see the path.",
+      "character": {
+        "id": "spirit-glowtail",
+        "name": "Glowtail",
+        "image": "/assets/cultivation/cave-glowtail-rescued-v1.png",
+        "trappedImage": "/assets/cultivation/cave-glowtail-trapped-v1.png"
+      },
+      "turns": {
+        "cave-g1-dark-level-1": "problem",
+        "cave-g1-dark-level-2": "problem",
+        "cave-g1-help-level-3": "problem",
+        "cave-g1-dark": "problem",
+        "cave-g1-help": "problem",
+        "cave-g1-follow": {
+          "image": "/assets/cultivation/mission-scenes/turn-v2/lantern-lit-exit.webp",
+          "alt": "Glowtail carries a bright warm hand lantern and the dry exit path is illuminated ahead. Its tail remains dimmer; no advanced blue-water route is inserted into the lower-level scene.",
+          "caption": "The lantern lights the path to the exit.",
+          "provenance": "docs/mission-turn-refinement-v2/art/lantern-lit-exit.json"
+        },
+        "cave-g2-compare": "problem",
+        "cave-g2-plan": "problem",
+        "cave-g2-close": "problem",
+        "cave-g3-evidence": {
+          "image": "/assets/cultivation/mission-scenes/batch-v1/glow-grotto-advanced-v1.webp",
+          "alt": "Glowtail stands on dry rock between an amber-lamp dry route and a blue passage ending in deep water.",
+          "caption": "My tail light is weak. Amber lamps mark the dry path. The blue passage ends in deep water. I need a safe way out.",
+          "provenance": "docs/mission-scene-art-v1/glow-grotto.json"
+        },
+        "cave-g3-solution": {
+          "image": "/assets/cultivation/mission-scenes/batch-v1/glow-grotto-advanced-v1.webp",
+          "alt": "Glowtail stands on dry rock between an amber-lamp dry route and a blue passage ending in deep water.",
+          "caption": "My tail light is weak. Amber lamps mark the dry path. The blue passage ends in deep water. I need a safe way out.",
+          "provenance": "docs/mission-scene-art-v1/glow-grotto.json"
+        },
+        "cave-g3-reason": {
+          "image": "/assets/cultivation/mission-scenes/batch-v1/glow-grotto-advanced-v1.webp",
+          "alt": "Glowtail stands on dry rock between an amber-lamp dry route and a blue passage ending in deep water.",
+          "caption": "My tail light is weak. Amber lamps mark the dry path. The blue passage ends in deep water. I need a safe way out.",
+          "provenance": "docs/mission-scene-art-v1/glow-grotto.json"
+        },
+        "cave-g3-solution-level-10": {
+          "image": "/assets/cultivation/mission-scenes/batch-v1/glow-grotto-advanced-v1.webp",
+          "alt": "Glowtail stands on dry rock between an amber-lamp dry route and a blue passage ending in deep water.",
+          "caption": "My tail light is weak. Amber lamps mark the dry path. The blue passage ends in deep water. I need a safe way out.",
+          "provenance": "docs/mission-scene-art-v1/glow-grotto.json"
+        }
+      },
+      "provenance": "docs/mission-scene-art-v1/glow-grotto.json",
+      "openingByLevel": {
+        "8": {
+          "image": "/assets/cultivation/mission-scenes/batch-v1/glow-grotto-advanced-v1.webp",
+          "alt": "Glowtail stands on dry rock between an amber-lamp dry route and a blue passage ending in deep water.",
+          "caption": "My tail light is weak. Amber lamps mark the dry path. The blue passage ends in deep water. I need a safe way out.",
+          "provenance": "docs/mission-scene-art-v1/glow-grotto.json"
+        },
+        "9": {
+          "image": "/assets/cultivation/mission-scenes/batch-v1/glow-grotto-advanced-v1.webp",
+          "alt": "Glowtail stands on dry rock between an amber-lamp dry route and a blue passage ending in deep water.",
+          "caption": "My tail light is weak. Amber lamps mark the dry path. The blue passage ends in deep water. I need a safe way out.",
+          "provenance": "docs/mission-scene-art-v1/glow-grotto.json"
+        },
+        "10": {
+          "image": "/assets/cultivation/mission-scenes/batch-v1/glow-grotto-advanced-v1.webp",
+          "alt": "Glowtail stands on dry rock between an amber-lamp dry route and a blue passage ending in deep water.",
+          "caption": "My tail light is weak. Amber lamps mark the dry path. The blue passage ends in deep water. I need a safe way out.",
+          "provenance": "docs/mission-scene-art-v1/glow-grotto.json"
+        }
+      }
+    }
+  ]
+}

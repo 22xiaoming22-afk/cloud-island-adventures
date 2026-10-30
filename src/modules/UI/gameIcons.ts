@@ -1,0 +1,10 @@
+/** Neutral original UI artwork. Glyph aliases are input compatibility, not system emoji rendering. */
+export const GAME_ICON_ALIASES:Record<string,string>={
+ '💬':'chat','♡':'heart-empty','☾':'moon','🧪':'flask','🥚':'egg','🔒':'lock','📊':'chart','⚡':'bolt','🎮':'gamepad','👧':'child','🍃':'leaf','🌅':'sun','🍬':'candy','🍓':'berry','🌟':'star','🔤':'book','🔎':'search','♠':'tools','〽':'mountain',
+ '🪵':'wood','🪨':'stone','💎':'crystal','⚔':'attack','🎙':'microphone','🎤':'microphone','🗣':'microphone','🔊':'speaker','📢':'speaker','📣':'speaker','🎒':'bag','🏠':'home','🏡':'home','🏯':'home','⌂':'home','🗺':'map','🧭':'map','📍':'map','🐾':'friends','🦊':'friends','👾':'friends','🏮':'lamp','💡':'lamp','🪙':'coin','❄':'snow','☀':'sun','🌤':'sun','🌙':'moon','🛡':'shield',
+ '❤':'heart','♥':'heart','💛':'heart','🎁':'gift','📦':'box','👀':'look','✋':'hand','👋':'hand','☝':'hand','🧩':'puzzle','⚙':'settings','⏱':'clock','⏳':'clock','📖':'book','📚':'book','🧠':'book','🆘':'shield','✏':'pencil','🧤':'hand','🌿':'leaf','🌱':'leaf','🌳':'tree','🌲':'tree','🌼':'flower','💧':'water','👕':'shirt','👟':'boot','🥾':'boot','🧣':'scarf','🪽':'wing','✨':'star','⭐':'star','☁':'cloud','☯':'cloud','🚩':'flag','⚠':'warning','🛒':'shop','👑':'crown','🚪':'door','🛏':'bed','🧱':'brick','🟫':'floor','🛠':'tools','🔨':'tools','⛏':'tools','🔥':'fire','🌆':'home','⛰':'mountain','🏛':'home','🏹':'bow','🥤':'water','😊':'friends','😴':'moon','▶':'play','⏸':'pause','🪭':'fan','♧':'leaf','✧':'star','◇':'coin'
+};
+export const GAME_ICON_RASTER=new Set(['wood','stone','crystal','attack','microphone','speaker','bag','home','map','friends','lamp','coin','snow','sun','moon','shield']);
+export function gameIconName(value:string){return GAME_ICON_ALIASES[value.replace(/[\uFE0E\uFE0F]/g,'')]||value;}
+export function gameIconURL(name:string){const alias=gameIconName(name),key=alias==='heart-empty'?'heart':alias;return `/assets/ui/jade-v1/${key}.${GAME_ICON_RASTER.has(key)?'webp':'svg'}`;}
+export function splitGameIcons(value:string){return value.split(/([\p{Extended_Pictographic}♥♡☯♧✧◇☾](?:\uFE0F)?)/gu).filter(Boolean).map(text=>({text,icon:GAME_ICON_ALIASES[text.replace(/[\uFE0E\uFE0F]/g,'')]||null}));}

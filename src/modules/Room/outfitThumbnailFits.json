@@ -1,0 +1,475 @@
+{
+  "forest-explorer": {
+    "image": "/assets/room/labs/hero-dress-walk-v1/hero.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      163,
+      12,
+      243,
+      500
+    ]
+  },
+  "cloud-robes": {
+    "image": "/assets/room/avatars/cloud-robes-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      160,
+      12,
+      250,
+      500
+    ]
+  },
+  "phoenix-robes": {
+    "image": "/assets/room/avatars/phoenix-robes-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      161,
+      11,
+      250,
+      501
+    ]
+  },
+  "jade-swordsman": {
+    "image": "/assets/room/avatars/jade-sword-outfit-v2.png",
+    "width": 1024,
+    "height": 1536,
+    "bounds": [
+      35,
+      24,
+      900,
+      1475
+    ]
+  },
+  "star-ranger": {
+    "image": "/assets/room/avatars/star-ranger-outfit-v2.png",
+    "width": 1024,
+    "height": 1536,
+    "bounds": [
+      156,
+      12,
+      711,
+      1466
+    ]
+  },
+  "cloud-mage": {
+    "image": "/assets/room/avatars/cloud-lantern-outfit-v2.png",
+    "width": 1024,
+    "height": 1536,
+    "bounds": [
+      148,
+      27,
+      700,
+      1445
+    ]
+  },
+  "cloud-mail-coat": {
+    "image": "/assets/room/avatars/cloud-mail-coat-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      163,
+      12,
+      238,
+      500
+    ]
+  },
+  "pearl-tide-tunic": {
+    "image": "/assets/room/avatars/pearl-tide-tunic-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      175,
+      13,
+      215,
+      499
+    ]
+  },
+  "ribbon-dance-suit": {
+    "image": "/assets/room/avatars/ribbon-dance-suit-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      151,
+      13,
+      273,
+      499
+    ]
+  },
+  "little-beekeeper": {
+    "image": "/assets/room/avatars/little-beekeeper-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      164,
+      12,
+      237,
+      500
+    ]
+  },
+  "tea-host-jacket": {
+    "image": "/assets/room/avatars/tea-host-jacket-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      172,
+      12,
+      222,
+      500
+    ]
+  },
+  "petal-bubble-suit": {
+    "image": "/assets/room/avatars/petal-bubble-suit-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      172,
+      11,
+      222,
+      501
+    ]
+  },
+  "cloud-flight-suit": {
+    "image": "/assets/room/avatars/cloud-flight-suit-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      174,
+      12,
+      216,
+      500
+    ]
+  },
+  "festival-jester": {
+    "image": "/assets/room/avatars/festival-jester-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      167,
+      12,
+      228,
+      500
+    ]
+  },
+  "silk-waist-wrap": {
+    "image": "/assets/room/avatars/silk-waist-wrap-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      177,
+      12,
+      216,
+      500
+    ]
+  },
+  "little-band-leader": {
+    "image": "/assets/room/avatars/little-band-leader-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      174,
+      12,
+      217,
+      500
+    ]
+  },
+  "wool-pinafore": {
+    "image": "/assets/room/avatars/wool-pinafore-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      156,
+      13,
+      250,
+      499
+    ]
+  },
+  "cloud-duffel-set": {
+    "image": "/assets/room/avatars/cloud-duffel-set-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      161,
+      13,
+      240,
+      499
+    ]
+  },
+  "sleeve-scarf-set": {
+    "image": "/assets/room/avatars/sleeve-scarf-set-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      125,
+      12,
+      326,
+      500
+    ]
+  },
+  "silk-cocoon-coat": {
+    "image": "/assets/room/avatars/silk-cocoon-coat-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      162,
+      13,
+      242,
+      499
+    ]
+  },
+  "quilted-samue": {
+    "image": "/assets/room/avatars/quilted-samue-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      168,
+      13,
+      227,
+      499
+    ]
+  },
+  "tassel-trouser-set": {
+    "image": "/assets/room/avatars/tassel-trouser-set-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      180,
+      12,
+      210,
+      500
+    ]
+  },
+  "acorn-dungaree": {
+    "image": "/assets/room/avatars/acorn-dungaree-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      176,
+      12,
+      214,
+      500
+    ]
+  },
+  "paper-fold-jacket": {
+    "image": "/assets/room/avatars/paper-fold-jacket-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      161,
+      13,
+      244,
+      499
+    ]
+  },
+  "cloud-suspender-set": {
+    "image": "/assets/room/avatars/cloud-suspender-set-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      182,
+      13,
+      203,
+      499
+    ]
+  },
+  "bell-sleeve-suit": {
+    "image": "/assets/room/avatars/bell-sleeve-suit-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      150,
+      13,
+      266,
+      499
+    ]
+  },
+  "apron-cook": {
+    "image": "/assets/room/avatars/apron-cook-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      181,
+      13,
+      207,
+      499
+    ]
+  },
+  "sailor-suit": {
+    "image": "/assets/room/avatars/sailor-suit-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      182,
+      13,
+      208,
+      499
+    ]
+  },
+  "storybook-pajamas": {
+    "image": "/assets/room/avatars/storybook-pajamas-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      167,
+      13,
+      233,
+      499
+    ]
+  },
+  "festival-hanfu": {
+    "image": "/assets/room/avatars/festival-hanfu-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      167,
+      9,
+      233,
+      503
+    ]
+  },
+  "riding-jacket": {
+    "image": "/assets/room/avatars/riding-jacket-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      176,
+      12,
+      218,
+      500
+    ]
+  },
+  "workshop-smock": {
+    "image": "/assets/room/avatars/workshop-smock-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      176,
+      12,
+      215,
+      500
+    ]
+  },
+  "cloud-raincoat": {
+    "image": "/assets/room/avatars/cloud-raincoat-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      169,
+      13,
+      231,
+      499
+    ]
+  },
+  "nomad-vest": {
+    "image": "/assets/room/avatars/nomad-vest-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      171,
+      13,
+      228,
+      499
+    ]
+  },
+  "kungfu-jumpsuit": {
+    "image": "/assets/room/avatars/kungfu-jumpsuit-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      179,
+      10,
+      208,
+      502
+    ]
+  },
+  "festival-drummer": {
+    "image": "/assets/room/avatars/festival-drummer-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      179,
+      11,
+      212,
+      501
+    ]
+  },
+  "trail-tunic": {
+    "image": "/assets/room/avatars/trail-tunic-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      179,
+      13,
+      207,
+      499
+    ]
+  },
+  "garden-overalls": {
+    "image": "/assets/room/avatars/garden-overalls-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      181,
+      11,
+      207,
+      501
+    ]
+  },
+  "winter-coat": {
+    "image": "/assets/room/avatars/winter-coat-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      160,
+      12,
+      246,
+      500
+    ]
+  },
+  "jade-armor": {
+    "image": "/assets/room/avatars/jade-armor-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      171,
+      12,
+      227,
+      500
+    ]
+  },
+  "patchwork-poncho": {
+    "image": "/assets/room/avatars/patchwork-poncho-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      157,
+      12,
+      254,
+      500
+    ]
+  },
+  "martial-wrap": {
+    "image": "/assets/room/avatars/martial-wrap-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      177,
+      12,
+      213,
+      500
+    ]
+  },
+  "waterfall-jade-armor": {
+    "image": "/assets/room/avatars/waterfall-jade-armor-atlas-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      158,
+      8,
+      265,
+      504
+    ]
+  }
+}

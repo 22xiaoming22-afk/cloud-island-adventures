@@ -1,0 +1,143 @@
+.help{display:grid;gap:12px;margin:12px 0;min-width:0}.helpButton{display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;border:1px solid #c6c9a6;border-radius:18px;background:linear-gradient(125deg,#fff5d5,#eef2e1);color:#294f41;text-align:left;cursor:pointer;min-height:70px}.helpButton>span:first-child{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#f1dfaa;font-size:25px}.helpButton strong{display:block;font:700 17px system-ui}.helpButton small{display:block;font:12px system-ui;color:#6c8065;margin-top:4px}.helpButton b{margin-left:auto;font:28px Georgia,serif;color:#8c9a72}.card{padding:16px;border:1px solid #c7d6ba;border-radius:20px;background:linear-gradient(145deg,#f4f6e9,#e4eddf);color:#284d3e;box-shadow:0 8px 24px #193d2520;min-width:0}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:15px}.tabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:49px;border:1px solid #c7d2b8;border-radius:13px;background:#ffffff70;color:#567058;font:650 14px system-ui;cursor:pointer}.tabs button[aria-pressed=true]{background:#fff7df;border-color:#c8ac6e;color:#334e37;box-shadow:0 3px 8px #54653313}.tabs span{font-size:22px}.scene{display:flex;gap:20px;align-items:center;padding:10px}.scene>div:last-child{min-width:0}.scene img{object-fit:contain;border-radius:12px}.scene>div>img{float:right;width:55px;height:55px;margin:0 0 6px 10px;object-fit:cover}.scene small,.example>small:first-child{font:650 10px system-ui;letter-spacing:.12em;color:#829271}.scene p{font:650 18px/1.5 system-ui!important;margin:7px 0!important}.picture{display:grid;place-items:center;flex:none;width:110px;min-height:100px;border:1px solid #d4ddc5;background:#fffdf0;border-radius:20px;font:40px/1.5 system-ui;text-align:center;letter-spacing:2px;overflow-wrap:anywhere}.picture img{object-fit:contain}.example{border:1px solid #d9c79f;background:#fff9e7;border-radius:16px;padding:19px}.example>p{font:700 clamp(21px,2.3vw,28px)/1.5 system-ui!important;margin:10px 0!important;color:#294f40}.example>small:last-child{display:block;font:12px/1.6 system-ui;color:#76816b;margin-top:10px}.wordPanel>p{font:600 15px/1.6 system-ui!important;margin:5px 0 13px!important}.wordList{display:flex;flex-wrap:wrap;gap:9px}.wordList button{min-height:48px;padding:9px 16px;border:1px solid #bfcdb2;border-radius:14px;background:#fffdf1;color:#345b46;font:700 19px system-ui;cursor:pointer}.wordList button[aria-pressed=true]{border-color:#b99b4e;background:#ffeab5;box-shadow:0 0 0 3px #d9be642a}.wordDetail{display:flex;align-items:center;gap:16px;margin-top:17px;padding:14px;border:1px solid #d2d9bc;border-radius:16px;background:#fdfbed}.wordDetail strong{font:700 27px Georgia,serif}.wordDetail p{font:13px/1.6 system-ui!important;margin:6px 0!important}.wordPanel>small{display:block;margin-top:15px;font:13px/1.6 system-ui;color:#718365}.feedback{margin:0!important;padding:15px 18px;border:1px solid #d4bf87;border-left:4px solid #c6a350;border-radius:14px;background:#fff1ce;color:#544727;font:650 17px/1.6 system-ui!important;overflow-wrap:anywhere}.story{margin-top:14px;border-top:1px solid #bccbad88;padding-top:11px}.story summary{cursor:pointer;font:12px system-ui;color:#71856a}.story p{font:14px/1.7 system-ui!important;margin:10px 0 0!important;color:#47644f}.safety{font:12px/1.6 system-ui!important;color:#6d7f65!important;margin:10px 0 0!important}.help :focus-visible{outline:4px solid #73a0a5;outline-offset:3px}@media(max-width:600px){.card{padding:12px}.tabs{gap:5px}.tabs button{font-size:12px;gap:4px}.tabs span{font-size:20px}.scene{padding:4px;gap:12px}.picture{width:85px;min-height:82px;font-size:30px}.scene p{font-size:16px!important}.scene small{font-size:8px}.example{padding:15px}.wordDetail{gap:11px;padding:11px}.wordDetail strong{font-size:24px}.wordList button{font-size:17px;padding:9px 13px}.helpButton small{font-size:11px}.feedback{font-size:16px!important}}
+.examplePicture{float:right;display:grid;place-items:center;width:82px;min-height:72px;padding:6px;border-radius:15px;background:#f1efd9;margin:0 0 10px 14px;font:32px system-ui}.examplePicture svg,.examplePicture img{max-width:70px;max-height:70px;object-fit:contain}.example:after{content:'';display:block;clear:both}
+.visualHelp{margin:14px 0;gap:10px}.visualCard{overflow:hidden;border:1px solid #d1c28e;border-radius:24px;background:linear-gradient(145deg,#fff9e5,#edf2df);padding:12px;box-shadow:0 7px 20px #263f2515;color:#294e3e}.demonstration{width:100%;min-width:0}.visualPicture{display:grid;place-items:center;min-height:110px;margin:8px;border-radius:18px;background:#fffdf1;font-size:52px;line-height:1.4}.visualPicture img,.visualPicture svg{width:100px;height:100px;object-fit:contain}.visualCopy{display:flex;gap:12px;align-items:center;justify-content:center;margin:15px 8px}.visualCopy p{font:700 clamp(23px,3vw,34px)/1.3 Georgia,serif!important;margin:0!important;color:#294e3e!important}.visualSound{font-size:24px}.visualCard [data-question-replay]{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0!important}.visualCard [data-question-replay]>button{width:100%;min-height:62px;border-radius:17px!important;border:1px solid #c3a458!important;background:#f5d989!important;color:#294b3a!important;font-size:19px!important;box-shadow:0 4px 0 #c7b16d33}.visualCard [data-question-replay]>span{font-size:11px;text-align:center;min-height:14px}@media(max-width:600px){.visualCard{padding:9px;border-radius:20px}.visualCopy{margin:12px 5px}.visualCopy p{font-size:25px!important}.visualPicture{min-height:95px}.visualCard [data-question-replay]>button{min-height:56px}}
+.authoredPicture{display:grid;gap:14px;min-width:0}.authoredPicture>button{justify-self:start}
+
+/* INK JADE PRESENTATION — generated by scripts/apply-jade-theme.mjs */
+:global(html[data-game-theme="ink-jade"]) .helpButton {
+    border: 1px solid #897650;
+    background: linear-gradient(125deg,#232529,#232529);
+    color: #f1ede5
+}
+:global(html[data-game-theme="ink-jade"]) .helpButton>span:first-child {
+    background: #232529
+}
+:global(html[data-game-theme="ink-jade"]) .helpButton strong {
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .helpButton small {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+:global(html[data-game-theme="ink-jade"]) .helpButton b {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+:global(html[data-game-theme="ink-jade"]) .card {
+    border: 1px solid #897650;
+    background: linear-gradient(145deg,#232529,#232529);
+    color: #f1ede5;
+    box-shadow: 0 8px 24px #00000020
+}
+:global(html[data-game-theme="ink-jade"]) .tabs button {
+    border: 1px solid #897650;
+    background: #23252970;
+    color: #c5c5bf;
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .tabs button[aria-pressed=true] {
+    background: #232529;
+    border-color: #897650;
+    color: #f1ede5;
+    box-shadow: 0 3px 8px #00000013
+}
+:global(html[data-game-theme="ink-jade"]) .scene small,:global(html[data-game-theme="ink-jade"]) .example>small:first-child {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+:global(html[data-game-theme="ink-jade"]) .scene p {
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .picture {
+    border: 1px solid #897650;
+    background: #232529;
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .example {
+    border: 1px solid #897650;
+    background: #232529
+}
+:global(html[data-game-theme="ink-jade"]) .example>p {
+    font-family: var(--game-font) !important;
+    color: #f1ede5
+}
+:global(html[data-game-theme="ink-jade"]) .example>small:last-child {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+:global(html[data-game-theme="ink-jade"]) .wordPanel>p {
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .wordList button {
+    border: 1px solid #897650;
+    background: #232529;
+    color: #f1ede5;
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .wordList button[aria-pressed=true] {
+    border-color: #897650;
+    background: #232529;
+    box-shadow: 0 0 0 3px #0000002a
+}
+:global(html[data-game-theme="ink-jade"]) .wordDetail {
+    border: 1px solid #897650;
+    background: #232529
+}
+:global(html[data-game-theme="ink-jade"]) .wordDetail strong {
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .wordDetail p {
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .wordPanel>small {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+:global(html[data-game-theme="ink-jade"]) .feedback {
+    border: 1px solid #897650;
+    border-left: 4px solid #897650;
+    background: #232529;
+    color: #f1ede5;
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .story {
+    border-top: 1px solid #89765088
+}
+:global(html[data-game-theme="ink-jade"]) .story summary {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+:global(html[data-game-theme="ink-jade"]) .story p {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf
+}
+:global(html[data-game-theme="ink-jade"]) .safety {
+    font-family: var(--game-font) !important;
+    color: #c5c5bf !important
+}
+:global(html[data-game-theme="ink-jade"]) .help :focus-visible {
+    outline: 4px solid #897650
+}
+:global(html[data-game-theme="ink-jade"]) .examplePicture {
+    background: #232529;
+    font-family: var(--game-font) !important
+}
+:global(html[data-game-theme="ink-jade"]) .visualCard {
+    border: 1px solid #897650;
+    background: linear-gradient(145deg,#232529,#232529);
+    box-shadow: 0 7px 20px #00000015;
+    color: #f1ede5
+}
+:global(html[data-game-theme="ink-jade"]) .visualPicture {
+    background: #232529
+}
+:global(html[data-game-theme="ink-jade"]) .visualCopy p {
+    font-family: var(--game-font) !important;
+    color: #f1ede5 !important
+}
+:global(html[data-game-theme="ink-jade"]) .visualCard [data-question-replay]>button {
+    border: 1px solid #897650 !important;
+    background: #232529 !important;
+    color: #f1ede5 !important;
+    box-shadow: 0 4px 0 #00000033
+}

@@ -1,0 +1,96 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createRoomLinks} from './room-links.mjs';
+import {randomUUID} from 'node:crypto';
+import {preferredAssetPath} from './server-assets.mjs';
+const roomLinks=createRoomLinks();
+const rewards=new Map();
+const islands=new Map();
+const root=path.dirname(fileURLToPath(import.meta.url));
+const localAssets=path.resolve(root,'../../public');
+const deliveryFile=path.join(root,'artwork-delivery.json');
+const delivery=fs.existsSync(deliveryFile)?JSON.parse(fs.readFileSync(deliveryFile,'utf8')).assets:{};
+// The launcher may use its already-synced local artwork copy when Documents
+// is managed by cloud storage. No runtime asset needs an external URL.
+const assets=process.env.CLOUDHAVEN_ASSET_ROOT?path.resolve(process.env.CLOUDHAVEN_ASSET_ROOT):localAssets;
+const allowed=new Set(['/assets/room/avatars/cloud-robes-atlas-v1.png','/assets/room/companions/cloud-fox-walk-v3.png','/assets/room/companions/cloud-fox-v2.png']);
+allowed.add('/assets/room/cloudhaven-audio/audio-v2.sources.json');
+for(const name of ['sunny-shore','shady-tree','sunny-court'])allowed.add(`/assets/cultivation/starter-choices/${name}-v1.png`);
+for(const outfit of ['cloud-robes','forest-explorer'])allowed.add(`/assets/room/avatars/motion-v2/${outfit}.png`);
+for(const name of ['adventure','build','gear','spirits'])allowed.add(`/assets/room/cloudhaven-ui/${name}-v1.png`);
+for(const name of ['soft-leaves','warm-stone'])allowed.add(`/assets/room/cloudhaven-story/${name}-v1.png`);
+for(const name of ['hero-combat-v1','hero-fan-v1','hero-fan-v2','hero-ice-v1','creature-walk-v1','village-props-v1','ground-materials-v1'])allowed.add(`/assets/room/cloudhaven-preview/${name}.png`);
+const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.ogg':'audio/ogg','.wav':'audio/wav','.flac':'audio/flac','.mp3':'audio/mpeg'};
+Object.assign(types,{'.svg':'image/svg+xml','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'});
+http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');let file;
+  if(url.pathname==='/companion-help.mjs'||url.pathname==='/cave-ui.mjs'||url.pathname==='/cave.css'||url.pathname==='/realm.css'||url.pathname==='/quest-board.css'||/^\/cave\/[A-Za-z]+\.mjs$/.test(url.pathname)){file=path.join(root,url.pathname);try{const content=fs.readFileSync(file);res.writeHead(200,{'Content-Type':types[path.extname(file)],'Cache-Control':'no-store'});res.end(content);}catch{res.writeHead(404);res.end('Not found');}return;}
+  if(/^\/assets\/ui\/jade-v1\/[a-z-]+\.(webp|svg)$/.test(url.pathname))allowed.add(url.pathname);
+  if(/^\/fonts\/(?:game-font-\d+\.woff2|game-fonts\.css|Inter-OFL\.txt|NotoSansTC-OFL\.txt)$/.test(url.pathname)||url.pathname==='/jade-ui.css'){
+   const target=path.join(localAssets,url.pathname);fs.readFile(target,(error,content)=>{res.writeHead(error?404:200,{'Content-Type':types[path.extname(target)]||'text/plain','Cache-Control':'no-cache'});res.end(error?'Not found':content);});return;
+  }
+  if(/^\/assets\/room\/cloudhaven-audio\/(impact|rpg|music)\/[A-Za-z0-9_-]+\.ogg$/.test(url.pathname))allowed.add(url.pathname);
+  if(/^\/assets\/room\/cloudhaven-audio\/music\/[A-Za-z0-9_-]+\.mp3$/.test(url.pathname))allowed.add(url.pathname);
+  if(/^\/assets\/room\/cloudhaven-audio\/creatures\/[A-Za-z0-9_-]+\.(wav|ogg|flac)$/.test(url.pathname))allowed.add(url.pathname);
+  if(/^\/assets\/cultivation\/snow-island\/[a-zA-Z0-9_-]+\.png$/.test(url.pathname))allowed.add(url.pathname);
+  if(/^\/assets\/cultivation\/guided-adventure\/[a-zA-Z0-9_-]+\.png$/.test(url.pathname))allowed.add(url.pathname);
+  if(['/guided-adventure.css','/guided-adventure-review.html','/starter.html','/starter.css','/starter-island.css'].includes(url.pathname)){file=path.join(root,url.pathname);fs.readFile(file,(err,content)=>{res.writeHead(err?404:200,{'Content-Type':types[path.extname(file)],'Cache-Control':'no-store'});res.end(err?'Not found':content);});return;}
+  if(/^\/assets\/room\/avatars\/weapon-actions-v[123]\/(trident|axe|silver-blade|gold-blade)\.png$/.test(url.pathname))allowed.add(url.pathname);
+  if(url.pathname==='/assets/room/avatars/weapon-actions-v4/trident.png')allowed.add(url.pathname);
+  if(/^\/assets\/room\/avatars\/outfit-actions-v2\/[a-z][a-z0-9-]+\.png$/.test(url.pathname))allowed.add(url.pathname);
+  if(/^\/assets\/cultivation\/scenes\/(courtyard|grove|mountain|shore)-v1\.png$/.test(url.pathname))allowed.add(url.pathname);
+  if(/^\/assets\/cultivation\/speaking-friends-v1\/[a-zA-Z0-9_-]+\.png$/.test(url.pathname))allowed.add(url.pathname);
+  if(['/snow-island.css','/art-direction.css'].includes(url.pathname)){file=path.join(root,url.pathname);fs.readFile(file,(err,content)=>{res.writeHead(err?404:200,{'Content-Type':'text/css','Cache-Control':'no-store'});res.end(err?'Not found':content);});return;}
+  if(/^\/assets\/room\/cloudhaven-audio\/(foley\/swishes\/swish-\d+\.wav|blade\/blade-\d+\.ogg|clash\/sword_clash\.\d+\.ogg)$/.test(url.pathname))allowed.add(url.pathname);
+  if(url.pathname==='/island-link'&&req.method==='POST'){
+    if(req.headers.origin!=='http://127.0.0.1:3002'){res.writeHead(403);res.end();return;}
+    let body='',large=false;req.setEncoding('utf8');req.on('data',part=>{if(large)return;body+=part;if(body.length>2200000){large=true;body='';}});
+    req.on('end',()=>{try{const data=JSON.parse(body);if(large||(data.save!==null&&(typeof data.save!=='string'||JSON.parse(data.save).format!=='cloudhaven-private-preview')))throw Error('invalid');for(const[k,v]of islands)if(v.expires<Date.now())islands.delete(k);if(islands.size>=8)throw Error('busy');const ticket=randomUUID();islands.set(ticket,{data,expires:Date.now()+60000});res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({ticket}));}catch{res.writeHead(400);res.end();}});return;
+  }
+  if(url.pathname.startsWith('/island-link/')){
+    if(req.method!=='GET'||req.headers.host!=='localhost:3002'){res.writeHead(403);res.end();return;}
+    const ticket=url.pathname.slice('/island-link/'.length),entry=islands.get(ticket);islands.delete(ticket);res.writeHead(entry&&entry.expires>Date.now()?200:410,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(entry&&entry.expires>Date.now()?entry.data:{error:'expired'}));return;
+  }
+  if(url.pathname==='/rewards'&&req.method==='POST'){
+    if(req.headers.origin!=='http://127.0.0.1:3002'){res.writeHead(403);res.end();return;}
+    let body='',large=false;req.setEncoding('utf8');req.on('data',part=>{if(large)return;body+=part;if(body.length>30000){large=true;body='';}});
+    req.on('end',()=>{try{const data=JSON.parse(body);if(large||!['1','2','3','test'].includes(data.slot)||!Array.isArray(data.receipts)||data.receipts.length>100)throw Error('invalid');for(const[k,v]of rewards)if(v.expires<Date.now())rewards.delete(k);if(rewards.size>=16)throw Error('busy');const ticket=randomUUID();rewards.set(ticket,{data,expires:Date.now()+60000});res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({ticket}));}catch{res.writeHead(400);res.end();}});return;
+  }
+  if(url.pathname.startsWith('/rewards/')){
+    if(req.headers.origin!=='http://localhost:3000'||req.method!=='GET'){res.writeHead(403);res.end();return;}
+    const ticket=url.pathname.slice(9),entry=rewards.get(ticket);rewards.delete(ticket);res.writeHead(entry&&entry.expires>Date.now()?200:410,{'Access-Control-Allow-Origin':'http://localhost:3000','Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(entry&&entry.expires>Date.now()?entry.data:{error:'expired'}));return;
+  }
+  if(url.pathname==='/room-link'){
+    if(req.headers.origin!=='http://localhost:3000'){res.writeHead(403);res.end('Forbidden');return;}
+    const headers={'Access-Control-Allow-Origin':'http://localhost:3000','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store','Content-Type':'application/json','Vary':'Origin'};
+    if(req.method==='OPTIONS'){res.writeHead(204,headers);res.end();return;}
+    if(req.method!=='POST'){res.writeHead(405,headers);res.end('{}');return;}
+    let body='',oversized=false;req.setEncoding('utf8');req.on('data',chunk=>{if(oversized)return;body+=chunk;if(body.length>500000){oversized=true;body='';}});
+    req.on('end',()=>{try{if(oversized)throw Error('large');const ticket=roomLinks.issue(JSON.parse(body));res.writeHead(200,headers);res.end(JSON.stringify({ticket}));}catch{res.writeHead(400,headers);res.end(JSON.stringify({error:'Invalid backpack'}));}});return;
+  }
+  if(url.pathname.startsWith('/room-link/')){
+    const ticket=url.pathname.slice('/room-link/'.length);if(req.method!=='GET'||!/^[a-f0-9-]{36}$/.test(ticket)){res.writeHead(400);res.end('{}');return;}
+    const payload=roomLinks.consume(ticket);res.writeHead(payload?200:410,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(payload||{error:'Link expired'}));return;
+  }
+if(url.pathname==='/gender-fit.html'||url.pathname==='/speaking-friends.html'||url.pathname==='/audio-preview.html'||url.pathname==='/motion-preview.html'||url.pathname==='/sound.mjs'||url.pathname==='/creature-life.mjs'||url.pathname==='/charm-effects.mjs'||url.pathname==='/spirit-dialogue.mjs'||url.pathname==='/spirit-abilities.mjs'||url.pathname==='/layout.mjs'||url.pathname==='/equipment-fit.html'||url.pathname==='/rare-armor-fit.html'||url.pathname==='/profile-gallery.html'||url.pathname==='/entry.css'||url.pathname==='/boss-outcome.css'||url.pathname==='/speaking-invitation.css'||url.pathname==='/beginner-support.css'||/^\/rig\/[A-Za-z0-9]+\.mjs$/.test(url.pathname))file=path.join(root,url.pathname);
+  else if(/^\/assets\/cultivation\/speech-mini-v1\/(?:manifest\.json|[a-f0-9]{24}\.wav)$/.test(url.pathname))file=path.join(localAssets,url.pathname);
+  else if(/^\/assets\/cultivation\/coastal-wildlife-v1\/(?:cloud-owl|leaf-ray|sun-moth|sky-ray)-(?:flight\.png|portrait\.webp)$/.test(url.pathname))file=path.join(localAssets,url.pathname);
+  else if(['/rear-attack-review.html','/armor-continuity-review.html','/coastal-wildlife-review.html','/combat-fit.html','/equipment-review.html','/tablet-review.html','/original-art-review.html','/weapon-action-review.html','/outfit-action-review.html','/character-identity-review.html','/creature-frame-review.html'].includes(url.pathname))file=path.join(root,url.pathname);
+  else if(allowed.has(url.pathname)||/^\/assets\/(cultivation|room\/(companions|avatars|accessories|shoes|decorations))\/[a-zA-Z0-9_-]+\.(png|webp)$/.test(url.pathname)||/^\/assets\/room\/avatars\/flight-rear-v1\/[a-zA-Z0-9_-]+\.png$/.test(url.pathname)||/^\/assets\/room\/labs\/hero-dress-walk-v1\/(hero|headwear)\.png$/.test(url.pathname)) file=path.join(assets,url.pathname);
+  else if(['/','/index.html','/game.mjs','/world.mjs','/animation.mjs','/building.mjs','/house-layout.mjs','/construction.mjs','/persistence.mjs','/equipment.mjs','/backpack-ui.mjs','/spirits.mjs','/spirits-ui.mjs','/economy.mjs','/homestead.mjs','/homestead-ui.mjs','/style.css'].includes(url.pathname)) file=path.join(root,url.pathname==='/'?'index.html':url.pathname);
+  else {res.writeHead(404);res.end('Not found');return;}
+  // Preview delivery can use lighter equivalents without changing catalog IDs,
+  // original art or the main app. New local art needs no live-server overwrite.
+  const variant=delivery[url.pathname];
+  if(url.pathname.startsWith('/assets/'))file=preferredAssetPath(localAssets,assets,url.pathname);
+  // Keep original alpha edges for wearable artwork; some older optimized
+  // accessories contain streaked/empty transparency despite decoding normally.
+  if(variant&&!url.pathname.startsWith('/assets/room/accessories/')&&/image\/webp/.test(req.headers.accept||'')){const optimized=preferredAssetPath(localAssets,assets,variant.file);if(fs.existsSync(optimized))file=optimized;}
+  else if(url.pathname.startsWith('/assets/')&&!fs.existsSync(file)&&fs.existsSync(path.join(localAssets,url.pathname)))file=path.join(localAssets,url.pathname);
+  fs.stat(file,(err,stat)=>{if(err){res.writeHead(404);res.end('Missing asset');return;}
+   const isArt=url.pathname.startsWith('/assets/'),etag=`"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+   const headers={'Content-Type':types[path.extname(file)]||'text/plain','Cache-Control':isArt?'private, max-age=0, must-revalidate':'no-store',...(isArt?{'ETag':etag,'Vary':'Accept'}:{})};
+   if(isArt&&req.headers['if-none-match']===etag){res.writeHead(304,headers);res.end();return;}
+   res.writeHead(200,{...headers,'Content-Length':stat.size});const stream=fs.createReadStream(file);stream.on('error',()=>res.destroy());res.on('close',()=>stream.destroy());stream.pipe(res);});
+}).listen(3002,'127.0.0.1',()=>console.log('Isolated preview: http://127.0.0.1:3002 — independent local save, no API or live-game changes'));

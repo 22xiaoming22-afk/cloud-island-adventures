@@ -1,0 +1,140 @@
+import {skyProfile,skyRespawnDelay,SKY_SCHOOLS,coastalSchool,setSkyKind} from './coastalWildlife.mjs';
+import {recoverEnemy} from '../cave/enemyRecovery.mjs';
+import {beginSkyAttack,releaseSkyAttack,stepSkyDash,stepSkyShots,clearSkyAttack} from './skyCombat.mjs';
+// Flight is transient: saves always restore the last safe island position.
+export function flightState(){return {active:false,anchor:null,goal:null,target:null,foes:[],seeded:false,cooldown:0,invulnerable:0,age:0,patrolAge:0,angle:0,landing:0,attackers:[],patrolOrigin:null,skyWorld:null};}
+export function flightHeading(facing){return {right:0,left:Math.PI,front:Math.PI/2,back:-Math.PI/2}[facing]??0;}
+export function turnFlightSword(f,facing,dt){const wanted=flightHeading(facing),delta=Math.atan2(Math.sin(wanted-f.angle),Math.cos(wanted-f.angle));f.angle+=delta*Math.min(1,Math.max(0,dt)*12);return f.angle;}
+export function shouldAutoLand(f,hero,isLand,canLand){if(!f.active||f.age<.25||!hero.moving)return false;const x=Math.round(hero.x),y=Math.round(hero.y);if(!canLand(x,y))return false;for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)if(!isLand(x+dx,y+dy))return false;return true;}
+export function flightBounds(p,width,height){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-10&&p.y>=-10&&p.x<=width+10&&p.y<=height+10;}
+export const SKY_PATROL_COUNT=24;
+export const SKY_RESPAWN_SECONDS=120;
+export const SKY_MAX_ATTACKERS=3;
+export const SKY_CREATURE_KINDS=SKY_SCHOOLS.flat();
+const SCHOOL_SIZE=3,HOME_SPACING=2.6,PATROL_RADIUS_X=1.3,PATROL_RADIUS_Y=1.1;
+function createSkyCreatures(f,hero){
+ if(f.foes.length)return;
+ f.patrolOrigin={x:hero.x,y:hero.y};
+ // Standalone flight callers remain usable before a coastline is supplied.
+ // The full island prepares these same actors while the hero is still grounded.
+ f.foes=SKY_CREATURE_KINDS.map((kind,i)=>{
+  const school=Math.floor(i/SCHOOL_SIZE),x=hero.x+4+(school%4)*10,y=hero.y-4+Math.floor(school/4)*12+(i%SCHOOL_SIZE)*3;
+  const hp=skyProfile(kind).hp;
+  return {id:i===0?'sky-bat':i===1?'sky-dragonfly':`sky-patrol-${i}`,kind,type:'slime',hp,maxHp:hp,x,y,homeX:x,homeY:y,phase:i*2,school,patrolPhase:school*2.399,engaged:false};
+ });
+}
+// Space keeps a live selected target, otherwise acquires the nearest local foe.
+export function requestSkyAttack(f,hero){
+ let foe=f.foes.find(o=>o.id===f.target&&o.hp>0);
+ if(!foe)foe=f.foes.filter(o=>o.hp>0&&Math.hypot(o.x-hero.x,o.y-hero.y)<=8).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))[0];
+ f.target=foe?.id||null;f.goal=null;return foe||null;
+}
+export function startIslandFlight(f,hero){if(f.active)return false;createSkyCreatures(f,hero);f.active=true;f.anchor={x:hero.x,y:hero.y};f.goal=null;f.target=null;f.age=0;f.landing=0;f.cooldown=0;f.invulnerable=1;f.attackers=[];return true;}
+export function landIslandFlight(f,hero,canLand){if(!f.active)return false;const p=canLand(Math.round(hero.x),Math.round(hero.y))?hero:f.anchor;hero.x=p.x;hero.y=p.y;hero.moving=false;f.active=false;f.landing=.25;f.goal=null;f.target=null;return true;}
+export function safeFlightSave(s,f){return f.active?{...s,hero:{...s.hero,...f.anchor,moving:false},fox:{...s.fox,x:f.anchor.x-1,y:f.anchor.y}}:s;}
+export function ensureSkyPatrols(f,hero,isLand,width,height){
+ if(f.seeded)return f.foes;
+ createSkyCreatures(f,hero);
+ // Schools follow the actual multi-lobed coastline, not a rectangular world
+ // border. One clear grid tile accommodates the entire rounded patrol orbit,
+ // so schools can float close enough to shore to see before taking off.
+ const candidates=[];
+ for(let x=-7;x<=width+7;x+=2)for(let y=-7;y<=height+7;y+=2){
+  let clear=true,near=false;
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if(isLand(x+dx,y+dy))clear=false;
+  if(!clear)continue;
+  for(let dx=-7;dx<=7&&!near;dx++)for(let dy=-7;dy<=7;dy++)if(isLand(x+dx,y+dy)){near=true;break;}
+  if(near)candidates.push({x,y});
+ }
+ const seenSchools=new Set(),schools=candidates.flatMap(center=>{
+  const neighbors=candidates.filter(p=>p!==center&&Math.hypot(p.x-center.x,p.y-center.y)<=4.2);
+  // Equal-distance neighbors can face left, right, up or down. Retaining these
+  // four compact orientations lets framing choose an inward-facing coastal
+  // triangle rather than forcing its third member beyond the screen edge.
+  return [0,1,2,3].map(orientation=>{
+   const members=[center],ordered=[...neighbors].sort((a,b)=>{
+    const near=Math.hypot(a.x-center.x,a.y-center.y)-Math.hypot(b.x-center.x,b.y-center.y);
+    return near||(orientation===0?a.x-b.x||a.y-b.y:orientation===1?b.x-a.x||b.y-a.y:orientation===2?a.y-b.y||a.x-b.x:b.y-a.y||b.x-a.x);
+   });
+   for(const p of ordered)if(members.every(q=>{const d=Math.hypot(p.x-q.x,p.y-q.y);return d>=HOME_SPACING&&d<=6;})){members.push(p);if(members.length===SCHOOL_SIZE)break;}
+   return {members,x:members.reduce((n,p)=>n+p.x,0)/members.length,y:members.reduce((n,p)=>n+p.y,0)/members.length};
+  }).filter(s=>{
+   if(s.members.length!==SCHOOL_SIZE)return false;
+   const id=s.members.map(p=>`${p.x},${p.y}`).sort().join(';');if(seenSchools.has(id))return false;seenSchools.add(id);return true;
+  });
+ });
+ const chosen=[],spots=[],distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const departureDistance=p=>{
+  const projectedDistance=Math.hypot((p.x-hero.x)-(p.y-hero.y),((p.x-hero.x)+(p.y-hero.y))*18/35);
+  // Sprite heads and the upper HUD need room above their ground points. Score
+  // every member, not only the school center, so the closest wildlife appears
+  // in the middle of the scene rather than behind the opaque controls.
+  const framingPenalty=p.members.reduce((n,q)=>{
+   const px=((q.x-hero.x)-(q.y-hero.y))*35,py=(q.x+q.y-hero.x-hero.y)*18;
+   return n+(Math.max(0,-120-py)+Math.max(0,Math.abs(px)-474))*8/35;
+  },0);
+  return projectedDistance+framingPenalty;
+ };
+ for(let i=0;i<Math.ceil(f.foes.length/SCHOOL_SIZE);i++){
+  const options=schools.filter(s=>s.members.every(p=>spots.every(q=>distance(p,q)>=7)));
+  if(!options.length)break;
+  // Two nearby schools are visible before the first takeoff. The remaining
+  // schools fill the far coasts so exploration continues to reveal wildlife.
+  options.sort((a,b)=>i<2?departureDistance(a)-departureDistance(b):Math.min(...chosen.map(q=>distance(b,q)))-Math.min(...chosen.map(q=>distance(a,q))));
+  chosen.push(options[0]);spots.push(...options[0].members);
+ }
+ if(!spots.length)return f.foes;
+ if(spots.length<f.foes.length)f.foes.length=spots.length;
+ const eliteSchool=chosen.reduce((best,school,index)=>school.x>chosen[best].x?index:best,0);
+ f.foes.forEach((o,i)=>{const school=Math.floor(i/SCHOOL_SIZE),center=chosen[school];setSkyKind(o,coastalSchool(center.x,center.y,school===eliteSchool)[i%SCHOOL_SIZE]);Object.assign(o,spots[i],{homeX:spots[i].x,homeY:spots[i].y,school,patrolPhase:school*2.399});});
+ f.skyWorld={isLand,width,height};f.seeded=true;return f.foes;
+}
+// Legacy callers may still prepare the coast just after their first takeoff.
+export function positionSkyCreatures(f,isLand,width,height){return ensureSkyPatrols(f,f.patrolOrigin||f.anchor||{x:0,y:0},isLand,width,height);}
+export function stepIslandFlight(f,hero,dt,input,width,height){if(!Number.isFinite(dt)||dt<=0)return{hurt:false,dx:0,dy:0,attack:null};dt=Math.min(.05,dt);if(input.x||input.y){f.goal=null;f.target=null;}let dx=input.x,dy=input.y;const selected=f.foes.find(o=>o.id===f.target&&o.hp>0);if(selected){const d=Math.hypot(selected.x-hero.x,selected.y-hero.y);if(d>2.7){dx=selected.x-hero.x;dy=selected.y-hero.y;}else{dx=dy=0;}}
+ if((input.x||input.y)){f.goal=null;f.target=null;}else if(!selected&&f.goal){dx=f.goal.x-hero.x;dy=f.goal.y-hero.y;if(Math.hypot(dx,dy)<.12){f.goal=null;dx=dy=0;}}
+ const d=Math.hypot(dx,dy),speed=5.2,step=Math.min(d,dt*speed),nx=hero.x+(d?dx/d*step:0),ny=hero.y+(d?dy/d*step:0);hero.moving=d>.01;if(flightBounds({x:nx,y:ny},width,height)){hero.x=nx;hero.y=ny;}else{f.goal=null;hero.moving=false;}
+ const event=stepSkyCreatures(f,hero,dt,true);return {...event,dx:hero.moving?dx:0,dy:hero.moving?dy:0,attack:selected&&Math.hypot(selected.x-hero.x,selected.y-hero.y)<=3&&!f.cooldown?selected:null};}
+export function stepSkyCreatures(f,hero,dt,engage=false){
+ if(!Number.isFinite(dt)||dt<=0)return {hurt:false};
+ // Only simulation dt counts. Paused, hidden, indoor and modal callers skip
+ // this step; elapsed wall-clock time never advances a respawn timer.
+ f.age+=dt;f.patrolAge=(f.patrolAge||0)+dt;f.cooldown=Math.max(0,f.cooldown-dt);f.invulnerable=Math.max(0,f.invulnerable-dt);
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),live=f.foes.filter(o=>o.hp>0),attacking=engage&&f.active;
+ const withinHome=o=>!Number.isFinite(o.homeX)||distance({x:o.homeX,y:o.homeY},hero)<14;
+ const old=f.attackers||[],near=live.filter(o=>distance(o,hero)<7&&withinHome(o)).sort((a,b)=>distance(a,hero)-distance(b,hero));
+ const target=near.find(o=>o.id===f.target),ids=target?[target.id]:[];
+ if(attacking){for(const id of [...old,...near.map(o=>o.id)])if(ids.length<SKY_MAX_ATTACKERS&&!ids.includes(id)&&live.some(o=>o.id===id&&distance(o,hero)<9&&withinHome(o)))ids.push(id);}
+ f.attackers=attacking?ids:[];
+ let hurt=stepSkyShots(f,hero,dt,attacking);
+ for(const o of f.foes){
+  recoverEnemy(o,dt,!attacking||distance(o,hero)>9);
+  const profile=skyProfile(o);o.skyPulse=Math.max(0,(o.skyPulse||0)-dt);
+  if(o.hp<=0){
+   o.engaged=false;o.moving=false;clearSkyAttack(o);
+   o.respawnRemaining=Math.max(0,(o.respawnRemaining??skyRespawnDelay(o))-dt);
+   const home={x:o.homeX,y:o.homeY};
+   if(o.respawnRemaining===0&&distance(home,hero)>=7&&live.every(q=>distance(q,home)>=HOME_SPACING)){
+    Object.assign(o,home,{hp:o.maxHp||3,fade:0,hitTime:0,windup:0,rest:1.2,moving:false,engaged:false,respawnRemaining:null,skyRewardClaimed:false,skyTurn:0});live.push(o);
+   }
+   continue;
+  }
+  const slot=f.attackers.indexOf(o.id),chasing=slot>=0,phase=o.patrolPhase??o.phase??0;
+  o.engaged=chasing;
+  if(!chasing)clearSkyAttack(o);
+  if(o.skyDash&&chasing){hurt=stepSkyDash(f,o,hero,Math.min(dt,.05),p=>!f.skyWorld||flightBounds(p,f.skyWorld.width,f.skyWorld.height))||hurt;continue;}
+  // Three distinct flanks keep pursuit readable instead of converging on the
+  // hero's body. A windup holds position for the whole warning circle.
+  const flank=slot*Math.PI*2/SKY_MAX_ATTACKERS,radius=Math.max(1.2,profile.skyRange*.65)+Math.max(0,slot)*.08;
+  let tx=chasing?hero.x+Math.cos(flank)*radius:o.homeX+Math.sin(f.patrolAge*.4+phase)*PATROL_RADIUS_X;
+  let ty=chasing?hero.y+Math.sin(flank)*radius:o.homeY+Math.cos(f.patrolAge*.4+phase)*PATROL_RADIUS_Y;
+  if(chasing){for(const q of live){if(q===o)continue;const d=distance(o,q);if(d>0&&d<2.1){tx+=(o.x-q.x)/d*(2.1-d);ty+=(o.y-q.y)/d*(2.1-d);}}}
+  const od=Math.hypot(tx-o.x,ty-o.y),n=o.windup>0&&chasing?0:Math.min(od,dt*(chasing?profile.skySpeed:.65));
+  if(od&&n){const nx=o.x+(tx-o.x)/od*n,ny=o.y+(ty-o.y)/od*n;if(!f.skyWorld||flightBounds({x:nx,y:ny},f.skyWorld.width,f.skyWorld.height)){o.x=nx;o.y=ny;}}
+  o.moving=n>.001;o.walk=(o.walk||0)+n*8;o.hitTime=Math.max(0,(o.hitTime||0)-dt);o.rest=Math.max(0,(o.rest||0)-dt);o.facing=tx-ty>o.x-o.y?1:-1;
+  if(!chasing){o.windup=0;continue;}
+  if(o.windup>0){o.windup=Math.max(0,o.windup-dt);if(!o.windup)hurt=releaseSkyAttack(f,o,hero)||hurt;}
+  else if(distance(o,hero)<profile.skyRange&&!o.rest)beginSkyAttack(o,hero);
+ }
+ return {hurt};
+}

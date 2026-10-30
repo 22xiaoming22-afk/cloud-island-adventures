@@ -1,0 +1,11 @@
+.panel{width:100%;max-width:680px;box-sizing:border-box;margin:16px 0;padding:16px 20px;border:1px solid #897650;border-radius:18px;background:#202225;color:#f1ede5;font-family:var(--game-font),sans-serif;}
+.title{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:20px;line-height:1.4;}
+.title span{color:#e4d3a7;font-weight:700;white-space:nowrap;}
+.hearts{display:flex;gap:8px;margin-top:12px;}
+.hearts svg{width:28px;height:27px;fill:transparent;stroke:#b7a778;stroke-width:2.1;}
+.hearts svg[data-earned=true]{fill:#e4d3a7;stroke:#f1ede5;}
+.panel p{margin:10px 0;font-size:18px;line-height:1.5;color:#f1ede5;}
+.panel progress{display:block;width:100%;height:10px;border:0;border-radius:6px;overflow:hidden;background:#454748;accent-color:#e4d3a7;}
+.panel progress::-webkit-progress-bar{background:#454748;}
+.panel progress::-webkit-progress-value{background:#e4d3a7;border-radius:6px;}
+@media(max-width:520px){.panel{padding:14px 16px;}.title{font-size:18px;}.panel p{font-size:17px;}}

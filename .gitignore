@@ -1,0 +1,79 @@
+# Local dependencies and package caches
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/cache/
+
+# Generated build output and compiler/test caches
+.next/
+.next-stale*/
+out/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Secrets: commit only the newly generated EMPTY example template
+.env
+.env.*
+!/.env.example
+.envrc
+.direnv/
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+credentials.json
+service-account*.json
+client_secret*.json
+
+# Device/local process artifacts
+.DS_Store
+.AppleDouble/
+._*
+*.log
+*.log.*
+*.pid
+*.pid.lock
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Internal reports and historical implementation notes are not runtime assets
+/docs/
+/reports/
+/screenshots/
+/recording-work/
+/DESIGN.md
+/original-product-files.json
+.original-export-in-progress
+/public/assets/room/avatars/flight-rear-v1/rear-original-prompts.json
+/public/assets/room/avatars/front-walk-expansion-v1-prompts.md
+/public/assets/ui/jade-v1/provenance.json
+
+# Child data must remain outside the source repository, even when it is private
+/backups/
+/save-exports/
+/child-data/
+/local-data/
+/learning-history/
+/transcripts/
+adventure-slot-*.json
+cloudhaven-slot-*.json
+my-room-slot-*.json
+pokemon-adventure-save-v*.json
+cloudhaven.private-preview.world.v1*
+*.backup
+*.backup.json
+*.bak
+*.orig
+*.rej
+
+# Reviewed iCloud-style duplicate filenames/directories; keep canonical names
+* 2
+* 2.*
+
+# Do NOT ignore *.json, *manifest*, or *.generated.json: authored content,
+# recording manifests, sprite registrations and generated policies are runtime.

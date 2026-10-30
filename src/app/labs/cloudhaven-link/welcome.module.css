@@ -1,0 +1,146 @@
+.page{min-height:100svh;background:#f5f2e8;color:#214b40;padding:0 5vw 32px;font-family:Arial,sans-serif}.nav{height:80px;display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.08em}.nav a{letter-spacing:0;text-decoration:none;border-bottom:1px solid #b5bfae;padding:10px 0}.nav span{font-weight:700}.nav i{font-style:normal;font-size:9px;letter-spacing:.14em;border:1px solid #b7c7b6;padding:6px 9px;border-radius:20px;margin-left:10px}.hero{position:relative;isolation:isolate;min-height:550px;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr;background:#dfe9d7}.scene{position:absolute;inset:0;z-index:-2}.landscape{object-fit:cover;object-position:65% 50%}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f3f2e8f5 0%,#f3f2e8df 30%,#f3f2e83b 66%,transparent);z-index:-1}.intro{padding:60px 0 50px 6%;margin-left:6%}.eyebrow{font-size:10px;letter-spacing:.2em;font-weight:700;margin:0 0 18px;color:#6a806b}.intro h1{font-family:Georgia,serif;font-size:clamp(54px,6.5vw,94px);letter-spacing:-.055em;line-height:1.02;font-weight:400;margin:0 0 24px}.intro h1 em{color:#698451;font-style:italic}.lead{font-size:18px;line-height:1.65;margin:0;color:#486357}.features{display:flex;gap:20px;margin-top:30px}.features div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;font-weight:600;text-align:center}.features img{object-fit:contain;filter:drop-shadow(0 4px 5px #40573424)}.friend{align-self:end;justify-self:center;position:relative;padding:50px 12px 30px;text-align:center}.fox{object-fit:contain;width:clamp(240px,28vw,380px);height:auto;filter:drop-shadow(0 20px 18px #25493344)}.friend>span{display:block;font-size:9px;letter-spacing:.18em;color:#2f5143;margin-top:-12px}.bubble{position:absolute;top:8px;right:5%;background:#fffdf3ed;border:1px solid #d6c99c;border-radius:18px 18px 18px 2px;padding:15px 22px;transform:rotate(3deg);font:15px/1.5 Georgia,serif;box-shadow:0 8px 24px #254b3614}.launch{position:relative;background:#fffdf7;border:1px solid #dedfcf;border-radius:20px;margin:-18px 30px 0;padding:30px 36px 20px;display:grid;grid-template-columns:1fr 1.1fr;gap:12px 30px;box-shadow:0 14px 35px #284b3510;z-index:1}.launch h2{font:32px Georgia,serif;letter-spacing:-.03em;margin:0 0 8px}.launch .eyebrow{margin-bottom:9px}.launch p:not(.eyebrow){font-size:13px;line-height:1.5;color:#667c6a}.controls{display:grid;grid-template-columns:1fr 1.5fr;gap:8px 12px;align-content:center}.controls label{grid-column:1/-1;font-size:11px;font-weight:700}.controls select{min-width:0;background:#f4f4e9;border:1px solid #cbd4c4;border-radius:10px;padding:15px 12px;font-size:15px;color:#254b40}.enter{background:#245343;color:#fff9dd;border:1px solid #245343;border-radius:10px;padding:17px 20px;font-weight:700;font-size:15px;box-shadow:0 4px 0 #17392d;cursor:pointer}.enter:hover{background:#326b55}.enter:disabled{opacity:.6;cursor:wait}.status{grid-column:1/-1;margin:3px 0 0!important;min-height:20px}.footer{display:flex;justify-content:space-between;gap:20px;padding:26px 32px 0;color:#758170;font-size:11px}.footer>span{font-family:Georgia,serif;font-style:italic;font-size:14px}.footer details{max-width:420px}.footer summary{cursor:pointer;color:#365649}.footer details div{line-height:1.7;padding:12px 0}.footer button{border:1px solid #b9c5b1;padding:10px 15px;border-radius:8px;color:#214b40;cursor:pointer}.page :focus-visible{outline:3px solid #b88d31;outline-offset:4px}@media(max-width:760px){.page{padding:0 18px 24px}.nav{height:65px;font-size:11px}.nav i{display:none}.hero{grid-template-columns:1fr;min-height:0}.intro{padding:35px 25px 0;margin:0}.intro h1{font-size:58px}.hero:after{background:linear-gradient(180deg,#f3f2e8f5,#f3f2e8c7 50%,transparent)}.features{gap:22px}.friend{padding-top:35px}.fox{width:235px}.bubble{top:5px;right:-20px;font-size:13px}.launch{margin:-10px 8px 0;padding:24px 20px;grid-template-columns:1fr}.controls{grid-template-columns:1fr}.controls label{grid-column:auto}.footer{padding:25px 8px 0;flex-direction:column}.lead{font-size:16px}}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:28px 30px 0}.paths>button{display:flex;align-items:center;text-align:left;gap:20px;padding:26px;border:1px solid #cbd3bd;border-radius:25px;color:#214b40;cursor:pointer;box-shadow:0 8px 24px #294c3810;transition:transform .18s,box-shadow .18s}.paths>button:hover{transform:translateY(-3px);box-shadow:0 12px 30px #294c3820}.paths>button:disabled{opacity:.55;cursor:wait;transform:none}.firstPath{background:linear-gradient(135deg,#fff0bd,#edf2de)}.islandPath{background:linear-gradient(135deg,#e2eee7,#fffdf4)}.pathArt{width:35%;flex:none;display:grid;place-items:center}.pathArt img{width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 9px 8px #294c3820)}.pathCopy{display:flex;flex-direction:column;gap:12px}.pathCopy small{font-size:10px;letter-spacing:.15em;color:#758267}.pathCopy strong{font:29px/1.12 Georgia,serif}.pathCopy>span{font-size:14px;line-height:1.6;color:#5c7667}.pathCopy b{font-size:14px;padding-top:6px}.page .hero{min-height:400px}.page .intro{padding-top:36px;padding-bottom:32px}.page .intro h1{font-size:clamp(46px,5vw,72px)}.page .fox{width:clamp(220px,24vw,300px)}@media(max-width:850px){.paths{grid-template-columns:1fr;margin:24px 8px 0}.paths>button{padding:22px}.pathCopy strong{font-size:28px}.pathArt{width:30%}}@media(prefers-reduced-motion:reduce){.paths>button{transition:none}.paths>button:hover{transform:none}}
+.directPage{min-height:100svh;display:grid;place-items:center;padding:24px;background:#f5f2e8;color:#214b40}.directCard{width:min(100%,460px);padding:40px 28px;border:1px solid #d7dfca;border-radius:26px;background:#fffdf5;box-shadow:0 16px 50px #214b4012;text-align:center}.directCard h1{font:40px/1.15 Georgia,serif;margin:12px 0 20px}.directCard p{line-height:1.7;overflow-wrap:anywhere}.directCard a{display:block;width:fit-content;margin:24px auto 0;padding:10px;color:#365e4d}.directCard :focus-visible{outline:3px solid #b88d31;outline-offset:4px}
+.savePage{min-height:100svh;padding:0 clamp(18px,5vw,70px) 36px;color:#214b40;background:radial-gradient(ellipse at 50% 0,#e2ead7,transparent 65%),#f7f4e9;font-family:Arial,sans-serif}.saveNav{display:flex;align-items:center;justify-content:space-between;max-width:1050px;margin:auto;padding:24px 0;font-size:13px}.saveNav a{padding:10px 0;color:#365e4d}.saveNav>span{font:700 17px Georgia,serif;letter-spacing:.14em}.savePicker{max-width:920px;margin:22px auto 0;text-align:center}.savePicker header h1{font:clamp(36px,5vw,56px)/1.15 Georgia,serif;margin:12px 0}.savePicker header>p:last-child{font-size:17px;line-height:1.6;color:#5c7465}.saveCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:32px 0 20px}.saveCard{position:relative;min-height:290px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px 18px 30px;border:2px solid #d4ddc5;border-radius:26px;background:#fffdf4;color:#214b40;box-shadow:0 7px 0 #d7decb;cursor:pointer;transition:transform .16s,border-color .16s}.saveCard:nth-child(2){background:#f8f3fd}.saveCard:nth-child(3){background:#eff6e7}.saveCard img{width:min(100%,145px);height:145px;object-fit:contain;margin:10px 0}.slotNumber{font-size:10px;letter-spacing:.18em;color:#6f7d63}.saveCard strong{font:700 26px Georgia,serif}.saveCard small{font-size:13px;margin-top:8px;color:#5f7464}.saveCard[aria-pressed=true]{border-color:#386d51;box-shadow:0 7px 0 #386d51;transform:translateY(-3px)}.saveCard:hover:not(:disabled){border-color:#789663}.saveCard:disabled{opacity:.65;cursor:not-allowed}.selectedMark{position:absolute;right:15px;top:14px;display:grid;place-items:center;width:28px;height:28px;font-size:20px;color:#638568}.saveCard[aria-pressed=true] .selectedMark{background:#386d51;color:#fff8d7;border-radius:50%}.saveNote{font-size:14px;line-height:1.7;color:#647b68}.savePicker>.enter{min-width:min(100%,320px);margin:7px auto 12px;display:block;font-size:17px}.saveError{max-width:650px;margin:18px auto;padding:16px;border:1px solid #d7b3a0;border-radius:14px;background:#fff3e8;font-size:14px;line-height:1.7;color:#81452b}.parentTest{max-width:400px;margin:25px auto 0;font-size:12px;color:#6c7b68}.parentTest summary{cursor:pointer;padding:12px}.parentTest button{background:#fffdf4;border:1px solid #cbd6c0;border-radius:10px;padding:12px 20px;color:#365e4d;cursor:pointer}.parentTest p{line-height:1.7}.savePage :focus-visible{outline:3px solid #b88d31;outline-offset:5px}@media(max-width:600px){.saveCards{gap:12px;margin-top:24px;grid-template-columns:1fr}.saveCard{min-height:110px;display:grid;grid-template-columns:90px 1fr;text-align:left;padding:16px 42px 16px 15px;border-radius:20px}.saveCard img{grid-column:1;grid-row:1/4;width:80px;height:90px;margin:0}.slotNumber{grid-column:2;grid-row:1}.saveCard strong{grid-column:2;grid-row:2;font-size:25px}.saveCard small{grid-column:2;grid-row:3;margin-top:2px}.selectedMark{top:calc(50% - 14px);right:13px}.savePicker{margin-top:5px}.saveNav{padding:16px 0}.savePicker header>p:last-child{font-size:15px}}@media(prefers-reduced-motion:reduce){.saveCard{transition:none}.saveCard[aria-pressed=true]{transform:none}}
+
+/* INK JADE PRESENTATION — generated by scripts/apply-jade-theme.mjs */
+:global(html[data-game-theme="ink-jade"]) .page{
+    background: #232529;
+    color: #f1ede5;
+    font-family: var(--game-font) !important}
+:global(html[data-game-theme="ink-jade"]) .nav a{
+    border-bottom: 1px solid #897650}
+:global(html[data-game-theme="ink-jade"]) .nav i{
+    border: 1px solid #897650}
+:global(html[data-game-theme="ink-jade"]) .hero{
+    background: #232529}
+:global(html[data-game-theme="ink-jade"]) .hero:after{
+    background: linear-gradient(90deg,#232529f5 0%,#232529df 30%,#2325293b 66%,transparent)}
+:global(html[data-game-theme="ink-jade"]) .eyebrow{
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .intro h1{
+    font-family: var(--game-font) !important}
+:global(html[data-game-theme="ink-jade"]) .intro h1 em{
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .lead{
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .friend>span{
+    color: #f1ede5}
+:global(html[data-game-theme="ink-jade"]) .bubble{
+    background: #232529ed;
+    border: 1px solid #897650;
+    font-family: var(--game-font) !important;
+    box-shadow: 0 8px 24px #00000014}
+:global(html[data-game-theme="ink-jade"]) .launch{
+    background: #232529;
+    border: 1px solid #897650;
+    box-shadow: 0 14px 35px #00000010}
+:global(html[data-game-theme="ink-jade"]) .launch h2{
+    font-family: var(--game-font) !important}
+:global(html[data-game-theme="ink-jade"]) .launch p:not(.eyebrow){
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .controls select{
+    background: #232529;
+    border: 1px solid #897650;
+    color: #f1ede5}
+:global(html[data-game-theme="ink-jade"]) .enter{
+    background: #141619;
+    color: #faf5e9;
+    border: 1px solid #897650;
+    box-shadow: 0 4px 0 #00000055}
+:global(html[data-game-theme="ink-jade"]) .enter:hover{
+    background: #2c2e33}
+:global(html[data-game-theme="ink-jade"]) .footer{
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .footer>span{
+    font-family: var(--game-font) !important}
+:global(html[data-game-theme="ink-jade"]) .footer summary{
+    color: #f1ede5}
+:global(html[data-game-theme="ink-jade"]) .footer button{
+    border: 1px solid #897650;
+    color: #f1ede5}
+:global(html[data-game-theme="ink-jade"]) .page :focus-visible{
+    outline: 3px solid #897650}
+@media(max-width:760px){
+    :global(html[data-game-theme="ink-jade"]) .hero:after{
+        background: linear-gradient(180deg,#232529f5,#232529c7 50%,transparent)}}
+:global(html[data-game-theme="ink-jade"]) .paths>button{
+    border: 1px solid #897650;
+    color: #f1ede5;
+    box-shadow: 0 8px 24px #00000010}
+:global(html[data-game-theme="ink-jade"]) .paths>button:hover{
+    box-shadow: 0 12px 30px #00000020}
+:global(html[data-game-theme="ink-jade"]) .firstPath{
+    background: linear-gradient(135deg,#232529,#232529)}
+:global(html[data-game-theme="ink-jade"]) .islandPath{
+    background: linear-gradient(135deg,#232529,#232529)}
+:global(html[data-game-theme="ink-jade"]) .pathCopy small{
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .pathCopy strong{
+    font-family: var(--game-font) !important}
+:global(html[data-game-theme="ink-jade"]) .pathCopy>span{
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .directPage{
+    background: #232529;
+    color: #f1ede5}
+:global(html[data-game-theme="ink-jade"]) .directCard{
+    border: 1px solid #897650;
+    background: #232529;
+    box-shadow: 0 16px 50px #00000012}
+:global(html[data-game-theme="ink-jade"]) .directCard h1{
+    font-family: var(--game-font) !important}
+:global(html[data-game-theme="ink-jade"]) .directCard a{
+    color: #f1ede5}
+:global(html[data-game-theme="ink-jade"]) .directCard :focus-visible{
+    outline: 3px solid #897650}
+:global(html[data-game-theme="ink-jade"]) .savePage{
+    color: #f1ede5;
+    background: radial-gradient(ellipse at 50% 0,#232529,transparent 65%),#232529;
+    font-family: var(--game-font) !important}
+:global(html[data-game-theme="ink-jade"]) .saveNav a{
+    color: #f1ede5}
+:global(html[data-game-theme="ink-jade"]) .saveNav>span{
+    font-family: var(--game-font) !important}
+:global(html[data-game-theme="ink-jade"]) .savePicker header h1{
+    font-family: var(--game-font) !important}
+:global(html[data-game-theme="ink-jade"]) .savePicker header>p:last-child{
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .saveCard{
+    border: 2px solid #897650;
+    background: #232529;
+    color: #f1ede5;
+    box-shadow: 0 7px 0 #00000055}
+:global(html[data-game-theme="ink-jade"]) .saveCard:nth-child(2){
+    background: #232529}
+:global(html[data-game-theme="ink-jade"]) .saveCard:nth-child(3){
+    background: #232529}
+:global(html[data-game-theme="ink-jade"]) .slotNumber{
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .saveCard strong{
+    font-family: var(--game-font) !important}
+:global(html[data-game-theme="ink-jade"]) .saveCard small{
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .saveCard[aria-pressed=true]{
+    border-color: #897650;
+    box-shadow: 0 7px 0 #00000055}
+:global(html[data-game-theme="ink-jade"]) .saveCard:hover:not(:disabled){
+    border-color: #897650}
+:global(html[data-game-theme="ink-jade"]) .selectedMark{
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .saveCard[aria-pressed=true] .selectedMark{
+    background: #2c2e33;
+    color: #faf5e9}
+:global(html[data-game-theme="ink-jade"]) .saveNote{
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .saveError{
+    border: 1px solid #897650;
+    background: #232529;
+    color: #f1ede5}
+:global(html[data-game-theme="ink-jade"]) .parentTest{
+    color: #c5c5bf}
+:global(html[data-game-theme="ink-jade"]) .parentTest button{
+    background: #232529;
+    border: 1px solid #897650;
+    color: #f1ede5}
+:global(html[data-game-theme="ink-jade"]) .savePage :focus-visible{
+    outline: 3px solid #897650}
