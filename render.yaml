@@ -1,0 +1,23 @@
+# Adult technical preview only. Creating this file does not create a service.
+# Never place keys, parent emails, child data, or a local .env in this file.
+services:
+  - type: web
+    name: cloud-island-adventures-preview
+    runtime: node
+    plan: free
+    region: singapore
+    repo: https://github.com/22xiaoming22-afk/cloud-island-adventures
+    branch: main
+    autoDeployTrigger: off
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:network
+    healthCheckPath: /parents/game-login
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOSTNAME
+        value: "0.0.0.0"
+      - key: CLOUDHAVEN_PORT
+        value: "3002"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"

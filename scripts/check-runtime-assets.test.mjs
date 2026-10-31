@@ -86,6 +86,16 @@ test('external artwork env cannot conceal a missing local file',t=>{
  try{process.env.CLOUDHAVEN_ASSET_ROOT=os.tmpdir();f.remove('public/assets/original.png');const result=f.check();assert.equal(result.ok,false);assert.equal(result.externalAssetFallbackUsed,false);}
  finally{if(old===undefined)delete process.env.CLOUDHAVEN_ASSET_ROOT;else process.env.CLOUDHAVEN_ASSET_ROOT=old;}
 });
+test('same-origin relative HTML styles and URL-helper controller CSS are still checked',t=>{
+ const f=fixture(t);
+ f.put(ISLAND+'/index.html','<link href="./style.css"><script type="module" src="./rig/bootstrap.mjs"></script>');
+ f.put(ISLAND+'/game.mjs',"import './live.mjs'; const link={}; link.href=islandURL('/cave.css');\n");
+ assert.equal(f.check().ok,true);
+ f.remove(ISLAND+'/style.css');f.remove(ISLAND+'/cave.css');
+ const result=f.check();assert.equal(result.ok,false);
+ assert.ok(result.missing.some(row=>row.file===ISLAND+'/style.css'));
+ assert.ok(result.missing.some(row=>row.file===ISLAND+'/cave.css'));
+});
 test('external symlinks and traversal URLs are rejected rather than used as fallbacks',t=>{
  const f=fixture(t);f.baseline.assets.push('/assets/../outside.png');let result=f.check();assert.equal(result.ok,false);assert.ok(result.issues.some(row=>row.kind==='unsafe-url'));
  if(process.platform==='win32')return;

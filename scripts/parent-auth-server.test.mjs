@@ -1,0 +1,247 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import * as policy from '../src/modules/ParentAccess/policy.mjs';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const require=createRequire(import.meta.url),ts=require('typescript');
+const {NextRequest,NextResponse}=require('next/server');
+const UID='11111111-2222-4333-8444-555555555555';
+const OTHER='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+const ENV={NODE_ENV:'production',CLOUD_ISLAND_NETWORK_PREVIEW:'1',SUPABASE_URL:'https://synthetic-project.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic_test_key_1234567890',CLOUD_ISLAND_SITE_URL:'https://parents.example'};
+const user={id:UID,email:'synthetic-parent@example.test',email_confirmed_at:'2026-10-31T00:00:00.000Z'};
+const formHeaders={Origin:'https://parents.example','Content-Type':'application/x-www-form-urlencoded'};
+const password='Synthetic-long-pass-12';
+const code='12345678-1234-4321-8765-123456789abc',invite='b'.repeat(32);
+function fixture(options={}){
+ const env={...ENV,...options.env},calls=[],cache=new Map(),cookieWrites=[];
+ let member=options.active??false;
+ const renderJar={getAll:()=>[],set:(...args)=>cookieWrites.push(args)};
+ const scenario={user:options.user===undefined?user:options.user,...options};
+ const sdk=(url,key,settings)=>{
+   calls.push(['create',url,key]);
+   if(scenario.realSDK)return require('@supabase/ssr').createServerClient(url,key,{...settings,global:{fetch:async()=>{calls.push(['forbidden-network']);throw Error('Provider calls forbidden in offline test');}}});
+   const response=async(name,args)=>{calls.push([name,args]);if(scenario.throwOn===name)throw Error('synthetic provider failure with secret details');return scenario.errors?.[name]?{data:{user:null},error:{message:'raw provider detail must not escape'}}:{data:{user:scenario.user},error:null};};
+   return{
+     auth:{
+       getSession(){throw Error('Never authorize with getSession');},
+       async getUser(){
+         if(scenario.refresh)settings.cookies.setAll([{name:'sb-synthetic-auth-token.0',value:'synthetic-refreshed-cookie',options:{httpOnly:false,secure:false,sameSite:'none',path:'/unsafe',domain:'.example.test',maxAge:3600}}]);
+         return response('getUser');
+       },
+       signInWithPassword:args=>response('login',args),
+       signUp:args=>{settings.cookies.setAll([{name:'sb-synthetic-auth-token-code-verifier',value:'synthetic-pkce-verifier',options:{}}]);return response('signup',args);},
+       resetPasswordForEmail:(email,args)=>{settings.cookies.setAll([{name:'sb-synthetic-auth-token-code-verifier',value:'synthetic-recovery-verifier',options:{}}]);return response('recover',{email,...args});},
+       updateUser:args=>response('reset',args),
+       async exchangeCodeForSession(authCode){
+         calls.push(['confirm',authCode]);
+         if(scenario.throwOn==='confirm')throw Error('synthetic exchange outage');
+         const verifier=settings.cookies.getAll().find(cookie=>cookie.name==='sb-synthetic-auth-token-code-verifier');
+         if(!verifier||scenario.errors?.confirm)return{data:{session:null,user:null},error:{name:'AuthPKCECodeVerifierMissingError'}};
+         settings.cookies.setAll([{name:'sb-synthetic-auth-token',value:'synthetic-confirm-cookie',options:{}}]);
+         return{data:{session:scenario.emptySession?null:{access_token:'synthetic-token'},user:scenario.user},error:null};
+       },
+       verifyOtp(){throw Error('Custom-template token hash flow must not be used');},
+       signOut:args=>{if(!scenario.errors?.logout)settings.cookies.setAll([{name:'sb-synthetic-auth-token',value:'',options:{maxAge:0}}]);return response('logout',args);},
+     },
+     from(table){
+       calls.push(['from',table]);const filters=[];
+       return{select(columns){calls.push(['select',columns]);return{eq(key,value){filters.push([key,value]);return this;},async maybeSingle(){calls.push(['membership',filters]);if(scenario.throwOn==='membership')throw Error('synthetic membership outage');return{data:member?{user_id:scenario.membershipUser??UID,state:'active'}:null,error:scenario.membershipError?{message:'synthetic'}:null};}};} };
+     },
+     async rpc(name,args){calls.push(['rpc',name,args]);if(scenario.throwOn==='rpc')throw Error('synthetic RPC outage');if(scenario.rpcResult?.ok||!scenario.rpcResult)member=true;return{data:scenario.rpcResult??{ok:true,reason:'ok'},error:scenario.rpcError?{message:'private provider error'}:null};},
+   };
+ };
+ function load(relative){
+   const filename=path.join(root,relative);
+   if(cache.has(filename))return cache.get(filename).exports;
+   const source=fs.readFileSync(filename,'utf8');
+   const compiled=ts.transpileModule(source,{fileName:filename,reportDiagnostics:true,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
+   assert.equal((compiled.diagnostics??[]).filter(d=>d.category===ts.DiagnosticCategory.Error).length,0);
+   const module={exports:{}};cache.set(filename,module);
+   function imported(name){
+     if(name==='server-only')return{};
+     if(name==='next/server')return{NextRequest,NextResponse};
+     if(name==='next/headers')return{cookies:async()=>renderJar};
+     if(name==='next/navigation')return{redirect(destination){const redirect=Error('Synthetic Next redirect');redirect.destination=destination;throw redirect;}};
+     if(name==='@supabase/ssr')return{createServerClient:sdk};
+     if(name.endsWith('policy.mjs'))return policy;
+     if(name==='@/modules/Network/islandProxy.mjs')return{async proxyIslandRequest(request,parts){calls.push(['islandProxy',request.method,parts]);return new Response(request.method==='HEAD'?null:scenario.upstreamBody??'<html><body>Synthetic island</body></html>',{status:200,headers:{'Content-Type':scenario.upstreamType??'text/html','Cache-Control':'public, max-age=60'}});}};
+     if(name.startsWith('@/'))return load('src/'+name.slice(2)+'.ts');
+     if(name.startsWith('.'))return load(path.relative(root,path.resolve(path.dirname(filename),name+'.ts')));
+     throw Error('Unexpected runtime import: '+name);
+   }
+   vm.runInNewContext(compiled.outputText,{module,exports:module.exports,require:imported,process:{env},URL,URLSearchParams,Headers,Request,Response,TextDecoder,Uint8Array,Map,Set,console:{log(){throw Error('Auth code must not log');},error(){throw Error('Auth code must not log');}},fetch(){throw Error('External calls forbidden');}},{filename});
+   return module.exports;
+ }
+ const request=(pathname='/',settings={})=>new NextRequest('https://parents.example'+pathname,settings);
+ const post=(fields,settings={})=>request('/parents/actions',{method:'POST',headers:{...formHeaders,...settings.headers},body:settings.body??new URLSearchParams(fields).toString()});
+ return{env,calls,load,request,post,cookieWrites};
+}
+const location=response=>new URL(response.headers.get('location'));
+const callNames=f=>f.calls.map(item=>item[0]);
+function privateHeaders(response){assert.match(response.headers.get('cache-control'),/private.*no-store/);assert.equal(response.headers.get('referrer-policy'),'no-referrer');}
+
+test('unconfigured auth is fail-closed and never instantiates or contacts a provider',async()=>{
+ const f=fixture({env:{SUPABASE_URL:undefined,SUPABASE_PUBLISHABLE_KEY:undefined}}),server=f.load('src/modules/ParentAccess/server.ts');
+ assert.equal((await server.getParentAccess()).status,'unconfigured');
+ const gate=await f.load('src/modules/ParentAccess/requests.ts').authorizeParentRequest(f.request('/'),f.env);
+ assert.equal(gate.response.status,303);assert.equal(location(gate.response).pathname,'/parents/setup');
+ const session=await f.load('src/app/parents/session/route.ts').GET(f.request('/parents/session'));assert.equal((await session.json()).active,false);
+ assert.deepEqual(f.calls,[]);privateHeaders(gate.response);privateHeaders(session);
+});
+test('server identity comes from getUser, and membership is limited to that same active user',async()=>{
+ const f=fixture({active:true}),server=f.load('src/modules/ParentAccess/server.ts'),access=await server.getParentAccess();
+ assert.equal(access.active,true);assert.equal(access.userId,UID);assert.ok(callNames(f).includes('getUser'));
+ assert.deepEqual(JSON.parse(JSON.stringify(f.calls.find(c=>c[0]==='membership')[1])),[['user_id',UID],['state','active']]);
+ const forged=fixture({user:null,active:true});assert.equal((await forged.load('src/modules/ParentAccess/server.ts').getParentAccess()).active,false);assert.ok(!callNames(forged).includes('from'));
+ const wrong=fixture({active:true,membershipUser:OTHER});assert.equal((await wrong.load('src/modules/ParentAccess/server.ts').getParentAccess()).active,false);
+});
+test('unverified, anonymous, revoked and unavailable identities cannot become active',async()=>{
+ for(const options of [{user:{...user,email_confirmed_at:null}},{user:{...user,is_anonymous:true}},{active:false},{active:true,membershipError:true},{throwOn:'getUser'},{throwOn:'membership'}]){
+  const f=fixture(options),access=await f.load('src/modules/ParentAccess/server.ts').getParentAccess();assert.equal(access.active,false);
+ }
+});
+test('refreshed cookies are HttpOnly, host-only, secure on HTTPS, and survive redirects',async()=>{
+ const f=fixture({refresh:true}),request=f.request('/labs/cloudhaven-link',{headers:{'x-cloud-parent-id':OTHER}});
+ const {response}=await f.load('src/modules/ParentAccess/requests.ts').authorizeParentRequest(request,f.env);
+ assert.equal(response.status,303);assert.equal(location(response).pathname,'/parents/invite');
+ const cookie=response.headers.get('set-cookie');assert.match(cookie,/HttpOnly/);assert.match(cookie,/Secure/);assert.match(cookie,/SameSite=lax/i);assert.match(cookie,/Path=\//);assert.ok(!cookie.includes('Domain='));assert.ok(!cookie.includes('/unsafe'));privateHeaders(response);
+});
+test('only verified active parents inject an ID; spoofed headers and static requests never authorize',async()=>{
+ const f=fixture({active:true,refresh:true}),auth=f.load('src/modules/ParentAccess/requests.ts');
+ const request=f.request('/island/',{headers:{'x-cloud-parent-id':OTHER,Cookie:'synthetic=original'}}),result=await auth.authorizeParentRequest(request,f.env);
+ assert.equal(result.userId,UID);assert.equal(result.response.headers.get('x-middleware-request-x-cloud-parent-id'),UID);assert.match(result.response.headers.get('x-middleware-request-cookie'),/synthetic-refreshed-cookie/);
+ for(const pathname of ['/island/rig/siteRuntime.mjs','/island/starter.css','/assets/room/synthetic.png','/_next/static/synthetic.js']){
+  const before=f.calls.length,out=await auth.authorizeParentRequest(f.request(pathname,{headers:{'x-cloud-parent-id':OTHER}}),f.env);assert.equal(out.userId,undefined);assert.equal(out.response.headers.get('x-middleware-request-x-cloud-parent-id'),null);assert.equal(f.calls.length,before);
+ }
+ assert.equal(auth.protectedParentEntry('/island/starter.html'),true);
+ assert.equal(auth.protectedParentEntry('/LABS/cloudhaven-link'),true);
+ assert.equal(auth.protectedParentEntry('/labs/preview.html'),true);
+ assert.equal(auth.protectedParentEntry('/labs/mission-scene'),true);
+});
+test('parent HTML refreshes cookies without gating; local development remains ungated but strips IDs',async()=>{
+ const f=fixture({user:null,refresh:true}),auth=f.load('src/modules/ParentAccess/requests.ts');
+ const page=await auth.authorizeParentRequest(f.request('/parents/login'),f.env);assert.equal(page.response.status,200);assert.match(page.response.headers.get('set-cookie'),/HttpOnly/);
+ const before=f.calls.length,local=await auth.authorizeParentRequest(f.request('/',{headers:{'x-cloud-parent-id':OTHER}}),{NODE_ENV:'development'});assert.equal(local.response.status,200);assert.equal(local.userId,undefined);assert.equal(local.response.headers.get('x-middleware-request-x-cloud-parent-id'),null);assert.equal(f.calls.length,before);
+ const active=fixture({active:true,refresh:true}),parentAuth=active.load('src/modules/ParentAccess/requests.ts');
+ for(const path of ['/parents','/parents/device','/parents/login']){const unlocked=await parentAuth.authorizeParentRequest(active.request(path,{headers:{'x-cloud-parent-id':OTHER}}),active.env);assert.equal(unlocked.response.status,200);assert.equal(unlocked.userId,undefined);assert.equal(unlocked.response.headers.get('x-middleware-request-x-cloud-parent-id'),null);assert.match(unlocked.response.headers.get('set-cookie'),/HttpOnly/);}
+});
+test('CSRF, missing Origin, non-form, duplicate sensitive fields and streaming bodies over 8KB are refused before SDK creation',async()=>{
+ const cases=[{headers:{Origin:'https://evil.example'},status:403},{headers:{Origin:''},status:403},{headers:{'Content-Type':'application/json'},status:415},{body:'action=login&action=logout',status:400},{body:'x='+ 'a'.repeat(8192),headers:{'Content-Length':'1'},status:413},{body:'action=login',headers:{'Content-Length':'8193'},status:413}];
+ for(const {status,...settings} of cases){const f=fixture(),response=await f.load('src/app/parents/actions/route.ts').POST(f.post({action:'login',email:user.email,password},settings));assert.equal(response.status,status);assert.deepEqual(f.calls,[]);privateHeaders(response);}
+ const f=fixture(),missing=f.request('/parents/actions',{method:'POST',headers:{'Content-Type':formHeaders['Content-Type']},body:'action=logout'});assert.equal((await f.load('src/app/parents/actions/route.ts').POST(missing)).status,403);
+});
+test('signup requires parent acknowledgment and 12 characters while legacy login accepts eight',async()=>{
+ const f=fixture(),route=f.load('src/app/parents/actions/route.ts');
+ for(const fields of [{action:'signup',email:user.email,password},{action:'signup',email:user.email,password:'12345678',consent:'on'}]){const response=await route.POST(f.post(fields));assert.equal(response.status,303);assert.equal(location(response).pathname,'/parents/signup');}
+ assert.deepEqual(f.calls,[]);
+ const signup=await route.POST(f.post({action:'signup',email:user.email,password,consent:'on'}));assert.equal(location(signup).pathname,'/parents/check-email');assert.equal(f.calls.find(c=>c[0]==='signup')[1].options.emailRedirectTo,'https://parents.example/auth/confirm?flow=signup');assert.ok(!signup.headers.get('location').includes(user.email));assert.match(signup.headers.get('set-cookie'),/code-verifier/);assert.match(signup.headers.get('set-cookie'),/HttpOnly/);assert.match(signup.headers.get('set-cookie'),/Secure/);
+ const login=fixture({active:true}),result=await login.load('src/app/parents/actions/route.ts').POST(login.post({action:'login',email:user.email,password:'12345678',next:'/labs/cloudhaven-link'}));assert.equal(location(result).pathname,'/labs/cloudhaven-link');assert.equal(result.status,303);
+});
+test('provider errors never disclose passwords, emails, codes or raw descriptions',async()=>{
+ const f=fixture({errors:{login:true}}),response=await f.load('src/app/parents/actions/route.ts').POST(f.post({action:'login',email:user.email,password,next:'https://evil.example/steal'}));
+ assert.equal(location(response).pathname,'/parents/login');assert.equal(location(response).searchParams.get('error'),'login_failed');assert.ok(!response.headers.get('location').includes(password));assert.ok(!response.headers.get('location').includes(user.email));assert.ok(!response.headers.get('location').includes('raw'));privateHeaders(response);
+});
+test('recovery is neutral and password updates require a verified server user',async()=>{
+ const f=fixture({errors:{recover:true}}),response=await f.load('src/app/parents/actions/route.ts').POST(f.post({action:'recover',email:user.email}));assert.equal(location(response).pathname,'/parents/check-email');assert.equal(f.calls.find(c=>c[0]==='recover')[1].redirectTo,'https://parents.example/auth/confirm?flow=recovery');assert.match(response.headers.get('set-cookie'),/code-verifier/);assert.match(response.headers.get('set-cookie'),/HttpOnly/);
+ const signedOut=fixture({user:null}),route=signedOut.load('src/app/parents/actions/route.ts');assert.equal(location(await route.POST(signedOut.post({action:'reset-password',password}))).pathname,'/parents/login');assert.ok(!callNames(signedOut).includes('reset'));
+ const active=fixture({active:true}),updated=await active.load('src/app/parents/actions/route.ts').POST(active.post({action:'reset-password',password}));assert.equal(location(updated).pathname,'/parents');assert.equal(location(updated).searchParams.get('status'),'password_updated');
+});
+test('invite redemption accepts only verified parents, normalized code, exact policy and consent',async()=>{
+ for(const options of [{user:null},{user:{...user,email_confirmed_at:null}}]){const f=fixture(options),response=await f.load('src/app/parents/actions/route.ts').POST(f.post({action:'redeem',invite_code:invite,consent:'on'}));assert.equal(response.status,303);assert.ok(!callNames(f).includes('rpc'));}
+ const f=fixture(),response=await f.load('src/app/parents/actions/route.ts').POST(f.post({action:'redeem',invite_code:invite.toUpperCase(),consent:'on',next:'/island/'}));
+ const rpc=f.calls.find(c=>c[0]==='rpc');assert.equal(rpc[1],'redeem_parent_invite');assert.deepEqual(JSON.parse(JSON.stringify(rpc[2])),{invite_code:invite,policy_version:policy.PARENT_POLICY_VERSION,consent:true});assert.equal(location(response).pathname,'/island/');
+ const limited=fixture({rpcResult:{ok:false,reason:'rate_limited'}}),denied=await limited.load('src/app/parents/actions/route.ts').POST(limited.post({action:'redeem',invite_code:invite,consent:'on'}));assert.equal(location(denied).searchParams.get('error'),'rate_limited');assert.ok(!denied.headers.get('location').includes(invite));
+});
+test('logout changes only auth cookies and never claims success on a provider failure',async()=>{
+ const f=fixture(),response=await f.load('src/app/parents/actions/route.ts').POST(f.post({action:'logout'}));assert.equal(location(response).searchParams.get('status'),'signed_out');assert.match(response.headers.get('set-cookie'),/Max-Age=0/);assert.equal(f.calls.find(c=>c[0]==='logout')[1].scope,'local');
+ const failed=fixture({errors:{logout:true}}),denied=await failed.load('src/app/parents/actions/route.ts').POST(failed.post({action:'logout'}));assert.equal(location(denied).searchParams.get('error'),'logout_failed');
+});
+test('confirmation exchanges only a single PKCE code with an allowed flow and clears sensitive query strings',async()=>{
+ const head=fixture(),inspected=await head.load('src/app/auth/confirm/route.ts').HEAD();assert.equal(inspected.status,200);assert.deepEqual(head.calls,[]);privateHeaders(inspected);
+ const invalid=['token_hash=legacy&type=signup','code='+code+'&flow=email','code='+code+'&flow=unknown','code='+code+'&flow=signup&next=https://evil.example','code='+code+'&code=duplicate&flow=signup','code='+code+'&flow=signup&flow=recovery','flow=signup','code=&flow=signup','code='+code+'&flow=signup&token_hash=legacy'];
+ for(const query of invalid){const f=fixture(),response=await f.load('src/app/auth/confirm/route.ts').GET(f.request('/auth/confirm?'+query));assert.equal(location(response).searchParams.get('error'),'confirmation_failed');assert.deepEqual(f.calls,[]);assert.ok(!response.headers.get('location').includes(code));}
+ for(const flow of ['signup','recovery']){const f=fixture(),response=await f.load('src/app/auth/confirm/route.ts').GET(f.request('/auth/confirm?code='+code+'&flow='+flow,{headers:{Cookie:'sb-synthetic-auth-token-code-verifier=synthetic-pkce-verifier'}}));assert.equal(response.status,303);assert.equal(location(response).pathname,flow==='signup'?'/parents/invite':'/parents/reset-password');assert.ok(!response.headers.get('location').includes(code));assert.match(response.headers.get('set-cookie'),/HttpOnly/);assert.equal(f.calls.find(c=>c[0]==='confirm')[1],code);privateHeaders(response);}
+});
+test('missing verifier or failed/empty exchanges cannot borrow an existing authenticated session',async()=>{
+ for(const options of [{active:true},{active:true,errors:{confirm:true}},{active:true,emptySession:true},{active:true,throwOn:'confirm'}]){
+  const f=fixture(options),cookie=Object.keys(options).length>1?'sb-synthetic-auth-token-code-verifier=synthetic-pkce-verifier':'sb-synthetic-auth-token=already-signed-in';
+  const response=await f.load('src/app/auth/confirm/route.ts').GET(f.request('/auth/confirm?code='+code+'&flow=recovery',{headers:{Cookie:cookie}}));assert.equal(location(response).pathname,'/parents/login');assert.equal(location(response).searchParams.get('error'),'confirmation_failed');assert.ok(!callNames(f).includes('getUser'));assert.ok(!callNames(f).includes('from'));privateHeaders(response);
+ }
+});
+test('the pinned real SSR/Auth SDK rejects a missing PKCE verifier without contacting the provider',async()=>{
+ const f=fixture({realSDK:true}),response=await f.load('src/app/auth/confirm/route.ts').GET(f.request('/auth/confirm?code='+code+'&flow=signup'));
+ assert.equal(location(response).pathname,'/parents/login');assert.equal(location(response).searchParams.get('error'),'confirmation_failed');assert.ok(!callNames(f).includes('forbidden-network'));privateHeaders(response);
+});
+test('session exposes only an active parent UUID, never email or auth tokens',async()=>{
+ for(const options of [{active:true},{active:false},{user:null},{user:{...user,email_confirmed_at:null}},{membershipError:true}]){const f=fixture(options),response=await f.load('src/app/parents/session/route.ts').GET(f.request('/parents/session')),json=await response.json();privateHeaders(response);assert.equal('email' in json,false);assert.equal('access_token' in json,false);assert.equal('refresh_token' in json,false);assert.equal('userId' in json,!!options.active);if(options.active)assert.equal(json.userId,UID);}
+});
+test('membership outages stay unavailable rather than pretending the verified parent signed out',async()=>{
+ const f=fixture({throwOn:'membership'}),response=await f.load('src/app/parents/session/route.ts').GET(f.request('/parents/session')),json=await response.json();assert.equal(json.status,'unavailable');assert.equal(json.authenticated,true);assert.equal(json.active,false);assert.equal('userId' in json,false);
+});
+test('refreshed cookies remain on error redirects after a provider exception',async()=>{
+ const f=fixture({refresh:true,throwOn:'rpc'}),response=await f.load('src/app/parents/actions/route.ts').POST(f.post({action:'redeem',invite_code:invite,consent:'on'}));assert.equal(location(response).searchParams.get('error'),'unavailable');assert.match(response.headers.get('set-cookie'),/synthetic-refreshed-cookie/);privateHeaders(response);
+});
+
+test('server component entrance validates Auth and membership without trusting any Proxy header',async()=>{
+ for(const options of [{user:null},{active:false},{user:{...user,email_confirmed_at:null}},{active:true,membershipError:true}]){
+  const f=fixture(options),entry=f.load('src/modules/ParentAccess/entry.ts');
+  await assert.rejects(entry.requireParentGameAccess('/labs/cloudhaven-link?slot=1',f.env),error=>{
+   const url=new URL(error.destination,'https://parents.example');
+   assert.equal(url.pathname,options.user===null?'/parents/login':'/parents/invite');
+   assert.equal(url.searchParams.get('next'),'/labs/cloudhaven-link?slot=1');
+   return true;
+  });
+  assert.ok(callNames(f).includes('getUser'));
+ }
+ const active=fixture({active:true}),entry=active.load('src/modules/ParentAccess/entry.ts');
+ assert.equal(await entry.requireParentGameAccess('/',active.env),UID);
+ const local=fixture({env:{NODE_ENV:'development',CLOUD_ISLAND_NETWORK_PREVIEW:undefined}}),localEntry=local.load('src/modules/ParentAccess/entry.ts');
+ assert.equal(await localEntry.requireParentGameAccess('/',local.env),null);assert.deepEqual(local.calls,[]);
+ const missing=fixture({env:{SUPABASE_URL:undefined}});
+ await assert.rejects(missing.load('src/modules/ParentAccess/entry.ts').requireParentGameAccess('/',missing.env),error=>error.destination==='/parents/setup');
+ assert.deepEqual(missing.calls,[]);
+});
+
+test('direct island document route rejects bypassed Proxy requests before contacting the island server',async()=>{
+ for(const method of ['GET','HEAD']){
+  for(const [options,destination] of [[{user:null},'/parents/login'],[{active:false},'/parents/invite'],[{env:{SUPABASE_URL:undefined}},'/parents/setup']]){
+   const f=fixture(options),route=f.load('src/app/island/[[...path]]/route.ts');
+   const response=await route[method](f.request('/island/starter.html?slot=1',{method,headers:{'x-cloud-parent-id':OTHER}}),{params:Promise.resolve({path:['starter.html']})});
+   assert.equal(response.status,303);assert.equal(location(response).pathname,destination);
+   assert.ok(!callNames(f).includes('islandProxy'));privateHeaders(response);
+  }
+ }
+});
+
+test('authorized island document routes preserve refreshed cookies and inject the pre-save owner guard',async()=>{
+ const f=fixture({active:true,refresh:true}),route=f.load('src/app/island/[[...path]]/route.ts');
+ const response=await route.GET(f.request('/island/starter.html'),{params:Promise.resolve({path:['starter.html']})});
+ assert.equal(response.status,200);assert.match(await response.text(),/<html data-parent-access="required"/);
+ assert.match(response.headers.get('set-cookie'),/synthetic-refreshed-cookie/);privateHeaders(response);
+ assert.ok(callNames(f).indexOf('getUser')<callNames(f).indexOf('islandProxy'));
+});
+
+test('island static dependencies skip Auth but unexpected HTML cannot become a second entry',async()=>{
+ const asset=fixture({user:null,upstreamType:'text/javascript',upstreamBody:'export const synthetic=true;'}),assetRoute=asset.load('src/app/island/[[...path]]/route.ts');
+ const response=await assetRoute.GET(asset.request('/island/rig/synthetic.mjs'),{params:Promise.resolve({path:['rig','synthetic.mjs']})});
+ assert.equal(response.status,200);assert.ok(!callNames(asset).includes('getUser'));assert.equal(callNames(asset).includes('create'),false);
+ const fallback=fixture({user:null}),fallbackRoute=fallback.load('src/app/island/[[...path]]/route.ts');
+ const denied=await fallbackRoute.GET(fallback.request('/island/rig/missing.mjs'),{params:Promise.resolve({path:['rig','missing.mjs']})});
+ assert.equal(denied.status,303);assert.equal(location(denied).pathname,'/parents/login');privateHeaders(denied);
+});
+
+test('root and nested lab Server Components own trusted boundaries; the global layout cannot trust a parent ID header',()=>{
+ const home=fs.readFileSync(path.join(root,'src/app/page.tsx'),'utf8');
+ const labs=fs.readFileSync(path.join(root,'src/app/labs/layout.tsx'),'utf8');
+ const layout=fs.readFileSync(path.join(root,'src/app/layout.tsx'),'utf8');
+ const boundary=fs.readFileSync(path.join(root,'src/modules/ParentAccess/ParentGameBoundary.tsx'),'utf8');
+ assert.match(home,/<ParentGameBoundary\b/);assert.match(labs,/<ParentGameBoundary\b/);
+ assert.doesNotMatch(layout,/x-cloud-parent-id|headers\(|<DeviceAccountBoundary/);
+ assert.match(boundary,/await requireParentGameAccess\(returnTo\)/);
+ assert.match(boundary,/<DeviceAccountBoundary userId=\{verifiedParentId\}>\{children\}<SaveWarning\s*\/>/);
+});

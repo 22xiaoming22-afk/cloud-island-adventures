@@ -9,6 +9,7 @@ import {completeCaveRescue} from '@/modules/Adventure/caveRescueSave';
 import {useMissionRealtime} from '@/modules/Speaking/useMissionRealtime';
 import {loadSave,persistSave,recordCultivationTurn,type SaveSlot} from '@/modules/Save/storage';
 import {backpackFor} from '@/modules/Adventure/cloudhavenBackpack';
+import {gameUrls,islandURL,isIslandOrigin} from '@/modules/Network/siteRuntime.mjs';
 import {orderChoices} from '@/modules/UI/orderChoices';
 import {SpeakableText} from '@/modules/UI/SpeakableText';
 import styles from './rescue.module.css';
@@ -28,7 +29,7 @@ const subscribe=()=>()=>{};
 export default function CaveRescue(){const hydrated=useSyncExternalStore(subscribe,()=>true,()=>false);return hydrated?<CaveRescueClient/>:<main className={styles.page}>Finding your spirit friend…</main>;}
 function CaveRescueClient(){
  const beginner=useBeginnerSupport();
- const[initial]=useState(()=>{const q=new URLSearchParams(location.search),slot=q.get('slot'),origin=q.get('islandOrigin')||'http://localhost:3002';let link:LinkState|null=null,volume=.8,error='';if(['1','2','3','test'].includes(slot||'')&&['http://localhost:3002','http://127.0.0.1:3002'].includes(origin)){try{const preview=q.get('preview')==='1',level=speakingLevelFromLink(q,preview?undefined:backpackFor(slot!).speakingLevel,preview);const next:LinkState={slot:slot==='test'?'test':Number(slot) as SaveSlot,level,grade:speakingGrade(level),nonce:q.get('nonce')||'',cave:CAVES.some(c=>c.id===q.get('cave'))?q.get('cave')!:CAVE_ID,origin,preview};if(!next.preview)volume=readSlot(next.slot).settings.microphoneVolume;link=next;}catch{error='Connect your My Room slot first. Your save is unchanged.';}}return{link,volume,error};});
+ const[initial]=useState(()=>{const q=new URLSearchParams(location.search),slot=q.get('slot'),origin=q.get('islandOrigin')||gameUrls().islandOrigin;let link:LinkState|null=null,volume=.8,error='';if(['1','2','3','test'].includes(slot||'')&&isIslandOrigin(origin)){try{const preview=q.get('preview')==='1',level=speakingLevelFromLink(q,preview?undefined:backpackFor(slot!).speakingLevel,preview);const next:LinkState={slot:slot==='test'?'test':Number(slot) as SaveSlot,level,grade:speakingGrade(level),nonce:q.get('nonce')||'',cave:CAVES.some(c=>c.id===q.get('cave'))?q.get('cave')!:CAVE_ID,origin,preview};if(!next.preview)volume=readSlot(next.slot).settings.microphoneVolume;link=next;}catch{error='Connect your My Room slot first. Your save is unchanged.';}}return{link,volume,error};});
  const{link,volume:micVolume}=initial;const[solved,setSolved]=useState(false),[complete,setComplete]=useState(false),[feedback,setFeedback]=useState(initial.error),[previewTurn,setPreviewTurn]=useState(0),[saveFailed,setSaveFailed]=useState(false);const committed=useRef(false);
  const cave=caveDefinition(link?.cave||CAVE_ID),CAVE_SPIRIT=cave.spirit;
  const quest=leveledCaveQuest(link?.level||1,cave.id);
@@ -39,8 +40,8 @@ function CaveRescueClient(){
  const liveVoice=useMissionRealtime(link?{id:quest.id,voiceIntro:quest.opening,recordingManifest:'/assets/cultivation/speech-mini-v1/manifest.json'}:null,quest.turns,1,micVolume,'',(turnId,assessment)=>{if(!link||link.preview)return;try{persistSave(recordCultivationTurn(readSlot(link.slot),quest.id,{...assessment,...cultivationHealthCredit(turnId,link.level),source:'Immortal Cultivation World'},quest.targetWords),link.slot);}catch{setFeedback('Saving failed. Your original slot is unchanged.');}},finishRescue,false);
  const voice=link?.preview?{...liveVoice,turnIndex:previewTurn}:liveVoice;
  function sendCompletion(l:LinkState){if(!window.opener||window.opener.closed)return;try{window.opener.postMessage({type:'cloudhaven-cave-rescued',cave:l.cave,slot:String(l.slot),nonce:l.nonce,payload:backpackFor(String(l.slot))},l.origin);}catch{setFeedback('Saved! Return to your island and refresh your backpack.');}}
- const returnToCave=()=>{voice.reset();if(link&&complete)sendCompletion(link);if(window.opener&&!window.opener.closed){window.opener.focus();window.close();}else location.href=link?.preview?'http://localhost:3002/?tour=forest&cave='+encodeURIComponent(cave.id):'/labs/cloudhaven-link?slot='+String(link?.slot||1);};
- if(!link)return<main className={styles.page}><section className={styles.card}><h1>Open this rescue from a cave.</h1><p role="status">{feedback}</p><a href="http://localhost:3002/">Back to Cloudhaven</a></section></main>;
+ const returnToCave=()=>{voice.reset();if(link&&complete)sendCompletion(link);if(window.opener&&!window.opener.closed){window.opener.focus();window.close();}else location.href=link?.preview?islandURL('?tour=forest&cave='+encodeURIComponent(cave.id)):'/labs/cloudhaven-link?slot='+String(link?.slot||1);};
+ if(!link)return<main className={styles.page}><section className={styles.card}><h1>Open this rescue from a cave.</h1><p role="status">{feedback}</p><a href={islandURL('')}>Back to Cloudhaven</a></section></main>;
  const prompt=link.preview?quest.turns[previewTurn]:(voice.currentTurn||quest.turns[0]);
  const pictureFirst=beginner||supportedSpeakingLevel(link.level);
  const storyTurn=solved?prompt.id:undefined;

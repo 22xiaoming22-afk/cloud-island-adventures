@@ -1,3 +1,4 @@
+import {appURL,islandURL} from './siteRuntime.mjs';
 import {GUIDED_LESSONS,GUIDED_FRIEND,guidedLesson,normalizeGuided,reduceGuided} from '../cave/guidedAdventure.mjs';
 import {guidedIcon,guidedProp,guidedScene} from '../cave/guidedPresentation.mjs';
 import {loadFixedSpeech,playFixedSpeech} from './fixedHintSpeech.mjs';
@@ -11,7 +12,7 @@ export function guidedMessage(event,expected,type='cloudhaven-help-spoken'){
  return event.data?.type===type&&helpReceipt({origin:event.origin,source:event.source,data:{...event.data,type:'cloudhaven-help-spoken'}},expected);
 }
 export function mountGuidedAdventure({getState,save,canOpen=()=>true,onOpen=()=>{},onClose=()=>{},onSpoken=()=>{},preview=false,autoPreview=false}){
- const css=document.createElement('link');css.rel='stylesheet';css.href='/guided-adventure.css';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href=islandURL('/guided-adventure.css');document.head.append(css);
  const launch=document.createElement('button');launch.className='guided-launch';launch.type='button';
  launch.innerHTML=`${guidedIcon('hand')}<span><strong>Play together</strong><small>Listen · help · speak</small></span>${guidedIcon('arrow')}`;
  (document.querySelector('#panel-adventure')||document.querySelector('aside')).prepend(launch);
@@ -41,7 +42,7 @@ function render(){stopMotion();cancelAudio();const p=progress(),a=p.active,l=a&&
  dialog.querySelector('[data-watch]')?.addEventListener('click',async()=>{if(await mutate({type:'watch'})){render();speak(l.cue);}});
  dialog.querySelectorAll('[data-pick]').forEach(b=>b.onclick=async()=>{if(b.dataset.pick!==l.correct){b.classList.remove('is-wrong');void b.offsetWidth;b.classList.add('is-wrong');speak(l.clue);return;}if(await mutate({type:'choose',choice:b.dataset.pick}))render();});
  dialog.querySelector('[data-model]')?.addEventListener('click',async()=>{if(await mutate({type:'model',finished:false}))speak(l.phrase,async()=>{if(await mutate({type:'model',finished:true}))render();});});
- dialog.querySelector('[data-talk]')?.addEventListener('click',()=>{if(preview){status('Preview only. Speaking credit needs a real answer.');return;}if(popup&&!popup.closed){popup.focus();return;}if(!['1','2','3','test'].includes(slot)){status('Open your My Room slot first.');return;}cancelAudio();nonce=crypto.randomUUID();const url=new URL('http://localhost:3000/labs/companion-help');for(const [k,v]of Object.entries({slot,place:l.id,friend:GUIDED_FRIEND.id,nonce,islandOrigin:location.origin,beginner:'1',speakingLevel:String(getState().speakingLevel||1)}))url.searchParams.set(k,v);popup=window.open(url,'guided-'+nonce);if(!popup){nonce='';status('Allow the speaking window, then tap again.');}else status('Your friend is listening in the speaking window.');});
+ dialog.querySelector('[data-talk]')?.addEventListener('click',()=>{if(preview){status('Preview only. Speaking credit needs a real answer.');return;}if(popup&&!popup.closed){popup.focus();return;}if(!['1','2','3','test'].includes(slot)){status('Open your My Room slot first.');return;}cancelAudio();nonce=crypto.randomUUID();const url=new URL(appURL('/labs/companion-help'));for(const [k,v]of Object.entries({slot,place:l.id,friend:GUIDED_FRIEND.id,nonce,islandOrigin:location.origin,beginner:'1',speakingLevel:String(getState().speakingLevel||1)}))url.searchParams.set(k,v);popup=window.open(url,'guided-'+nonce);if(!popup){nonce='';status('Allow the speaking window, then tap again.');}else status('Your friend is listening in the speaking window.');});
  dialog.querySelector('[data-action]')?.addEventListener('click',e=>{if(busy)return;busy=true;const button=e.currentTarget;button.disabled=true;cancelAudio();stopAction();stopAction=playGuidedAction(dialog.querySelector('.guided-stage'),l.kind,async()=>{busy=false;if(!await mutate({type:'finish'}))return;render();speak(l.thanks);},()=>{busy=false;button.disabled=false;status('Picture did not load. Please try again.');});});
  dialog.querySelector('[data-next]')?.addEventListener('click',async()=>{if(p.done.length===3){close();return;}if(await mutate({type:'start'}))render();});
  }

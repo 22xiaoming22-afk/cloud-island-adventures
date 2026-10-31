@@ -400,6 +400,10 @@ export function useMissionRealtime(
 
   const connect = useCallback(async () => {
     if (!mission || !turns.length || peerRef.current || connectingRef.current) return;
+    // Check before requesting microphone permission or creating any paid session.
+    if(document.documentElement.dataset.voiceMode==='disabled'||!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+      setState('error');setError('Speaking is not enabled in this preview. You can listen to the recorded example.');return;
+    }
     connectingRef.current = true;
     replayReadyRef.current=false;setReplayReady(false);
     const generation = ++connectionGenerationRef.current;

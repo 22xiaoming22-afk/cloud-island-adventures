@@ -1,3 +1,4 @@
+import {appURL,consumeBrowserTicket,gameUrls} from './rig/siteRuntime.mjs';
 import {applyHeroHealthSummary} from './rig/speakingHealth.mjs';
 import {gearPage} from './rig/gearPagination.mjs';
 import {createThumbnailLoader} from './rig/thumbnailLoader.mjs';
@@ -18,11 +19,11 @@ export function mountBackpack(getState,onEquip,onImport,notify,save=()=>false){
  function apply(raw,silent=false){const bp=normalizeBackpack(raw),old=getState().backpack,slot=new URLSearchParams(location.search).get('slot');if(slot&&bp.slot!==slot){notify('Open this save slot from My Room to visit its own island.');return false;}if(old&&old.slot!==bp.slot&&!confirm('Replace the linked backpack with this save slot? Your island stays unchanged.'))return false;const changed=!old||JSON.stringify({...old,updatedAt:''})!==JSON.stringify({...bp,updatedAt:''});if(bp.speakingLevel)getState().speakingLevel=bp.speakingLevel;const healthChanged=applyHeroHealthSummary(getState(),bp);if(changed||healthChanged){onImport(bp);last='';update();if(!silent)notify('Your bag is ready. No coins spent.');}return true;}
  const syncStatus=document.createElement('p');syncStatus.className='sync-status';syncStatus.setAttribute('role','status');syncStatus.textContent='Shop not connected. Your imported gear still works.';panel.querySelector('.connect').after(syncStatus);
  panel.querySelector('.connect').textContent='Connect My Room';
- panel.querySelector('.connect').onclick=()=>{save();location.assign('http://localhost:3000/labs/cloudhaven-link?launch=1');};
+ panel.querySelector('.connect').onclick=()=>{save();location.assign(appURL('/labs/cloudhaven-link?launch=1'));};
  mountShopSync(getState,apply,save,text=>{if(syncStatus.textContent!==text)syncStatus.textContent=text;});
  const ticket=new URLSearchParams(location.hash.slice(1)).get('room-ticket');
- if(ticket&&/^[a-f0-9-]{36}$/.test(ticket)){history.replaceState(null,'',location.pathname+location.search);fetch('/room-link/'+ticket,{cache:'no-store',credentials:'omit'}).then(r=>{if(!r.ok)throw Error('expired');return r.json();}).then(apply).catch(()=>notify('Backpack link expired. Return to the main menu and try again.'));}
- const home=document.createElement('a');home.href='http://localhost:3000/';home.textContent='← Main menu';home.className='preview-home';document.querySelector('header').append(home);
+ if(ticket&&/^[a-f0-9-]{36}$/.test(ticket)){history.replaceState(null,'',location.pathname+location.search);(gameUrls().legacy?fetch('/room-link/'+ticket,{cache:'no-store',credentials:'omit'}).then(r=>{if(!r.ok)throw Error('expired');return r.json();}):consumeBrowserTicket('room',ticket)).then(raw=>{if(!raw)throw Error('expired');return apply(raw);}).catch(()=>notify('Backpack link expired. Return to the main menu and try again.'));}
+ const home=document.createElement('a');home.href=appURL('/');home.textContent='← Main menu';home.className='preview-home';document.querySelector('header').append(home);
  const input=panel.querySelector('input[type=file]');panel.querySelector('.import').onclick=()=>input.click();input.onchange=async()=>{const file=input.files[0];input.value='';if(!file)return;try{if(file.size>500000)throw Error('large');apply(JSON.parse(await file.text()));}catch{notify('Choose a My Room backpack export, not a world backup.');}};
  panel.querySelector('.gear-search').oninput=e=>{search=e.target.value.trim().toLowerCase();cardLimit=24;renderItems();};
  const thumbnails=createThumbnailLoader(url=>adventureArtwork.load(url,-2));

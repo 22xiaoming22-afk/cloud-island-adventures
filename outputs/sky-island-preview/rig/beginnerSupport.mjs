@@ -1,3 +1,4 @@
+import {islandURL} from './siteRuntime.mjs';
 import {playHintNarration,stopHintNarration,prepareHintNarration} from './hintNarration.mjs';
 import {isSpeakingLevel,legacySpeakingLevel,speakingGrade} from './speakingLevels.mjs';
 
@@ -12,7 +13,7 @@ const steps=[
  {title:'Fight and jump',caption:'Try both buttons.',kind:'fight'},
 ];
 export function mountBeginnerSupport({getState,save,onOpen=()=>{},onClose=()=>{}}){
- const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./beginner-support.css';document.head.append(sheet);
+ const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=islandURL('/beginner-support.css');document.head.append(sheet);
  const settings=document.createElement('section');settings.className='beginner-settings';settings.setAttribute('aria-label','零基礎輔助');
  settings.innerHTML='<div class="beginner-setting-title"><span aria-hidden="true">🌱</span><div><small>FOR PARENTS</small><h3>零基礎輔助</h3></div><button type="button" role="switch" aria-checked="false" aria-label="零基礎輔助"><i></i></button></div><p>給還不會讀英文的孩子：看圖、先聽示範，再試著說。</p><div class="beginner-benefits"><span>👀 圖像線索</span><span>🔊 回答示範</span><span>🐾 操作教學</span></div><small>只開啟圖片、示範及操作教學，不改動共用口說難度、裝備、獎勵或進度。仍須說出符合題意的答案，不會自動過關。</small><p class="beginner-setting-status" role="status"></p><button type="button" data-demo>預覽操作教學</button>';
  document.querySelector('#panel-settings').prepend(settings);

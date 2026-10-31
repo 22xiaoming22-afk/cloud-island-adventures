@@ -48,11 +48,11 @@ test('private data, reports, keys, ledgers, and nested environment examples are 
 });
 
 test('only the root empty-value environment template is accepted', () => {
-  for (const value of ['', '\n# Local values only\n', 'OPENAI_API_KEY=\n', 'OPENAI_API_KEY=""\r\n', "export OPENAI_API_KEY='' # set locally\n"]) {
+  for (const value of ['', '\n# Local values only\n', 'OPENAI_API_KEY=\n', 'OPENAI_API_KEY=""\r\n', "export OPENAI_API_KEY='' # set locally\n", 'OPENAI_API_KEY=\nSUPABASE_URL=\nSUPABASE_PUBLISHABLE_KEY=\nCLOUD_ISLAND_SITE_URL=\n']) {
     assert.equal(isEmptyEnvironmentTemplate(value), true);
     assert.deepEqual(inspectText('.env.example', value), []);
   }
-  for (const value of ['OPENAI_API_KEY=placeholder\n', 'PORT=3000\n', 'not an assignment\n', 'OPENAI_API_KEY=' + syntheticKey() + '\n']) {
+  for (const value of ['OPENAI_API_KEY=placeholder\n', 'PORT=3000\n', 'not an assignment\n', 'OPENAI_API_KEY=' + syntheticKey() + '\n', 'SUPABASE_PUBLISHABLE_KEY=synthetic-nonempty\n']) {
     assert.equal(isEmptyEnvironmentTemplate(value), false);
     assert.ok(inspectText('.env.example', value).some(row => row.rule === 'ENV_TEMPLATE_MUST_HAVE_EMPTY_VALUES'));
   }
@@ -79,6 +79,15 @@ test('common synthetic credential patterns are detected without including values
     assert.ok(!JSON.stringify(result).includes(value));
     for (const row of result) assert.deepEqual(Object.keys(row).sort(), ['file', 'rule']);
   }
+});
+
+test('credential assignment values stay on one line and nonempty credentials remain denied', () => {
+  assert.deepEqual(inspectText('src/example.ts', 'OPENAI_API_KEY=\nUNRELATED_OPTION=synthetic-value\n'), []);
+  for (const value of [
+    'OPENAI_API_KEY=synthetic-nonempty\nSUPABASE_URL=\n',
+    'OPENAI_API_KEY=\nGITHUB_TOKEN=synthetic-nonempty\n',
+    '\texport OPENAI_API_KEY\t=\tsynthetic-nonempty\r\n',
+  ]) assert.ok(inspectText('src/example.ts', value).some(row => row.rule === 'NONEMPTY_CREDENTIAL_ASSIGNMENT'));
 });
 
 test('local paths and renamed record payloads are blocked, not ordinary authored names', () => {
@@ -133,6 +142,41 @@ test('unignored new files are scanned even before git add', t => {
   const report = scanRepositorySecurity({root: f.root});
   assert.equal(report.ok, false);
   assert.ok(report.findings.some(row => row.file === 'src/new-file.ts' && row.rule === 'OPENAI_TOKEN'));
+});
+
+test('SQL migrations and MTS declarations are scanned for secrets and local paths before git add', t => {
+  const f = fixture(t), key = syntheticKey();
+  const localPath = ['', 'Users', 'synthetic-user', 'migration'].join('/');
+  const examples = [
+    ['supabase/migrations/synthetic_parent_access.sql', "select '" + key + "'; -- " + localPath],
+    ['src/modules/ParentAccess/policy.d.mts', 'export declare const synthetic: "' + key + '"; // ' + localPath],
+  ];
+  for (const [file, content] of examples) f.write(file, content);
+  const report = scanRepositorySecurity({root: f.root});
+  assert.equal(report.ok, false);
+  for (const [file] of examples) for (const rule of ['OPENAI_TOKEN', 'ABSOLUTE_LOCAL_PATH']) {
+    assert.ok(report.findings.some(row => row.file === file && row.rule === rule), file + ': ' + rule);
+  }
+  assert.ok(!JSON.stringify(report).includes(key));
+  assert.ok(!JSON.stringify(report).includes(localPath));
+});
+
+test('SQL and MTS index snapshots stay scanned after their working files are cleaned', t => {
+  const f = fixture(t), key = syntheticKey();
+  const localPath = ['', 'private', 'tmp', 'synthetic-schema'].join('/');
+  const files = ['supabase/migrations/synthetic_parent_access.sql', 'src/modules/ParentAccess/policy.d.mts'];
+  for (const file of files) {
+    f.write(file, '-- ' + key + '\n-- ' + localPath + '\n');
+    f.git('add', '--', file);
+    f.write(file, file.endsWith('.sql') ? 'select 1;\n' : 'export declare const synthetic: boolean;\n');
+  }
+  const report = scanRepositorySecurity({root: f.root});
+  assert.equal(report.ok, false);
+  for (const file of files) for (const rule of ['OPENAI_TOKEN', 'ABSOLUTE_LOCAL_PATH']) {
+    assert.ok(report.findings.some(row => row.file === file && row.rule === rule), file + ': ' + rule);
+  }
+  assert.ok(!JSON.stringify(report).includes(key));
+  assert.ok(!JSON.stringify(report).includes(localPath));
 });
 
 test('ignored sensitive files are neither listed nor read unless force-added', t => {

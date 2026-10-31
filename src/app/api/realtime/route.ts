@@ -3,10 +3,14 @@ import { CULTIVATION_QUESTS } from "@/modules/Cultivation/cultivationContent";
 import { CAVE_QUESTS } from '@/modules/Cultivation/caveContent';
 import {companionHelpVoice} from '@/modules/Cultivation/companionHelpVoice';
 import { REALTIME_MODEL } from '@/modules/Speaking/usageMeter';
+import {localVoiceAllowed} from '@/modules/Network/siteRuntime.mjs';
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
+  if(!localVoiceAllowed({url:request.url,origin:request.headers.get('origin'),networkPreview:process.env.CLOUD_ISLAND_NETWORK_PREVIEW==='1',production:process.env.NODE_ENV==='production'})){
+    return NextResponse.json({error:'Cloud voice is not enabled in this network preview. A parent can still explore and replay the recorded examples.'},{status:503,headers:{'Cache-Control':'no-store'}});
+  }
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ error: "OPENAI_API_KEY is missing from .env" }, { status: 503 });

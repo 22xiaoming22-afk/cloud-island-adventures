@@ -16,7 +16,7 @@ const CREDENTIAL_DIRECTORIES = new Set(['.aws', '.ssh', '.gnupg', '.direnv']);
 const ARTIFACT_DIRECTORIES = new Set(['.git', 'node_modules', '.next']);
 const DATA_EXTENSIONS = /\.(?:jsonl?|csv|tsv|txt|md|log|sqlite3?|db|zip|7z|tar|gz|tgz|xlsx?)$/i;
 const TEXT_EXTENSIONS = new Set([
-  '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.css', '.scss', '.html', '.htm',
+  '.ts', '.tsx', '.mts', '.js', '.jsx', '.mjs', '.cjs', '.sql', '.css', '.scss', '.html', '.htm',
   '.json', '.jsonc', '.md', '.mdx', '.txt', '.yaml', '.yml', '.toml', '.ini',
   '.cfg', '.conf', '.xml', '.svg', '.sh', '.zsh', '.bash', '.command', '.ps1',
   '.bat', '.cmd', '.properties', '.lock',
@@ -106,7 +106,9 @@ export function inspectText(file, text) {
   if (/(?:\/Users\/[^\s"'<>]+|\/home\/[^\s"'<>]+|\/private\/(?:tmp|var\/folders)(?:\/|\b)|(?:^|[^A-Za-z])\/tmp\/[^\s"'<>]+|[A-Za-z]:\\Users\\[^\s"'<>]+)/m.test(text)) rules.add('ABSOLUTE_LOCAL_PATH');
   if (text.includes('\u0000')) rules.add('BINARY_CONTENT_IN_TEXT_FILE');
   if (file === '.env.example' && !isEmptyEnvironmentTemplate(text)) rules.add('ENV_TEMPLATE_MUST_HAVE_EMPTY_VALUES');
-  const assignments = text.matchAll(/^\s*(?:export\s+)?(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|GITHUB_TOKEN|GH_TOKEN|AWS_SECRET_ACCESS_KEY|AWS_ACCESS_KEY_ID|STRIPE_SECRET_KEY)\s*=\s*([^\r\n]*)/gm);
+  // Assignment whitespace stays on its own line; an empty credential must not
+  // consume the next setting as its value in a multi-line empty env template.
+  const assignments = text.matchAll(/^[ \t]*(?:export[ \t]+)?(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|GITHUB_TOKEN|GH_TOKEN|AWS_SECRET_ACCESS_KEY|AWS_ACCESS_KEY_ID|STRIPE_SECRET_KEY)[ \t]*=[ \t]*([^\r\n]*)/gm);
   for (const match of assignments) {
     const value = match[1].replace(/\s+#.*$/, '').trim().replace(/^['"]|['"]$/g, '').trim();
     if (value && !/^(?:your[-_\w ]*|replace.*|example.*|changeme|<.*>|sk-\.{3})$/i.test(value)) rules.add('NONEMPTY_CREDENTIAL_ASSIGNMENT');

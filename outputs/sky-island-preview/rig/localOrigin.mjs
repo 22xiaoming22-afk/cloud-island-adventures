@@ -1,7 +1,9 @@
+import {gameUrls,islandURL} from './siteRuntime.mjs';
 // Keep the island and My Room same-site so embedded storage is not partitioned.
 // Transfer only the island save, with a one-use local ticket; retain the old copy.
 import {SAVE_KEY,BACKUP_KEY,decodeSave} from '../persistence.mjs';
 export async function prepareLocalOrigin(){
+ if(!gameUrls().legacy)return true;
  if(new URLSearchParams(location.search).has('tour'))return true;
  const params=new URLSearchParams(location.hash.slice(1)),ticket=params.get('island-ticket');
  if(location.hostname==='127.0.0.1'){
@@ -9,7 +11,7 @@ export async function prepareLocalOrigin(){
    const raw=localStorage.getItem(SAVE_KEY);if(raw)decodeSave(raw);
    const response=await fetch('/island-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({save:raw}),signal:AbortSignal.timeout(8000)});
    if(!response.ok)throw Error('transfer');const result=await response.json();
-   params.set('island-ticket',result.ticket);location.replace('http://localhost:3002/'+location.search+'#'+params);return false;
+   params.set('island-ticket',result.ticket);location.replace(islandURL('/'+location.search+'#'+params));return false;
   }catch{return true;}
  }
  if(ticket){

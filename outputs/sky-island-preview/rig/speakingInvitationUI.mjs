@@ -1,3 +1,4 @@
+import {islandURL} from './siteRuntime.mjs';
 import { CAVES } from '../cave/caveContent.mjs';
 import { BUDDY_REQUESTS,SPEAKING_MOMENT_IDS,speakingMomentFriend } from '../cave/buddyRequestContent.mjs';
 import { normalizeBuddyRequests } from './buddyRequests.mjs';
@@ -35,7 +36,7 @@ export function invitationRequest(state = {},friendId) {
 // fixed friend request; that request's own Talk button remains the voice gate.
 export function mountSpeakingInvitation({ getState, getContext, choose, onChoose = () => {},onInvite=()=>{},preview=false }) {
  const link = document.createElement('link');
- link.rel = 'stylesheet';link.href = './speaking-invitation.css';document.head.append(link);
+ link.rel = 'stylesheet';link.href = islandURL('/speaking-invitation.css');document.head.append(link);
  const card = document.createElement('section');card.className = 'speaking-invitation';card.hidden = true;
  card.setAttribute('aria-label', 'A little help for your friend');
  card.innerHTML = '<img alt="" hidden><div><small>! A NEW LITTLE TASK</small><h3></h3><p></p><div class="speaking-invitation-actions"><button type="button" data-see>See my friend</button><button type="button" data-later>Later</button></div></div>';

@@ -1,3 +1,4 @@
+import {isAppOrigin} from './rig/siteRuntime.mjs';
 import {normalizeSpeakingHealthSummary} from './rig/speakingHealth.mjs';
 import {validPlayerName,playerName} from './rig/playerProfile.mjs';
 import {normalizeSpirits} from './spirits.mjs';
@@ -7,7 +8,7 @@ import {charmWeapon} from './charm-effects.mjs';
 import {weaponEffects} from './rig/weaponEffects.mjs';
 import {REALM_GEAR} from './rig/realmState.mjs';
 export const gearCatalog=new Map(adventureEquipment.map(item=>[item.id,item]));
-export function isShopMessage(event,source,nonce){return !!source&&!!nonce&&event.origin==='http://localhost:3000'&&event.source===source&&event.data?.type==='cloudhaven-room-link'&&event.data.nonce===nonce;}
+export function isShopMessage(event,source,nonce){return !!source&&!!nonce&&isAppOrigin(event.origin)&&event.source===source&&event.data?.type==='cloudhaven-room-link'&&event.data.nonce===nonce;}
 export const weapons={
  practice:{name:'Practice blade',range:1.85,cooldown:.8,damage:1,kind:'sword',art:'combat',color:'#b5ecdd'},
  'cloud-folding-fan':{name:'Cloud Fan',range:4,cooldown:1,damage:1,kind:'wind',art:'fan',color:'#d7f5bc',push:1.1,speed:7},

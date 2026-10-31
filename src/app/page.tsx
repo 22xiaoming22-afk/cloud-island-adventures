@@ -1,5 +1,6 @@
 import { OriginalAdventure } from "@/modules/Adventure/OriginalAdventure";
+import {ParentGameBoundary} from '@/modules/ParentAccess/ParentGameBoundary';
 
 export default function Home() {
-  return <OriginalAdventure />;
+  return <ParentGameBoundary returnTo="/"><OriginalAdventure /></ParentGameBoundary>;
 }

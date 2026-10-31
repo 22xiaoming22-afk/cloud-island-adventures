@@ -1,6 +1,6 @@
 "use client";
 import {useEffect} from 'react';
-import {backpackFor,cloudhavenAllowed,CLOUDHAVEN_GRANT,CLOUDHAVEN_ORIGIN,validCloudhavenSlot} from '@/modules/Adventure/cloudhavenBackpack';
+import {backpackFor,cloudhavenAllowed,cloudhavenOrigin,CLOUDHAVEN_GRANT,validCloudhavenSlot} from '@/modules/Adventure/cloudhavenBackpack';
 import {creditCloudhaven} from '@/modules/Adventure/cloudhavenCredit';
 import {syncIslandArmor} from '@/modules/Adventure/cloudhavenAppearance';
 import {saveSpeakingPreference} from '@/modules/Save/speakingPreference';
@@ -11,11 +11,12 @@ export default function CloudhavenSync(){
   if(window.parent===window)return;
   const query=new URLSearchParams(location.hash.slice(1)),nonce=query.get('nonce'),slot=query.get('slot');
   if(!nonce||!/^[a-f0-9-]{36}$/.test(nonce)||!validCloudhavenSlot(slot))return;
-  const send=(data:Record<string,unknown>)=>window.parent.postMessage({type:'cloudhaven-sync',nonce,slot,...data},CLOUDHAVEN_ORIGIN);
+  const origin=cloudhavenOrigin();
+  const send=(data:Record<string,unknown>)=>window.parent.postMessage({type:'cloudhaven-sync',nonce,slot,...data},origin);
   const authorized=()=>cloudhavenAllowed(slot);
   function refresh(){try{if(!authorized()){send({status:'connect'});return;}send({status:'ready',payload:backpackFor(slot!)});}catch{send({status:'unavailable'});}}
   function receive(event:MessageEvent){
-   if(event.source!==window.parent||event.origin!==CLOUDHAVEN_ORIGIN||event.data?.nonce!==nonce||event.data?.slot!==slot)return;
+   if(event.source!==window.parent||event.origin!==origin||event.data?.nonce!==nonce||event.data?.slot!==slot)return;
    if(event.data.type==='cloudhaven-refresh'){
     if(!authorized()){send({status:'connect'});return;}
     try { if(Object.hasOwn(event.data,'armor')) syncIslandArmor(localStorage,slot!,event.data.armor); } catch { send({status:'unavailable'}); return; }

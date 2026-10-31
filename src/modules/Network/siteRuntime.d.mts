@@ -1,0 +1,11 @@
+export type SiteLocation = {href?:string;origin:string;pathname?:string};
+export type TicketKind='room'|'rewards';
+export function gameUrls(where?:SiteLocation,mode?:string):{legacy:boolean;appOrigin:string;islandOrigin:string;islandBase:string};
+export function appURL(path?:string,where?:SiteLocation):string;
+export function islandURL(path?:string,where?:SiteLocation):string;
+export function isIslandOrigin(origin:unknown,where?:SiteLocation):boolean;
+export function isAppOrigin(origin:unknown,where?:SiteLocation):boolean;
+export function localVoiceAllowed(options:{url:string;origin?:string|null;networkPreview?:boolean;production?:boolean}):boolean;
+export function issueBrowserTicket(kind:TicketKind,payload:unknown):Promise<string>;
+export function consumeBrowserTicket(kind:TicketKind,ticket:string):Promise<unknown>;
+export function createTicketBroker(transaction:(operation:(rows:Map<string,unknown>)=>unknown)=>Promise<unknown>,now?:()=>number,uuid?:()=>string):{issue(kind:TicketKind,payload:unknown):Promise<string>;consume(kind:TicketKind,ticket:string):Promise<unknown>};

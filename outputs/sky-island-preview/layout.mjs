@@ -1,6 +1,7 @@
+import {islandURL} from './rig/siteRuntime.mjs';
 // Presentation only: existing controls, event handlers and save data are retained.
 export function organizeInterface(){
- const artDirection=document.createElement('link');artDirection.rel='stylesheet';artDirection.href='./art-direction.css';document.head.append(artDirection);
+ const artDirection=document.createElement('link');artDirection.rel='stylesheet';artDirection.href=islandURL('/art-direction.css');document.head.append(artDirection);
  // Keep the existing night handler and disabled-state rules, but expose its
  // actual button beside the always-visible world title instead of a drawer.
  const night=document.querySelector('#ready-night');

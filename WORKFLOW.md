@@ -30,7 +30,7 @@ Git 的上傳前 hook 會再做一次保險檢查，即使用一般 `git push` �
 
 新增動態素材或修改相關生成器時，素材檢查可能要求明確更新基線。先確認新素材齊全，再執行 `node scripts/check-runtime-assets.mjs --root . --write-baseline scripts/runtime-assets.baseline.json`；必須人工檢查 JSON 差異，再重跑檢查，不能為了綠燈盲目重建基線。
 
-沒有背景自動推送、定時推送或修改檔案就自行上傳。把來源存進私人 GitHub，也不會公開網站、開通帳號邀請或部署伺服器。
+沒有背景自動推送、定時推送或修改檔案就自行上傳。把來源存進私人 GitHub，也不會公開網站、開通帳號邀請、套用雲端資料庫 migration 或部署伺服器。資料庫變更必須另外確認目標專案、審閱正式 migration 與安全規則，再以受控流程套用；Git commit 不是資料庫備份。
 
 ## 檢查會碰孩子資料嗎？
 
@@ -48,6 +48,8 @@ Git 還原只針對程式與已版控素材，不會自動還原瀏覽器裡的�
 
 ## 尚未改變的限制
 
-目前仍是本機雙服務遊戲，沒有帳號／邀請制或公開流量的 API 成本防護。正式網域與 HTTPS、兒童語音資料處理與 ZDR 適用性仍待另外確認；本流程不代表可公開營運。
+本機雙服務與同源網路模式都保留。家長登入／邀請碼程式已實作，但本機伺服器環境、Supabase Auth 回呼、真實 email／登入／兌碼流程仍待設定與驗收，並沒有因此公開上線。三個 Slot 及 Parent Test 仍是瀏覽器本機存檔，沒有孩子雲端存檔或跨裝置同步。
+
+公開流量的 API 用量、預算及併發成本防護尚未完成；網路／production 即時語音仍關閉。正式網域與 HTTPS、郵件供應商實際寄送限制、兒童資料處理、家長同意及 ZDR 適用性仍待確認；本流程不代表可公開營運。帳號與環境設定見 [PARENT-ACCESS.md](PARENT-ACCESS.md)，任何真值由家長在本機親自設定，不上傳 `.env` 或管理憑證。
 
 本機安裝請讀 [SETUP.md](SETUP.md)，隱私限制以 [README.md](README.md) 為準，素材授權請保留 [LICENSE-RETENTION.md](LICENSE-RETENTION.md) 及對應原始授權檔。

@@ -8,6 +8,7 @@ import { backpackFor, allowCloudhaven } from "@/modules/Adventure/cloudhavenBack
 import {cloudhavenEntrySlots,entrySaveSlot,type EntrySlot} from '@/modules/Adventure/cloudhavenEntry';
 import {initializeEmptySaveSlot,selectSaveSlot,readPlayerProfile} from '@/modules/Save/storage';
 import {PlayerSetup} from '@/modules/Adventure/PlayerSetup';
+import {gameUrls,islandURL,isIslandOrigin,issueBrowserTicket} from '@/modules/Network/siteRuntime.mjs';
 
 // Existing slots are read raw: loadSave can perform a migration write. Only an
 // explicit entry confirmation may initialize a genuinely empty selected slot.
@@ -48,18 +49,27 @@ export default function CloudhavenLink() {
       if(launch){
         setBusy(true);setLaunchFailed(false);setMessage("Opening Cloudhaven…");
         try{
-          const response=await fetch("http://127.0.0.1:3002/room-link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),credentials:"omit",signal:AbortSignal.timeout(8000)});
-          if(!response.ok)throw Error("link");
-          const {ticket}=await response.json();
+          let ticket:unknown;
+          if(gameUrls().legacy){
+            const response=await fetch("http://127.0.0.1:3002/room-link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),credentials:"omit",signal:AbortSignal.timeout(8000)});
+            if(!response.ok)throw Error("link");
+            ({ticket}=await response.json());
+          }else{
+            const response=await fetch(islandURL(''),{method:'HEAD',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
+            if(!response.ok)throw Error('link');
+            ticket=await issueBrowserTicket('room',payload);
+          }
           if(typeof ticket!=="string"||!/^[a-f0-9-]{36}$/.test(ticket))throw Error("ticket");
           selectSaveSlot(entrySaveSlot(launchSlot));
           allowCloudhaven(launchSlot);
-          window.location.assign("http://localhost:3002/"+(pathMode==='start'?'starter.html':'')+"?slot="+encodeURIComponent(launchSlot)+"#room-ticket="+ticket);
-        }catch{setLaunchFailed(true);setMessage("Cloudhaven could not be reached. Start the local preview and try again. Your save is unchanged.");}
+          const destination=new URL(islandURL(pathMode==='start'?'starter.html':''));
+          destination.searchParams.set('slot',launchSlot);destination.hash='room-ticket='+ticket;
+          window.location.assign(destination.href);
+        }catch{setLaunchFailed(true);setMessage(gameUrls().legacy?"Cloudhaven could not be reached. Start the local preview and try again. Your save is unchanged.":"Cloudhaven could not connect. Check your connection and try again. Your save is unchanged.");}
         finally{setBusy(false);}
         return;
       }
-      if(!window.opener||!target||!["http://127.0.0.1:3002","http://localhost:3002"].includes(target)||!nonce||!/^[a-f0-9-]{36}$/.test(nonce)){setMessage("Open this page from Cloudhaven, or use Export backpack.");return;}
+      if(!window.opener||!target||!isIslandOrigin(target)||!nonce||!/^[a-f0-9-]{36}$/.test(nonce)){setMessage("Open this page from Cloudhaven, or use Export backpack.");return;}
       allowCloudhaven(slot);
       window.opener.postMessage({type:"cloudhaven-room-link",nonce,payload},target);
       setConnection({origin:target,nonce,slot});

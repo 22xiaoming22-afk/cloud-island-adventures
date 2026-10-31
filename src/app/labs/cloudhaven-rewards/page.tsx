@@ -2,6 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { redeemAdventure } from "@/modules/Save/adventureWallet";
+import {validCloudhavenSlot} from '@/modules/Adventure/cloudhavenBackpack';
+import {consumeBrowserTicket,gameUrls} from '@/modules/Network/siteRuntime.mjs';
 
 export default function CloudhavenRewards(){
  const [message,setMessage]=useState("Adventure coins: up to 3 per day. Speaking rescues give 8 coins first time, 4 on return visits.");
@@ -11,10 +13,15 @@ export default function CloudhavenRewards(){
   try{
    const ticket=new URLSearchParams(location.hash.slice(1)).get('ticket');
    if(!ticket||!/^[a-f0-9-]{36}$/.test(ticket))throw Error('link');
-   const response=await fetch('http://127.0.0.1:3002/rewards/'+ticket,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
-   if(!response.ok)throw Error('link');
-   const payload=await response.json();
-   if(!['1','2','3','test'].includes(payload.slot))throw Error('slot');
+   let raw:unknown;
+   if(gameUrls().legacy){
+    const response=await fetch('http://127.0.0.1:3002/rewards/'+ticket,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
+    if(!response.ok)throw Error('link');
+    raw=await response.json();
+   }else raw=await consumeBrowserTicket('rewards',ticket);
+   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('link');
+   const payload=raw as Record<string,unknown>;
+   if(!validCloudhavenSlot(payload.slot))throw Error('slot');
    const key=`pokemon-adventure-save-v2-slot-${payload.slot}`;
    // Read immediately before writing; never replace progress with the snapshot
    // originally sent to the island. Credit and receipt IDs are one atomic save.

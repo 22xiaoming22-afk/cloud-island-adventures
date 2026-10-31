@@ -1,3 +1,4 @@
+import {islandURL} from './siteRuntime.mjs';
 import {difficulties,rematch} from './encounters.mjs';
 import {STORMHORN_BOSS} from './stormhornBoss.mjs';
 
@@ -46,7 +47,7 @@ export function bossRewardEntries(outcome){
 }
 
 export function mountBossOutcome({getState,getContext=()=>({}),isBlocked=()=>false,requestPause=()=>null,releasePause=()=>{},performRematch=()=>'',travel=()=>{},notify=()=>{},canOpen=()=>true}){
- const link=document.createElement('link');link.rel='stylesheet';link.href='./boss-outcome.css';document.head.append(link);
+ const link=document.createElement('link');link.rel='stylesheet';link.href=islandURL('/boss-outcome.css');document.head.append(link);
  const dialog=document.createElement('dialog');dialog.className='boss-outcome';dialog.setAttribute('aria-labelledby','boss-outcome-title');dialog.setAttribute('aria-describedby','boss-outcome-note');
  dialog.innerHTML='<header class="boss-outcome-header"><span class="boss-outcome-portrait" role="img" aria-label="Storm Bull"></span><div><small data-heading>BOSS CHALLENGE</small><h2 id="boss-outcome-title">Storm Bull</h2><p data-identity>Watch the glow. Dodge, then strike!</p></div><button type="button" data-close aria-label="Close Boss card">×</button></header><section class="boss-victory" data-victory hidden><strong data-clear></strong><p data-victory-note></p><div class="boss-rewards" data-rewards></div></section><section class="boss-challenge"><h3>Try the Boss again</h3><p>Pick a level. Watch the glow.</p><div class="boss-levels" role="group" aria-label="Boss challenge level"></div><p id="boss-outcome-note" class="boss-outcome-note" role="status"></p><div class="boss-outcome-actions"><button type="button" data-start>Play again</button><button type="button" data-back>Back to game</button></div></section>';
  document.body.append(dialog);

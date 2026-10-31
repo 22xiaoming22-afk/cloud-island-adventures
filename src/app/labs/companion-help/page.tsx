@@ -9,6 +9,7 @@ import {helpFriend} from '@/modules/Cultivation/companionHelpVoice';
 import {useMissionRealtime} from '@/modules/Speaking/useMissionRealtime';
 import {loadSave,persistSave,recordCultivationTurn,type SaveSlot} from '@/modules/Save/storage';
 import {backpackFor} from '@/modules/Adventure/cloudhavenBackpack';
+import {islandURL,isIslandOrigin} from '@/modules/Network/siteRuntime.mjs';
 import styles from '../cave-rescue/rescue.module.css';
 import {VoiceControls} from '../cave-rescue/VoiceControls';
 import {SpeakingHelp} from '@/modules/Speaking/SpeakingHelp';
@@ -29,7 +30,7 @@ function answerWindow(){if(window.opener)return window.opener;if(new URLSearchPa
 export default function Help(){const ready=useSyncExternalStore(subscribe,()=>true,()=>false);return ready?<HelpClient/>:<main>Finding your friend…</main>;}
 function HelpClient(){
  const beginner=useBeginnerSupport();
- const [link]=useState(()=>{const q=new URLSearchParams(location.search),slot=q.get('slot'),place=helpPlace(q.get('place')||''),origin=q.get('islandOrigin');if(!place||!['1','2','3','test'].includes(slot||'')||!['http://localhost:3002','http://127.0.0.1:3002'].includes(origin||''))return null;const preview=q.get('preview')==='1';try{const bp=preview?null:backpackFor(slot!),level=speakingLevelFromLink(q,bp?.speakingLevel,preview),friend=helpFriend(place.id,q.get('friend')||'',bp?.spirits,preview);if(!friend)return null;return{place,level,slot:slot==='test'?'test':Number(slot) as SaveSlot,origin:origin!,nonce:q.get('nonce')||'',preview,friend,volume:preview?.8:loadSave(slot==='test'?'test':Number(slot) as SaveSlot).settings.microphoneVolume};}catch{return null;}});
+ const [link]=useState(()=>{const q=new URLSearchParams(location.search),slot=q.get('slot'),place=helpPlace(q.get('place')||''),origin=q.get('islandOrigin');if(!place||!['1','2','3','test'].includes(slot||'')||!origin||!isIslandOrigin(origin))return null;const preview=q.get('preview')==='1';try{const bp=preview?null:backpackFor(slot!),level=speakingLevelFromLink(q,bp?.speakingLevel,preview),friend=helpFriend(place.id,q.get('friend')||'',bp?.spirits,preview);if(!friend)return null;return{place,level,slot:slot==='test'?'test':Number(slot) as SaveSlot,origin,nonce:q.get('nonce')||'',preview,friend,volume:preview?.8:loadSave(slot==='test'?'test':Number(slot) as SaveSlot).settings.microphoneVolume};}catch{return null;}});
  const [done,setDone]=useState(false),[error,setError]=useState(''),[previewHelp,setPreviewHelp]=useState(false),[previewIndex,setPreviewIndex]=useState(0);const recordingFailed=useRef(false),guidedAssisted=useRef(false);
  const tutorial=new URLSearchParams(location.search).get('tutorial')==='1'&&link?.place.id==='cub';
  const quest=leveledHelpQuest(link?.place.id||'water',tutorial?1:link?.level||1);
@@ -37,7 +38,7 @@ function HelpClient(){
 const voice=useMissionRealtime(link?{id:quest.id+'--'+link.friend.id,voiceIntro:quest.opening,recordingManifest:'/assets/cultivation/speech-mini-v1/manifest.json'}:null,quest.turns,1,link?.volume||.8,'',(turnId,assessment)=>{if(!link||link.preview)return;try{persistSave(recordCultivationTurn(loadSave(link.slot),quest.id,{...assessment,...cultivationHealthCredit(turnId,link.level,tutorial||!!guidedLesson(link.place.id)),source:'Immortal Cultivation World'},quest.targetWords),link.slot);recordingFailed.current=false;if(!assessment.correct&&guidedLesson(link.place.id))guidedAssisted.current=true;if(guidedLesson(link.place.id))window.opener?.postMessage({type:'cloudhaven-guided-attempt',slot:String(link.slot),place:link.place.id,friend:link.friend.name,nonce:link.nonce,attemptId:crypto.randomUUID()},link.origin);}catch{recordingFailed.current=true;setError('Saving failed. Please try again.');}},finish,false);
  const questionIndex=link?.preview?previewIndex:voice.turnIndex;
  const currentTurn=link?.preview?quest.turns[previewIndex]:voice.currentTurn||quest.turns[0];
- function back(){voice.reset();if(link&&new URLSearchParams(location.search).get('embedded')==='1'&&window.parent!==window){answerWindow()?.postMessage({type:'cloudhaven-help-close',slot:String(link.slot),nonce:link.nonce},link.origin);return;}if(window.opener&&!window.opener.closed){window.opener.focus();window.close();}else location.href='http://localhost:3002/';}
+ function back(){voice.reset();if(link&&new URLSearchParams(location.search).get('embedded')==='1'&&window.parent!==window){answerWindow()?.postMessage({type:'cloudhaven-help-close',slot:String(link.slot),nonce:link.nonce},link.origin);return;}if(window.opener&&!window.opener.closed){window.opener.focus();window.close();}else location.href=islandURL('');}
  if(!link)return<main className={styles.page} data-beginner={beginner}><section className={styles.card}><h1>Open this task from your island.</h1></section></main>;
  const guided=guidedLesson(link.place.id);
  if(guided)return <GuidedSpeaking key={guided.id} slot={String(link.slot)} lesson={guided} voice={voice} done={done} preview={link.preview} volume={link.volume} back={back} onModel={()=>{guidedAssisted.current=true;}} error={error}/>;

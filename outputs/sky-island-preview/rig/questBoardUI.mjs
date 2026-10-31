@@ -1,10 +1,11 @@
+import {islandURL} from './siteRuntime.mjs';
 import {questEntries,questCounts,recommendedQuest} from './questDirectory.mjs';
 import {createQuestArtwork} from './questArtwork.mjs';
 
 const statuses={new:{symbol:'!',name:'New adventure'},doing:{symbol:'→',name:'Your task'},reward:{symbol:'✓',name:'Gift ready'},done:{symbol:'✓',name:'Helped'}};
 const tabs=[['new','New'],['doing','My task'],['reward','Gifts']];
 export function mountQuestBoard({getState,choose,blockedReason=()=>'',onOpen=()=>{},onClose=()=>{},canOpen=()=>true}){
- const link=document.createElement('link');link.rel='stylesheet';link.href='./quest-board.css';document.head.append(link);
+ const link=document.createElement('link');link.rel='stylesheet';link.href=islandURL('/quest-board.css');document.head.append(link);
  const home=document.createElement('section');home.className='quest-home';home.dataset.questBoard='';home.setAttribute('aria-label','Your next adventure');
  const feature=document.createElement('div');feature.className='quest-suggestion';const launcher=document.createElement('button');launcher.className='quest-open';launcher.type='button';launcher.innerHTML='<span aria-hidden="true">!</span> See tasks <small></small>';home.append(feature,launcher);
  const pane=document.querySelector('#panel-adventure');pane.querySelector('.health')?.after(home);if(!home.isConnected)pane.prepend(home);

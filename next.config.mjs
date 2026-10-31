@@ -1,5 +1,7 @@
-/** Keep normal tree shaking and minification. Use one webpack build process
- * for a predictable local compiler lifecycle; gameplay and asset loading are
- * unchanged. Static-page generation may still use its own workers. */
-const nextConfig={experimental:{webpackBuildWorker:false}};
-export default nextConfig;
+/** Preserve ordinary build/start compatibility. The island proxy reads its
+ * loopback port at request time; no build-time public URL or secret is baked in. */
+export function createNextConfig(){return {
+ experimental:{webpackBuildWorker:false},
+ skipTrailingSlashRedirect:true,
+};}
+export default createNextConfig();

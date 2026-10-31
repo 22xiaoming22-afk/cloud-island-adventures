@@ -1,3 +1,4 @@
+import {consumeBrowserTicket,gameUrls} from './siteRuntime.mjs';
 import {SAVE_KEY,BACKUP_KEY} from '../persistence.mjs';
 export const validSlot=value=>['1','2','3','test'].includes(value);
 export const slotKey=slot=>`${SAVE_KEY}.slot-${slot}`;
@@ -14,7 +15,7 @@ export function preserveLegacyIsland(storage,selectedSlot=null){
 export async function prepareSlot(storage,location,history,fetcher){
  const params=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search),ticket=params.get('room-ticket');
  let backpack=null;
- if(ticket){if(!/^[a-f0-9-]{36}$/.test(ticket))throw Error('Invalid link');const response=await fetcher('/room-link/'+ticket,{cache:'no-store',credentials:'omit'});if(!response.ok)throw Error('Backpack link expired');backpack=await response.json();if(!validSlot(backpack.slot))throw Error('Invalid slot');}
+ if(ticket){if(!/^[a-f0-9-]{36}$/.test(ticket))throw Error('Invalid link');if(gameUrls(location).legacy){const response=await fetcher('/room-link/'+ticket,{cache:'no-store',credentials:'omit'});if(!response.ok)throw Error('Backpack link expired');backpack=await response.json();}else backpack=await consumeBrowserTicket('room',ticket);if(!backpack)throw Error('Backpack link expired');if(!validSlot(backpack.slot))throw Error('Invalid slot');}
  const slot=backpack?.slot||(validSlot(query.get('slot'))?query.get('slot'):storage?.getItem('cloudhaven.active-slot'))||'1';
  if(!validSlot(slot))throw Error('Invalid slot');
  preserveLegacyIsland(storage,slot);

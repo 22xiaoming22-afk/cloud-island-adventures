@@ -4,8 +4,9 @@ import {isSpeakingLevel} from '@/modules/Speaking/speakingLevels';
 import {DEFAULT_SAVE} from '@/modules/Save/storage';
 import {normalizePlayerProfile} from '@/modules/Save/playerProfile';
 import {speakingHealthSummary} from '@/modules/Save/speakingHealth';
+import {gameUrls,isIslandOrigin} from '@/modules/Network/siteRuntime.mjs';
 
-export const CLOUDHAVEN_ORIGIN='http://localhost:3002';
+export function cloudhavenOrigin(){return gameUrls().islandOrigin;}
 export const CLOUDHAVEN_GRANT='cloudhaven-auto-link-v1';
 export const validCloudhavenSlot=(slot:unknown):slot is string=>typeof slot==='string'&&['1','2','3','test'].includes(slot);
 // An explicit connection permits only this slot's owned gear, rescued roster,
@@ -27,11 +28,11 @@ export function backpackFor(slot:string,storage:Storage=localStorage){
 }
 export function cloudhavenAllowed(slot:string,storage:Storage=localStorage){
  if(!validCloudhavenSlot(slot))return false;
- try{const grant=JSON.parse(storage.getItem(CLOUDHAVEN_GRANT)||'null');return grant?.origin===CLOUDHAVEN_ORIGIN&&(grant.slot===slot||Array.isArray(grant.slots)&&grant.slots.includes(slot));}catch{return false;}
+ try{const grant=JSON.parse(storage.getItem(CLOUDHAVEN_GRANT)||'null');return isIslandOrigin(grant?.origin)&&(grant.slot===slot||Array.isArray(grant.slots)&&grant.slots.includes(slot));}catch{return false;}
 }
 export function allowCloudhaven(slot:string,storage:Storage=localStorage){
  if(!validCloudhavenSlot(slot))throw Error('Invalid slot');
  const slots=['1','2','3','test'].filter(id=>cloudhavenAllowed(id,storage));
  if(!slots.includes(slot))slots.push(slot);
- storage.setItem(CLOUDHAVEN_GRANT,JSON.stringify({version:2,slots,origin:CLOUDHAVEN_ORIGIN}));
+ storage.setItem(CLOUDHAVEN_GRANT,JSON.stringify({version:2,slots,origin:cloudhavenOrigin()}));
 }

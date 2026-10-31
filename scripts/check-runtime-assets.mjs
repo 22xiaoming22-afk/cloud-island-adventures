@@ -153,11 +153,18 @@ export function validateRuntimeAssets({root,baselinePath=DEFAULT_BASELINE,baseli
   }
   if(/\.[cm]?[jt]sx?$/.test(file))for(const match of text.matchAll(/\bimport\s*\(\s*([^)]*)\)/g))if(!/^['"][^'"\n]+['"]\s*(?:,|$)/.test(match[1]))issue('nonliteral-module-import',{file,expression:match[1].slice(0,160)});
   if(file.endsWith('.html'))for(const match of text.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=['"]([^'"]+)['"]/gi)){
-   const url=match[1];if(!url.startsWith('/'))continue;
+   const url=match[1];
+   if(!url.startsWith('/')){
+    if(!/^(?:[a-z]+:|\/\/)/i.test(url)&&/\.(mjs|css)$/.test(url))needFile(path.posix.normalize(path.posix.join(path.posix.dirname(file),url)),'html-relative-resource:'+file);
+    continue;
+   }
    if(url.startsWith('/assets/')||url.startsWith('/fonts/')||url==='/jade-ui.css')needUrl(url,'html-resource:'+file);
    else if(/\.(mjs|css)$/.test(url))needFile(path.posix.join(ISLAND,url),'html-resource:'+file);
   }
-  if(file.startsWith(ISLAND+'/'))for(const match of text.matchAll(/\.href\s*=\s*['"]\.\/([^'"]+\.css)['"]/g))needFile(ISLAND+'/'+match[1],'island-controller-stylesheet:'+file);
+  if(file.startsWith(ISLAND+'/')){
+   for(const match of text.matchAll(/\.href\s*=\s*['"]\.\/([^'"]+\.css)['"]/g))needFile(ISLAND+'/'+match[1],'island-controller-stylesheet:'+file);
+   for(const match of text.matchAll(/\.href\s*=\s*islandURL\(['"]\/?([^'"]+\.css)['"]\)/g))needFile(ISLAND+'/'+match[1],'island-controller-stylesheet:'+file);
+  }
  }
  for(const edge of current.edges){
   const absolute=ctx.local(edge.target),exists=fs.existsSync(absolute)&&fs.statSync(absolute).isFile();

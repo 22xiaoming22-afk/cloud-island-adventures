@@ -1,4 +1,5 @@
-export const SHOP_ORIGIN='http://localhost:3000';
+import {appURL,gameUrls,isAppOrigin} from './siteRuntime.mjs';
+export const SHOP_ORIGIN=gameUrls().appOrigin;
 let active=null;
 export const shopSyncStatus=()=>active?.status||'Connect My Room once to sync gear and coins.';
 export const requestShopSync=()=>active?.request();
@@ -7,7 +8,7 @@ export function pendingReceipts(s,now=new Date()){
  const earliest=new Date(now.getTime()-7*86400000).toISOString().slice(0,10),today=now.toISOString().slice(0,10),done=new Set(s.earnings?.synced||[]);
  return (s.earnings?.receipts||[]).filter(r=>r.slot===s.backpack?.slot&&r.date>=earliest&&r.date<=today&&!done.has(r.id));
 }
-export function isSyncMessage(event,source,nonce,slot){return !!source&&!!nonce&&event.source===source&&event.origin===SHOP_ORIGIN&&event.data?.type==='cloudhaven-sync'&&event.data.nonce===nonce&&event.data.slot===slot;}
+export function isSyncMessage(event,source,nonce,slot){return !!source&&!!nonce&&event.source===source&&isAppOrigin(event.origin)&&event.data?.type==='cloudhaven-sync'&&event.data.nonce===nonce&&event.data.slot===slot;}
 export function acknowledgeReceipts(s,ids,sent){
  if(!s.earnings||!Array.isArray(ids))return;const allowed=new Set(sent.map(r=>r.id)),existing=s.earnings.synced||[];
  s.earnings.synced=[...new Set([...existing,...ids.filter(id=>typeof id==='string'&&allowed.has(id))])].filter(id=>s.earnings.receipts.some(r=>r.id===id)).slice(-100);
@@ -18,7 +19,7 @@ export function mountShopSync(getState,apply,save,setStatus){
  const runtime={status:'Connect My Room once to sync gear and coins.',request:()=>{next=0;tick();},setLevel:level=>new Promise((resolve,reject)=>{if(!ready||!frame||!Number.isInteger(level)||level<1||level>10||levelPending){reject(Error('Connect My Room first'));return;}const id=crypto.randomUUID(),owner=slot;levelPending={id,owner,resolve,reject,timer:setTimeout(()=>{if(levelPending?.id===id){levelPending=null;reject(Error('Setting timed out'));}},8000)};send({type:'cloudhaven-speaking-level',level,requestId:id});})};active=runtime;
  const status=text=>{runtime.status=text;setStatus(text);};
  function send(data){frame?.contentWindow?.postMessage({nonce,slot,...data},SHOP_ORIGIN);}
- function connect(newSlot){if(levelPending){clearTimeout(levelPending.timer);levelPending.reject(Error('Connection changed'));levelPending=null;}frame?.remove();slot=newSlot;nonce=crypto.randomUUID();ready=false;pending=null;lastReply=Date.now();frame=document.createElement('iframe');frame.hidden=true;frame.title='Local My Room connection';frame.setAttribute('aria-hidden','true');frame.src=SHOP_ORIGIN+'/labs/cloudhaven-sync#'+new URLSearchParams({slot,nonce});document.body.append(frame);status('Connecting to My Room…');}
+ function connect(newSlot){if(levelPending){clearTimeout(levelPending.timer);levelPending.reject(Error('Connection changed'));levelPending=null;}frame?.remove();slot=newSlot;nonce=crypto.randomUUID();ready=false;pending=null;lastReply=Date.now();frame=document.createElement('iframe');frame.hidden=true;frame.title='Local My Room connection';frame.setAttribute('aria-hidden','true');frame.src=appURL('/labs/cloudhaven-sync#'+new URLSearchParams({slot,nonce}));document.body.append(frame);status('Connecting to My Room…');}
  function tick(){
   const s=getState();if(new URLSearchParams(location.search).has('tour')){status('Unsaved preview · Shop and wallet sync are off.');return;}
   if(!s.backpack){frame?.remove();frame=null;slot=null;ready=false;pending=null;return;}

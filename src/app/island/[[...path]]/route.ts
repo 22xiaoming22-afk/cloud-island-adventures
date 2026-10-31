@@ -1,0 +1,29 @@
+import {proxyIslandRequest} from '@/modules/Network/islandProxy.mjs';
+import {NextRequest} from 'next/server';
+import {authorizeParentDocument,protectedParentEntry} from '@/modules/ParentAccess/requests';
+import {authRequired} from '@/modules/ParentAccess/policy.mjs';
+export const runtime='nodejs';
+export const dynamic='force-dynamic';
+type Context={params:Promise<{path?:string[]}>};
+async function proxy(request:Request,context:Context){
+ const routeRequest=new NextRequest(request);
+ let gate=await authorizeParentDocument(routeRequest);
+ if(gate.response)return gate.response;
+ const {path=[]}=await context.params,response=await proxyIslandRequest(request,path);
+ const htmlDocument=response.headers.get('Content-Type')?.includes('text/html');
+ // Guard an unexpected HTML fallback too, without adding Auth requests to
+ // ordinary JS, image, font or audio responses.
+ if(authRequired(process.env)&&htmlDocument&&!protectedParentEntry(routeRequest.nextUrl.pathname)){
+  gate=await authorizeParentDocument(routeRequest,process.env,true);
+  if(gate.response)return gate.response;
+ }
+ if(authRequired(process.env)&&request.method!=='HEAD'&&response.status===200&&htmlDocument){
+  // Independently check the real server session even if Proxy is bypassed.
+  // The island then checks the local device owner BEFORE reading any save.
+  const html=(await response.text()).replace(/<html\b/i,'<html data-parent-access="required"');
+  return gate.finish(new Response(html,{status:response.status,headers:response.headers}));
+ }
+ return gate.finish(response);
+}
+export const GET=proxy;
+export const HEAD=proxy;
