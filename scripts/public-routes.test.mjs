@@ -78,6 +78,18 @@ test('public root renders real landing markup with zero Auth, game, save or micr
  assert.deepEqual(f.calls,[]);
  const layout=read('src/app/layout.tsx');assert.doesNotMatch(layout,/(?:<SaveWarning\b|<OriginalAdventure\b|<DeviceAccountBoundary\b|loadSave\(|import[^\n]*(?:SaveWarning|OriginalAdventure|DeviceAccountBoundary))/);
 });
+test('cultivation controls keep readable labels, local shared branding and decorative SVGs without changing destinations',async()=>{
+ const f=uiFixture(),html=await f.render('src/app/page.tsx');
+ assert.equal((html.match(/src="\/assets\/brand\/skysprig-mark\.svg"/g)||[]).length,2);
+ assert.equal((html.match(/class="primaryButton"/g)||[]).length,2);
+ assert.equal((html.match(/Start playing/g)||[]).length,2);
+ assert.match(html,/Meet your world/);
+ const icons=html.match(/<svg\b[^>]*>/g)||[];assert.ok(icons.length>=7);
+ for(const icon of icons){assert.match(icon,/aria-hidden="true"/);assert.match(icon,/focusable="false"/);}
+ assert.doesNotMatch(html,/\p{Extended_Pictographic}/u);
+ assert.deepEqual(f.calls,[]);
+});
+
 test('independent play/room server pages pass their own return path and room initial screen',async()=>{
  const f=uiFixture({allowGame:true});
  const play=await f.render('src/app/play/page.tsx'),room=await f.render('src/app/room/page.tsx');

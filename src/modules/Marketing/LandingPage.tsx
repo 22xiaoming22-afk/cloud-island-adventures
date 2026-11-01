@@ -32,6 +32,14 @@ const worlds = [
   },
 ] as const;
 
+function WayfindingArrow({ down = false }: { down?: boolean }) {
+  return <svg className={`${styles.buttonArrow} ${down ? styles.arrowDown : ""}`} width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4.5 12h14m-5.5-5.5L18.5 12 13 17.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+function PalaceGate() {
+  return <svg className={styles.gateIcon} width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"><path d="M4 12c4.5 0 6-2 7-4h10c1 2 2.5 4 7 4H4Z" fill="currentColor" fillOpacity=".16" /><path d="M4 12c4.5 0 6-2 7-4h10c1 2 2.5 4 7 4H4Zm2 3h20M10 15v12m12-12v12M7 27h18m-11 0v-8h4v8M14 5h4" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
 export function LandingPage() {
   return (
     <div className={styles.page} lang="zh-Hant">
@@ -39,7 +47,7 @@ export function LandingPage() {
 
       <header className={styles.header}>
         <Link prefetch={false} className={styles.brand} href="/" aria-label="Skysprig 首頁">
-          <span className={styles.brandMark} aria-hidden="true"><span /></span>
+          <img className={styles.brandMark} src="/assets/brand/skysprig-mark.svg" alt="" width="64" height="64" aria-hidden="true" />
           <span className={styles.brandType}>Skysprig<small>雲島冒險記</small></span>
         </Link>
         <nav className={styles.navigation} aria-label="主要導覽">
@@ -68,8 +76,8 @@ export function LandingPage() {
             <h1 id="hero-title">在雲端，<br />遇見新朋友。</h1>
             <p className={styles.heroDescription}>探索空島、幫助靈獸，<br className={styles.desktopBreak} />打造一個屬於自己的小天地。</p>
             <div className={styles.heroActions}>
-              <Link prefetch={false} className={styles.primaryButton} href="/play" lang="en">Start playing<span aria-hidden="true">↗</span></Link>
-              <a className={styles.textLink} href="#worlds">先看看這個世界<span aria-hidden="true">↓</span></a>
+              <Link prefetch={false} className={styles.primaryButton} href="/play" lang="en"><span className={styles.buttonContent}><PalaceGate /><span>Start playing</span></span><WayfindingArrow /></Link>
+              <a className={styles.textLink} href="#worlds">先看看這個世界<WayfindingArrow down /></a>
             </div>
             <p className={styles.heroNote}>目前採邀請制；線上即時口說尚未開放。</p>
           </div>
@@ -115,7 +123,7 @@ export function LandingPage() {
             <p className={styles.sectionEyebrow}>SMALL STEPS, REAL DISCOVERIES</p>
             <h2 id="friend-title">不用急著變厲害。<br />先勇敢地試一試。</h2>
             <p>聽聽朋友的故事，找找身邊的線索。幫忙修好一件小事，或替自己的家多添一盞燈，都是冒險的一部分。</p>
-            <Link prefetch={false} className={styles.outlineButton} href="/play" lang="en">Meet your world<span aria-hidden="true">→</span></Link>
+            <Link prefetch={false} className={styles.outlineButton} href="/play" lang="en">Meet your world<WayfindingArrow /></Link>
           </div>
         </section>
 
@@ -124,7 +132,7 @@ export function LandingPage() {
             <p className={styles.sectionEyebrow}>FOR GROWN-UPS</p>
             <h2 id="parents-title">給家長：<br />一起開始，慢慢探索。</h2>
             <p>這是一個以冒險為主的世界，英文自然出現在故事與任務中。第一次進入時，請陪孩子一起認識操作與存檔。</p>
-            <Link prefetch={false} className={styles.textLink} href="/signup">建立家長帳號<span aria-hidden="true">→</span></Link>
+            <Link prefetch={false} className={styles.textLink} href="/signup">建立家長帳號<WayfindingArrow /></Link>
           </div>
           <div className={styles.previewPanel}>
             <p className={styles.panelLabel}>目前預覽範圍</p>
@@ -138,12 +146,12 @@ export function LandingPage() {
 
         <section className={styles.lastCall} aria-labelledby="start-title">
           <div><p className={styles.sectionEyebrow}>YOUR NEXT LITTLE ADVENTURE</p><h2 id="start-title">準備好，出發看看？</h2><p>已有邀請資格，就從這裡進入你的世界。</p></div>
-          <Link prefetch={false} className={styles.primaryButton} href="/play" lang="en">Start playing<span aria-hidden="true">↗</span></Link>
+          <Link prefetch={false} className={styles.primaryButton} href="/play" lang="en"><span className={styles.buttonContent}><PalaceGate /><span>Start playing</span></span><WayfindingArrow /></Link>
         </section>
       </main>
 
       <footer className={styles.footer}>
-        <Link prefetch={false} className={styles.footerBrand} href="/">Skysprig<span>雲島冒險記</span></Link>
+        <Link prefetch={false} className={styles.footerBrand} href="/"><img src="/assets/brand/skysprig-mark.svg" alt="" width="44" height="44" aria-hidden="true" /><span>Skysprig<small>雲島冒險記</small></span></Link>
         <p>受邀預覽中，尚非完整公開營運版本。</p>
         <div><a href="#parents">預覽說明</a><Link prefetch={false} href="/login">家長登入</Link></div>
       </footer>

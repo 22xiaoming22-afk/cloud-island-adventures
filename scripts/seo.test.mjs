@@ -223,8 +223,10 @@ test('share-image GET composes local assets at 1200x630 without network/Auth/pri
  const image=f.calls.find(call=>call[0]==='image');assert.ok(image,'route must create an ImageResponse');assert.equal(image[2].width,1200);assert.equal(image[2].height,630);
  assert.ok(f.calls.some(call=>call[0]==='asset'),'share art must come from local public files');assert.ok(f.calls.every(call=>['asset','image'].includes(call[0])));
 });
-test('new leaf/sprout icon is local SVG without scripts, external resources or emoji fonts',()=>{
+test('celestial sprout icon shares one design across favicon, header, Apple icon and share art without external resources',()=>{
  const icon=read('src/app/icon.svg');assert.match(icon,/<svg\b/);assert.match(icon,/viewBox=/);assert.doesNotMatch(icon,/<script|<foreignObject|<image|\son\w+=|(?:href|src)=["']https?:\/\//i);
+ assert.equal(icon,read('public/assets/brand/skysprig-mark.svg'),'favicon must match the shared brand master');
+ for(const file of ['src/modules/Marketing/LandingPage.tsx','src/app/apple-icon.tsx','src/app/share-image/route.ts'])assert.match(read(file),/assets\/brand\/skysprig-mark\.svg/);
  assert.ok(!/\p{Extended_Pictographic}/u.test(icon));
 });
 test('Next global headers share the source flag and cover static resources without expanding Proxy/Auth',async()=>{
