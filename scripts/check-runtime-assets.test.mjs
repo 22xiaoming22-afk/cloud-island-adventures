@@ -77,6 +77,12 @@ test('nonliteral imports are not silently treated as a complete graph',t=>{
  const f=fixture(t);f.put(ISLAND+'/live.mjs','export async function load(name){return import(name);}\n');
  const result=f.check();assert.equal(result.ok,false);assert.ok(result.issues.some(row=>row.kind==='nonliteral-module-import'));
 });
+test('ignored browser validator must be an exact shipped path, not a computed or remote module',t=>{
+ const f=fixture(t);f.put(ISLAND+'/live.mjs',"export const validate=()=>import(/* webpackIgnore: true */ '/island/persistence.mjs');");
+ let result=f.check();assert.equal(result.ok,false);assert.ok(result.missing.some(row=>row.file===ISLAND+'/persistence.mjs'));
+ f.put(ISLAND+'/persistence.mjs','export const validateSaveSnapshot=()=>{};');assert.equal(f.check().ok,true);
+ for(const target of ['path',"'https://elsewhere.example/persistence.mjs'","'/island/unknown.mjs'"]){f.put(ISLAND+'/live.mjs',`export const validate=()=>import(/* webpackIgnore: true */ ${target});`);result=f.check();assert.equal(result.ok,false);assert.ok(result.issues.some(row=>row.kind==='nonliteral-module-import'));}
+});
 test('controller CSS, font CSS references and literal assets are checked independently',t=>{
  const f=fixture(t);f.remove(ISLAND+'/cave.css');f.remove('public/assets/literal/小屋.png');const result=f.check();
  assert.equal(result.ok,false);assert.ok(result.missing.some(row=>row.file===ISLAND+'/cave.css'));assert.ok(result.missing.some(row=>row.file==='public/assets/literal/小屋.png'));

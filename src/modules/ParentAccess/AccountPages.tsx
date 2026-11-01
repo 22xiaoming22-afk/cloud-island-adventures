@@ -29,9 +29,10 @@ export async function ParentAccount({searchParams}:Props){
  // Account assistance must remain usable by an inactive/revoked user and by a
  // different device owner. It never mounts the game or reads local progress.
  if(access.configured&&!access.userId)redirect('/login?next=%2Faccount');
- return <ParentScreen title="帳號設定" intro="管理登入與邀請資格。遊戲進度保留在目前瀏覽器。" message={params.message}>
+ return <ParentScreen title="帳號設定" intro="管理登入、遊戲資格與手動雲端存檔。" message={params.message}>
   {!access.configured?<ServiceNotReady/>:access.active?<><p>家長信箱已驗證，邀請資格已開通。</p><div className={styles.actions}><a className={styles.button} href={'/parents/device?next='+encodeURIComponent(params.next==='/account'?'/play':params.next)}>確認裝置並繼續遊戲</a></div></>:<><p>{access.status==='unavailable'?'目前無法確認資格，遊戲仍保持關閉。請稍後再試。':'已登入，尚需完成信箱驗證與邀請兌換。'}</p><ParentLinks><Link prefetch={false} href="/parents/invite">兌換邀請</Link><Link prefetch={false} href="/login">重新登入</Link></ParentLinks></>}
   {access.userId&&<><ParentLinks><Link prefetch={false} href="/forgot-password">密碼協助</Link><Link prefetch={false} href="/">返回首頁</Link></ParentLinks><ParentForm action="logout"><ParentSubmit>登出家長帳號</ParentSubmit></ParentForm></>}
-  <p>帳號不會自動上傳或同步孩子進度、暱稱、學習紀錄、逐字稿或錄音。換裝置接續玩仍需另做雲端存檔功能。</p>
+  {access.userId&&<ParentLinks><Link prefetch={false} href="/parents/game-access">啟用已核准的遊戲資格</Link>{access.active&&<Link prefetch={false} href="/parents/cloud-save">管理雲端存檔／搬移舊進度</Link>}</ParentLinks>}
+  <p>遊戲預設保存在本機，不會自動同步。可另行選擇手動儲存指定 Slot 的遊戲進度與人物暱稱到帳號雲端；錄音、口說逐字稿與完整口說歷程不會上傳。雲端保留最近 3 個版本，Parent Test 仍只留在本機。</p>
  </ParentScreen>;
 }

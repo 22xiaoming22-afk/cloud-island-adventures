@@ -151,7 +151,12 @@ export function validateRuntimeAssets({root,baselinePath=DEFAULT_BASELINE,baseli
    if(ASSET.test(token))needUrl(token,'runtime-literal:'+file);
    else if(token.endsWith('.glb'))issue('prototype-model-reference',{file,url:token,message:'Prototype models are not part of this runtime asset inventory.'});
   }
-  if(/\.[cm]?[jt]sx?$/.test(file))for(const match of text.matchAll(/\bimport\s*\(\s*([^)]*)\)/g))if(!/^['"][^'"\n]+['"]\s*(?:,|$)/.test(match[1]))issue('nonliteral-module-import',{file,expression:match[1].slice(0,160)});
+  if(/\.[cm]?[jt]sx?$/.test(file))for(const match of text.matchAll(/\bimport\s*\(\s*([^)]*)\)/g)){
+   // Browser-only game validation uses the already shipped same-origin module.
+   // Keep this exact: arbitrary ignored imports and computed paths still fail.
+   if(/^\/\* webpackIgnore: true \*\/\s*['"]\/island\/persistence\.mjs['"]\s*$/.test(match[1]))needFile(ISLAND+'/persistence.mjs','browser-game-validator:'+file);
+   else if(!/^['"][^'"\n]+['"]\s*(?:,|$)/.test(match[1]))issue('nonliteral-module-import',{file,expression:match[1].slice(0,160)});
+  }
   if(file.endsWith('.html'))for(const match of text.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=['"]([^'"]+)['"]/gi)){
    const url=match[1];
    if(!url.startsWith('/')){
