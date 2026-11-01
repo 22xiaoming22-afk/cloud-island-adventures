@@ -39,7 +39,12 @@ export function safeReturnPath(value){
  }catch{return fallback;}
 }
 export function normalizeInviteCode(value){
- if(typeof value!=='string'||value.length>80||!/^[0-9a-fA-F -]+$/.test(value))return null;
- const code=value.trim().replace(/[ -]/g,'').toLowerCase();return /^[0-9a-f]{32}$/.test(code)?code:null;
+ if(typeof value!=='string'||value.length>80||!/^[A-Za-z0-9 -]+$/.test(value))return null;
+ const trimmed=value.trim().toLowerCase();
+ const legacy=trimmed.replace(/[ -]/g,'');
+ if(/^[0-9a-f]{32}$/.test(legacy))return legacy;
+ // Human-readable codes are accepted only as written (no interior spaces or
+ // punctuation). The database requires a separately issued, live campaign.
+ return /^[a-z][a-z0-9]{9,23}$/.test(trimmed)?trimmed:null;
 }
 export const validInviteCode=value=>normalizeInviteCode(value)!==null;
