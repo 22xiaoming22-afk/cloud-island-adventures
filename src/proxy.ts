@@ -19,7 +19,11 @@ export async function proxy(request: NextRequest) {
   if(!SITE_INDEXING_ENABLED||isPrivateSeoPath(pathname))response.headers.set('X-Robots-Tag','noindex, nofollow');
   if(authRequired(process.env)){
     response.headers.set('X-Content-Type-Options','nosniff');
-    response.headers.set('Referrer-Policy','no-referrer');
+    // Native POST forms inherit this page policy. no-referrer makes their
+    // Origin null, which our strict CSRF check correctly rejects. Keep the
+    // origin for same-site forms without leaking referrers to other sites;
+    // email callback URLs still suppress even same-origin token referrers.
+    response.headers.set('Referrer-Policy',/^\/auth(?:\/|$)/i.test(pathname)?'no-referrer':'same-origin');
     response.headers.set('X-Frame-Options','SAMEORIGIN');
     response.headers.set('Content-Security-Policy',"frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
     response.headers.set('Permissions-Policy','microphone=(), camera=(), geolocation=()');
