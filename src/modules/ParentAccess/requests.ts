@@ -93,7 +93,8 @@ export async function authorizeParentRequest(request:NextRequest,env:ParentEnvir
   const cleanHeaders=()=>{const headers=new Headers(request.headers);headers.delete('x-cloud-parent-id');return headers;};
   const next=(userId?:string)=>{const headers=cleanHeaders();if(userId)headers.set('x-cloud-parent-id',userId);return NextResponse.next({request:{headers}});};
   const gameEntry=protectedParentEntry(request.nextUrl.pathname);
-  const parentPage=/^\/parents(?:\/|$)/i.test(request.nextUrl.pathname)&&!/^\/parents\/(?:actions|game-actions|session)(?:\/|$)/i.test(request.nextUrl.pathname)&&!/\.[^/]+\/?$/.test(request.nextUrl.pathname);
+  const retiredAccountPage=/^\/parents\/game-(?:login|signup|recover)\/?$/i.test(request.nextUrl.pathname);
+  const parentPage=!retiredAccountPage&&/^\/parents(?:\/|$)/i.test(request.nextUrl.pathname)&&!/^\/parents\/(?:actions|game-actions|session)(?:\/|$)/i.test(request.nextUrl.pathname)&&!/\.[^/]+\/?$/.test(request.nextUrl.pathname);
   if(!authRequired(env)||(!gameEntry&&!parentPage))return {response:next()};
   const config=parentConfig(env),returnTo=safeReturnPath(request.nextUrl.pathname+request.nextUrl.search);
   const destination=(path:string)=>new URL(path,config.configured?config.siteUrl:request.url);

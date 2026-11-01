@@ -14,7 +14,7 @@
 
 ## 哪些資料會在哪裡
 
-- Supabase Auth 管理家長 email、密碼驗證與登入 session。孩子不需要提供自己的 email；家長也可為家庭專用遊戲帳號設定獨立密碼。
+- Supabase Auth 管理家長 email、密碼驗證與登入 session。孩子不需要提供自己的 email；公開頁不提供固定家庭或測試帳號清單。
 - 應用程式資料庫只保存家長的存取狀態、同意版本／時間、邀請碼雜湊及每帳號兌換限流。
 - 三個孩子 Slot 及 Parent Test 仍留在瀏覽器的 localStorage／IndexedDB。暱稱、學習紀錄、逐字稿、原始錄音與遊戲進度不會因家長登入而上傳。
 - 換裝置、換網域或換 browser profile 不會自動帶回遊戲進度；這次沒有孩子雲端存檔或跨裝置同步。
@@ -102,20 +102,14 @@ node scripts/create-parent-invite.mjs --help
 
 流程依據：[Supabase PKCE 說明](https://supabase.com/docs/guides/auth/sessions/pkce-flow)、[SSR 與快取注意事項](https://supabase.com/docs/guides/auth/server-side/advanced-guide)、[免費方案 email template 變更](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)。服務設定與限制仍以實際專案及最新官方說明為準。
 
-## 家庭專用獨立帳密：nicolas 與 GM
+## 公開玩家入口與舊固定帳號停用
 
-家長選擇兩組獨立帳號密碼，而不是同一登入下的角色。新增入口 `/parents/game-login`、`/parents/game-signup` 與 `/parents/game-recover`；原有 email 登入仍保留。
+公開登入頁不得列出個別玩家名稱、測試帳號、預設登入提示或管理員入口。玩家暱稱不是公開導覽，也不授予任何管理權限；管理功能不能只靠隱藏網址保護。
 
-這是供目前家庭使用的兩個固定登入名稱，不是公開用戶名註冊平台。維護者在 server-only 環境另外設定空白模板中的 `GAME_ACCOUNT_NICOLAS_EMAIL` 及 `GAME_ACCOUNT_GM_EMAIL`。兩者必須是不同、由家長控制且確實能收到驗證／復原信的地址（可以是信箱供應商支援的真實別名）。不得自行捏造信箱、填孩子的信箱、存入原始碼、貼到聊天或上傳 GitHub。兩個地址缺少、不合法或相同時，整組家庭登入保持關閉；原本家長 email 登入不受影響。
+舊家庭固定帳號機制已停用，對應的空白環境欄位與表單 helper 已移除。三個舊頁只安全導回一般登入／註冊／密碼協助；舊操作端點的 GET、HEAD、POST 一律回 410 與 private/no-store，且不讀取送入的帳密、不建立 Auth client、不發信、不改 cookies。即使環境仍留有舊欄位，也不會恢復該機制。
 
-Supabase 預設 SMTP 只接受專案團隊成員的確切信箱地址，不能因為別名也送到同一收件匣，就認定該別名已獲寄送許可。兩個一般遊戲帳號的真實收信仍需先驗證自訂 SMTP 或另經核准的寄信服務；不要為了收信把孩子或一般玩家加入有專案權限的團隊，也不要關閉 email 確認。設定與密碼復原未實測前，不能宣稱兩個帳號已可用。依據：[Supabase SMTP 限制](https://supabase.com/docs/guides/auth/auth-smtp)。
+目前可用的既有驗證仍是家長 email／密碼、PKCE 信箱確認與邀請資格。已選定的正式方向為「每位玩家自訂帳號名稱＋密碼，家長信箱只做驗證與復原」，但這次入口安全修正沒有建立通用 username 查找、唯一名稱索引或新資料庫憑證，不能把改標題說成該功能已完成。
 
-瀏覽器只送固定 username 與使用者親自填寫的密碼；伺服器在記憶體中對應真正的家長信箱，沿用 Supabase 密碼驗證、預設 PKCE 郵件與 HttpOnly cookies。不另建密碼資料庫、不要求管理金鑰、不將信箱映射放入 client props、URL 或紀錄。不使用 username 或 user_metadata 決定權限；兩個帳號都仍須完成家長信箱驗證與各自的邀請資格。
+後續 username 功能需另外審閱私有索引、最小權限的伺服器查找、註冊原子性、名稱保留、登入限流與防枚舉。家長 email 不得由匿名 RPC 回傳、放入 client props 或寫進日誌；密碼只由 Supabase Auth 管理，不新增另一套密碼儲存，也不因名稱授予管理角色。新 schema、權限或伺服器憑證須在套用前另行核准。
 
-`GM` 只是測試登入名稱，不授予管理員、繞過邀請或兒童語音封鎖，也不因名字取得額外資料。`nicolas` 預計接續 Slot 1，`GM` 預計使用 Parent Test；本次來源變更不會自動讀取、改名、搬移或上傳任何真實進度。登入名稱和人物暱稱是不同欄位。
-
-現有本機所有權保護仍是一個 browser profile 對應一個已驗證家長 UUID。因此第一版請為 nicolas 與 GM 使用分開的瀏覽器使用者設定檔，不是在同一個 profile 的兩個分頁。另一個帳號會被阻擋，不會替換所有權標記或清空資料。要在同一 profile 安全切換獨立帳號，需要另做進度命名空間與跨分頁寫入隔離，不能只關掉檢查。
-
-家長親自填入真實環境後，在兩個 profile 分別前往 `/parents/game-signup`，各設定不同密碼、閱讀聲明並自行送出；助理不產生、輸入、保存或代送密碼。信件必須在該次申請的同一 profile 開啟。真正收信、註冊、邀請啟用、Slot 1／Parent Test 搬移仍待家長參與的驗收；尚未建立真實帳號，也未因新增這些頁面而公開網站或解鎖口說。
-
-依據：[Supabase 密碼登入](https://supabase.com/docs/guides/auth/passwords)。一般免費檢查只使用合成地址與模擬 SDK，不寄信、不呼叫真實登入 API、不讀取孩子資料。
+不同已驗證帳號仍須使用分開的瀏覽器使用者設定檔，以保留既有本機所有權隔離；沒有同 profile 跨帳號分區或雲端存檔。此修正不建立真實帳號、不搬移任何存檔、不啟用網路口說，也不代替實際收信、登入或邀請兌換驗收。
