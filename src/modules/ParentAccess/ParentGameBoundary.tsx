@@ -4,8 +4,8 @@ import {DeviceAccountBoundary} from './DeviceAccountBoundary';
 import {requireParentGameAccess} from './entry';
 
 /** Only game entrances own the local-data boundary, never parent account pages. */
-export async function ParentGameBoundary({children,returnTo='/'}:{children:React.ReactNode;returnTo?:string}){
+export async function ParentGameBoundary({children,returnTo='/play'}:{children:React.ReactNode;returnTo?:string}){
   const verifiedParentId=await requireParentGameAccess(returnTo);
-  if(!verifiedParentId)return children;
+  if(!verifiedParentId)return <>{children}<SaveWarning/></>;
   return <DeviceAccountBoundary userId={verifiedParentId}>{children}<SaveWarning/></DeviceAccountBoundary>;
 }

@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import {authorizeParentRequest} from '@/modules/ParentAccess/requests';
 import {authRequired} from '@/modules/ParentAccess/policy.mjs';
+import {isPrivateSeoPath,SITE_INDEXING_ENABLED} from '@/modules/Marketing/seo';
 
 /** Archived private-world artwork must not be served by the original product. */
 export async function proxy(request: NextRequest) {
   let pathname = request.nextUrl.pathname;
-  try { pathname = decodeURIComponent(pathname); } catch { return new NextResponse(null, { status: 400 }); }
+  try { pathname = decodeURIComponent(pathname); } catch { return new NextResponse(null, { status: 400,headers:{'X-Robots-Tag':'noindex, nofollow'} }); }
   if (/^\/assets\/pokemon(?:\/|$)/i.test(pathname)) return new NextResponse(null, { status: 404 });
   // The image optimizer must not provide a second entrance to archived artwork.
   if (pathname === "/_next/image") {
@@ -13,6 +14,9 @@ export async function proxy(request: NextRequest) {
     if (/\/assets\/pokemon(?:\/|$)/i.test(source)) return new NextResponse(null, { status: 404 });
   }
   const {response}=await authorizeParentRequest(request);
+  // Preserve Auth's status, redirect, cookies and cache policy. Search engines
+  // never receive a special bypass, including when their User-Agent is a bot.
+  if(!SITE_INDEXING_ENABLED||isPrivateSeoPath(pathname))response.headers.set('X-Robots-Tag','noindex, nofollow');
   if(authRequired(process.env)){
     response.headers.set('X-Content-Type-Options','nosniff');
     response.headers.set('Referrer-Policy','no-referrer');

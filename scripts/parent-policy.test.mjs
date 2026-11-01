@@ -15,8 +15,8 @@ test('only full, HTTPS or loopback setup and a publishable key are accepted',()=
  assert.equal(parentConfig({...env(),SUPABASE_PUBLISHABLE_KEY:jwt('service_role')}).configured,false);
 });
 test('return links cannot escape the game, use encoded separators or loop into authentication',()=>{
- for(const value of ['https://evil.example','//evil.example','/\\evil.example','/%2f%2fevil.example','/%255c%255cevil.example','/island/%2e%2e/parents/login','/parents/login','/auth/confirm','/labs/mission?x=%0d%0aX:bad',null,'/'.repeat(2100)])assert.equal(safeReturnPath(value),'/',String(value));
- for(const value of ['/','/labs/cloudhaven-link?launch=1&slot=2','/island/?slot=test','/island/starter.html?slot=3'])assert.equal(safeReturnPath(value),value);
+ for(const value of ['https://evil.example','//evil.example','/\\evil.example','/%2f%2fevil.example','/%255c%255cevil.example','/island/%2e%2e/parents/login','/parents/login','/auth/confirm','/labs/mission?x=%0d%0aX:bad',null,'/'.repeat(2100),'/login','/signup','/forgot-password','/play/other','/room/other','/account/other','/playground','/roommate','/accounting','/PLAY','/ROOM','/ACCOUNT','/play%2fother','/%252f%252fevil.example'])assert.equal(safeReturnPath(value),'/play',String(value));
+ for(const value of ['/','/play','/room','/account','/room?slot=2','/play?view=home','/labs/cloudhaven-link?launch=1&slot=2','/island/?slot=test','/island/starter.html?slot=3'])assert.equal(safeReturnPath(value),value);
 });
 test('invite spelling can be grouped but never coerced from unrelated data',()=>{
  const code='ab'.repeat(16);assert.equal(normalizeInviteCode(code.toUpperCase().match(/.{4}/g).join('-')),code);

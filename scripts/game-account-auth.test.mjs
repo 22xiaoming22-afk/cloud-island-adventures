@@ -115,8 +115,8 @@ test('Proxy strips spoofed identity and skips Auth refresh for retired pages and
 });
 
 test('legacy page aliases redirect to generic account pages with only a safe next parameter',async()=>{
- const routes=[['game-login','/parents/login'],['game-signup','/parents/signup'],['game-recover','/parents/recover']];
- const values=[undefined,'/','/island/?slot=1','/labs/cloudhaven-link','https://wrong.example/steal','//wrong.example','/parents/game-login','/%2fwrong.example'];
+ const routes=[['game-login','/login'],['game-signup','/signup'],['game-recover','/forgot-password']];
+ const values=[undefined,'/','/play','/room','/account','/island/?slot=1','/labs/cloudhaven-link','https://wrong.example/steal','//wrong.example','/parents/game-login','/%2fwrong.example',['/room','/account']];
  for(const [legacy,destination]of routes)for(const next of values){
   const f=fixture(),page=f.load('src/app/parents/'+legacy+'/page.tsx').default;
   let target;
@@ -125,7 +125,7 @@ test('legacy page aliases redirect to generic account pages with only a safe nex
   assert.equal(typeof target,'string','legacy alias must redirect rather than render a named form');
   const url=new URL(target,'https://parents.example');
   assert.equal(url.origin,'https://parents.example');assert.equal(url.pathname,destination);
-  assert.equal(url.searchParams.get('next')??'/',policy.safeReturnPath(next));
+  assert.equal(url.searchParams.get('next')??'/play',policy.safeReturnPath(next));
   assert.ok([...url.searchParams.keys()].every(key=>key==='next'));
   assert.ok(url.searchParams.getAll('next').length<=1);
   assert.deepEqual(f.calls,[]);assert.doesNotMatch(target,/nicolas|\bGM\b|synthetic-parent|Synthetic-long-pass/);

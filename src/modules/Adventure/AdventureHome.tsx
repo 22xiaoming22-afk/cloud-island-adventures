@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "./AdventureHome.module.css";
 
 type Destination = "room" | "settings" | "dashboard" | "cultivation";
@@ -6,7 +7,7 @@ export function AdventureHome({ onGo, onSpiritRoom,playerName,onEditHero }: { on
   return <section className={styles.card} aria-label="Main menu">
     <header className={styles.heading}>
       <p>A WORLD ABOVE THE CLOUDS</p>
-      <h1>Immortal World</h1>
+      <h1>Skysprig</h1>
       {playerName&&<p>Welcome, {playerName}.</p>}
       <p>Help a spirit. Bring a friend home.</p>
     </header>
@@ -18,15 +19,15 @@ export function AdventureHome({ onGo, onSpiritRoom,playerName,onEditHero }: { on
       <span className={styles.roomPicture} aria-hidden="true" />
       <span className={styles.portalCopy}><span><strong>My Room</strong><small>Dress up. Make it yours.</small></span><span className={styles.portalArrow} aria-hidden="true">→</span></span>
     </button>
-    <a className={styles.islandPortal} href="/labs/cloudhaven-link?launch=1&path=start" aria-label="First time playing · Cloudhaven">
+    <Link prefetch={false} className={styles.islandPortal} href="/labs/cloudhaven-link?launch=1&path=start" aria-label="First time playing · Cloudhaven">
       <span className={styles.starterPicture} aria-hidden="true"><span className={styles.badge}>START HERE</span></span>
       <span className={styles.portalCopy}><span><strong>First time playing</strong><small>Play with your guide. One step at a time.</small></span><span className={styles.portalArrow} aria-hidden="true">→</span></span>
-    </a>
-    <a className={styles.islandPortal} href="/labs/cloudhaven-link?launch=1" aria-label="Cloudhaven · Choose a save">
+    </Link>
+    <Link prefetch={false} className={styles.islandPortal} href="/labs/cloudhaven-link?launch=1" aria-label="Cloudhaven · Choose a save">
       <span className={styles.islandPicture} aria-hidden="true"><span className={styles.badge}>EARLY ACCESS</span></span>
       <span className={styles.portalCopy}><span><strong>Cloudhaven</strong><small>Build a home in the clouds.</small></span><span className={styles.portalArrow} aria-hidden="true">→</span></span>
-    </a>
+    </Link>
     </div>
-    <footer className={styles.footer}><span>Grown-up corner</span><div>{onEditHero&&<button onClick={onEditHero}>Your hero</button>}<button onClick={() => onGo("settings")}>Settings</button><button onClick={() => onGo("dashboard")}>Parent Dashboard</button></div></footer>
+    <footer className={styles.footer}><span>Grown-up corner</span><div><Link prefetch={false} href="/">About Skysprig</Link><Link prefetch={false} href="/account">Account</Link>{onEditHero&&<button onClick={onEditHero}>Your hero</button>}<button onClick={() => onGo("settings")}>Settings</button><button onClick={() => onGo("dashboard")}>Parent Dashboard</button></div></footer>
   </section>;
 }

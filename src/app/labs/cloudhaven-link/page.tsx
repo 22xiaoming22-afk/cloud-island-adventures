@@ -55,7 +55,7 @@ export default function CloudhavenLink() {
             if(!response.ok)throw Error("link");
             ({ticket}=await response.json());
           }else{
-            const response=await fetch(islandURL(''),{method:'HEAD',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
+            const response=await fetch(islandURL(''),{method:'HEAD',cache:'no-store',credentials:'same-origin',redirect:'error',signal:AbortSignal.timeout(8000)});
             if(!response.ok)throw Error('link');
             ticket=await issueBrowserTicket('room',payload);
           }
@@ -84,7 +84,7 @@ export default function CloudhavenLink() {
   },[launch,pathMode,share]);
   if(profileSlot)return <PlayerSetup slot={entrySaveSlot(profileSlot)} showSlots={false} onBack={()=>{setProfileSlot(null);if(pathMode==='start'){setLaunchFailed(true);setMessage('Choose your hero and a nickname before we go.');}}} onComplete={(chosen)=>{setProfileSlot(null);setSlot(String(chosen));void share(false,pathMode==='start'?'start':'island',String(chosen));}}/>;
   if(launch&&pathMode==='island')return <main className={styles.savePage}>
-    <nav className={styles.saveNav}><Link href="/">← Main menu</Link><span>CLOUDHAVEN</span></nav>
+    <nav className={styles.saveNav}><Link href="/play">← Main menu</Link><span>CLOUDHAVEN</span></nav>
     <section className={styles.savePicker} aria-labelledby="save-title">
       <header><p className={styles.eyebrow}>YOUR OWN ISLAND</p><h1 id="save-title">Who’s playing?</h1><p>Pick your save. Then enter your island.</p></header>
       <div className={styles.saveCards} role="group" aria-label="Choose your save">
@@ -106,11 +106,11 @@ export default function CloudhavenLink() {
       <h1 id="opening-title">{launchFailed?'Your adventure':'Let’s go!'}</h1>
       <p role="status" aria-live="polite">{launchFailed?message:'Opening your world…'}</p>
       {!busy&&launchFailed&&<button className={styles.enter} onClick={()=>share(false,new URLSearchParams(location.search).get('path')==='start'?'start':'island',activeSlot())}>Try again →</button>}
-      <Link href="/">← Main menu</Link>
+      <Link href="/play">← Main menu</Link>
     </section>
   </main>;
   return <main className={styles.page}>
-    <nav className={styles.nav}><Link href="/">← Main menu</Link><span>CLOUDHAVEN <i>EARLY ACCESS</i></span></nav>
+    <nav className={styles.nav}><Link href="/play">← Main menu</Link><span>CLOUDHAVEN <i>EARLY ACCESS</i></span></nav>
     <section className={styles.hero} aria-labelledby="welcome-title">
       <div className={styles.scene} aria-hidden="true"><Image src="/assets/room/backgrounds/mountain-distance-v3.png" alt="" fill priority sizes="100vw" className={styles.landscape}/></div>
       <div className={styles.intro}><p className={styles.eyebrow}>YOUR OWN LITTLE WORLD</p><h1 id="welcome-title">Adventure<br/>starts <em>here.</em></h1><p className={styles.lead}>Build a home in the clouds.<br/>Bring your friends. Make it yours.</p>
@@ -119,6 +119,6 @@ export default function CloudhavenLink() {
       <div className={styles.friend}><div className={styles.bubble}>Ready, friend?<br/><strong>Let’s go together!</strong></div><Image src="/assets/room/companions/cloud-fox-v2.png" alt="Cloud Fox, your adventure buddy" width={360} height={360} priority className={styles.fox}/><span>CLOUD FOX · YOUR GUIDE</span></div>
     </section>
     <section className={styles.launch} aria-label="Choose your adventure save"><div><p className={styles.eyebrow}>ONE CHILD · ONE SAVE</p><h2>Who’s playing?</h2><p>Both paths keep the same island and gear.</p></div><div className={styles.controls}><label htmlFor="adventure-slot">My Room save</label><select id="adventure-slot" value={slot} disabled={busy} onChange={e=>setSlot(e.target.value)}>{["1","2","3","test"].map(id=><option key={id} value={id}>{id==="test"?"Parent Test":`Slot ${id}`}</option>)}</select>{!launch&&<button className={styles.enter} disabled={busy} onClick={()=>share()}>{busy?"Opening…":"Connect my backpack →"}</button>}</div><p className={styles.status} role="status">{message}</p></section>
-    <footer className={styles.footer}><span>A little courage. A world of possibilities.</span><details><summary>For parents · Saves & backpack</summary><div><p>Owned gear and rescued spirit friends come with you. Furniture and backgrounds stay in My Room.</p><p>Adventure coins return to this slot. Speaking history and rescue progress stay unchanged. Your island has a separate save.</p><p>Some equipment is still being adapted for early access.</p><button disabled={busy} onClick={()=>share(true)}>Export backpack</button>{connection&&<p><a href="/" target="_blank" rel="noopener noreferrer">Open My Room in another tab →</a></p>}</div></details></footer>
+    <footer className={styles.footer}><span>A little courage. A world of possibilities.</span><details><summary>For parents · Saves & backpack</summary><div><p>Owned gear and rescued spirit friends come with you. Furniture and backgrounds stay in My Room.</p><p>Adventure coins return to this slot. Speaking history and rescue progress stay unchanged. Your island has a separate save.</p><p>Some equipment is still being adapted for early access.</p><button disabled={busy} onClick={()=>share(true)}>Export backpack</button>{connection&&<p><a href="/room" target="_blank" rel="noopener noreferrer">Open My Room in another tab →</a></p>}</div></details></footer>
   </main>;
 }

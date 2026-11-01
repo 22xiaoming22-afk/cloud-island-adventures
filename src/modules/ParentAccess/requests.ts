@@ -60,7 +60,7 @@ export async function readParentForm(request:Request,env:ParentEnvironment=proce
 /** Only game document entrances are gated, never their static dependencies. */
 export function protectedParentEntry(pathname:string):boolean{
   let path:string;try{path=decodeURIComponent(pathname);}catch{return true;}
-  if(path==='/')return true;
+  if(/^\/(?:play|room)\/?$/i.test(path))return true;
   if(/^\/(?:labs|island)(?:\/|$)/i.test(path))return !/\.(?:mjs|js|css|map|json|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf|mp3|wav|ogg|m4a|webm|mp4|bin|glb)\/?$/i.test(path);
   return false;
 }
@@ -78,12 +78,12 @@ export async function authorizeParentDocument(request:NextRequest,env:ParentEnvi
     finish=(response:Response)=>context.finish(new NextResponse(response.body,{status:response.status,statusText:response.statusText,headers:response.headers}));
     const access=await getParentAccess(context.client,env);
     if(access.active&&access.userId)return {response:null,finish};
-    const target=destination(access.userId?'/parents/invite':'/parents/login');
+    const target=destination(access.userId?'/parents/invite':'/login');
     target.searchParams.set('next',returnTo);
     if(access.status==='unavailable')target.searchParams.set('error','unavailable');
     return {response:context.finish(NextResponse.redirect(target,303)),finish};
   }catch{
-    const target=destination('/parents/login');target.searchParams.set('error','unavailable');target.searchParams.set('next',returnTo);
+    const target=destination('/login');target.searchParams.set('error','unavailable');target.searchParams.set('next',returnTo);
     return {response:finish(NextResponse.redirect(target,303)) as NextResponse,finish};
   }
 }
@@ -94,9 +94,20 @@ export async function authorizeParentRequest(request:NextRequest,env:ParentEnvir
   const next=(userId?:string)=>{const headers=cleanHeaders();if(userId)headers.set('x-cloud-parent-id',userId);return NextResponse.next({request:{headers}});};
   const gameEntry=protectedParentEntry(request.nextUrl.pathname);
   const retiredAccountPage=/^\/parents\/game-(?:login|signup|recover)\/?$/i.test(request.nextUrl.pathname);
-  const parentPage=!retiredAccountPage&&/^\/parents(?:\/|$)/i.test(request.nextUrl.pathname)&&!/^\/parents\/(?:actions|game-actions|session)(?:\/|$)/i.test(request.nextUrl.pathname)&&!/\.[^/]+\/?$/.test(request.nextUrl.pathname);
+  const shortAccountPage=/^\/(?:login|signup|forgot-password|account)\/?$/i.test(request.nextUrl.pathname);
+  const parentPage=shortAccountPage||(!retiredAccountPage&&/^\/parents(?:\/|$)/i.test(request.nextUrl.pathname)&&!/^\/parents\/(?:actions|game-actions|session)(?:\/|$)/i.test(request.nextUrl.pathname)&&!/\.[^/]+\/?$/.test(request.nextUrl.pathname));
+  const config=parentConfig(env);
+  // Keep login/PKCE on the configured origin without relaxing CSRF or cookie
+  // scope. A public landing page must not accidentally start an old-host login.
+  const publicPage=request.nextUrl.pathname==='/'||parentPage||retiredAccountPage;
+  // Next's normalized URL may contain its internal listener hostname/port.
+  // Compare the presented HTTP Host; this chooses a redirect, never identity.
+  const presentedHost=(request.headers.get('host')||request.nextUrl.host).toLowerCase();
+  if(authRequired(env)&&publicPage&&config.configured&&['GET','HEAD'].includes(request.method)&&presentedHost!==new URL(config.siteUrl).host){
+    return {response:privateParentResponse(NextResponse.redirect(new URL(request.nextUrl.pathname+request.nextUrl.search,config.siteUrl),303))};
+  }
   if(!authRequired(env)||(!gameEntry&&!parentPage))return {response:next()};
-  const config=parentConfig(env),returnTo=safeReturnPath(request.nextUrl.pathname+request.nextUrl.search);
+  const returnTo=safeReturnPath(request.nextUrl.pathname+request.nextUrl.search);
   const destination=(path:string)=>new URL(path,config.configured?config.siteUrl:request.url);
   if(!config.configured)return {response:privateParentResponse(parentPage?next():NextResponse.redirect(destination('/parents/setup'),303))};
   let finish=privateParentResponse<NextResponse>;
@@ -106,13 +117,13 @@ export async function authorizeParentRequest(request:NextRequest,env:ParentEnvir
     const access=await getParentAccess(context.client,env);
     if(gameEntry&&access.active&&access.userId)return {response:context.finish(next(access.userId)),userId:access.userId};
     if(parentPage)return {response:context.finish(next())};
-    const target=destination(access.userId?'/parents/invite':'/parents/login');
+    const target=destination(access.userId?'/parents/invite':'/login');
     target.searchParams.set('next',returnTo);
     if(access.status==='unavailable')target.searchParams.set('error','unavailable');
     return {response:context.finish(NextResponse.redirect(target,303))};
   }catch{
     if(parentPage)return {response:finish(next())};
-    const target=destination('/parents/login');target.searchParams.set('error','unavailable');target.searchParams.set('next',returnTo);
+    const target=destination('/login');target.searchParams.set('error','unavailable');target.searchParams.set('next',returnTo);
     return {response:finish(NextResponse.redirect(target,303))};
   }
 }

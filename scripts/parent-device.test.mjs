@@ -205,7 +205,7 @@ test('React keeps an already-started game mounted but hidden and inert during se
 
 test('unauthenticated, uninvited and failed sessions never touch device or island storage',async()=>{
  for(const [access,failure,target] of [[{configured:true,authenticated:false,active:false},false,'login'],[{configured:true,authenticated:true,active:false},false,'invite'],[active,true,'login'],[null,false,'login']]){
-  const fixture=guardFixture(access,{failure});assert.equal(await fixture.run(),false);assert.equal(fixture.storageCalls(),0);assert.deepEqual(fixture.redirects,['/parents/'+target+'?next=%2Fisland%2Fstarter.html']);
+  const fixture=guardFixture(access,{failure});assert.equal(await fixture.run(),false);assert.equal(fixture.storageCalls(),0);assert.deepEqual(fixture.redirects,[(target==='login'?'/login':'/parents/invite')+'?next=%2Fisland%2Fstarter.html']);
  }
 });
 
@@ -213,7 +213,7 @@ test('a malformed session user ID never obtains the local storage handle',async(
  for(const userId of ['parent-a','',null,{},'11111111-1111-4111-8111-11111111111g']){
   const fixture=guardFixture({...active,userId});
   assert.equal(await fixture.run(),false);assert.equal(fixture.storageCalls(),0);assert.equal(fixture.storage.reads.length,0);assert.equal(fixture.storage.writes.length,0);
-  assert.equal(fixture.redirects[0],'/parents/login?next=%2Fisland%2Fstarter.html');
+  assert.equal(fixture.redirects[0],'/login?next=%2Fisland%2Fstarter.html');
  }
 });
 
@@ -221,7 +221,7 @@ test('every legal slot is preserved through a parent redirect, with all other qu
  for(const slot of ['1','2','3','test']){
   const fixture=guardFixture({configured:true,authenticated:false,active:false},{search:'?slot='+slot+'&nickname=synthetic-unforwarded&ticket=synthetic-unforwarded&nonce=synthetic-unforwarded'});
   assert.equal(await fixture.run(),false);assert.equal(fixture.storageCalls(),0);
-  assert.deepEqual(fixture.redirects,['/parents/login?next='+encodeURIComponent('/island/starter.html?slot='+slot)]);
+  assert.deepEqual(fixture.redirects,['/login?next='+encodeURIComponent('/island/starter.html?slot='+slot)]);
   assert.doesNotMatch(fixture.redirects[0],/nickname|ticket|nonce|synthetic-unforwarded/);
  }
 });
@@ -229,7 +229,7 @@ test('every legal slot is preserved through a parent redirect, with all other qu
 test('invalid, duplicate, oversized and inherited slot selectors are never forwarded',async()=>{
  for(const search of ['?slot=4','?slot=0','?slot=parent','?slot=TEST','?slot=','?slot=1&slot=2','?slot=test&slot=test','?slot=1%26nickname%3Dprivate','?slot=1&padding='+'.'.repeat(2048),null]){
   const fixture=guardFixture({configured:true,authenticated:false,active:false},{search});
-  assert.equal(await fixture.run(),false);assert.deepEqual(fixture.redirects,['/parents/login?next=%2Fisland%2Fstarter.html']);assert.equal(fixture.storageCalls(),0);
+  assert.equal(await fixture.run(),false);assert.deepEqual(fixture.redirects,['/login?next=%2Fisland%2Fstarter.html']);assert.equal(fixture.storageCalls(),0);
  }
 });
 
@@ -273,8 +273,9 @@ test('invite and shared forms match the server POST field contract without echoi
 });
 
 test('verification instructions require the initiating browser and parent UI remains readable',()=>{
- for(const page of ['check-email','recover','signup']){
-  const source=fs.readFileSync(new URL('../src/app/parents/'+page+'/page.tsx',import.meta.url),'utf8');
+ // Signup/recovery now render the shared AccountPages; the old routes only redirect.
+ for(const file of ['../src/app/parents/check-email/page.tsx','../src/modules/ParentAccess/AccountPages.tsx']){
+  const source=fs.readFileSync(new URL(file,import.meta.url),'utf8');
   assert.match(source,/同一台裝置、同一個瀏覽器使用者設定檔/);assert.match(source,/最新的郵件連結/);
  }
  const email=fs.readFileSync(new URL('../src/app/parents/check-email/page.tsx',import.meta.url),'utf8');

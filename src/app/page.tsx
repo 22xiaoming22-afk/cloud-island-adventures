@@ -1,6 +1,8 @@
-import { OriginalAdventure } from "@/modules/Adventure/OriginalAdventure";
-import {ParentGameBoundary} from '@/modules/ParentAccess/ParentGameBoundary';
+import {LandingPage} from '@/modules/Marketing/LandingPage';
+import {homeMetadata,siteJsonLd,serializeJsonLd} from '@/modules/Marketing/seo';
+
+export const metadata=homeMetadata();
 
 export default function Home() {
-  return <ParentGameBoundary returnTo="/"><OriginalAdventure /></ParentGameBoundary>;
+  return <><LandingPage/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(siteJsonLd())}}/></>;
 }

@@ -34,6 +34,12 @@ const messages:Record<string,string>={
  logged_out:'已登出。這個瀏覽器的本機進度沒有被刪除。',
 };
 
+export function parentNoticeCode(query:Record<string,string|string[]|undefined>){
+ const field=typeof query.error==='string'?'error':typeof query.status==='string'?'status':null;
+ const code=field?query[field]:undefined;
+ return field&&typeof code==='string'&&Object.prototype.hasOwnProperty.call(messages,code)?{field,code}:null;
+}
+
 export async function parentPageParams(searchParams:ParentSearchParams){
  const query=await searchParams;
  const rawStatus=typeof query.error==='string'?query.error:typeof query.status==='string'?query.status:'';
@@ -41,10 +47,10 @@ export async function parentPageParams(searchParams:ParentSearchParams){
 }
 
 export function ParentScreen({title,intro,message,children,audience='parent'}:{title:string;intro?:string;message?:string;children:ReactNode;audience?:'parent'|'player'}){
- return <main className={styles.shell} lang="zh-Hant"><section className={styles.card}><p className={styles.brand}>CLOUD ISLAND ADVENTURES · {audience==='player'?'玩家入口':'家長入口'}</p><h1>{title}</h1>{intro&&<p>{intro}</p>}{message&&<p className={styles.notice} role="status">{message}</p>}{children}<p className={styles.privacy}>只填寫家長資料，不需要孩子的真名、生日或電子郵件。遊戲進度留在目前瀏覽器，不會自動備份到帳號。兒童即時語音尚未開放。</p></section></main>;
+ return <main className={styles.shell} lang="zh-Hant"><section className={styles.card}><p className={styles.brand}>SKYSPRIG · {audience==='player'?'玩家入口':'家長入口'}</p><h1>{title}</h1>{intro&&<p>{intro}</p>}{message&&<p className={styles.notice} role="status">{message}</p>}{children}<p className={styles.privacy}>只填寫家長資料，不需要孩子的真名、生日或電子郵件。遊戲進度留在目前瀏覽器，不會自動備份到帳號。兒童即時語音尚未開放。</p></section></main>;
 }
 
-export function ParentForm({action,next='/',children}:{action:'login'|'signup'|'recover'|'reset-password'|'redeem'|'logout';next?:string;children:ReactNode}){
+export function ParentForm({action,next='/play',children}:{action:'login'|'signup'|'recover'|'reset-password'|'redeem'|'logout';next?:string;children:ReactNode}){
  return <form action="/parents/actions" method="post" className={styles.form}><ParentAuthSignal/><input type="hidden" name="action" value={action}/><input type="hidden" name="next" value={safeReturnPath(next)}/>{children}</form>;
 }
 

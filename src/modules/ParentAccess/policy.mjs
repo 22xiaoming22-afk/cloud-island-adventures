@@ -26,16 +26,17 @@ export function parentConfig(env){
 }
 
 export function safeReturnPath(value){
- if(typeof value!=='string'||value.length>2048||!value.startsWith('/'))return '/';
+ const fallback='/play';
+ if(typeof value!=='string'||value.length>2048||!value.startsWith('/'))return fallback;
  let decoded=value;
- try{for(let i=0;i<3;i++){const next=decodeURIComponent(decoded);if(next===decoded)break;decoded=next;}}catch{return '/';}
- if(/[\\\u0000-\u0020\u007f]/.test(decoded)||decoded.startsWith('//'))return '/';
- const allowed=path=>path==='/'||/^\/(?:labs|island)(?:\/|$)/.test(path);
+ try{for(let i=0;i<3;i++){const next=decodeURIComponent(decoded);if(next===decoded)break;decoded=next;}}catch{return fallback;}
+ if(/[\\\u0000-\u0020\u007f]/.test(decoded)||decoded.startsWith('//'))return fallback;
+ const allowed=path=>['/','/play','/room','/account'].includes(path)||/^\/(?:labs|island)(?:\/|$)/.test(path);
  try{
   const original=new URL(value,'https://return.invalid'),expanded=new URL(decoded,'https://return.invalid');
-  if(original.origin!=='https://return.invalid'||expanded.origin!==original.origin||!allowed(original.pathname)||!allowed(expanded.pathname))return '/';
+  if(original.origin!=='https://return.invalid'||expanded.origin!==original.origin||!allowed(original.pathname)||!allowed(expanded.pathname))return fallback;
   return original.pathname+original.search;
- }catch{return '/';}
+ }catch{return fallback;}
 }
 export function normalizeInviteCode(value){
  if(typeof value!=='string'||value.length>80||!/^[0-9a-fA-F -]+$/.test(value))return null;

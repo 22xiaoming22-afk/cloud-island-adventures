@@ -37,5 +37,5 @@ export default function CloudhavenRewards(){
   }catch{setMessage('Could not collect. Your island keeps the reward list. Return there and try again.');}
   finally{setBusy(false);}
  }
- return <main style={{maxWidth:640,margin:'60px auto',padding:32,background:'#fffbed',borderRadius:24,color:'#234c40'}}><small>CLOUDHAVEN REWARDS</small><h1>A little thank-you!</h1><p role="status">{message}</p><button disabled={busy||done} onClick={collect}>{done?'Collected':'Collect adventure coins'}</button><p><Link href="/labs/cloudhaven-link?launch=1">Refresh backpack & return to island →</Link></p><Link href="/">← Main menu / My Room</Link></main>;
+ return <main style={{maxWidth:640,margin:'60px auto',padding:32,background:'#fffbed',borderRadius:24,color:'#234c40'}}><small>CLOUDHAVEN REWARDS</small><h1>A little thank-you!</h1><p role="status">{message}</p><button disabled={busy||done} onClick={collect}>{done?'Collected':'Collect adventure coins'}</button><p><Link href="/labs/cloudhaven-link?launch=1">Refresh backpack & return to island →</Link></p><Link href="/play">← Main menu</Link><p><Link href="/room">My Room →</Link></p></main>;
 }

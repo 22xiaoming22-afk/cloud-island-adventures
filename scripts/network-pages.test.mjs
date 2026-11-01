@@ -32,7 +32,7 @@ function load(relative,{root=projectRoot,deps={},globals={}}={}){
  return module.exports;
 }
 function hooks(effects=[]){return{callbacks:[],useState:value=>[typeof value==='function'?value():value,()=>{}],useRef:value=>({current:value}),useCallback(fn){this.callbacks.push(fn);return fn;},useEffect:fn=>effects.push(fn),useSyncExternalStore:(_subscribe,snapshot)=>snapshot()};}
-function launchHarness(url,{headOK=true,legacyOK=true,profile=true,targetWindow=null}={}){
+function launchHarness(url,{headOK=true,headRedirect=false,legacyOK=true,profile=true,targetWindow=null}={}){
  const calls=[],r=runtime(url),location=new URL(url),localStorage=storage(),h=hooks();
  const window={opener:targetWindow,location:{assign:value=>calls.push(['navigate',value])},addEventListener(){},removeEventListener(){}};
  const payload={format:'cloudhaven-room-link',version:1,slot:'2',heroName:'Synthetic Hero'};
@@ -43,7 +43,7 @@ function launchHarness(url,{headOK=true,legacyOK=true,profile=true,targetWindow=
   '@/modules/Save/storage':{readPlayerProfile:()=>profile?{name:'Synthetic Hero',gender:'boy'}:null,initializeEmptySaveSlot:slot=>calls.push(['initialize',slot]),selectSaveSlot:slot=>calls.push(['select',slot])},
   '@/modules/Adventure/PlayerSetup':{PlayerSetup:'PlayerSetup'},
   '@/modules/Network/siteRuntime.mjs':{...r,issueBrowserTicket:async(kind,value)=>{calls.push(['issue',kind,value]);return nonce;}},
- },globals:{window,location,localStorage,fetch:async(url,options)=>{calls.push(['fetch',url,options]);return{ok:options.method==='HEAD'?headOK:legacyOK,json:async()=>({ticket:nonce})};}}});
+ },globals:{window,location,localStorage,fetch:async(url,options)=>{calls.push(['fetch',url,options]);if(options.method==='HEAD'&&headRedirect&&options.redirect==='error')throw Error('Synthetic Auth redirect');return{ok:options.method==='HEAD'?(headRedirect?true:headOK):legacyOK,json:async()=>({ticket:nonce})};}}});
  exported.default();
  return{calls,share:h.callbacks[0]};
 }
@@ -57,6 +57,7 @@ test('same-origin launch uses HEAD then a browser-only room ticket, and retains 
  await h.share(false,'island','2');
  const network=h.calls.filter(c=>['fetch','issue'].includes(c[0]));
  assert.equal(network.length,2);assert.equal(network[0][1],'https://game.example/island/');assert.equal(network[0][2].method,'HEAD');
+ assert.equal(network[0][2].credentials,'same-origin');assert.equal(network[0][2].redirect,'error');assert.equal(network[0][2].cache,'no-store');
  assert.equal(network[1][1],'room');assert.equal(network[1][2].slot,'2');assert.equal(network[1][2].heroName,'Synthetic Hero');
  const url=h.calls.find(c=>c[0]==='navigate')[1];assert.equal(url,'https://game.example/island/?slot=2#room-ticket='+nonce);assert.ok(!url.includes('Synthetic'));
  assert.deepEqual(h.calls.filter(c=>['select','grant'].includes(c[0])),[['select',2],['grant','2']]);
@@ -67,6 +68,11 @@ test('same-origin first adventure preserves starter.html routing',async()=>{
 });
 test('unreachable same-origin island never creates a ticket or changes the active slot/grant',async()=>{
  const h=launchHarness('https://game.example/labs/cloudhaven-link?launch=1',{headOK:false});await h.share(false,'island','2');
+ assert.equal(h.calls.filter(c=>['issue','select','grant','navigate'].includes(c[0])).length,0);
+});
+test('an Auth redirect cannot masquerade as a healthy 200 island or issue a browser ticket',async()=>{
+ const h=launchHarness('https://game.example/labs/cloudhaven-link?launch=1&slot=2',{headRedirect:true});await h.share(false,'island','2');
+ const check=h.calls.find(c=>c[0]==='fetch');assert.equal(check[2].credentials,'same-origin');assert.equal(check[2].redirect,'error');
  assert.equal(h.calls.filter(c=>['issue','select','grant','navigate'].includes(c[0])).length,0);
 });
 test('legacy local launch keeps the loopback ticket POST',async()=>{

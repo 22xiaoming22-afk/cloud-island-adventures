@@ -17,11 +17,11 @@ export async function POST(request:NextRequest){
   let form:URLSearchParams;
   try{form=await readParentForm(request);}catch(error){return privateParentResponse(NextResponse.json({error:'request_rejected'},{status:error instanceof ParentRequestError?error.status:400}));}
   const action=form.get('action')||'',next=safeReturnPath(form.get('next'));
-  if(!actions.has(action))return redirect('/parents/login','error','invalid_request');
+  if(!actions.has(action))return redirect('/login','error','invalid_request');
   const email=(form.get('email')||'').trim(),password=form.get('password')||'';
-  if(['login','signup','recover'].includes(action)&&!emailOK(email))return redirect('/parents/'+(action==='signup'?'signup':action==='recover'?'recover':'login'),'error','invalid_request');
-  if(['login','signup','reset-password'].includes(action)&&!passwordOK(password,action==='login'?8:12))return redirect('/parents/'+(action==='reset-password'?'reset-password':action==='signup'?'signup':'login'),'error','invalid_password');
-  if(action==='signup'&&form.get('consent')!=='on')return redirect('/parents/signup','error','consent_required');
+  if(['login','signup','recover'].includes(action)&&!emailOK(email))return redirect((action==='signup'?'/signup':action==='recover'?'/forgot-password':'/login'),'error','invalid_request');
+  if(['login','signup','reset-password'].includes(action)&&!passwordOK(password,action==='login'?8:12))return redirect((action==='reset-password'?'/parents/reset-password':action==='signup'?'/signup':'/login'),'error','invalid_password');
+  if(action==='signup'&&form.get('consent')!=='on')return redirect('/signup','error','consent_required');
   if(action==='redeem'&&form.get('consent')!=='on')return redirect('/parents/invite','error','consent_required');
   const invite=action==='redeem'?normalizeInviteCode(form.get('invite_code')):null;
   if(action==='redeem'&&!invite)return redirect('/parents/invite','error','invalid_code');
@@ -33,9 +33,9 @@ export async function POST(request:NextRequest){
     if(!client)return go('/parents/setup');
     if(action==='login'){
       const {error}=await client.auth.signInWithPassword({email,password});
-      if(error)return go('/parents/login','error','login_failed');
+      if(error)return go('/login','error','login_failed');
       const access=await getParentAccess(client);
-      if(!access.userId||access.status==='unverified')return go('/parents/login','error','email_unconfirmed');
+      if(!access.userId||access.status==='unverified')return go('/login','error','email_unconfirmed');
       return go(access.active?next:'/parents/invite');
     }
     if(action==='signup'){
@@ -52,15 +52,15 @@ export async function POST(request:NextRequest){
     if(action==='logout'){
       const {error}=await client.auth.signOut({scope:'local'});
       // Only auth cookies change; no localStorage, IndexedDB or child save edit.
-      return error?go('/parents','error','logout_failed'):go('/parents/login','status','signed_out');
+      return error?go('/account','error','logout_failed'):go('/login','status','signed_out');
     }
     const access=await getParentAccess(client);
-    if(access.status==='unavailable')return go('/parents','error','unavailable');
-    if(!access.userId)return go('/parents/login','error','login_required');
-    if(access.status==='unverified')return go('/parents/login','error','email_unconfirmed');
+    if(access.status==='unavailable')return go('/account','error','unavailable');
+    if(!access.userId)return go('/login','error','login_required');
+    if(access.status==='unverified')return go('/login','error','email_unconfirmed');
     if(action==='reset-password'){
       const {error}=await client.auth.updateUser({password});
-      return go('/parents',error?'error':'status',error?'reset_failed':'password_updated');
+      return go('/account',error?'error':'status',error?'reset_failed':'password_updated');
     }
     const {data,error}=await client.rpc('redeem_parent_invite',{invite_code:invite,policy_version:PARENT_POLICY_VERSION,consent:true});
     const result=data&&typeof data==='object'&&!Array.isArray(data)?data as {ok?:unknown;reason?:unknown}:null;
@@ -68,5 +68,5 @@ export async function POST(request:NextRequest){
     if(!result.ok||result.reason!=='ok')return go('/parents/invite','error',result.reason==='ok'?'unavailable':result.reason);
     const refreshed=await getParentAccess(client);
     return refreshed.active?go(next):go('/parents/invite','error','unavailable');
-  }catch{return finish(redirect('/parents/login','error','unavailable'));}
+  }catch{return finish(redirect('/login','error','unavailable'));}
 }

@@ -29,7 +29,7 @@ export default function SpeakingQuestions(){
  const choices=inventory.scenes.filter(s=>world==='all'||s.world===world);
  function clear(){setWorld('all');setLevel('all');setScene('all');setSearch('');setPage(0);setSelected('');}
  return <main className={styles.page}>
-  <nav><Link href="/">‹ 遊戲首頁</Link><Link href="/labs/speaking-questions/pictures">情境圖卡一覽</Link><Link href="/labs/speaking-settings">口說設定</Link></nav>
+  <nav><Link href="/play">‹ 遊戲首頁</Link><Link href="/labs/speaking-questions/pictures">情境圖卡一覽</Link><Link href="/labs/speaking-settings">口說設定</Link></nav>
   <header className={styles.hero}><div><p>FOR PARENTS · QUESTION LIBRARY</p><h1>每個難度，先看再玩。</h1><span>情境、題目、圖卡與示範放在一起。這裡不開麥克風，也不會更改孩子的難度或進度。</span></div><div className={styles.total}><strong>{inventory.turnCount}</strong><span>種題目版本 · {inventory.sceneCount} 個任務情境</span></div></header>
   <section className={styles.filters} aria-label="篩選口說題目">
    <label>世界<select value={world} onChange={e=>{setWorld(e.target.value);setScene('all');setPage(0);}}><option value="all">全部世界</option>{Object.entries(worlds).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>

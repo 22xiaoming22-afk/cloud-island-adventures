@@ -27,7 +27,7 @@ function Settings(){
  const [language,setLanguage]=useState<ParentLanguage>(()=>readParentLanguage(browserStorage(),location.search)),[temporary,setTemporary]=useState(false);
  const english=language==='en';
  return <main className={styles.page} lang={language}>
-  <header className={styles.header}><Link href="/">{english?'← Main menu':'← 主選單'}</Link><div className={styles.language} role="group" aria-label={english?'Interface language':'介面語言'}>
+  <header className={styles.header}><Link href="/play">{english?'← Main menu':'← 主選單'}</Link><div className={styles.language} role="group" aria-label={english?'Interface language':'介面語言'}>
    {(['zh-Hant','en'] as const).map(id=><button key={id} type="button" lang={id} aria-pressed={id===language} onClick={()=>{setLanguage(id);setTemporary(!rememberParentLanguage(browserStorage(),id));const url=new URL(location.href);url.searchParams.set('parent-lang',id);history.replaceState(null,'',url);}}>{id==='en'?'English':'繁體中文'}</button>)}
   </div></header>
   {temporary&&<p role="status">{english?'Language changed for this visit only. Browser storage is unavailable.':'已切換本次介面語言；瀏覽器無法記住設定。'}</p>}

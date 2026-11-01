@@ -8,5 +8,5 @@ export const dynamic='force-dynamic';
 export default async function LegacyAccountPage({searchParams}:{searchParams:ParentSearchParams}){
  const query=await searchParams;
  const next=safeReturnPath(typeof query.next==='string'?query.next:undefined);
- redirect('/parents/signup?next='+encodeURIComponent(next));
+ redirect('/signup?next='+encodeURIComponent(next));
 }

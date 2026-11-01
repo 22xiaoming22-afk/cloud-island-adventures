@@ -12,7 +12,7 @@ export async function GET(request:NextRequest){
   const redirect=(path:string)=>privateParentResponse(NextResponse.redirect(new URL(path,config.configured?config.siteUrl:request.url),303));
   if(!config.configured)return redirect('/parents/setup');
   const query=request.nextUrl.searchParams,code=query.get('code'),flow=query.get('flow');
-  if(query.getAll('code').length!==1||query.getAll('flow').length!==1||Array.from(query.keys()).some(key=>key!=='code'&&key!=='flow')||!code||code.length>512||/[\s\u0000-\u001f\u007f]/.test(code)||(flow!=='signup'&&flow!=='recovery'))return redirect('/parents/login?error=confirmation_failed');
+  if(query.getAll('code').length!==1||query.getAll('flow').length!==1||Array.from(query.keys()).some(key=>key!=='code'&&key!=='flow')||!code||code.length>512||/[\s\u0000-\u001f\u007f]/.test(code)||(flow!=='signup'&&flow!=='recovery'))return redirect('/login?error=confirmation_failed');
   let finish=privateParentResponse<NextResponse>;
   try{
     const context=await parentRequestContext(request);
@@ -22,6 +22,6 @@ export async function GET(request:NextRequest){
     // A pre-existing login is not a fallback for a missing/expired PKCE
     // verifier. A successful code exchange must supply its own valid session.
     const failed=error||!data.session||!data.user;
-    return context.finish(redirect(failed?'/parents/login?error=confirmation_failed':flow==='recovery'?'/parents/reset-password':'/parents/invite'));
-  }catch{return finish(redirect('/parents/login?error=confirmation_failed'));}
+    return context.finish(redirect(failed?'/login?error=confirmation_failed':flow==='recovery'?'/parents/reset-password':'/parents/invite'));
+  }catch{return finish(redirect('/login?error=confirmation_failed'));}
 }

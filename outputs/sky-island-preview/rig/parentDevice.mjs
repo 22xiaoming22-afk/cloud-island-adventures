@@ -18,8 +18,8 @@ export async function requireParentDevice({document=globalThis.document,window=g
  const next=encodeURIComponent(ownIslandPath(location));
  const leave=path=>{try{location.replace(path+'?next='+next);}catch{}return false;};
  const access=await readParentSession(fetcher);
- if(access.status!=='allowed')return leave(access.status==='inactive'?'/parents/invite':'/parents/login');
- if(!isParentUserId(access.userId))return leave('/parents/login');
+ if(access.status!=='allowed')return leave(access.status==='inactive'?'/parents/invite':'/login');
+ if(!isParentUserId(access.userId))return leave('/login');
  let result;try{result=checkDeviceAccount(storage(),access.userId);}catch{return leave('/parents/device');}
  if(result.status!=='allowed')return leave('/parents/device');
  if(window?.addEventListener&&document?.createElement)mountParentIslandLifecycle({document,window,location,fetcher,storage,userId:access.userId});

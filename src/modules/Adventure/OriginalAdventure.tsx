@@ -1,4 +1,5 @@
 "use client";
+import {useRouter} from 'next/navigation';
 import {UiText} from "@/modules/UI/GameIcon";
 import { AdventureHome } from "./AdventureHome";
 import { PlayerSetup } from './PlayerSetup';
@@ -23,10 +24,13 @@ type SaveSlotSummary, type Settings } from "@/modules/Save/storage";
 import { setForestMusic } from "@/modules/UI/SoundController";
 type Screen = "home" | "room" | "settings" | "dashboard" | "cultivation";
 const subscribeReady=()=>()=>{};
-export function OriginalAdventure() {
+export function OriginalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'}={}) {
   const ready=useSyncExternalStore(subscribeReady,()=>true,()=>false);
+  const router=useRouter();
   const [editingHero,setEditingHero]=useState(false);
-  const [screen, setScreen] = useState<Screen>("home");
+  const [screen, setScreen] = useState<Screen>(initialScreen);
+  const goHome=()=>{if(initialScreen==='room'){router.push('/play');return;}setScreen('home');};
+  const goRoom=()=>router.push('/room');
   const [activeSlot, setActiveSlot] = useState<SaveSlot>(loadActiveSlot);
   const [save, setRawSave] = useState<SaveData>(() => refillParentTestCoins(loadSave(activeSlot), activeSlot, COIN_KEY));
   const loadedSlotRef=useRef(activeSlot);
@@ -91,9 +95,9 @@ export function OriginalAdventure() {
   const changeSettings = (settings: Settings) => updateSave({ ...save, settings });
   if(!ready)return <main className="game-shell" aria-busy="true"><p>Getting your adventure ready…</p></main>;
   const player=normalizePlayerProfile(save.player);
-  if((!player||editingHero)&&screen!=='settings'&&screen!=='dashboard')return <PlayerSetup slot={activeSlot} onBack={player?()=>setEditingHero(false):undefined} onHelp={()=>setScreen('settings')} onComplete={(slot,next)=>{selectSaveSlot(slot);loadedSlotRef.current=slot;setActiveSlot(slot);setRawSave(next);setEditingHero(false);setScreen('home');}}/>;
-  if (screen === "home") return <main className="game-shell adventure-home-screen"><ForestDecor /><AdventureHome playerName={player?.name} onEditHero={()=>setEditingHero(true)} onGo={setScreen} onSpiritRoom={() => setScreen("room")} /></main>;
-  if (screen === "dashboard") return <OriginalParentDashboard save={save} onBack={() => setScreen("home")} />;
+  if((!player||editingHero)&&screen!=='settings'&&screen!=='dashboard')return <PlayerSetup slot={activeSlot} onBack={player?()=>setEditingHero(false):undefined} onHelp={()=>setScreen('settings')} onComplete={(slot,next)=>{selectSaveSlot(slot);loadedSlotRef.current=slot;setActiveSlot(slot);setRawSave(next);setEditingHero(false);setScreen(initialScreen);}}/>;
+  if (screen === "home") return <main className="game-shell adventure-home-screen"><ForestDecor /><AdventureHome playerName={player?.name} onEditHero={()=>setEditingHero(true)} onGo={setScreen} onSpiritRoom={goRoom} /></main>;
+  if (screen === "dashboard") return <OriginalParentDashboard save={save} onBack={goHome} />;
   if (screen === "cultivation") {
     return (
       <CultivationWorld
@@ -101,8 +105,8 @@ export function OriginalAdventure() {
         progress={save.cultivation}
         microphoneVolume={save.settings.microphoneVolume}
         microphoneDeviceId=""
-        onMainMenu={() => setScreen("home")}
-        onRoom={() => setScreen("room")}
+        onMainMenu={goHome}
+        onRoom={goRoom}
         onDashboard={() => { setScreen("dashboard"); }}
         onAnswer={(quest, assessment) => {
           setSave((current) => {
@@ -123,7 +127,7 @@ export function OriginalAdventure() {
   }
 
   if (screen === "room") {
-    return <SharedRoom room={{...save.room,heroGender:player?.gender||'boy'}} playerName={player?.name} companions={roomCompanions} coins={coins(save)} onBack={() => setScreen("home")} onBuyAvatar={(avatar: RoomAvatar) => {
+    return <SharedRoom room={{...save.room,heroGender:player?.gender||'boy'}} playerName={player?.name} companions={roomCompanions} coins={coins(save)} onBack={goHome} onBuyAvatar={(avatar: RoomAvatar) => {
       setSave((current) => {
         const unlockedAvatarIds = current.room.unlockedAvatarIds ?? ["forest-explorer"];
         if (unlockedAvatarIds.includes(avatar.id) || coins(current) < avatar.cost) return current;
@@ -185,7 +189,7 @@ export function OriginalAdventure() {
         setSave(next);
       }}
       onChange={changeSettings}
-      onBack={() => setScreen("home")}
+      onBack={goHome}
       onSelectSlot={(slot) => {
         setForestMusic(false);
         selectSaveSlot(slot);
