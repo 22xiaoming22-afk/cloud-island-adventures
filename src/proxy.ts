@@ -27,6 +27,12 @@ export async function proxy(request: NextRequest) {
     response.headers.set('X-Frame-Options','SAMEORIGIN');
     response.headers.set('Content-Security-Policy',"frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
     response.headers.set('Permissions-Policy','microphone=(), camera=(), geolocation=()');
+    if(pathname==='/parents/adult-speaking'){
+      // Only this top-level document can prompt after the server checks the grant.
+      response.headers.set('Permissions-Policy','microphone=(self), camera=(), geolocation=()');
+      response.headers.set('Content-Security-Policy',"frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+      response.headers.set('X-Frame-Options','DENY');
+    }
   }
   return response;
 }

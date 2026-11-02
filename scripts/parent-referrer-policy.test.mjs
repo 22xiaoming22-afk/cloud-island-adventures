@@ -56,6 +56,16 @@ test('native account and device forms keep same-origin POST metadata without rem
  }
 });
 
+test('only the exact adult trial document can request a mic, and is never frameable',async()=>{
+ for(const path of ['/parents/adult-speaking','/parents/adult-speaking/other','/play','/labs/cave-rescue','/island/']){
+  const f=fixture(),r=await f.load('src/proxy.ts').proxy(new NextRequest(ORIGIN+path));
+  assert.equal(r.headers.get('Permissions-Policy'),path==='/parents/adult-speaking'?'microphone=(self), camera=(), geolocation=()':'microphone=(), camera=(), geolocation=()');
+  if(path==='/parents/adult-speaking')assert.equal(r.headers.get('X-Frame-Options'),'DENY');
+ }
+ assert.equal(policy.safeReturnPath('/parents/adult-speaking'),'/parents/adult-speaking');
+ assert.equal(policy.safeReturnPath('/parents/adult-speaking/other'),'/play');
+});
+
 test('email callbacks continue to suppress referrers containing one-use codes',async()=>{
  for(const page of ['/auth/confirm?flow=signup&code=synthetic-one-use-code','/auth/confirm?flow=recovery&code=synthetic-one-use-code','/auth/confirm/'])for(const method of ['GET','HEAD']){
   const f=fixture(),response=await f.load('src/proxy.ts').proxy(new NextRequest(ORIGIN+page,{method}));
