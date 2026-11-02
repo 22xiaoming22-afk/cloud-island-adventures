@@ -66,5 +66,6 @@ export function mergeSpeakingHealthProgress(incoming:unknown,persisted:unknown):
  return normalizeSpeakingHealthProgress({version:1,credits:{...first.credits,...latest.credits}});
 }
 export function mergeSpeakingHealthSave<T extends {cultivation:{speakingHealth?:SpeakingHealthProgress}}>(save:T,latest?:T|null):T{
- return {...save,cultivation:{...save.cultivation,speakingHealth:mergeSpeakingHealthProgress(save.cultivation.speakingHealth,latest?.cultivation.speakingHealth)}};
+ // The on-disk legacy snapshot can precede the cultivation section entirely.
+ return {...save,cultivation:{...save.cultivation,speakingHealth:mergeSpeakingHealthProgress(save.cultivation.speakingHealth,latest?.cultivation?.speakingHealth)}};
 }

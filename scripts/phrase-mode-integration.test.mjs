@@ -30,6 +30,14 @@ function fixture(){
  return{load,values,writes};
 }
 const json=value=>JSON.parse(JSON.stringify(value));
+test('first phrase answer persists when the existing playable legacy snapshot has no cultivation section',()=>{
+ const f=fixture(),api=f.load('src/modules/Save/storage.ts'),key='pokemon-adventure-save-v2-slot-1';
+ f.values.set(key,JSON.stringify({player:{version:1,name:'Sky Hero',gender:'girl'},room:{},captures:[]}));
+ const save=api.loadSave(1),first=content.PHRASE_LESSONS[0].phrases[0].questions[0];
+ api.persistSave({...save,phraseAdventure:content.recordPhraseAnswer(save.phraseAdventure,first.id,first.answer)},1);
+ const loaded=api.loadSave(1);assert.equal(loaded.phraseAdventure.questions[first.id].correct,true);assert.equal(loaded.player.name,'Sky Hero');
+ assert.deepEqual(json(loaded.cultivation.speakingHealth),json(save.cultivation.speakingHealth));
+});
 test('normal game home opens sentence practice for everyone and never advertises oral starter to ordinary accounts',()=>{
  const f=fixture(),Home=f.load('src/modules/Adventure/AdventureHome.tsx').AdventureHome;
  const ordinary=renderToStaticMarkup(React.createElement(Home,{onGo(){},onSpiritRoom(){}}));
