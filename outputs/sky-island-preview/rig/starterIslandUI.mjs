@@ -2,7 +2,7 @@ import {islandURL} from './siteRuntime.mjs';
 import {starterTools,normalizeStarter,STARTER_LINES} from '../cave/starterJourney.mjs';
 import {loadFixedSpeech,playFixedSpeech} from './fixedHintSpeech.mjs';
 const BANK='/assets/cultivation/speech-mini-v1/manifest.json';
-export function mountStarterIsland({getState,getDefense,save,notify,openTools=()=>{}}){
+export function mountStarterIsland({getState,getDefense,save,notify,openTools=()=>{},getSpeakingAllowed=()=>true}){
  const style=document.createElement('link');style.rel='stylesheet';style.href=islandURL('/starter-island.css');document.head.append(style);
  const bar=document.createElement('section');bar.className='starter-island-bar';bar.innerHTML='<img src="/assets/room/companions/cloud-fox-v2.png" alt="Your guide"><button data-voice aria-label="Hear your guide">♪</button><button data-resume hidden>Resume</button><button data-guide>Play with guide</button><button data-parent>For parents</button>';document.querySelector('.stage').append(bar);
  const parent=document.createElement('dialog');parent.className='starter-parent-dialog';parent.setAttribute('aria-label','Parent controls');parent.innerHTML='<h2>One step at a time</h2><p>This simple view keeps the same save. Nothing owned is removed.</p><ul><li>Find Cloud Pup → jumping</li><li>Fix the bridge → building</li><li>Help the garden → gear and fighting</li><li>Meet a wild creature → flying</li></ul><p data-night></p><button data-all>Open all tools</button><button data-close>Keep the simple view</button>';document.body.append(parent);
@@ -11,7 +11,7 @@ export function mountStarterIsland({getState,getDefense,save,notify,openTools=()
  const closeTools=document.createElement('button');closeTools.className='starter-close-tools';closeTools.textContent='Back to play';closeTools.onclick=()=>document.body.dataset.starterDrawer='false';document.querySelector('main>aside').prepend(closeTools);
  document.querySelector('#build').addEventListener('click',()=>{if(starterTools(getState()).build){document.body.dataset.starterDrawer='true';openTools('build');}});
  bar.querySelector('[data-voice]').onclick=async()=>{stop();await loadFixedSpeech(BANK);stop=playFixedSpeech(STARTER_LINES.walk,()=>{},()=>notify('Tap the speaker to try again.'),.85,BANK)||(()=>{});};
- bar.querySelector('[data-guide]').onclick=async()=>{if(await save()===false){notify('Could not save. Keep this page open.');return;}location.assign(islandURL('/starter.html?slot='+encodeURIComponent(getState().backpack?.slot||'1')));};
+ bar.querySelector('[data-guide]').onclick=async()=>{if(!getSpeakingAllowed())return;if(await save()===false){notify('Could not save. Keep this page open.');return;}location.assign(islandURL('/starter.html?slot='+encodeURIComponent(getState().backpack?.slot||'1')));};
  bar.querySelector('[data-resume]').onclick=()=>document.querySelector('#pause-world')?.click();
  bar.querySelector('[data-parent]').onclick=()=>{parent.querySelector('[data-night]').textContent=getDefense().phase==='day'?'You can open the full interface whenever your child is ready.':'A saved night battle is still in progress. Parent help is recommended; it has not been reset.';parent.showModal();};
  parent.querySelector('[data-close]').onclick=()=>parent.close();parent.querySelector('[data-all]').onclick=async()=>{const state=getState(),before=state.starterJourney;state.starterJourney={...normalizeStarter(before),simple:false};if(await save()===false){state.starterJourney=before;notify('Could not save. Try again.');return;}parent.close();update();};

@@ -55,7 +55,7 @@ function taskDescription(task,active,status){
 
 // A read-only view of this island's existing records. Browsing never accepts,
 // completes, rewards, or writes a mission, and never reads another save slot.
-export function questEntries(state={}){
+export function questEntries(state={},{speaking=true}={}){
  const tasks=normalizeIslandTasks(state?.islandTasks);
  const caves=normalizeCaveProgress(state?.caveAdventure);
  const realms=normalizeRealmProgress(state?.realmProgress);
@@ -99,7 +99,7 @@ export function questEntries(state={}){
  entries.push({id:'snow-island',kind:'realm',name:'Snow Island',description:snow.bossCleared?'Visit the snowy island again.':'Explore the snow. Find Ice Wolf and Snow King.',image:'/assets/cultivation/snow-island/snow-king-v1.png',crop:{columns:2,rows:2,column:0,row:0},status:snow.bossCleared?'done':snow.visited?'doing':'new',action:'realm',label:'Visit Snow Island',target:{...SNOW_GATE},reward:{type:'materials',name:'20 crystal + 10 stone',stone:10,crystal:20}});
  const buddy=activeBuddyEntry(state);
  if(buddy)entries.push(buddy);
- return entries;
+ return speaking?entries:entries.filter(entry=>entry.id==='snow-island'||entry.kind==='cave'&&CAVES.some(cave=>cave.id===entry.id&&cave.dungeon));
 }
 
 export function questCounts(entries=[]){

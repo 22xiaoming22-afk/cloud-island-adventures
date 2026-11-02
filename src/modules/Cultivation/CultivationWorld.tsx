@@ -93,8 +93,8 @@ export function CultivationWorld({ progress, speakingLevel, microphoneVolume, mi
           <div className="cultivation-palace-shade" />
           <PalaceMotion />
           <div className="cultivation-hero-copy">
-            <small>THE SKY PALACE AWAITS</small>
-            <h1><UiText text={"☯ Immortal"}/><br /><span>Cultivation World</span></h1>
+            <small>SPEAKING MODE · SKY PALACE</small>
+            <h1>Speaking<br /><span>Adventure</span></h1>
             <p><SpeakableText text="Enter the Sky Palace, help spirit beasts, and master words through adventure." /></p>
             <div className="cultivation-hero-actions">
               <button className="cultivation-primary" onClick={() => setView("trail")}>Enter Sky Palace →</button>
@@ -214,14 +214,14 @@ export function CultivationWorld({ progress, speakingLevel, microphoneVolume, mi
               <SpeakingHelp key={currentTurn.id} sceneVisual={<MissionPictureClue turnId={currentTurn.id}/>} onSupport={voice.markSupport} onPause={voice.cancelAttempt} visualPlacement={storyIllustrated?'external':'inline'} supported={supportedSpeakingLevel(questLevel)} turnId={currentTurn.id} prompt={currentTurn.prompt} hint={currentTurn.hints[voice.adaptiveLevel]} context={quest.speakingOpening??quest.opening} image={quest.beastImage} name={quest.beastName} retry={voice.retryHelp} manifest="/assets/cultivation/speech-mini-v1/manifest.json" voiceState={voice.state} demonstration={demoDefinition?(run,paused)=><LessonDemonstration key={currentTurn.id} definition={demoDefinition} run={run} paused={paused}/>:undefined}/>
               {voice.feedback && !voice.retryHelp && <p className="voice-feedback">{voice.feedback}</p>}
               {voice.error && <p className="voice-error">{voice.error}</p>}
-              {voice.state === "idle" || voice.state === "error" ? <button className="cultivation-primary" onClick={() => void voice.connect()}><UiText text={"🎙 Talk to "}/>{quest.beastName}</button> : voice.state === "ready" ? <button className="cultivation-primary" onClick={voice.continueToPrompt}><UiText text={voice.replayReady?'🎙 Answer now':'🔊 Hear the question →'}/></button> : <>
+              {typeof document!=='undefined'&&document.documentElement.dataset.voiceMode==='disabled'?<div role="note"><p>Listen to the story. Live speaking is not open here yet.</p><a href="/play?practice=phrases">Play Phrase Adventure · 情境片語</a></div>:voice.state === "idle" || voice.state === "error" ? <button className="cultivation-primary" onClick={() => void voice.connect()}><UiText text={"🎙 Talk to "}/>{quest.beastName}</button> : voice.state === "ready" ? <button className="cultivation-primary" onClick={voice.continueToPrompt}><UiText text={voice.replayReady?'🎙 Answer now':'🔊 Hear the question →'}/></button> : <>
                 <button className={`mic-button ${voice.state === "listening" ? "mic-button--live" : ""}`} onClick={voice.stopListening} disabled={voice.state !== "listening"}>
                   <span className="mic-icon">●</span><span>{voice.state === "connecting" ? "Getting ready…" : voice.state === "speaking" ? `${quest.beastName} is speaking · Mic is OFF` : voice.state === "thinking" ? "Checking your answer…" : "Finished"}</span>
                   {voice.state === "listening" && <span className="sound-waves">▂▅▇▅▂</span>}
                 </button>
                 {voice.state === "speaking" && <button className="rescue-listen-now" onClick={voice.startListeningNow}><UiText text={"🎙 "}/>{voice.speechActionLabel}</button>}
               </>}
-              <small className="mission-instruction">Speak in English, then tap Finished.</small>
+              {typeof document!=='undefined'&&document.documentElement.dataset.voiceMode!=='disabled'&&<small className="mission-instruction">Speak in English, then tap Finished.</small>}
             </div>
           </section>
         )}

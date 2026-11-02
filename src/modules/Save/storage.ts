@@ -6,6 +6,8 @@ import {normalizeSpeakingLevel,legacySpeakingLevel,type SpeakingLevel} from '@/m
 import {normalizePlayerProfile,type PlayerProfile} from './playerProfile';
 import {normalizeSpeakingHealthProgress,recordSpeakingHealthAnswer,mergeSpeakingHealthSave,type SpeakingHealthProgress} from './speakingHealth';
 import {meaningfulAttempt} from '@/modules/Speaking/repeatAfterModel';
+import {normalizePhraseProgress,type PhraseProgress} from '@/modules/PhraseAdventure/content.mjs';
+import {mergePhraseProgressSave} from './phraseAdventureProgress';
 
 export type CaptureRecord = {
   pokemonId: number;
@@ -25,6 +27,7 @@ export type Settings = {
 };
 
 export type SaveData = {
+  phraseAdventure?:PhraseProgress;
   player?: PlayerProfile | null;
   adventureWallet?: AdventureLedger;
   captures: CaptureRecord[];
@@ -184,6 +187,7 @@ function isSaveSnapshot(value: unknown): boolean {
 }
 
 export const DEFAULT_SAVE: SaveData = {
+  phraseAdventure:normalizePhraseProgress(null),
   player: null,
   captures: [],
   settings: { chineseAssistance:false, speakingLevel:1, microphoneVolume: 1, music: true, soundEffects: true },
@@ -250,6 +254,7 @@ function migrateReadingScores(scores: Record<string, number>, contentVersion: nu
 
 function normalizeSave(parsed: Partial<SaveData> | null): SaveData {
   return {
+    phraseAdventure:normalizePhraseProgress(parsed?.phraseAdventure),
     player: normalizePlayerProfile(parsed?.player),
     captures: Array.isArray(parsed?.captures) ? parsed.captures : [],
     settings: { ...DEFAULT_SAVE.settings, ...(parsed?.settings ?? {}), chineseAssistance:parsed?.settings?.chineseAssistance===true, speakingLevel:normalizeSpeakingLevel(parsed?.settings?.speakingLevel,parsed?.updatedAt?legacySpeakingLevel(1):1) },
@@ -724,7 +729,7 @@ export function persistSave(save: SaveData, slot: SaveSlot = loadActiveSlot()): 
   try {
   let latest:SaveData|null=null;
   try{latest=JSON.parse(localStorage.getItem(slotKey(slot))||'null');}catch{}
-  const merged={...mergeSpeakingHealthSave(mergeAdventureCredit(save,latest),latest),player:normalizePlayerProfile(latest?.player)??normalizePlayerProfile(save.player)};
+  const merged={...mergePhraseProgressSave(mergeSpeakingHealthSave(mergeAdventureCredit(save,latest),latest),latest),player:normalizePlayerProfile(latest?.player)??normalizePlayerProfile(save.player)};
   writeSnapshot(localStorage, slotKey(slot), JSON.stringify({ ...merged, updatedAt: new Date().toISOString() }), isSaveSnapshot);
   failedSlots.delete(slot);
   try{if(typeof window!=='undefined'&&typeof window.dispatchEvent==='function')window.dispatchEvent(new Event('game-speaking-health-change'));}catch{}

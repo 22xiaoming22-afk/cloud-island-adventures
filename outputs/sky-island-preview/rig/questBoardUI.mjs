@@ -4,7 +4,7 @@ import {createQuestArtwork} from './questArtwork.mjs';
 
 const statuses={new:{symbol:'!',name:'New adventure'},doing:{symbol:'→',name:'Your task'},reward:{symbol:'✓',name:'Gift ready'},done:{symbol:'✓',name:'Helped'}};
 const tabs=[['new','New'],['doing','My task'],['reward','Gifts']];
-export function mountQuestBoard({getState,choose,blockedReason=()=>'',onOpen=()=>{},onClose=()=>{},canOpen=()=>true}){
+export function mountQuestBoard({getState,choose,blockedReason=()=>'',onOpen=()=>{},onClose=()=>{},canOpen=()=>true,getSpeakingAllowed=()=>true}){
  const link=document.createElement('link');link.rel='stylesheet';link.href=islandURL('/quest-board.css');document.head.append(link);
  const home=document.createElement('section');home.className='quest-home';home.dataset.questBoard='';home.setAttribute('aria-label','Your next adventure');
  const feature=document.createElement('div');feature.className='quest-suggestion';const launcher=document.createElement('button');launcher.className='quest-open';launcher.type='button';launcher.innerHTML='<span aria-hidden="true">!</span> See tasks <small></small>';home.append(feature,launcher);
@@ -22,7 +22,7 @@ export function mountQuestBoard({getState,choose,blockedReason=()=>'',onOpen=()=
  const note=dialog.querySelector('.quest-board-note'),list=dialog.querySelector('.quest-board-list'),tabList=dialog.querySelector('.quest-board-tabs'),history=dialog.querySelector('.quest-history'),tabButtons=new Map();
  for(const[id,label]of tabs){const button=document.createElement('button');button.type='button';button.id='quest-tab-'+id;button.setAttribute('role','tab');button.setAttribute('aria-controls','quest-task-list');button.innerHTML=`${id==='new'?'!':id==='doing'?'→':'✓'} ${label} <small></small>`;button.onclick=()=>{selected=id;last='';refresh();};tabList.append(button);tabButtons.set(id,button);}
  list.id='quest-task-list';
- function entries(){const values=questEntries(getState());if(tracking){const tracked=values.find(e=>e.id===tracking.id&&e.kind===tracking.kind);if(!tracked||tracked.status==='done')tracking=null;else if(tracked.status==='new'){tracked.status='doing';tracked.label='Keep going';}}return values;}
+ function entries(){const values=questEntries(getState(),{speaking:getSpeakingAllowed()});if(tracking){const tracked=values.find(e=>e.id===tracking.id&&e.kind===tracking.kind);if(!tracked||tracked.status==='done')tracking=null;else if(tracked.status==='new'){tracked.status='doing';tracked.label='Keep going';}}return values;}
  function lock(entry,values){const reason=blockedReason();if(reason)return reason;const current=values.find(e=>e.status==='doing'||e.status==='reward');return entry.status==='new'&&current?'Finish your task first.':'';}
  function go(entry){const values=entries(),reason=lock(entry,values);if(reason){note.hidden=false;note.textContent=reason;return;}close();if(choose(entry)!==false){tracking={id:entry.id,kind:entry.kind};homeKey='';}update();}
  function badge(entry){const status=statuses[entry.status],badge=document.createElement('span');badge.className='quest-status';badge.dataset.status=entry.status;badge.textContent=status.symbol+' '+status.name;return badge;}

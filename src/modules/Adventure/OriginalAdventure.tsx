@@ -8,6 +8,9 @@ import { withRoomMotion } from "./roomCompanionMotion";
 import { refillParentTestCoins } from "./parentTestCoins";
 import { mergeAdventureCredit } from "@/modules/Save/adventureWallet";
 import {mergeSpeakingHealthSave} from '@/modules/Save/speakingHealth';
+import {mergePhraseProgressSave} from '@/modules/Save/phraseAdventureProgress';
+import {PhraseAdventure} from '@/modules/PhraseAdventure/PhraseAdventure';
+import {useSpeakingAccess} from '@/modules/ParentAccess/useSpeakingAccess';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { awardCoins, coins, COIN_KEY } from "@/modules/Save/coins";
 import { OriginalParentDashboard } from "@/modules/Dashboard/OriginalParentDashboard";
@@ -22,11 +25,12 @@ import { completeCultivationQuest, listSaveSlots, loadActiveSlot, loadSave, pers
 recordCultivationTurn, resetSave, selectSaveSlot, type SaveData, type SaveSlot,
 type SaveSlotSummary, type Settings } from "@/modules/Save/storage";
 import { setForestMusic } from "@/modules/UI/SoundController";
-type Screen = "home" | "room" | "settings" | "dashboard" | "cultivation";
+type Screen = "home" | "room" | "settings" | "dashboard" | "cultivation" | "phrases";
 const subscribeReady=()=>()=>{};
-export function OriginalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'}={}) {
+export function OriginalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'phrases'}={}) {
   const ready=useSyncExternalStore(subscribeReady,()=>true,()=>false);
   const router=useRouter();
+  const speakingAllowed=useSpeakingAccess();
   const [editingHero,setEditingHero]=useState(false);
   const [screen, setScreen] = useState<Screen>(initialScreen);
   const goHome=()=>{if(initialScreen==='room'){router.push('/play');return;}setScreen('home');};
@@ -39,7 +43,7 @@ export function OriginalAdventure({initialScreen='home'}:{initialScreen?:'home'|
     // Capture disk once before React can retry an updater in development.
     setRawSave(current => {
       if(loadedSlotRef.current!==slot)return current;
-      const merged=mergeSpeakingHealthSave(mergeCaveExternalProgress(mergeAdventureCredit(current,latest),latest),latest);
+      const merged=mergePhraseProgressSave(mergeSpeakingHealthSave(mergeCaveExternalProgress(mergeAdventureCredit(current,latest),latest),latest),latest);
       const synced=latest?{...merged,player:latest.player,settings:latest.settings,room:(merged.room.islandArmor??null)!==(latest.room.islandArmor??null)?latest.room:merged.room}:merged;
       return refillParentTestCoins(typeof next === "function" ? next(synced) : next, slot, COIN_KEY);
     });
@@ -88,7 +92,7 @@ export function OriginalAdventure({initialScreen='home'}:{initialScreen?:'home'|
 
   const updateSave = useCallback((next: SaveData) => {
     const slot=activeSlot;if(loadedSlotRef.current!==slot)return;let latest:SaveData|null=null;try{if(localStorage.getItem(`pokemon-adventure-save-v2-slot-${slot}`))latest=loadSave(slot);}catch{}
-    const merged=mergeSpeakingHealthSave(mergeCaveExternalProgress(mergeAdventureCredit(next,latest),latest),latest);setSave(merged);persistSave(merged,slot);
+    const merged=mergePhraseProgressSave(mergeSpeakingHealthSave(mergeCaveExternalProgress(mergeAdventureCredit(next,latest),latest),latest),latest);setSave(merged);persistSave(merged,slot);
   }, [setSave,activeSlot]);
 
 
@@ -96,9 +100,16 @@ export function OriginalAdventure({initialScreen='home'}:{initialScreen?:'home'|
   if(!ready)return <main className="game-shell" aria-busy="true"><p>Getting your adventure ready…</p></main>;
   const player=normalizePlayerProfile(save.player);
   if((!player||editingHero)&&screen!=='settings'&&screen!=='dashboard')return <PlayerSetup slot={activeSlot} onBack={player?()=>setEditingHero(false):undefined} onHelp={()=>setScreen('settings')} onComplete={(slot,next)=>{selectSaveSlot(slot);loadedSlotRef.current=slot;setActiveSlot(slot);setRawSave(next);setEditingHero(false);setScreen(initialScreen);}}/>;
-  if (screen === "home") return <main className="game-shell adventure-home-screen"><ForestDecor /><AdventureHome playerName={player?.name} onEditHero={()=>setEditingHero(true)} onGo={setScreen} onSpiritRoom={goRoom} /></main>;
-  if (screen === "dashboard") return <OriginalParentDashboard save={save} onBack={goHome} />;
+  if (screen === "home") return <main className="game-shell adventure-home-screen"><ForestDecor /><AdventureHome speakingAllowed={speakingAllowed} playerName={player?.name} onEditHero={()=>setEditingHero(true)} onGo={setScreen} onSpiritRoom={goRoom} /></main>;
+  if (screen === "dashboard") return <OriginalParentDashboard speakingAllowed={speakingAllowed} onSpeaking={()=>setScreen('cultivation')} onPhrases={()=>setScreen('phrases')} save={save} onBack={goHome} />;
+  if (screen === "phrases") return <PhraseAdventure key={String(activeSlot)} progress={save.phraseAdventure} onBack={goHome} onProgress={progress=>{
+    setSave(current=>{
+      const next=mergePhraseProgressSave({...current,phraseAdventure:progress},current);
+      persistSave(next,activeSlot);return next;
+    });
+  }}/>;
   if (screen === "cultivation") {
+    if(!speakingAllowed)return <main className="game-shell"><section className="settings-card"><h1>This mode is not available.</h1><button onClick={goHome}>Back to your adventure</button></section></main>;
     return (
       <CultivationWorld
         speakingLevel={save.settings.speakingLevel??1}
@@ -179,6 +190,7 @@ export function OriginalAdventure({initialScreen='home'}:{initialScreen?:'home'|
   return (
     <SettingsScreen
       settings={save.settings}
+      speakingAllowed={speakingAllowed}
       activeSlot={activeSlot}
       slots={listSaveSlots()}
       coins={coins(save)}
@@ -216,8 +228,9 @@ function ForestDecor() {
   );
 }
 
-function SettingsScreen({ settings, activeSlot, slots, coins, onRefillTestCoins, onChange, onBack, onSelectSlot, onReset }: {
+function SettingsScreen({ settings, speakingAllowed=false, activeSlot, slots, coins, onRefillTestCoins, onChange, onBack, onSelectSlot, onReset }: {
   settings: Settings;
+  speakingAllowed?:boolean;
   activeSlot: SaveSlot;
   slots: SaveSlotSummary[];
   coins: number;
@@ -251,17 +264,16 @@ function SettingsScreen({ settings, activeSlot, slots, coins, onRefillTestCoins,
             ))}
           </div>
         </div>
-        <div className="microphone-system-note"><span className="setting-icon"><UiText text={"🎙"}/></span><div><strong>Microphone input</strong><small>Uses your MacBook microphone first. If it is unavailable, it uses the Mac system default.</small></div></div>
-        <SpeakingLevelControl value={settings.speakingLevel} onChange={speakingLevel=>onChange({...settings,speakingLevel})}/>
+        {speakingAllowed&&<><div className="microphone-system-note"><div><strong>Microphone input</strong><small>Only used in Speaking mode.</small></div></div><SpeakingLevelControl value={settings.speakingLevel} onChange={speakingLevel=>onChange({...settings,speakingLevel})}/></>}
         {activeSlot === "test" && <div className="setting-row">
           <div><strong>Parent Test coins · Unlimited</strong><span role="status"> {coins.toLocaleString("en-US")} coins · Automatically refills after spending.</span></div>
           <button onClick={onRefillTestCoins} disabled={coins >= 10_000}>Refill to 10,000 coins</button>
         </div>}
-        <div className="setting-row setting-row--slider">
+        {speakingAllowed&&<div className="setting-row setting-row--slider">
           <div><span className="setting-icon">●</span><label htmlFor="mic-volume">Microphone volume</label></div>
           <output>{percentage}%</output>
           <input id="mic-volume" type="range" min="0.4" max="1.6" step="0.1" value={settings.microphoneVolume} onChange={(event) => onChange({ ...settings, microphoneVolume: Number(event.target.value) })} />
-        </div>
+        </div>}
         <Toggle label="Music" icon="♫" checked={settings.music} onChange={(music) => { onChange({ ...settings, music }); setForestMusic(music); }} />
         <Toggle label="Sound effects" icon="♪" checked={settings.soundEffects} onChange={(soundEffects) => onChange({ ...settings, soundEffects })} />
         <div className="setting-row reset-row">

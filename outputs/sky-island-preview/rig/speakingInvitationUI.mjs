@@ -34,7 +34,7 @@ export function invitationRequest(state = {},friendId) {
 
 // A quiet sidebar invitation only. Its explicit button reveals an existing
 // fixed friend request; that request's own Talk button remains the voice gate.
-export function mountSpeakingInvitation({ getState, getContext, choose, onChoose = () => {},onInvite=()=>{},preview=false }) {
+export function mountSpeakingInvitation({ getState, getContext, choose, onChoose = () => {},onInvite=()=>{},preview=false,getSpeakingAllowed=()=>true }) {
  const link = document.createElement('link');
  link.rel = 'stylesheet';link.href = islandURL('/speaking-invitation.css');document.head.append(link);
  const card = document.createElement('section');card.className = 'speaking-invitation';card.hidden = true;
@@ -49,6 +49,7 @@ export function mountSpeakingInvitation({ getState, getContext, choose, onChoose
  };
 
  function update(dt = 0) {
+  if(!getSpeakingAllowed()){card.hidden=true;selected=null;return;}
   const context = contextNow(),wasVisible=!card.hidden;state = stepSpeakingCadence(state, dt, context);
   if (!state.visible) { card.hidden = true;selected = null;return; }
   const world = getState(),friend = invitationFriend(world),request = invitationRequest(world,friend?.id);
@@ -65,6 +66,7 @@ export function mountSpeakingInvitation({ getState, getContext, choose, onChoose
  function later() { state = deferSpeakingCadence(state);card.hidden = true;selected = null; }
  card.querySelector('[data-later]').onclick = later;
  card.querySelector('[data-see]').onclick = () => {
+  if(!getSpeakingAllowed())return;
   const context = contextNow(),world = getState(),friend = invitationFriend(world),request = invitationRequest(world,friend?.id);
   if (!selected || card.hidden || !speakingSafeWindow(context) || context.sessionKey !== selected.sessionKey || friend?.id !== selected.friend || request?.id !== selected.id) {
    update();return;

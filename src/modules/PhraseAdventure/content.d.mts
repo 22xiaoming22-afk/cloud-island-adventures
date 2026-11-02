@@ -1,0 +1,12 @@
+export type PhraseProgress={version:1;questions:Record<string,{attempts:number;correct:boolean}>};
+export type PhraseChoice={id:string;label:string};
+export type PhraseQuestion={id:string;kind:'listen'|'apply';prompt:string;choices:PhraseChoice[];answer:string;clue:string;feedback:string};
+export type PhraseChunk={id:string;sentence:string;meaning:string;focus:string;focusMeaning:string;context:string;art:{image:string;alt:string;portrait?:boolean};questions:PhraseQuestion[]};
+export type PhraseLesson={id:string;title:string;subtitle:string;intro:string;phrases:PhraseChunk[]};
+export const PHRASE_MANIFEST:string;
+export const PHRASE_LESSONS:PhraseLesson[];
+export function normalizePhraseProgress(value?:unknown):PhraseProgress;
+export function recordPhraseAnswer(value:unknown,questionId:string,answerId:string):PhraseProgress;
+export function mergePhraseProgress(a:unknown,b:unknown):PhraseProgress;
+export function phraseLessonProgress(value:unknown,lessonId?:string):{correct:number;total:number;complete:boolean};
+export function orderedPhraseChoices(row:PhraseQuestion):PhraseChoice[];

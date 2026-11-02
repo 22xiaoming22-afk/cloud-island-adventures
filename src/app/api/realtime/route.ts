@@ -4,16 +4,20 @@ import { CAVE_QUESTS } from '@/modules/Cultivation/caveContent';
 import {companionHelpVoice} from '@/modules/Cultivation/companionHelpVoice';
 import { REALTIME_MODEL } from '@/modules/Speaking/usageMeter';
 import {localVoiceAllowed} from '@/modules/Network/siteRuntime.mjs';
+import {speakingRequestContext} from '@/modules/ParentAccess/speakingAccess';
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
+  const access=await speakingRequestContext(request);
+  const finish=access.finish;
+  if(!access.allowed)return finish(NextResponse.json({error:'Not found'},{status:404}));
   if(!localVoiceAllowed({url:request.url,origin:request.headers.get('origin'),networkPreview:process.env.CLOUD_ISLAND_NETWORK_PREVIEW==='1',production:process.env.NODE_ENV==='production'})){
-    return NextResponse.json({error:'Cloud voice is not enabled in this network preview. A parent can still explore and replay the recorded examples.'},{status:503,headers:{'Cache-Control':'no-store'}});
+    return finish(NextResponse.json({error:'Cloud voice is not enabled in this network preview. A parent can still explore and replay the recorded examples.'},{status:503,headers:{'Cache-Control':'no-store'}}));
   }
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
-    return NextResponse.json({ error: "OPENAI_API_KEY is missing from .env" }, { status: 503 });
+    return finish(NextResponse.json({ error: "Voice is unavailable" }, { status: 503 }));
   }
 
   // Only authored original-world missions may create a voice session.
@@ -21,7 +25,7 @@ export async function POST(request: NextRequest) {
   const helpMission = missionId ? companionHelpVoice(missionId) : null;
   const quest = missionId ? helpMission || [...CULTIVATION_QUESTS, ...CAVE_QUESTS].find(item => item.id === missionId) : null;
   if (!quest || request.headers.has("x-pokemon-id") || request.headers.has("x-reading-id")) {
-    return NextResponse.json({ error: "Unknown original-world mission" }, { status: 400 });
+    return finish(NextResponse.json({ error: "Unknown original-world mission" }, { status: 400 }));
   }
 
   const sdp = await request.text();
@@ -105,12 +109,12 @@ export async function POST(request: NextRequest) {
     });
     const answer = await response.text();
     if (!response.ok) {
-      console.error("Realtime session error:", response.status, answer);
-      return NextResponse.json({ error: "Could not start the spirit voice" }, { status: response.status });
+      console.error("Realtime session error:", response.status);
+      return finish(NextResponse.json({ error: "Could not start the spirit voice" }, { status: response.status }));
     }
-    return new NextResponse(answer, { headers: { "Content-Type": "application/sdp" } });
-  } catch (error) {
-    console.error("Realtime connection error:", error);
-    return NextResponse.json({ error: "Could not reach OpenAI" }, { status: 502 });
+    return finish(new NextResponse(answer, { headers: { "Content-Type": "application/sdp" } }));
+  } catch {
+    console.error("Realtime connection unavailable");
+    return finish(NextResponse.json({ error: "Could not reach OpenAI" }, { status: 502 }));
   }
 }

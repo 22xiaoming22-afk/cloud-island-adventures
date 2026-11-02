@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {authorizeParentRequest} from '@/modules/ParentAccess/requests';
+import {speakingRequestContext} from '@/modules/ParentAccess/speakingAccess';
 import {authRequired} from '@/modules/ParentAccess/policy.mjs';
 import {isPrivateSeoPath,SITE_INDEXING_ENABLED} from '@/modules/Marketing/seo';
 
@@ -14,6 +15,11 @@ export async function proxy(request: NextRequest) {
     if (/\/assets\/pokemon(?:\/|$)/i.test(source)) return new NextResponse(null, { status: 404 });
   }
   const {response}=await authorizeParentRequest(request);
+  // The legacy starter is exclusively oral, not general island exploration.
+  if(response.status===200&&/^\/island\/starter\.html\/?$/i.test(pathname)){
+    const access=await speakingRequestContext(request);
+    if(!access.allowed)return access.finish(new NextResponse(null,{status:404,headers:{'X-Robots-Tag':'noindex, nofollow'}}));
+  }
   // Preserve Auth's status, redirect, cookies and cache policy. Search engines
   // never receive a special bypass, including when their User-Agent is a bot.
   if(!SITE_INDEXING_ENABLED||isPrivateSeoPath(pathname))response.headers.set('X-Robots-Tag','noindex, nofollow');

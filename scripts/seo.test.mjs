@@ -26,7 +26,7 @@ function sourcePath(name,owner){
  if(!result)throw Error('Unexpected SEO source import: '+name);
  return result;
 }
-function fixture({env={NODE_ENV:'production',CLOUD_ISLAND_NETWORK_PREVIEW:'1'},response=null,allowGame=false}={}){
+function fixture({env={NODE_ENV:'production',CLOUD_ISLAND_NETWORK_PREVIEW:'1'},response=null,allowGame=false,speaking=true}={}){
  const calls=[],cache=new Map();
  function localAsset(input){
   const absolutePath=path.resolve(input instanceof URL?fileURLToPath(input):String(input));
@@ -48,6 +48,7 @@ function fixture({env={NODE_ENV:'production',CLOUD_ISLAND_NETWORK_PREVIEW:'1'},r
   const module={exports:{}};cache.set(filename,module);
   function imported(name){
    if(name==='server-only')return{};
+   if(name==='@/modules/ParentAccess/speakingAccess')return{async speakingRequestContext(){return{allowed:speaking,finish:value=>value};}};
    if(name.endsWith('/policy.mjs'))return policy;
    if(name.endsWith('/site-indexing.mjs'))return indexing;
    if(name==='react'||name==='react/jsx-runtime')return require(name);
@@ -230,6 +231,7 @@ test('celestial sprout icon shares one design across favicon, header, Apple icon
  assert.ok(!/\p{Extended_Pictographic}/u.test(icon));
 });
 test('Next global headers share the source flag and cover static resources without expanding Proxy/Auth',async()=>{
+ // A separate test below checks the intentionally restricted oral starter.
  const expected=[{source:'/:path*',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]}];
  const actual=await import(pathToFileURL(path.join(root,'next.config.mjs')).href);assert.equal(typeof actual.createNextConfig,'function');
  assert.deepEqual(normalize(await actual.createNextConfig().headers()),expected);
@@ -243,4 +245,10 @@ test('Next global headers share the source flag and cover static resources witho
   assert.deepEqual(normalize(await module.exports.createNextConfig().headers()),enabled?[]:expected,'only a deliberate source flag change may alter global noindex headers');
  }
  const proxy=fixture({response:NextResponse.next()}).load('src/proxy.ts');assert.deepEqual(normalize(proxy.config.matcher),['/((?!_next/static|_next/webpack-hmr).*)']);
+});
+test('direct legacy oral starter denies missing speaking entitlement without changing ordinary exploration or Auth redirects',async()=>{
+ const f=fixture({speaking:false,response:NextResponse.next()}),module=f.load('src/proxy.ts');
+ const denied=await module.proxy(new NextRequest(ORIGIN+'/island/starter.html?slot=1'));assert.equal(denied.status,404);assert.match(denied.headers.get('x-robots-tag'),/noindex/);
+ const normal=fixture({speaking:false,response:NextResponse.next()});assert.equal((await normal.load('src/proxy.ts').proxy(new NextRequest(ORIGIN+'/island/index.html'))).status,200);
+ const redirect=NextResponse.redirect(ORIGIN+'/login');const signedOut=fixture({speaking:false,response:redirect});assert.equal(await signedOut.load('src/proxy.ts').proxy(new NextRequest(ORIGIN+'/island/starter.html')),redirect);
 });
