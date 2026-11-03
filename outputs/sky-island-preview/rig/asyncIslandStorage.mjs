@@ -81,7 +81,7 @@ export async function openIslandStore({key,legacy,database,channelFactory=name=>
     });
     // Transaction completion (not request success) is the durability boundary.
     primary=next.record;revision=primary.revision;if(next.good)backup={text:next.good};if(archiveText)values.set(lakeKey,{text:archiveText});
-    try{channel?.postMessage({key,revision,writer});}catch{/* A notification failure must not undo a completed transaction. */}return{ok:true,savedAt:data.savedAt};
+    try{channel?.postMessage({key,revision,writer});if(/\.slot-[123]$/.test(key))globalThis.window?.dispatchEvent(new Event('skysprig-local-save'));}catch{/* A notification failure must not undo a completed transaction. */}return{ok:true,savedAt:data.savedAt};
    }catch(error){if(error.code==='conflict')onConflict();return{ok:false,error:error.message||failure};}});
   },
   lakeBackup(){return values.get(lakeKey)?.text??null;},

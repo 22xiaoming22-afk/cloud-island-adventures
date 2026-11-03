@@ -22,6 +22,17 @@ export async function requireParentDevice({document=globalThis.document,window=g
  if(!isParentUserId(access.userId))return leave('/login');
  let result;try{result=checkDeviceAccount(storage(),access.userId);}catch{return leave('/parents/device');}
  if(result.status!=='allowed')return leave('/parents/device');
+ // Reconcile before any game module reads or initializes a slot.
+ if(window?.addEventListener&&document?.createElement){
+  const {readProgressMode}=await import('/cloud-sync/authority.mjs');
+  const mode=await readProgressMode(access.userId,fetcher);
+  if(mode==='world'&&['/island/','/island/index.html'].includes(location.pathname)&&!location.search&&!location.hash){
+   mountParentIslandLifecycle({document,window,location,fetcher,storage,userId:access.userId});
+   const {connectOnlineWorld}=await import('./onlineWorld.mjs');await connectOnlineWorld(access.userId);return true;
+  }
+  const {mountCloudSync}=await import('/cloud-sync/browser.mjs');
+  if(!await mountCloudSync({accountId:access.userId}))return false;
+ }
  if(window?.addEventListener&&document?.createElement)mountParentIslandLifecycle({document,window,location,fetcher,storage,userId:access.userId});
  return true;
 }
@@ -62,7 +73,7 @@ export function mountParentIslandLifecycle({document:doc=globalThis.document,win
    if(owner.status!=='allowed'){note.textContent='無法確認這個家長的本機進度歸屬。請回家長中心確認；原有進度沒有被清除。';retry.hidden=false;center.hidden=false;setPaused(true,'device-blocked');return;}
   }
   const waiting=status==='checking'||status==='suspended';
-  note.textContent=waiting?'正在確認原本的家長登入。確認完成前，遊戲已暫停，不能操作。':status==='auth-change'?'另一個頁面正在進行家長帳號操作。請完成後重新載入；原有進度沒有被清除。':'原本的家長登入或邀請資格已改變，或目前無法確認。請重新載入或回家長中心，原有進度沒有被清除。';
+  note.textContent=status==='replaced'?'帳號已在另一台裝置登入，此處遊戲已停止。請重新登入才能換回這台。':waiting?'正在確認原本的家長登入。確認完成前，遊戲已暫停，不能操作。':status==='auth-change'?'另一個頁面正在進行家長帳號操作。請完成後重新載入；原有進度沒有被清除。':'原本的家長登入或邀請資格已改變，或目前無法確認。請重新載入或回家長中心，原有進度沒有被清除。';
   retry.hidden=waiting;center.hidden=waiting;setPaused(status!=='allowed',status);
  }});
  return {verify:lifecycle.verify,destroy(){lifecycle.destroy();for(const type of inputEvents)win.removeEventListener(type,prevent,{capture:true});curtain.removeEventListener('cancel',cancel);curtain.remove();}};

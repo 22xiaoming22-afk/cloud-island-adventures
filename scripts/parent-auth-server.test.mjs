@@ -52,7 +52,7 @@ function fixture(options={}){
        calls.push(['from',table]);const filters=[];
        return{select(columns){calls.push(['select',columns]);return{eq(key,value){filters.push([key,value]);return this;},async maybeSingle(){calls.push(['membership',filters]);if(scenario.throwOn==='membership')throw Error('synthetic membership outage');return{data:member?{user_id:scenario.membershipUser??UID,state:'active'}:null,error:scenario.membershipError?{message:'synthetic'}:null};}};} };
      },
-     async rpc(name,args){calls.push(['rpc',name,args]);if(scenario.throwOn==='rpc')throw Error('synthetic RPC outage');if(scenario.rpcResult?.ok||!scenario.rpcResult)member=true;return{data:scenario.rpcResult??{ok:true,reason:'ok'},error:scenario.rpcError?{message:'private provider error'}:null};},
+     async rpc(name,args){if(name==='current_game_session')return {data:true,error:null};calls.push(['rpc',name,args]);if(scenario.throwOn==='rpc')throw Error('synthetic RPC outage');if(scenario.rpcResult?.ok||!scenario.rpcResult)member=true;return{data:scenario.rpcResult??{ok:true,reason:'ok'},error:scenario.rpcError?{message:'private provider error'}:null};},
    };
  };
  function load(relative){
@@ -258,7 +258,7 @@ test('play, room and nested labs own trusted boundaries; public root/global layo
  assert.match(labs,/<ParentGameBoundary\b/);
  assert.doesNotMatch(layout,/x-cloud-parent-id|headers\(|<DeviceAccountBoundary\b|<SaveWarning\b|import[^\n]*(?:DeviceAccountBoundary|SaveWarning)/);
  assert.match(boundary,/await requireParentGameAccess\(returnTo\)/);
- assert.match(boundary,/<DeviceAccountBoundary userId=\{verifiedParentId\}>\{children\}<SaveWarning\s*\/>/);
+ assert.match(boundary,/<DeviceAccountBoundary userId=\{verifiedParentId\}><CloudSyncBoundary accountId=\{verifiedParentId\}>\{children\}<SaveWarning\s*\/>/);
 });
 
 test('canonical public root skips all Auth work even with a stale session or missing provider configuration',async()=>{

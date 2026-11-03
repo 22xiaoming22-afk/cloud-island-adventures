@@ -4,7 +4,10 @@ import {captureBuildingSafety,buildingSafetyChange} from './rig/buildingSafety.m
 import {buildingCapacityChange} from './rig/buildingCapacity.mjs';
 const history=new WeakMap(),clone=v=>structuredClone(v);
 const snapshot=(s,d)=>({tiles:clone([...s.tiles]),free:clone([...s.freeParts]),gardens:clone([...s.gardenTimers]),fort:clone(s.fortifications),homes:clone(s.homestead),party:clone(s.spiritParty),storyHome:s.homeAdventure?.homeId,buddyHomes:clone(s.buddyRequests?.homes||{}),damage:clone([...d.damage]),cooldowns:clone([...d.cooldowns]),built:s.built});
-const fingerprint=v=>JSON.stringify(v);
+// Postgres JSONB reorders object keys. Compare structure, not insertion order.
+const fingerprint=v=>JSON.stringify(v,(_key,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
+export function restoreConstructionHistory(s,entries){history.set(s,Array.isArray(entries)?entries:[]);}
+export function boundedConstructionHistory(s){const entries=(history.get(s)||[]).slice(-8);while(entries.length&&JSON.stringify(entries).length>100000)entries.shift();return entries;}
 function restore(s,d,v){s.tiles=new Map(clone(v.tiles));s.freeParts=new Set(v.free);s.gardenTimers=new Map(v.gardens);s.fortifications=clone(v.fort);s.homestead=clone(v.homes);s.spiritParty=clone(v.party);if(s.buddyRequests)s.buddyRequests.homes=clone(v.buddyHomes||{});if(v.storyHome&&s.homeAdventure?.homeId)s.homeAdventure.homeId=v.storyHome;d.damage=new Map(v.damage);d.cooldowns=new Map(v.cooldowns);s.built=v.built;}
 export function constructionEdit(s,d,run){
  if(d.phase!=='day')return {ok:false,message:'Build again in the morning.'};

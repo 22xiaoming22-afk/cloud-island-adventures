@@ -5,13 +5,14 @@ export function recoverEnemy(enemy, dt, disengaged) {
     if (!Number.isFinite(dt) || dt <= 0)
         return;
     if (!Number.isFinite(enemy.hp) || !Number.isFinite(enemy.maxHp) || enemy.hp <= 0 || enemy.hp >= enemy.maxHp) {
-        recovery.delete(enemy);
+        if(Object.hasOwn(enemy,'cloudRecovery'))enemy.cloudRecovery=null;else recovery.delete(enemy);
         return;
     }
-    let state = recovery.get(enemy);
+    const cloud=Object.hasOwn(enemy,'cloudRecovery');
+    let state=cloud?enemy.cloudRecovery:recovery.get(enemy);
     if (!state || enemy.hp < state.hp) {
         state = { hp: enemy.hp, quiet: 0, progress: 0 };
-        recovery.set(enemy, state);
+        if(cloud)enemy.cloudRecovery=state;else recovery.set(enemy,state);
         return;
     }
     const elapsed = Math.min(dt, .1), previous = state.quiet;

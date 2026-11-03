@@ -1,4 +1,6 @@
 'use client';
+import {isAccountGame} from '@/modules/Save/accountGame';
+
 import {useState,useSyncExternalStore,useEffect,useRef,type FormEvent} from 'react';
 import {createAdventureRig} from '@/modules/Room/adventureRig';
 import {cloudhavenEntrySlots,entrySaveSlot} from './cloudhavenEntry';
@@ -17,19 +19,19 @@ export function PlayerSetup({slot,showSlots=true,onComplete,onBack,onHelp}:Props
  const current=rows.find(row=>row.slot===String(selected));
  return <main className={styles.page}><section className={styles.card} aria-labelledby="player-setup-title">
   <header><p className={styles.eyebrow}>YOUR ADVENTURE STARTS HERE</p><h1 id="player-setup-title">Create your hero</h1><p>Choose your hero. Pick a nickname.</p></header>
-  {showSlots&&<><div className={styles.slots} role="group" aria-label="Choose your save">{rows.filter(row=>row.slot!=='test').map(row=><button type="button" key={row.slot} aria-pressed={String(selected)===row.slot} disabled={['damaged','unavailable'].includes(row.state)} onClick={()=>setSelected(entrySaveSlot(row.slot))}><strong>Slot {row.slot}</strong><span>{row.player?.name||(row.state==='empty'?'New adventure':row.state==='ready'?'Keep your adventure':'Ask a grown-up')}</span></button>)}</div><details className={styles.parents}><summary>For grown-ups</summary><button type="button" disabled={['damaged','unavailable'].includes(rows.find(row=>row.slot==='test')?.state||'unavailable')} onClick={()=>setSelected('test')}>Use Parent Test</button>{onHelp&&<button type="button" onClick={onHelp}>Settings &amp; save backups</button>}</details></>}
-  <SetupForm key={selected} slot={selected} initial={normalizePlayerProfile(current?.player)} blocked={!current||['damaged','unavailable'].includes(current.state)} onComplete={onComplete}/>
+  {showSlots&&!isAccountGame()&&<><div className={styles.slots} role="group" aria-label="Choose your save">{rows.filter(row=>row.slot!=='test').map(row=><button type="button" key={row.slot} aria-pressed={String(selected)===row.slot} disabled={['damaged','unavailable'].includes(row.state)} onClick={()=>setSelected(entrySaveSlot(row.slot))}><strong>Slot {row.slot}</strong><span>{row.player?.name||(row.state==='empty'?'New adventure':row.state==='ready'?'Keep your adventure':'Ask a grown-up')}</span></button>)}</div><details className={styles.parents}><summary>For grown-ups</summary><button type="button" disabled={['damaged','unavailable'].includes(rows.find(row=>row.slot==='test')?.state||'unavailable')} onClick={()=>setSelected('test')}>Use Parent Test</button>{onHelp&&<button type="button" onClick={onHelp}>Settings &amp; save backups</button>}</details></>}
+  <HeroSetupForm key={selected} slot={selected} initial={normalizePlayerProfile(current?.player)} blocked={!current||['damaged','unavailable'].includes(current.state)} onSave={profile=>{const saved=savePlayerProfile(selected,profile);onComplete(selected,saved);}}/>
   {onBack&&<button type="button" className={styles.back} onClick={onBack}>Back</button>}
  </section></main>;
 }
-function SetupForm({slot,initial,blocked,onComplete}:{slot:SaveSlot;initial:PlayerProfile|null;blocked:boolean;onComplete:Props['onComplete']}){
+export function HeroSetupForm({slot,initial,blocked,onSave}:{slot:SaveSlot;initial:PlayerProfile|null;blocked:boolean;onSave:(profile:PlayerProfile)=>void|Promise<void>}){
  const [gender,setGender]=useState<PlayerGender|null>(initial?.gender??null),[name,setName]=useState(initial?.name??''),[error,setError]=useState(''),[saving,setSaving]=useState(false);
- function submit(event:FormEvent){event.preventDefault();if(!gender||!validPlayerName(name)||blocked||saving)return;setSaving(true);setError('');try{const saved=savePlayerProfile(slot,{version:1,name,gender});onComplete(slot,saved);}catch{setError('Your hero could not be saved. Ask a grown-up to check storage. Your old progress is safe.');setSaving(false);}}
+ async function submit(event:FormEvent){event.preventDefault();if(!gender||!validPlayerName(name)||blocked||saving)return;setSaving(true);setError('');try{await onSave({version:1,name,gender});}catch{setError('Your hero could not be saved. Ask a grown-up to check the connection and storage. Your old progress is safe.');}finally{setSaving(false);}}
  return <form onSubmit={submit}>
   <fieldset className={styles.heroes} disabled={saving||blocked}><legend>1 · Choose your hero</legend>{(['boy','girl'] as const).map(value=><label key={value} className={styles.hero} data-selected={gender===value}><input type="radio" name="hero-gender" value={value} checked={gender===value} onChange={()=>setGender(value)} required/><HeroChoicePortrait girl={value==='girl'}/><strong>{value==='boy'?'Boy':'Girl'}</strong><span aria-hidden="true">{gender===value?'Selected':'Choose'}</span></label>)}</fieldset>
   <label className={styles.name} htmlFor="player-nickname">2 · Your nickname<input id="player-nickname" value={name} onChange={event=>setName(event.target.value)} maxLength={32} autoComplete="off" autoCapitalize="words" spellCheck={false} placeholder="Your name" required disabled={saving||blocked} aria-describedby="nickname-help"/></label>
   <p id="nickname-help" className={styles.help}>Chinese or English · Up to 16 letters.<br/>A nickname is great. No real name needed.</p>
-  <p className={styles.keep}>{slot==='test'?'Parent Test':`Slot ${slot}`} · Your progress stays safe.</p>
+  <p className={styles.keep}>{isAccountGame()?'Your adventure':slot==='test'?'Parent Test':`Slot ${slot}`} · Your progress stays safe.</p>
   {error&&<p className={styles.error} role="alert">{error}</p>}
   <button className={styles.play} disabled={saving||blocked||!gender||!validPlayerName(name)} type="submit">{saving?'Saving…':'Save & play →'}</button>
  </form>;

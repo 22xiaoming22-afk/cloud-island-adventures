@@ -1,5 +1,36 @@
 # 家長邀請與存取權限
 
+## 單一帳號進度與登入裝置（未部署）
+
+`20261102062324_single_account_adventure.sql` 排在既有雲端與新制交易 migration 之後。用經簽署的 `auth.jwt().session_id` 與 `auth.sessions` 核對最新登入；每個帳號只記已接受的最新登入時間與 session ID，不收裝置指紋。舊登入不能藉刷新 token、重開遊戲或新裝置登出而取回權限。原交易中的資料庫授權同時檢查登入，非第一份進度的 RPC 被拒絕；舊存檔資料列只封存，不改寫。應先在隔離 Supabase 驗證權限及登入流程，確認可回復版本，再另行核准部署；未套用 schema 前新版伺服器會拒絕遊玩，不會降級為多裝置。
+
+## 伺服器交易核心（尚未啟用）
+
+`20261102014711_server_progress_authority.sql` 由 CLI 建立，只在記憶體 PGlite 以合成資料測試，尚未套用東京專案。所有新表在 private schema 啟用 RLS 且無用戶端讀寫權限；只能呼叫以 `auth.uid()`、已驗證信箱及 active 遊戲資格授權的狹窄 RPC。正式權限與 Advisors、多連線鎖競爭及成本仍待驗證。
+
+- `online_rollout` 預設不開啟任何人；網站環境開關亦預設 `0`。不得拿名字或 user metadata 授權。
+- 轉換採人工核對的 `approved_revisions`（各 Slot 對應既有雲端版本）。有既存雲端存檔但未核對版本時拒絕轉換；版本已消失時停止，不另選新版本。有核准清單才讀取原始伺服器備份，不接受客戶端傳起始金幣、裝備或 save。
+- 啟用 rollout 後立即凍結該帳號的舊快照寫入；已建立新制 Slot 後即使暫停 rollout，舊快照也不能覆蓋新帳本。舊備份仍可讀。**仍禁止直接啟用：房間已接入交易，但島嶼、戰鬥與獎勵路徑尚未切換，提前啟用會阻擋這些遊戲內容。**
+- 每筆交易依帳號／Slot 鎖與 expected revision 執行；同一 UUID、同一指令重送返回原結果和最新帳本，改用同一 UUID 傳不同內容則拒絕。另一裝置的過期版本不自動重播購買。
+- 僅允許初始化、購買、穿戴／卸除、擺放、選擇已有同伴、人物顯示資料、音樂／音效偏好、固定片語答案及領取已簽發獎勵。不得提供任意修改 coins/inventory、覆寫 snapshot 或回報「打贏」的通道。人物名稱不是身分或權限判定依據，也不送往語音服務。
+- `online_reward_events` 只能由受信任伺服器未來的任務評估／戰鬥模擬簽發；API 使用者不能新增、修改或讀取此表。事件 source key 唯一且只能領取一次，領獎、金幣／物品更新與交易回執同一交易完成。目前還沒有接上實際事件生產者，不會憑空發獎。
+- 接受的交易上限為每 Slot 每 UTC 日 5,000 次、每分鐘 60 次；重送回執不再扣次數。這不是全站 IP 防濫用方案。回執與獎勵事件目前保留到帳號刪除，必須先設計容量預算／安全歸檔政策再對外啟用。
+- `src/modules/ServerProgress/client.mjs` 使用立即同源請求、小型持久指令佇列與 Web Locks。斷線保留原 UUID／版本，沒有確認不當作成功；錯誤帳號、關閉中的頁面與損毀佇列不套用回應。佇列不讀寫舊 Slot 儲存鍵，不含語音、逐字稿或學習觀察。
+
+驗證指令：`node --test scripts/server-progress.test.mjs scripts/server-progress-client.test.mjs scripts/server-progress-routes.test.mjs scripts/server-progress-integration.test.mjs`。測試包括實際客戶端對記憶體 SQL 的遺失回覆重試、兩裝置版本衝突、介面指令轉換、帳號撤銷及只顯示已確認資料。PGlite 的 Promise 排程測試不是獨立 PostgreSQL 多連線併發壓力測試；即使離線測試全通過，也不可宣稱全遊戲已切換或防作弊已完成。
+
+`OriginalAdventure` 現在於任何舊存檔 hook 執行前分流。新制 `OnlineAdventure` 只投影已確認狀態，實際共用房間與片語畫面送出小型指令；舊 `persistSave` 合併路徑不會被掛載。島嶼的舊同步啟動前也查核模式，新制帳號不會誤啟動本機存檔。
+
+後續仍必須完整盤點並替換 `caveRescueSave`、`cloudhavenCredit` 以及島嶼各戰鬥／建築／採集路徑的本機獎勵寫入。保留本機畫面預測不等於信任本機進度；目前新制只供隔離合成驗收，所有正式開關維持關閉。`/labs/transaction-check/integration` 僅開發模式可用，需獨立合成 SQL 測試服務，不讀取正式帳號或孩子進度。
+
+要重現房間整合驗收，先執行 `npm run dev -- --webpack --hostname 127.0.0.1 --port 3173`，在另一個終端執行 `node scripts/server-progress-browser-qa.mjs`，開啟 `http://127.0.0.1:3174/labs/transaction-check/integration`。不要啟用正式環境開關。測試有獨立的人工帳號、記憶體資料庫與 20 枚測試金幣；按「Lose the next reply」可檢查同筆購買僅扣一次，「Sign in on device B」可檢查舊裝置的寫入被拒，以及前景頁在下一次驗證後鎖定。結束時以 Ctrl-C 停止這兩個程序，不保留人工存檔。
+
+## 2026-11-01 新增帳號名稱來源（尚待雲端核准）
+
+`20261101111351_player_usernames.sql` 是 CLI 建立的新 migration，尚未因加入來源而套到東京專案。它只新增私有登入名稱／短期限流與本人 RPC，保留既有邀請 schema；專用 `skysprig_login` 初始為 NOLOGIN，沒有密碼或新憑證。詳細啟用、權限、TLS、交易與 Resend SMTP 步驟見 [PLAYER-LOGIN.md](../PLAYER-LOGIN.md)。
+
+`node --test scripts/player-usernames-database.test.mjs scripts/player-login-server.test.mjs` 使用合成資料，不能取代真專案權限目錄、Advisors、pooler 連線或真人寄信／登入驗收。下文原始 parent-access 驗收說明只適用既有邀請功能，不代表新帳號名稱 migration 已上線。
+
 這一層只保存家長帳號的存取狀態、同意版本／時間、邀請碼雜湊及兌換限流。沒有兒童帳號、暱稱、學習歷程、逐字稿、原始錄音或遊戲雲端存檔。Supabase Auth另行管理家長登入與email驗證；本migration不建立真實帳號或自動連線。
 
 正式migration由Supabase CLI建立，套用後與東京雲端回傳的歷史版本對齊為 `supabase/migrations/20261031135733_parent_access.sql`；只有這一份正式版本，SQL內容未因對齊而更動。正式檔不自行BEGIN或COMMIT，由migration工具的外層交易整份套用。東京已套用並通過交易內合成驗收，但不等於實際郵件／登入／兌碼全流程或公開上線。

@@ -16,7 +16,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // Public and account pages must never mount local progress readers. The
   // independent game entrances own Auth, device checks and SaveWarning.
   return (
-    <html lang="zh-Hant" data-game-theme="ink-jade" data-network-mode={process.env.CLOUD_ISLAND_NETWORK_PREVIEW==='1'?'same-origin':undefined} data-voice-mode={process.env.CLOUD_ISLAND_NETWORK_PREVIEW==='1'||process.env.NODE_ENV==='production'?'disabled':undefined} suppressHydrationWarning>
+    <html lang="zh-Hant" data-game-theme="ink-jade" data-account-game={process.env.CLOUD_ISLAND_NETWORK_PREVIEW==='1'||process.env.NODE_ENV==='production'?'single':undefined} data-network-mode={process.env.CLOUD_ISLAND_NETWORK_PREVIEW==='1'?'same-origin':undefined} data-voice-mode={process.env.CLOUD_ISLAND_NETWORK_PREVIEW==='1'||process.env.NODE_ENV==='production'?'disabled':undefined} suppressHydrationWarning>
       <head>
         {/* Already dark: ask Dark Reader not to recolour the authored interface.
             Root-only tolerance handles extension attributes injected before hydration. */}

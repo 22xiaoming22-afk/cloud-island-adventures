@@ -4,7 +4,7 @@ import {UiText} from "@/modules/UI/GameIcon";
 import { AdventureHome } from "./AdventureHome";
 import { PlayerSetup } from './PlayerSetup';
 import { normalizePlayerProfile } from '@/modules/Save/playerProfile';
-import { withRoomMotion } from "./roomCompanionMotion";
+import {roomFriends} from './roomFriends';
 import { refillParentTestCoins } from "./parentTestCoins";
 import { mergeAdventureCredit } from "@/modules/Save/adventureWallet";
 import {mergeSpeakingHealthSave} from '@/modules/Save/speakingHealth';
@@ -14,20 +14,26 @@ import {useSpeakingAccess} from '@/modules/ParentAccess/useSpeakingAccess';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { awardCoins, coins, COIN_KEY } from "@/modules/Save/coins";
 import { OriginalParentDashboard } from "@/modules/Dashboard/OriginalParentDashboard";
-import { CULTIVATION_QUESTS, CultivationWorld, type CultivationQuest } from "@/modules/Cultivation";
+import { CultivationWorld, type CultivationQuest } from "@/modules/Cultivation";
 import {SpeakingLevelControl} from '@/modules/Speaking/SpeakingLevelControl';
-import {CAVE_QUESTS} from '@/modules/Cultivation/caveContent';
 import {mergeCaveExternalProgress} from './caveRescueSave';
-import { SharedRoom, type RoomAccessory, type RoomAvatar, type RoomCompanion, type RoomDecoration } from "@/modules/Room/SharedRoom";
+import { SharedRoom, type RoomAccessory, type RoomAvatar, type RoomDecoration } from "@/modules/Room/SharedRoom";
 import { purchaseBackground, purchaseDecoration } from "@/modules/Room/catalog";
 import { purchaseAccessory } from "@/modules/Room/purchaseAccessory";
 import { completeCultivationQuest, listSaveSlots, loadActiveSlot, loadSave, persistSave,
 recordCultivationTurn, resetSave, selectSaveSlot, type SaveData, type SaveSlot,
 type SaveSlotSummary, type Settings } from "@/modules/Save/storage";
 import { setForestMusic } from "@/modules/UI/SoundController";
+import {useOnlineAccount} from '@/modules/ServerProgress/ProgressModeBoundary';
+import {OnlineAdventure} from '@/modules/ServerProgress/OnlineAdventure';
 type Screen = "home" | "room" | "settings" | "dashboard" | "cultivation" | "phrases";
 const subscribeReady=()=>()=>{};
 export function OriginalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'phrases'}={}) {
+  const accountId=useOnlineAccount();
+  // Branch before any legacy loadSave/useState initializers can run.
+  return accountId?<OnlineAdventure key={accountId} accountId={accountId} initialScreen={initialScreen}/>:<LocalAdventure initialScreen={initialScreen}/>;
+}
+function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'phrases'}={}) {
   const ready=useSyncExternalStore(subscribeReady,()=>true,()=>false);
   const router=useRouter();
   const speakingAllowed=useSpeakingAccess();
@@ -59,36 +65,7 @@ export function OriginalAdventure({initialScreen='home'}:{initialScreen?:'home'|
     window.addEventListener('storage',storage);window.addEventListener('focus',refresh);
     return()=>{window.removeEventListener('storage',storage);window.removeEventListener('focus',refresh);};
   },[activeSlot, setSave]);
-  const roomCompanions = useMemo<RoomCompanion[]>(() => {
-    const spiritRoomImages: Record<string, string> = {
-      "Cloud Fox": "/assets/room/companions/cloud-fox-v2.png",
-      "Moon Bunny": "/assets/room/companions/moon-bunny-v2.png",
-      "Leaf Deer": "/assets/room/companions/leaf-deer-v2.png",
-      "Fire Bird": "/assets/room/companions/fire-bird-v2.png",
-      "Bamboo Panda": "/assets/room/companions/bamboo-panda-v2.png",
-      "Lantern Lynx": "/assets/room/companions/lantern-lynx-v2.png",
-      "River Turtle": "/assets/room/companions/river-turtle-v2.png",
-      "Cloud Pup": "/assets/room/companions/cloud-pup-v2.png",
-      "Stone Cub": "/assets/room/companions/stone-cub-v2.png",
-      "Dew Frog": "/assets/room/companions/dew-frog-v2.png",
-      "Star Cat": "/assets/room/companions/star-cat-v2.png",
-      "Wind Crane": "/assets/room/companions/wind-crane-v2.png",
-      "Peach Panda": "/assets/room/companions/peach-panda-v2.png",
-      "Pearl Koi": "/assets/room/companions/pearl-koi-v2.png",
-      "Snow Lamb": "/assets/room/companions/snow-lamb-v2.png",
-      "Amber Beetle": "/assets/room/companions/amber-beetle-v2.png",
-      "Plum Turtle": "/assets/room/companions/plum-turtle-v2.png",
-      "Mist Otter": "/assets/room/companions/mist-otter-v2.png",
-      "Jade Owl": "/assets/room/companions/jade-owl-v2.png",
-    };
-    const spiritFriends = [...CULTIVATION_QUESTS,...CAVE_QUESTS]
-      .filter((quest) => (save.cultivation.completed[quest.id] ?? 0) > 0)
-      .filter((quest, index, list) => list.findIndex((candidate) => candidate.beastName === quest.beastName) === index)
-      .map((quest) => ({ id: quest.beastName==='Glowtail'?'spirit:glowtail':`spirit:${quest.id}`, name: quest.beastName, image: spiritRoomImages[quest.beastName] ?? quest.beastImage, world: "Immortal" as const, blendDarkBackground: quest.beastName === "Snow Lamb" }));
-    // Requested room guest only; never grants rescue progress or rewards.
-    const cloudFoxGuest: RoomCompanion[] = spiritFriends.some(friend => friend.name === "Cloud Fox") ? [] : [{ id: "guest:cloud-fox", name: "Cloud Fox", image: spiritRoomImages["Cloud Fox"], world: "Immortal" }];
-    return [...spiritFriends, ...cloudFoxGuest].map(withRoomMotion);
-  }, [save.cultivation.completed]);
+  const roomCompanions=useMemo(()=>roomFriends(save.cultivation.completed),[save.cultivation.completed]);
 
   const updateSave = useCallback((next: SaveData) => {
     const slot=activeSlot;if(loadedSlotRef.current!==slot)return;let latest:SaveData|null=null;try{if(localStorage.getItem(`pokemon-adventure-save-v2-slot-${slot}`))latest=loadSave(slot);}catch{}
@@ -246,7 +223,7 @@ function SettingsScreen({ settings, speakingAllowed=false, activeSlot, slots, co
     <main className="game-shell settings-screen">
       <TopBar title="Settings" onBack={onBack} />
       <section className="settings-card">
-        <div className="save-files">
+        {slots.length>1&&<div className="save-files">
           <h2>Save Files</h2>
           <div className="save-slots">
             {slots.map((slot) => (
@@ -263,7 +240,7 @@ function SettingsScreen({ settings, speakingAllowed=false, activeSlot, slots, co
               </button>
             ))}
           </div>
-        </div>
+        </div>}
         {speakingAllowed&&<><div className="microphone-system-note"><div><strong>Microphone input</strong><small>Only used in Speaking mode.</small></div></div><SpeakingLevelControl value={settings.speakingLevel} onChange={speakingLevel=>onChange({...settings,speakingLevel})}/></>}
         {activeSlot === "test" && <div className="setting-row">
           <div><strong>Parent Test coins · Unlimited</strong><span role="status"> {coins.toLocaleString("en-US")} coins · Automatically refills after spending.</span></div>

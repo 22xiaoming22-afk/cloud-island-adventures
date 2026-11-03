@@ -35,7 +35,9 @@ const SECRET_RULES = [
   ['GOOGLE_API_KEY', /\bAIza[A-Za-z0-9_-]{35}\b/],
   ['SLACK_TOKEN', /\bxox[baprs]-[A-Za-z0-9-]{15,}\b/],
   ['STRIPE_LIVE_SECRET', /\b(?:sk|rk)_live_[A-Za-z0-9]{16,}\b/],
-  ['CREDENTIAL_URL', /https?:\/\/[^\s/:@"'<>]+:[^\s/@"'<>]{4,}@/],
+  ['SUPABASE_SECRET', /\bsb_secret_[A-Za-z0-9_-]{20,}\b/],
+  ['RESEND_SECRET', /\bre_[A-Za-z0-9]{20,}\b/],
+  ['CREDENTIAL_URL', /(?:https?|postgres(?:ql)?):\/\/[^\s/:@"'<>]+:[^\s/@"'<>]{4,}@/],
   ['TOKEN_QUERY', /[?&](?:access_token|api_key|apikey|secret|token)=[^&\s"'<>]{12,}/i],
 ];
 
@@ -108,7 +110,7 @@ export function inspectText(file, text) {
   if (file === '.env.example' && !isEmptyEnvironmentTemplate(text)) rules.add('ENV_TEMPLATE_MUST_HAVE_EMPTY_VALUES');
   // Assignment whitespace stays on its own line; an empty credential must not
   // consume the next setting as its value in a multi-line empty env template.
-  const assignments = text.matchAll(/^[ \t]*(?:export[ \t]+)?(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|GITHUB_TOKEN|GH_TOKEN|AWS_SECRET_ACCESS_KEY|AWS_ACCESS_KEY_ID|STRIPE_SECRET_KEY)[ \t]*=[ \t]*([^\r\n]*)/gm);
+  const assignments = text.matchAll(/^[ \t]*(?:export[ \t]+)?(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|GITHUB_TOKEN|GH_TOKEN|AWS_SECRET_ACCESS_KEY|AWS_ACCESS_KEY_ID|STRIPE_SECRET_KEY|RESEND_API_KEY|SUPABASE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY|PLAYER_LOGIN_DATABASE_URL)[ \t]*=[ \t]*([^\r\n]*)/gm);
   for (const match of assignments) {
     const value = match[1].replace(/\s+#.*$/, '').trim().replace(/^['"]|['"]$/g, '').trim();
     if (value && !/^(?:your[-_\w ]*|replace.*|example.*|changeme|<.*>|sk-\.{3})$/i.test(value)) rules.add('NONEMPTY_CREDENTIAL_ASSIGNMENT');

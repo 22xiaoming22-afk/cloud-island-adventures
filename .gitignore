@@ -14,6 +14,7 @@ coverage/
 *.tsbuildinfo
 .check-artifacts/
 .local-tools/
+supabase/.temp/
 
 # Secrets: commit only the newly generated EMPTY example template
 .env

@@ -1,3 +1,4 @@
+import {isAccountGame} from '@/modules/Save/accountGame';
 import { rescuedSpirits, rescuedSpiritReturnVisits } from './rescuedSpirits';
 import { ROOM_ACCESSORIES, ROOM_AVATARS } from '@/modules/Room/catalog';
 import {isSpeakingLevel} from '@/modules/Speaking/speakingLevels';
@@ -8,7 +9,7 @@ import {gameUrls,isIslandOrigin} from '@/modules/Network/siteRuntime.mjs';
 
 export function cloudhavenOrigin(){return gameUrls().islandOrigin;}
 export const CLOUDHAVEN_GRANT='cloudhaven-auto-link-v1';
-export const validCloudhavenSlot=(slot:unknown):slot is string=>typeof slot==='string'&&['1','2','3','test'].includes(slot);
+export const validCloudhavenSlot=(slot:unknown):slot is string=>typeof slot==='string'&&(isAccountGame()?slot==='1':['1','2','3','test'].includes(slot));
 // An explicit connection permits only this slot's owned gear, rescued roster,
 // and wallet, plus shared difficulty and a bounded aggregate health summary.
 // An explicitly linked slot also shares its validated display nickname with

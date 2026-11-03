@@ -33,7 +33,7 @@ function context(root){
   }
   return absolute;
  }
- const files=unique([...walk(resolved,'src'),...walk(resolved,'outputs')].filter(file=>CODE.test(file)));
+ const files=unique([...walk(resolved,'src'),...walk(resolved,'outputs'),...walk(resolved,'public/cloud-sync')].filter(file=>CODE.test(file)));
  return{root:resolved,local,files,read:file=>fs.readFileSync(local(file),'utf8')};
 }
 function urlFile(url){
@@ -45,10 +45,12 @@ function urlFile(url){
 function imports(text){
  const found=[];
  for(const match of text.matchAll(/\b(import|export)\s+(type\s+)?(?:[^;'"`]*?\s+from\s*)?['"]([^'"\n]+)['"]/g))found.push({specifier:match[3],typeOnly:!!match[2]});
- for(const match of text.matchAll(/\bimport\s*\(\s*['"]([^'"\n]+)['"]\s*(?:\)|,)/g))found.push({specifier:match[1],typeOnly:false});
+ for(const match of text.matchAll(/\bimport\s*\(\s*(?:\/\* webpackIgnore: true \*\/\s*)?['"]([^'"\n]+)['"]\s*(?:\)|,)/g))found.push({specifier:match[1],typeOnly:false});
  return found;
 }
 function resolveImport(ctx,from,specifier){
+ if(specifier.startsWith('/cloud-sync/'))return 'public'+specifier;
+ if(specifier.startsWith('/island/')&&from.startsWith('public/cloud-sync/'))return ISLAND+specifier.slice('/island'.length);
  if(!specifier.startsWith('.')&&!specifier.startsWith('@/'))return null;
  const clean=specifier.split(/[?#]/)[0];
  const base=clean.startsWith('@/')?'src/'+clean.slice(2):path.posix.normalize(path.posix.join(path.posix.dirname(from),clean));
@@ -155,6 +157,7 @@ export function validateRuntimeAssets({root,baselinePath=DEFAULT_BASELINE,baseli
    // Browser-only game validation uses the already shipped same-origin module.
    // Keep this exact: arbitrary ignored imports and computed paths still fail.
    if(/^\/\* webpackIgnore: true \*\/\s*['"]\/island\/persistence\.mjs['"]\s*$/.test(match[1]))needFile(ISLAND+'/persistence.mjs','browser-game-validator:'+file);
+   else if(/^\/\* webpackIgnore: true \*\/\s*['"]\/cloud-sync\/browser\.mjs['"]\s*$/.test(match[1]))needFile('public/cloud-sync/browser.mjs','browser-cloud-sync:'+file);
    else if(!/^['"][^'"\n]+['"]\s*(?:,|$)/.test(match[1]))issue('nonliteral-module-import',{file,expression:match[1].slice(0,160)});
   }
   if(file.endsWith('.html'))for(const match of text.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=['"]([^'"]+)['"]/gi)){

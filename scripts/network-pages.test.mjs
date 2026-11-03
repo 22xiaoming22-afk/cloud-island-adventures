@@ -27,17 +27,18 @@ function load(relative,{root=projectRoot,deps={},globals={}}={}){
  const result=ts.transpileModule(source,{fileName:relative,reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}});
  assert.deepEqual((result.diagnostics||[]).filter(d=>d.category===ts.DiagnosticCategory.Error),[]);
  const module={exports:{}};
- const context=vm.createContext({module,exports:module.exports,require:name=>{if(name in deps)return deps[name];if(name==='react/jsx-runtime')return{jsx,jsxs:jsx,Fragment:'Fragment'};if(name.startsWith('next/'))return{__esModule:true,default:name};if(name.endsWith('.css'))return{};throw Error('Unexpected import: '+name);},URL,URLSearchParams,AbortSignal,console,setTimeout,clearTimeout,...globals});
+ const context=vm.createContext({module,exports:module.exports,require:name=>{if(name in deps)return deps[name];if(name==='@/modules/Save/accountGame')return{isAccountGame:()=>false};if(name==='react/jsx-runtime')return{jsx,jsxs:jsx,Fragment:'Fragment'};if(name.startsWith('next/'))return{__esModule:true,default:name};if(name.endsWith('.css'))return{};throw Error('Unexpected import: '+name);},URL,URLSearchParams,AbortSignal,console,setTimeout,clearTimeout,...globals});
  vm.runInContext(result.outputText,context,{filename:relative});
  return module.exports;
 }
 function hooks(effects=[]){return{callbacks:[],useState:value=>[typeof value==='function'?value():value,()=>{}],useRef:value=>({current:value}),useCallback(fn){this.callbacks.push(fn);return fn;},useEffect:fn=>effects.push(fn),useSyncExternalStore:(_subscribe,snapshot)=>snapshot()};}
-function launchHarness(url,{headOK=true,headRedirect=false,legacyOK=true,profile=true,targetWindow=null}={}){
+function launchHarness(url,{headOK=true,headRedirect=false,legacyOK=true,account=false,profile=true,targetWindow=null}={}){
  const calls=[],r=runtime(url),location=new URL(url),localStorage=storage(),h=hooks();
  const window={opener:targetWindow,location:{assign:value=>calls.push(['navigate',value])},addEventListener(){},removeEventListener(){}};
  const payload={format:'cloudhaven-room-link',version:1,slot:'2',heroName:'Synthetic Hero'};
  const exported=load(files[0],{deps:{
   react:{...h,useCallback:fn=>{h.callbacks.push(fn);return fn;}},
+  '@/modules/Save/accountGame':{isAccountGame:()=>account},
   '@/modules/Adventure/cloudhavenBackpack':{backpackFor:slot=>({...payload,slot}),allowCloudhaven:slot=>calls.push(['grant',slot])},
   '@/modules/Adventure/cloudhavenEntry':{entrySaveSlot:slot=>slot==='test'?'test':Number(slot),cloudhavenEntrySlots:()=>['1','2','3','test'].map(slot=>({slot,state:'ready'}))},
   '@/modules/Save/storage':{readPlayerProfile:()=>profile?{name:'Synthetic Hero',gender:'boy'}:null,initializeEmptySaveSlot:slot=>calls.push(['initialize',slot]),selectSaveSlot:slot=>calls.push(['select',slot])},
@@ -52,7 +53,8 @@ function findButton(node){if(!node||typeof node!=='object')return null;if(node.t
 test('all six modified files parse/transpile without syntax errors',()=>{
  for(const file of files){const source=ts.createSourceFile(file,fs.readFileSync(path.join(projectRoot,file),'utf8'),ts.ScriptTarget.Latest,true,file.endsWith('tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);assert.equal(source.parseDiagnostics.length,0,file);}
 });
-test('same-origin launch uses HEAD then a browser-only room ticket, and retains explicit Slot 2',async()=>{
+test('an account launch ignores the old active slot and never grants an explicit archive or test slot',async()=>{const h=launchHarness('https://game.example/labs/cloudhaven-link?launch=1',{account:true});for(const s of ['2','3','test'])await h.share(false,'island',s);assert.deepEqual(h.calls,[]);await h.share();assert.deepEqual(h.calls.find(c=>c[0]==='select'),['select',1]);});
+test('offline multi-save compatibility: same-origin launch uses HEAD then a browser-only room ticket, and retains explicit Slot 2',async()=>{
  const h=launchHarness('https://game.example/labs/cloudhaven-link?launch=1&slot=2');
  await h.share(false,'island','2');
  const network=h.calls.filter(c=>['fetch','issue'].includes(c[0]));

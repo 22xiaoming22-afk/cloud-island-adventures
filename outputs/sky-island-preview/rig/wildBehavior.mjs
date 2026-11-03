@@ -6,8 +6,8 @@ import {nearHome,wildRestricted} from './homeSafety.mjs';
 import {stepWildRespawns} from './wildRespawn.mjs';
 const brains=new WeakMap();
 export const ordinaryWild=o=>o.type==='slime'&&!o.raid&&!encounterFor(o)&&!!o.home;
-function brain(o){let b=brains.get(o);if(!b){b={aware:false,returning:false,path:[],repath:0};brains.set(o,b);}return b;}
-export function isChasing(o){const b=brains.get(o);return !!(b?.aware||b?.returning);}
+function brain(o){let b=o.cloudChase||brains.get(o);if(!b){b={aware:false,returning:false,path:[],repath:0};if(Object.hasOwn(o,'cloudChase'))o.cloudChase=b;else brains.set(o,b);}return b;}
+export function isChasing(o){const b=o.cloudChase||brains.get(o);return !!(b?.aware||b?.returning);}
 function pathTo(s,o,goal,isBlocked){
  const start={x:Math.round(o.x),y:Math.round(o.y)},q=[start],prev=new Map([[`${start.x},${start.y}`,null]]);let end=null;
  for(let i=0;i<q.length&&i<220;i++){const a=q[i];if(Math.hypot(a.x-goal.x,a.y-goal.y)<1.2){end=a;break;}
@@ -17,7 +17,7 @@ function pathTo(s,o,goal,isBlocked){
 }
 export function stepWildBehavior(s,d,dt){
  if(d.paused||d.phase!=='day'||s.creative||!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.1);
- const revived=stepWildRespawns(s,d,dt);if(revived)brains.delete(revived);
+ const revived=stepWildRespawns(s,d,dt);if(revived){brains.delete(revived);if(Object.hasOwn(revived,'cloudChase'))revived.cloudChase=null;}
  let snapshot;const isBlocked=(x,y)=>(snapshot??=collisionSnapshot(s))(x,y);
  const participants=combatParticipants(s,encounterFor);
  for(const o of s.objects){if(!ordinaryWild(o))continue;const b=brain(o);

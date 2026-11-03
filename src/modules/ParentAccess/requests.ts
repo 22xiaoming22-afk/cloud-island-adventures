@@ -29,7 +29,16 @@ export async function parentRequestContext(request:NextRequest,env:ParentEnviron
     for(const {name,value,options} of changed.values())response.cookies.set(name,value,options);
     return privateParentResponse(response);
   };
-  return {config,client,finish};
+  const clearAuthSessionCookies=()=>{
+    if(!config.configured)return;
+    const project=new URL(config.supabaseUrl).hostname.split('.')[0],prefix='sb-'+project+'-auth-token';
+    const names=new Set([...request.cookies.getAll().map(cookie=>cookie.name),...changed.keys()]);
+    for(const name of names)if(name===prefix||name.startsWith(prefix+'.')){
+      const options:CookieOptions={path:'/',httpOnly:true,secure:config.secure,sameSite:'lax',maxAge:0,expires:new Date(0)};
+      request.cookies.set(name,'');changed.set(name,{name,value:'',options});
+    }
+  };
+  return {config,client,finish,clearAuthSessionCookies};
 }
 
 export class ParentRequestError extends Error{
@@ -53,7 +62,7 @@ export async function readParentForm(request:Request,env:ParentEnvironment=proce
   const bytes=new Uint8Array(size);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.byteLength;}
   let text:string;try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{throw new ParentRequestError(400);}
   const form=new URLSearchParams(text);
-  for(const field of ['action','email','password','consent','next','invite_code'])if(form.getAll(field).length>1)throw new ParentRequestError(400);
+  for(const field of ['action','identifier','username','email','password','consent','next','invite_code'])if(form.getAll(field).length>1)throw new ParentRequestError(400);
   return form;
 }
 
@@ -69,6 +78,7 @@ export function protectedParentEntry(pathname:string):boolean{
 export async function authorizeParentDocument(request:NextRequest,env:ParentEnvironment=process.env,forceDocument=false):Promise<{response:NextResponse|null;finish:(response:Response)=>Response}>{
   const unchanged=(response:Response)=>response;
   if(!authRequired(env)||(!forceDocument&&!protectedParentEntry(request.nextUrl.pathname)))return {response:null,finish:unchanged};
+  if(request.nextUrl.searchParams.getAll('slot').some(slot=>slot!=='1'))return {response:privateParentResponse(NextResponse.json({error:'account_save_only'},{status:400})),finish:unchanged};
   const config=parentConfig(env),returnTo=safeReturnPath(request.nextUrl.pathname+request.nextUrl.search);
   const destination=(path:string)=>new URL(path,config.configured?config.siteUrl:request.url);
   if(!config.configured)return {response:privateParentResponse(NextResponse.redirect(destination('/parents/setup'),303)),finish:privateParentResponse};
@@ -107,6 +117,7 @@ export async function authorizeParentRequest(request:NextRequest,env:ParentEnvir
     return {response:privateParentResponse(NextResponse.redirect(new URL(request.nextUrl.pathname+request.nextUrl.search,config.siteUrl),303))};
   }
   if(!authRequired(env)||(!gameEntry&&!parentPage))return {response:next()};
+  if(gameEntry&&request.nextUrl.searchParams.getAll('slot').some(slot=>slot!=='1'))return {response:privateParentResponse(NextResponse.json({error:'account_save_only'},{status:400}))};
   const returnTo=safeReturnPath(request.nextUrl.pathname+request.nextUrl.search);
   const destination=(path:string)=>new URL(path,config.configured?config.siteUrl:request.url);
   if(!config.configured)return {response:privateParentResponse(parentPage?next():NextResponse.redirect(destination('/parents/setup'),303))};

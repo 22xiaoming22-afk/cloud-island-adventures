@@ -71,6 +71,9 @@ test('common synthetic credential patterns are detected without including values
     ['SLACK_TOKEN', 'xoxb-' + 'h'.repeat(20)],
     ['STRIPE_LIVE_SECRET', 'sk_live_' + 'i'.repeat(20)],
     ['CREDENTIAL_URL', ['https://', 'account', ':', 'synthetic-password', '@example.invalid/repo'].join('')],
+    ['CREDENTIAL_URL', ['postgresql://', 'skysprig_login', ':', 'synthetic-password', '@db.example.invalid/postgres'].join('')],
+    ['SUPABASE_SECRET', 'sb_' + 'secret_' + 'k'.repeat(30)],
+    ['RESEND_SECRET', 're_' + 'm'.repeat(30)],
     ['TOKEN_QUERY', ['https://example.invalid/?', 'access_token=', 'j'.repeat(20)].join('')],
   ];
   for (const [expected, value] of examples) {
@@ -87,6 +90,8 @@ test('credential assignment values stay on one line and nonempty credentials rem
     'OPENAI_API_KEY=synthetic-nonempty\nSUPABASE_URL=\n',
     'OPENAI_API_KEY=\nGITHUB_TOKEN=synthetic-nonempty\n',
     '\texport OPENAI_API_KEY\t=\tsynthetic-nonempty\r\n',
+    'PLAYER_LOGIN_DATABASE_URL=' + 'synthetic-nonempty\n',
+    'RESEND_API_KEY=' + 'synthetic-nonempty\n',
   ]) assert.ok(inspectText('src/example.ts', value).some(row => row.rule === 'NONEMPTY_CREDENTIAL_ASSIGNMENT'));
 });
 

@@ -1,4 +1,6 @@
 "use client";
+import {isAccountGame} from '@/modules/Save/accountGame';
+
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -14,15 +16,15 @@ import {gameUrls,islandURL,isIslandOrigin,issueBrowserTicket} from '@/modules/Ne
 // explicit entry confirmation may initialize a genuinely empty selected slot.
 // Never include learner records, transcripts, settings or captures in the payload.
 const subscribe=(notify:()=>void)=>{window.addEventListener('storage',notify);window.addEventListener('focus',notify);return()=>{window.removeEventListener('storage',notify);window.removeEventListener('focus',notify);};};
-function activeSlot(){try{const requested=new URLSearchParams(location.search).get('slot');if(requested&&['1','2','3','test'].includes(requested))return requested;const active=localStorage.getItem("pokemon-adventure-active-slot");return active&&["1","2","3","test"].includes(active)?active:"1";}catch{return "1";}}
+function activeSlot(){if(isAccountGame())return "1";try{const requested=new URLSearchParams(location.search).get('slot');if(requested&&['1','2','3','test'].includes(requested))return requested;const active=localStorage.getItem("pokemon-adventure-active-slot");return active&&["1","2","3","test"].includes(active)?active:"1";}catch{return "1";}}
 const emptySlots=JSON.stringify(['1','2','3','test'].map(slot=>({slot,state:'unavailable'})));
 const slotSnapshot=()=>{try{return JSON.stringify(cloudhavenEntrySlots(localStorage));}catch{return emptySlots;}};
 export default function CloudhavenLink() {
   const [selectedSlot,setSlot]=useState<string|null>(null);
   const [profileSlot,setProfileSlot]=useState<string|null>(null);
   const savedSlot=useSyncExternalStore(subscribe,activeSlot,()=>"1");
-  const slot=selectedSlot??savedSlot;
-  const [message,setMessage]=useState("Choose the same slot you use in My Room.");
+  const account=isAccountGame();const slot=account?'1':selectedSlot??savedSlot;
+  const [message,setMessage]=useState(account?"Your adventure is ready.":"Choose the same slot you use in My Room.");
   const launch=useSyncExternalStore(subscribe,()=>new URLSearchParams(location.search).get("launch")==="1",()=>false);
   const pathMode=useSyncExternalStore(subscribe,()=>new URLSearchParams(location.search).get('path')==='start'?'start':'island',()=> 'island');
   const slotRows=JSON.parse(useSyncExternalStore(subscribe,slotSnapshot,()=>emptySlots)) as EntrySlot[];
@@ -39,7 +41,7 @@ export default function CloudhavenLink() {
     return()=>{window.removeEventListener('storage',storage);window.removeEventListener('focus',send);window.removeEventListener('message',request);};
   },[connection]);
   const share=useCallback(async (download=false,pathMode:'start'|'island'='island',launchSlot=slot) => {
-    if(busy)return;
+    if(busy||(account&&launchSlot!=='1'))return;
     try {
       if(launch&&!readPlayerProfile(entrySaveSlot(launchSlot))){setProfileSlot(launchSlot);return;}
       if(launch)initializeEmptySaveSlot(entrySaveSlot(launchSlot));
@@ -75,15 +77,15 @@ export default function CloudhavenLink() {
       setConnection({origin:target,nonce,slot});
       setMessage("Connected. You can close this window. Gear and adventure coins sync in the background.");
     }catch{setLaunchFailed(true);setMessage("Could not read this slot. Your original save is unchanged.");}
-  },[busy,slot,launch]);
+  },[account,busy,slot,launch]);
   useEffect(()=>{
-    if(!launch||pathMode!=='start'||attemptedLaunch.current)return;
+    if(!launch||(!account&&pathMode!=='start')||attemptedLaunch.current)return;
     attemptedLaunch.current=true;
     const path=new URLSearchParams(location.search).get('path')==='start'?'start':'island';
     void share(false,path,activeSlot());
-  },[launch,pathMode,share]);
+  },[account,launch,pathMode,share]);
   if(profileSlot)return <PlayerSetup slot={entrySaveSlot(profileSlot)} showSlots={false} onBack={()=>{setProfileSlot(null);if(pathMode==='start'){setLaunchFailed(true);setMessage('Choose your hero and a nickname before we go.');}}} onComplete={(chosen)=>{setProfileSlot(null);setSlot(String(chosen));void share(false,pathMode==='start'?'start':'island',String(chosen));}}/>;
-  if(launch&&pathMode==='island')return <main className={styles.savePage}>
+  if(!account&&launch&&pathMode==='island')return <main className={styles.savePage}>
     <nav className={styles.saveNav}><Link href="/play">← Main menu</Link><span>CLOUDHAVEN</span></nav>
     <section className={styles.savePicker} aria-labelledby="save-title">
       <header><p className={styles.eyebrow}>YOUR OWN ISLAND</p><h1 id="save-title">Who’s playing?</h1><p>Pick your save. Then enter your island.</p></header>
@@ -118,7 +120,7 @@ export default function CloudhavenLink() {
       </div>
       <div className={styles.friend}><div className={styles.bubble}>Ready, friend?<br/><strong>Let’s go together!</strong></div><Image src="/assets/room/companions/cloud-fox-v2.png" alt="Cloud Fox, your adventure buddy" width={360} height={360} priority className={styles.fox}/><span>CLOUD FOX · YOUR GUIDE</span></div>
     </section>
-    <section className={styles.launch} aria-label="Choose your adventure save"><div><p className={styles.eyebrow}>ONE CHILD · ONE SAVE</p><h2>Who’s playing?</h2><p>Both paths keep the same island and gear.</p></div><div className={styles.controls}><label htmlFor="adventure-slot">My Room save</label><select id="adventure-slot" value={slot} disabled={busy} onChange={e=>setSlot(e.target.value)}>{["1","2","3","test"].map(id=><option key={id} value={id}>{id==="test"?"Parent Test":`Slot ${id}`}</option>)}</select>{!launch&&<button className={styles.enter} disabled={busy} onClick={()=>share()}>{busy?"Opening…":"Connect my backpack →"}</button>}</div><p className={styles.status} role="status">{message}</p></section>
+    <section className={styles.launch} aria-label="Choose your adventure save"><div><p className={styles.eyebrow}>ONE CHILD · ONE SAVE</p><h2>{account?"Your adventure":"Who’s playing?"}</h2><p>Both paths keep the same island and gear.</p></div><div className={styles.controls}>{!account&&<><label htmlFor="adventure-slot">My Room save</label><select id="adventure-slot" value={slot} disabled={busy} onChange={e=>setSlot(e.target.value)}>{["1","2","3","test"].map(id=><option key={id} value={id}>{id==="test"?"Parent Test":`Slot ${id}`}</option>)}</select></>}{!launch&&<button className={styles.enter} disabled={busy} onClick={()=>share()}>{busy?"Opening…":"Connect my backpack →"}</button>}</div><p className={styles.status} role="status">{message}</p></section>
     <footer className={styles.footer}><span>A little courage. A world of possibilities.</span><details><summary>For parents · Saves & backpack</summary><div><p>Owned gear and rescued spirit friends come with you. Furniture and backgrounds stay in My Room.</p><p>Adventure coins return to this slot. Speaking history and rescue progress stay unchanged. Your island has a separate save.</p><p>Some equipment is still being adapted for early access.</p><button disabled={busy} onClick={()=>share(true)}>Export backpack</button>{connection&&<p><a href="/room" target="_blank" rel="noopener noreferrer">Open My Room in another tab →</a></p>}</div></details></footer>
   </main>;
 }

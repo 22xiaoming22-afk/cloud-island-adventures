@@ -45,13 +45,13 @@ export function DecorationCollection({room, coins, onChange, onBuyDecoration, ki
         <div><small>{placed ? "PLACED HERE" : owned ? "OWNED" : `${item.cost} COINS`}</small><h3>{item.name}</h3>
           <div className="sanctuary-item-actions">
             <button disabled={!fits || occupied || slot < 0} aria-pressed={preview === item.id} onClick={() => { onSlot(slot); onPreview(preview === item.id ? null : item.id); }}>{preview === item.id ? "End preview" : "Preview"}</button>
-            {placed && <button disabled={previewingRoom} onClick={() => { const next = placeDecoration(room, "none", room.decorations.indexOf(item.id)); if (next) { onChange(next); onPreview(null); onNotice("Put away · still yours"); } }}>Put away</button>}
-            <button className="primary" disabled={previewingRoom || atTarget || occupied || !fits || slot < 0 || (!owned && coins < item.cost)} onClick={() => {
+            {placed && <button disabled={previewingRoom} onClick={async () => { const next = placeDecoration(room, "none", room.decorations.indexOf(item.id)); if (next && await onChange(next)!==false) { onPreview(null); onNotice("Put away · still yours"); } }}>Put away</button>}
+            <button className="primary" disabled={previewingRoom || atTarget || occupied || !fits || slot < 0 || (!owned && coins < item.cost)} onClick={async () => {
               onPreview(null);
               if (owned) {
                 const next = placeDecoration(room, item.id, slot);
-                if (next) { onChange(next); onNotice("Room saved"); }
-              } else { onBuyDecoration(item, slot); onNotice(`${item.name} is yours!`, true); }
+                if (next && await onChange(next)!==false) onNotice("Room saved");
+              } else if(await onBuyDecoration(item, slot)!==false) onNotice(`${item.name} is yours!`, true);
             }}>{!fits ? "Use usual spot" : occupied ? "Spot full · put item away" : atTarget ? "Placed" : slot < 0 ? "Room full · put one away" : owned ? elsewhere ? "Move here" : "Place here" : `Buy · ${item.cost} ◈`}</button>
           </div>
         </div>

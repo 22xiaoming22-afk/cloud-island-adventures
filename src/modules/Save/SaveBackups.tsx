@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { exportSlotBackup, importSlotBackup, inspectSlotBackup, loadActiveSlot, restoreSlotBackup, saveHealth, hasPreviousBackup, type SaveSlot } from "./storage";
+import {isAccountGame} from './accountGame';
 import styles from './SaveBackups.module.css';
 
 export function SaveBackups() {
@@ -10,7 +11,8 @@ export function SaveBackups() {
   const [pending, setPending] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const status = saveHealth(slot);
-  const label = slot === "test" ? "Parent Test" : `Slot ${slot}`;
+  const account=isAccountGame();
+  const label = account?"我的冒險":slot === "test" ? "Parent Test" : `Slot ${slot}`;
   const report = (action: () => void) => {
     try { action(); } catch (error) { setMessage(error instanceof Error ? error.message : "Backup failed. Your save is unchanged."); }
   };
@@ -26,15 +28,15 @@ export function SaveBackups() {
   }
   return <section className={`dashboard-panel ${styles.panel}`} aria-label="Save and backups">
     <div className="dashboard-section-title"><div><p>SAVE &amp; BACKUPS</p><h2>存檔與備份</h2></div></div>
-    <p>只在這台裝置處理，不會上傳。一次只處理所選 Slot，其餘兩個不變。空島在另一個網址儲存，請另外使用島內的 Export backup。</p>
-    <label>選擇存檔 <select aria-label="Backup slot" value={String(slot)} onChange={event => { setSlot(event.target.value === "test" ? "test" : Number(event.target.value) as SaveSlot); setPending(null); setMessage(""); }}>
+    <p>只在這台裝置處理，不會上傳。{account?"只處理你目前帳號的進度。":"一次只處理所選 Slot，其餘不變。"}空島在另一個網址儲存，請另外使用島內的 Export backup。</p>
+    {!account&&<label>選擇存檔 <select aria-label="Backup slot" value={String(slot)} onChange={event => { setSlot(event.target.value === "test" ? "test" : Number(event.target.value) as SaveSlot); setPending(null); setMessage(""); }}>
       <option value="1">Slot 1</option><option value="2">Slot 2</option><option value="3">Slot 3</option><option value="test">Parent Test</option>
-    </select></label>
+    </select></label>}
     <p role="status">{label} · {{saved:"本機存檔正常",empty:"尚無存檔",recovered:"原存檔損壞，目前使用上一份備份；請先下載備份",damaged:"存檔無法讀取，已保留原檔；請匯入備份，勿重新開始",unavailable:"無法使用瀏覽器儲存空間","write-failed":"上次儲存失敗，舊存檔仍保留；請先下載備份並檢查儲存空間"}[status] || status}</p>
     <div className={styles.actions}>
       <button type="button" disabled={!["saved","recovered","write-failed"].includes(status)} onClick={download}>下載 {label} 備份</button>
       <button type="button" onClick={() => file.current?.click()}>匯入同一 Slot 備份</button>
-      <button type="button" disabled={!hasPreviousBackup(slot)} onClick={() => { if (confirm(`恢復 ${label} 的上一份本機存檔？其他 Slot 不變。`)) report(() => { restoreSlotBackup(slot); location.reload(); }); }}>恢復上一份</button>
+      <button type="button" disabled={!hasPreviousBackup(slot)} onClick={() => { if (confirm(`恢復 ${label} 的上一份本機存檔？`)) report(() => { restoreSlotBackup(slot); location.reload(); }); }}>恢復上一份</button>
     </div>
     <input ref={file} type="file" accept=".json,application/json" hidden onChange={async event => {
       const selected = event.target.files?.[0]; event.target.value = ""; if (!selected) return;

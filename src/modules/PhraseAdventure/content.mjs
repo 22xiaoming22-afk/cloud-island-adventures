@@ -3,6 +3,7 @@ export const PHRASE_MANIFEST='/assets/cultivation/speech-mini-v1/manifest.json';
 const darkArt={image:'/assets/cultivation/mission-scenes/batch-v1/glow-grotto-v1.webp',alt:'Glowtail stands in a dark cave beside a lantern.'};
 const litArt={image:'/assets/cultivation/mission-scenes/turn-v2/lantern-lit-exit.webp',alt:'Glowtail carries a bright lantern on the dry path toward the cave exit.'};
 const safeArt={image:'/assets/cultivation/cave-glowtail-rescued-v1.png',alt:'Glowtail after reaching a safe place outside the dark path.',portrait:true};
+const trailArt={image:'/assets/cultivation/explore-forest-v1.png',alt:'A forest trail on the way home.'};
 const choice=(id,label)=>({id,label});
 const question=(id,kind,prompt,choices,answer,clue,feedback)=>({id,kind,prompt,choices:choices.map((label,index)=>choice(String(index+1),label)),answer:String(answer),clue,feedback});
 export const PHRASE_LESSONS=[{
@@ -31,6 +32,42 @@ export const PHRASE_LESSONS=[{
   {id:'cave-safe',sentence:'It is safe.',meaning:'這裡很安全。',focus:'is safe',focusMeaning:'是安全的',context:'You reach the space outside the cave, away from the dark path and loose stones.',art:safeArt,questions:[
    question('cave-safe-listen','listen','Listen. What does the sentence tell you?',['There is danger here.','This place is away from danger.','We must go back into the dark.'],2,'Safe means away from danger.','Glowtail can stop and rest here.'),
    question('cave-safe-use','apply','You are outside, away from the dangerous path. Finish: It is ___.',['lost','dangerous','safe'],3,'Choose the word that says you are away from danger.','You helped Glowtail find the way out.'),
+  ]},
+  {id:"trail-left",sentence:"Take the left path.",meaning:"走左邊那條小路。",focus:"left path",focusMeaning:"左邊的小路",context:"Outside the cave, the trail splits in two. A blue arrow points left.",art:trailArt,questions:[
+   question("trail-left-listen","listen","Which trail does the guide mean?",["The one on your right.","The one on your left.","The one behind you."],2,"Face the fork and look to your left.","Both friends turn the same way."),
+   question("trail-left-use","apply","The bridge on the right is broken. Which direction takes you along the other trail?",["Turn left.","Go right.","Head back inside."],1,"There are only two branches ahead.","You take the open trail."),
+  ]},
+  {id:"trail-help",sentence:"Can you help me?",meaning:"你可以幫我嗎？",focus:"help me",focusMeaning:"幫我",context:"A fallen branch blocks the trail. Glowtail cannot move it alone.",art:trailArt,questions:[
+   question("trail-help-listen","listen","What is Glowtail asking for?",["A place to rest.","A name for the trail.","Someone to lend a hand."],3,"One friend cannot move the branch alone.","Glowtail asks for a helping hand."),
+   question("trail-help-use","apply","Your pack is caught on the branch. What could you ask your friend?",["Where is my cup?","Can you help me?","Are we there yet?"],2,"Ask for the help you need right now.","Your friend comes to help with the pack."),
+  ]},
+  {id:"trail-push",sentence:"We can push together.",meaning:"我們可以一起推。",focus:"push together",focusMeaning:"一起推",context:"You and Glowtail stand side by side at the branch.",art:trailArt,questions:[
+   question("trail-push-listen","listen","What do the friends plan to do?",["Both press against the branch.","One waits while the other pulls.","Both look for a different trail."],1,"Think about what two pairs of hands can do.","Two friends share the work."),
+   question("trail-push-use","apply","The branch barely moves when you push alone. What will help you use more force?",["Take turns watching.","Push at the same time.","Push from opposite ends."],2,"Work on the same side so your pushes add up.","The branch rolls off the trail."),
+  ]},
+  {id:"trail-thirst",sentence:"Are you thirsty?",meaning:"你口渴嗎？",focus:"Are you thirsty",focusMeaning:"你口渴嗎",context:"Moving the branch was hard work. Glowtail looks at your water flask.",art:trailArt,questions:[
+   question("trail-thirst-listen","listen","What do you want to find out?",["Does your friend need a drink?","Does your friend need a coat?","Does your friend need directions?"],1,"Look at the water flask for a clue.","You check what your friend needs."),
+   question("trail-thirst-use","apply","Which reply says that a drink would help?",["My paws are cold.","I know the way.","Yes, my mouth feels dry."],3,"Think about how your mouth feels after a long walk.","Now you know why your friend stopped."),
+  ]},
+  {id:"trail-water",sentence:"Here is water for you.",meaning:"這是給你的水。",focus:"for you",focusMeaning:"給你的",context:"You fill a small cup from your flask and hold it out to Glowtail.",art:trailArt,questions:[
+   question("trail-water-listen","listen","Who is the drink for?",["The friend holding out the cup.","The friend being offered the cup.","Someone waiting back home."],2,"Who is about to receive the drink?","Glowtail takes the offered cup."),
+   question("trail-water-use","apply","Both friends are thirsty. Which action matches your offer?",["Pass Glowtail a full cup.","Put the closed flask away.","Drink both cups yourself."],1,"Your words promise something to the other friend.","Glowtail gets a drink, too."),
+  ]},
+  {id:"trail-share",sentence:"We can share small pieces.",meaning:"我們可以分成小塊一起吃。",focus:"share small pieces",focusMeaning:"把小塊分著吃",context:"There is one peach in the pack and two hungry friends.",art:trailArt,questions:[
+   question("trail-share-listen","listen","How will the friends eat the peach?",["Save all of it for later.","Give all of it to one friend.","Split it so each gets a bite."],3,"One peach can feed two friends if you divide it.","Both friends get to taste the peach."),
+   question("trail-share-use","apply","You break the peach into four pieces. Which plan shares it equally?",["Keep three and give one.","Give two to each friend.","Keep all four in the pack."],2,"Give each friend the same number.","Everyone has a fair share."),
+  ]},
+  {id:"trail-rest",sentence:"We can rest under the tree.",meaning:"我們可以在樹下休息。",focus:"under the tree",focusMeaning:"在樹下",context:"The afternoon sun is hot. There is a shady tree beside the trail.",art:trailArt,questions:[
+   question("trail-rest-listen","listen","Where will the friends take a break?",["At the top of a tree.","Beside a sunny rock.","In the shade beneath the branches."],3,"Look for a spot with branches overhead.","The leaves keep the sun off your faces."),
+   question("trail-rest-use","apply","Glowtail wants a break from walking. What could you do there?",["Sit down beside the trunk.","Race around the trunk.","Climb to the highest branch."],1,"Pick an action that lets tired paws rest.","Your friend has time to catch a breath."),
+  ]},
+  {id:"trail-home",sentence:"Let's head back together.",meaning:"我們一起回去吧。",focus:"head back",focusMeaning:"往回走",context:"After a rest you both see the lights of home down the trail.",art:trailArt,questions:[
+   question("trail-home-listen","listen","What is the plan now?",["Return as a pair.","Stay under the tree all night.","Each take a different trail."],1,"Back tells you the direction, and together tells you who goes.","Neither friend has to walk home alone."),
+   question("trail-home-use","apply","Glowtail is still tying a pack. How can you both leave together?",["Walk off without looking.","Send Glowtail a map from home.","Wait, then start side by side."],3,"Both friends need to be ready before leaving.","You set off when your friend is ready."),
+  ]},
+  {id:"trail-thanks",sentence:"Thank you for staying with me!",meaning:"謝謝你一直陪著我！",focus:"staying with me",focusMeaning:"留在我身邊陪我",context:"Outside the garden gate, Glowtail remembers the long walk you shared.",art:safeArt,questions:[
+   question("trail-thanks-listen","listen","Why is Glowtail thanking you?",["You carried every bag.","You kept your friend company.","You made a new lantern."],2,"Think about who stayed beside Glowtail.","Your company mattered to your friend."),
+   question("trail-thanks-use","apply","Which moment from the trip fits these thanks best?",["You named the two trails.","You counted four peach pieces.","You waited and walked home beside Glowtail."],3,"Look for the moment when your friend was not left alone.","You brought your friend home together."),
   ]},
  ],
 }];

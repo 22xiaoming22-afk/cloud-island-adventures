@@ -13,6 +13,7 @@ export async function readParentSession(fetcher=globalThis.fetch,expectedUserId,
    const response=await fetcher('/parents/session',{method:'GET',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'application/json'},signal:controller.signal});
    if(!response.ok)return {status:'unavailable'};
    const access=await response.json();
+   if(access?.status==='replaced')return {status:'replaced'};
    if(access?.configured!==true||access?.authenticated!==true)return {status:'signed-out'};
    if(access.active!==true)return {status:'inactive'};
    if(!uuid(access.userId))return {status:'unavailable'};
@@ -26,17 +27,18 @@ export async function readParentSession(fetcher=globalThis.fetch,expectedUserId,
 /** Recheck before resumed interaction; an auth-change signal blocks until reload. */
 export function createParentSessionLifecycle({userId,fetcher=globalThis.fetch,window:win=globalThis.window,document:doc=globalThis.document,onState,initiallyVerified=false,timeoutMs=8000,channelFactory=name=>typeof BroadcastChannel==='function'?new BroadcastChannel(name):null}={}){
  let live=true,generation=0,request=null,changed=false,suspended=!!doc?.hidden,channel;
- const publish=status=>{if(live)onState?.(status);};
+ let last='';const publish=status=>{if(live){last=status;onState?.(status);}};
  const cancel=()=>{generation++;request?.abort();request=null;};
  const suspend=()=>{if(!live||changed)return;suspended=true;cancel();publish('suspended');};
- const verify=async()=>{
+ const verify=async(silent=false)=>{
+  const heartbeat=silent===true;if(heartbeat&&(suspended||request||doc?.hidden))return;
   if(!live||changed)return;
   if(doc?.hidden){suspend();return;}
   suspended=false;cancel();const version=generation;
-  request=new AbortController();publish('checking');
+  request=new AbortController();if(!heartbeat)publish('checking');
   const result=await readParentSession(fetcher,userId,{signal:request.signal,timeoutMs});
   if(!live||changed||suspended||generation!==version)return;
-  request=null;publish(result.status);
+  request=null;if(result.status==='replaced')changed=true;if(!heartbeat||last!==result.status)publish(result.status);
  };
  const authChanged=()=>{if(!live)return;changed=true;cancel();publish('auth-change');};
  const visible=()=>doc?.hidden?suspend():void verify();
@@ -47,7 +49,8 @@ export function createParentSessionLifecycle({userId,fetcher=globalThis.fetch,wi
  doc?.addEventListener?.('visibilitychange',visible);
  try{channel=channelFactory(PARENT_AUTH_CHANNEL);if(channel)channel.onmessage=signal;}catch{/* Storage/focus still enforce the boundary. */}
  if(suspended)publish('suspended');else if(initiallyVerified)publish('allowed');else void verify();
- return {verify,suspend,destroy(){if(!live)return;live=false;cancel();channel?.close?.();win?.removeEventListener?.('blur',suspend);win?.removeEventListener?.('pagehide',suspend);win?.removeEventListener?.('focus',verify);win?.removeEventListener?.('pageshow',verify);win?.removeEventListener?.('storage',storage);doc?.removeEventListener?.('visibilitychange',visible);}};
+ const timer=win?.setInterval?.(()=>void verify(true),15000);
+ return {verify,suspend,destroy(){if(!live)return;live=false;win?.clearInterval?.(timer);cancel();channel?.close?.();win?.removeEventListener?.('blur',suspend);win?.removeEventListener?.('pagehide',suspend);win?.removeEventListener?.('focus',verify);win?.removeEventListener?.('pageshow',verify);win?.removeEventListener?.('storage',storage);doc?.removeEventListener?.('visibilitychange',visible);}};
 }
 
 /** Signal only a generic auth transition, before submitting a parent form. */

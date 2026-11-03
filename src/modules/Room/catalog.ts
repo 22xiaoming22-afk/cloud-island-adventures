@@ -143,4 +143,5 @@ export function ownedAppearance(room: RoomProgress) {
   return { avatarId, gear };
 }
 
-export type SharedRoomProps = { room: RoomProgress; playerName?: string; companions: RoomCompanion[]; coins: number; onBack: () => void; onChange: (room: RoomProgress) => void; onBuyAvatar: (avatar: RoomAvatar) => void; onBuyAccessory: (accessory: RoomAccessory) => void; onBuyDecoration: (decoration: RoomDecoration, slot: number) => void; onBuyBackground: (background: RoomBackground) => void };
+export type RoomActionResult = void | boolean | Promise<void | boolean>;
+export type SharedRoomProps = { room: RoomProgress; playerName?: string; companions: RoomCompanion[]; coins: number; onBack: () => void; onChange: (room: RoomProgress) => RoomActionResult; onBuyAvatar: (avatar: RoomAvatar) => RoomActionResult; onBuyAccessory: (accessory: RoomAccessory) => RoomActionResult; onBuyDecoration: (decoration: RoomDecoration, slot: number) => RoomActionResult; onBuyBackground: (background: RoomBackground) => RoomActionResult };

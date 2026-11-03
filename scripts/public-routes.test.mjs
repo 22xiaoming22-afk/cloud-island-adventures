@@ -133,10 +133,10 @@ test('parentNoticeCode is a bounded own-property whitelist shared by rendering a
  for(const query of [{},{error:'ATTACKER_TEXT'},{status:'ATTACKER_TEXT'},{error:'constructor'},{error:'toString'},{status:'__proto__'},{error:['login_failed']},{status:['signed_out']}])assert.equal(helper(query),null);
 });
 
-function adventureFixture({profile=true}={}){
- const calls=[],states=[];let cursor=0;
+function adventureFixture({profile=true,speaking=false,onlineAccount=null}={}){
+ const calls=[],reads=[],states=[];let cursor=0;
  const marker=name=>function SyntheticMarker(){return name;};
- const Home=marker('home'),Setup=marker('setup'),Room=marker('room');
+ const Home=marker('home'),Setup=marker('setup'),Room=marker('room'),Phrase=marker('phrase'),Palace=marker('palace'),Online=marker('online');
  const syntheticSave={player:profile?{name:'QA Hero',gender:'girl'}:null,settings:{speakingLevel:1,microphoneVolume:.8},room:{avatarId:'forest-explorer',unlockedAvatarIds:['forest-explorer'],unlockedAccessoryIds:[],accessories:{},decorations:[],theme:'sunny'},cultivation:{completed:{},speakingHealth:{}},missions:{inventory:{'Poké Coin':0}},captures:[]};
  const hooks={
   useState(initial){const index=cursor++;if(!(index in states))states[index]=typeof initial==='function'?initial():initial;return[states[index],next=>{states[index]=typeof next==='function'?next(states[index]):next;}];},
@@ -148,27 +148,38 @@ function adventureFixture({profile=true}={}){
   'next/navigation':{useRouter:()=>({push:target=>calls.push(['navigate',target])})},
   '@/modules/UI/GameIcon':{UiText:marker('ui')},'./AdventureHome':{AdventureHome:Home},'./PlayerSetup':{PlayerSetup:Setup},
   '@/modules/Save/playerProfile':{normalizePlayerProfile:value=>value},'./roomCompanionMotion':{withRoomMotion:unchanged},'./parentTestCoins':{refillParentTestCoins:unchanged},
+  './roomFriends':{roomFriends:()=>[]},
+  '@/modules/ServerProgress/ProgressModeBoundary':{useOnlineAccount:()=>onlineAccount},
+  '@/modules/ServerProgress/OnlineAdventure':{OnlineAdventure:Online},
   '@/modules/Save/adventureWallet':{mergeAdventureCredit:unchanged},'@/modules/Save/speakingHealth':{mergeSpeakingHealthSave:unchanged},
-  '@/modules/ParentAccess/useSpeakingAccess':{useSpeakingAccess:()=>false},
-  '@/modules/PhraseAdventure/PhraseAdventure':{PhraseAdventure:marker('phrase')},
+  '@/modules/ParentAccess/useSpeakingAccess':{useSpeakingAccess:()=>speaking},
+  '@/modules/PhraseAdventure/PhraseAdventure':{PhraseAdventure:Phrase},
   '@/modules/Save/phraseAdventureProgress':{mergePhraseProgressSave:unchanged},
   '@/modules/Save/coins':{awardCoins:unchanged,coins:()=>0,COIN_KEY:'Poké Coin'},
   '@/modules/Dashboard/OriginalParentDashboard':{OriginalParentDashboard:marker('dashboard')},
-  '@/modules/Cultivation':{CULTIVATION_QUESTS:[],CultivationWorld:marker('palace')},'@/modules/Speaking/SpeakingLevelControl':{SpeakingLevelControl:marker('levels')},
+  '@/modules/Cultivation':{CULTIVATION_QUESTS:[],CultivationWorld:Palace},'@/modules/Speaking/SpeakingLevelControl':{SpeakingLevelControl:marker('levels')},
   '@/modules/Cultivation/caveContent':{CAVE_QUESTS:[]},'./caveRescueSave':{mergeCaveExternalProgress:unchanged},
   '@/modules/Room/SharedRoom':{SharedRoom:Room},'@/modules/Room/catalog':{purchaseBackground:()=>null,purchaseDecoration:()=>null},'@/modules/Room/purchaseAccessory':{purchaseAccessory:()=>null},
   '@/modules/Save/storage':{
-   loadActiveSlot:()=>1,loadSave:()=>structuredClone(syntheticSave),selectSaveSlot:slot=>calls.push(['select',slot]),persistSave:(_save,slot)=>calls.push(['persist',slot]),listSaveSlots:()=>[],recordCultivationTurn:unchanged,completeCultivationQuest:unchanged,
+   loadActiveSlot:()=>{reads.push('active-slot');return 1;},loadSave:()=>{reads.push('save');return structuredClone(syntheticSave);},selectSaveSlot:slot=>calls.push(['select',slot]),persistSave:(_save,slot)=>calls.push(['persist',slot]),listSaveSlots:()=>[],recordCultivationTurn:unchanged,completeCultivationQuest:unchanged,
    resetSave(){throw Error('Route tests must never reset a save');},
   },
   '@/modules/UI/SoundController':{setForestMusic(){}},
  };
  const module={exports:{}},location={assign:target=>calls.push(['navigate',target])};
  vm.runInNewContext(compile(path.join(root,'src/modules/Adventure/OriginalAdventure.tsx')),{module,exports:module.exports,require:name=>{if(name==='react/jsx-runtime')return require(name);if(name in deps)return deps[name];throw Error('Unexpected game import: '+name);},window:{location},location,structuredClone,localStorage:{getItem:()=>null,setItem(){throw Error('No real storage writes');}},console},{filename:'OriginalAdventure.tsx'});
- function render(props={}){cursor=0;return module.exports.OriginalAdventure(props);}
+ function render(props={}){cursor=0;const branch=module.exports.OriginalAdventure(props);return branch.type===Online?branch:branch.type(branch.props);}
  function find(node,type){if(!node||typeof node!=='object')return null;if(node.type===type)return node;for(const child of React.Children.toArray(node.props?.children)){const found=find(child,type);if(found)return found;}return null;}
- return{render,calls,Home,Setup,Room,find,save:syntheticSave};
+ return{render,calls,reads,Home,Setup,Room,Phrase,Palace,Online,find,save:syntheticSave,setSpeaking:value=>{speaking=value;}};
 }
+test('server-owned game branch never initializes legacy slot or save hooks',()=>{
+ const accountId='10000000-0000-4000-8000-000000000001';
+ for(const initialScreen of ['home','room']){
+  const f=adventureFixture({onlineAccount:accountId}),tree=f.render({initialScreen});
+  assert.equal(tree.type,f.Online);assert.equal(tree.props.accountId,accountId);assert.equal(tree.props.initialScreen,initialScreen);
+  assert.deepEqual(f.reads,[]);assert.deepEqual(f.calls,[]);
+ }
+});
 test('OriginalAdventure defaults to the game menu and enters room directly without navigation or save writes',()=>{
  const home=adventureFixture(),homeTree=home.render();assert.ok(home.find(homeTree,home.Home));assert.deepEqual(home.calls,[]);
  const room=adventureFixture(),roomTree=room.render({initialScreen:'room'});assert.equal(roomTree.type,room.Room);assert.equal(roomTree.props.playerName,'QA Hero');assert.equal(roomTree.props.room.heroGender,'girl');assert.deepEqual(room.calls,[]);
@@ -188,9 +199,18 @@ test('play menu My Room action navigates to /room without changing active slots 
  const f=adventureFixture(),home=f.find(f.render({initialScreen:'home'}),f.Home);home.props.onSpiritRoom();assert.deepEqual(f.calls,[['navigate','/room']]);
 });
 test('game menu/room return links no longer accidentally send players to the public introduction',()=>{
+ // Original destination tests also preserve the new independent practice entry.
  const island=read('outputs/sky-island-preview/backpack-ui.mjs');assert.match(island,/home\.href=appURL\(['"]\/play['"]\)/);
  const launcher=read('src/app/labs/cloudhaven-link/page.tsx');assert.doesNotMatch(launcher,/href=["']\/["']/);assert.match(launcher,/href=["']\/room["']/);
  for(const file of ['src/app/labs/speaking-settings/page.tsx','src/app/labs/speaking-questions/page.tsx','src/modules/Cultivation/PhraseGarden.tsx']){
   const source=read(file);assert.doesNotMatch(source,/href=["']\/["']/);assert.match(source,/href=["']\/play["']/);
  }
+});
+test('non-entitled forced oral entry never mounts voice and phrase entry uses the active slot',()=>{
+ const f=adventureFixture(),home=f.find(f.render(),f.Home);assert.equal(home.props.speakingAllowed,false);
+ home.props.onGo('cultivation');assert.equal(f.find(f.render(),f.Palace),null);
+ home.props.onGo('phrases');const phrase=f.render();assert.equal(phrase.type,f.Phrase);assert.equal(phrase.key,'1');assert.deepEqual(f.calls,[]);
+});
+test('oral access revocation unmounts the existing voice subtree instead of merely hiding a button',()=>{
+ const f=adventureFixture({speaking:true}),home=f.find(f.render(),f.Home);home.props.onGo('cultivation');assert.ok(f.find(f.render(),f.Palace));f.setSpeaking(false);assert.equal(f.find(f.render(),f.Palace),null);
 });

@@ -17,15 +17,15 @@ const source=fs.readFileSync(path.join(moduleRoot,'PhraseAdventure.tsx'),'utf8')
 const css=fs.readFileSync(path.join(moduleRoot,'PhraseAdventure.module.css'),'utf8');
 const phrases=PHRASE_LESSONS.flatMap(lesson=>lesson.phrases),questions=phrases.flatMap(phrase=>phrase.questions);
 
-test('first authored phrase lesson uses one coherent six-chunk cave rescue and twelve unambiguous questions',()=>{
- assert.equal(PHRASE_LESSONS.length,1);assert.equal(phrases.length,6);assert.equal(questions.length,12);
+test('first authored phrase lesson uses one coherent fifteen-chunk rescue and return trip with thirty unambiguous questions',()=>{
+ assert.equal(PHRASE_LESSONS.length,1);assert.equal(phrases.length,15);assert.equal(questions.length,30);
  assert.equal(new Set(phrases.map(row=>row.id)).size,phrases.length);assert.equal(new Set(questions.map(row=>row.id)).size,questions.length);
  for(const phrase of phrases){
   assert.ok(phrase.sentence.match(/[A-Za-z]+/g).length>=2,'teach a phrase/sentence, not an isolated word');assert.ok(phrase.sentence.includes(phrase.focus));assert.ok(phrase.meaning.trim());assert.ok(phrase.context.trim());assert.equal(phrase.questions.length,2);
   assert.deepEqual(phrase.questions.map(row=>row.kind),['listen','apply']);
  }
  for(const question of questions){assert.equal(question.choices.length,3);assert.equal(question.choices.filter(row=>row.id===question.answer).length,1);assert.equal(new Set(question.choices.map(row=>row.label.toLowerCase())).size,3);assert.ok(question.clue.length>10);assert.ok(question.feedback.length>10);}
- assert.match(PHRASE_LESSONS[0].intro,/Glowtail/);assert.match(phrases[0].context,/cannot see/);assert.match(phrases.at(-1).context,/outside/);
+ assert.match(PHRASE_LESSONS[0].intro,/Glowtail/);assert.match(phrases[0].context,/cannot see/);assert.match(phrases.at(-1).context,/outside/i);
  assert.doesNotMatch(JSON.stringify(PHRASE_LESSONS),/\p{Extended_Pictographic}|https?:\/\/|nicolas|\bGM\b|Little Sage/u);
 });
 
@@ -68,12 +68,18 @@ test('merges are monotone, idempotent, known-ID only and cannot inflate attempt 
  assert.equal(JSON.stringify(merged).includes('speakingHealth'),false);assert.equal(JSON.stringify(merged).includes('inventory'),false);
 });
 
-test('completion requires actual correct answers to all twelve authored questions and cannot create rewards',()=>{
- let progress=normalizePhraseProgress();assert.deepEqual(phraseLessonProgress(progress),{correct:0,total:12,complete:false});
+test('completing the original twelve resumes at the first new phrase without clearing earned answers',()=>{
+ let progress=normalizePhraseProgress();for(const q of questions.slice(0,12))progress=recordPhraseAnswer(progress,q.id,q.answer);
+ const f=uiFixture(progress),tree=f.render();assert.deepEqual(phraseLessonProgress(progress),{correct:12,total:30,complete:false});
+ assert.ok(f.text(tree).includes(phrases[6].context));assert.deepEqual(f.writes,[]);
+});
+
+test('completion requires actual correct answers to all thirty authored questions and cannot create rewards',()=>{
+ let progress=normalizePhraseProgress();assert.deepEqual(phraseLessonProgress(progress),{correct:0,total:30,complete:false});
  for(const question of questions.slice(0,-1))progress=recordPhraseAnswer(progress,question.id,question.answer);
  assert.equal(phraseLessonProgress(progress).complete,false);const final=questions.at(-1);progress=recordPhraseAnswer(progress,final.id,final.answer);
- assert.deepEqual(phraseLessonProgress(progress),{correct:12,total:12,complete:true});assert.deepEqual(phraseLessonProgress(progress,'unknown'),{correct:0,total:0,complete:false});
- const replay=recordPhraseAnswer(progress,final.id,final.answer);assert.equal(phraseLessonProgress(replay).correct,12);assert.deepEqual(Object.keys(replay).sort(),['questions','version']);
+ assert.deepEqual(phraseLessonProgress(progress),{correct:30,total:30,complete:true});assert.deepEqual(phraseLessonProgress(progress,'unknown'),{correct:0,total:0,complete:false});
+ const replay=recordPhraseAnswer(progress,final.id,final.answer);assert.equal(phraseLessonProgress(replay).correct,30);assert.deepEqual(Object.keys(replay).sort(),['questions','version']);
 });
 
 test('stable answer order is deterministic, balanced and never mutates authored options',()=>{
@@ -104,7 +110,7 @@ function uiFixture(initialProgress,onAnswer){
 }
 test('actual SSR shows a whole sentence, clear non-microphone mode, large controls and no account identities',()=>{
  const f=uiFixture(),tree=f.render(),html=renderToStaticMarkup(tree);
- assert.match(html,/Learn through a story/);assert.match(html,/The cave <mark>is dark<\/mark>/);assert.match(html,/No microphone needed/);assert.match(html,/FIRST STORY/);assert.match(html,/0 \/ 12 practised/);
+ assert.match(html,/Learn through a story/);assert.match(html,/The cave <mark>is dark<\/mark>/);assert.match(html,/No microphone needed/);assert.match(html,/FIRST STORY/);assert.match(html,/0 \/ 30 practised/);
  assert.doesNotMatch(html,/nicolas|\bGM\b|<input|<textarea|api_key|access_token|PRIVATE_NAME/);
  assert.ok(f.nodes(tree).filter(row=>row.type?.name==='QuestionReplay').every(row=>row.props.recordedOnly===true));
  assert.match(css,/min-height:56px/);assert.match(css,/font:700 21px/);assert.match(css,/focus-visible/);assert.match(css,/max-width:800px/);assert.doesNotMatch(css,/url\(https?:/);
@@ -119,7 +125,7 @@ test('synthetic UI requires correct contextual answers, reports wrong answers ki
   const question=questions[index],answer=question.choices.find(row=>row.id===question.answer);f.button(tree,answer.label).props.onClick();tree=f.render();
   const next=f.button(tree,index%2===0?'Use the phrase':index===questions.length-1?'Finish the story':'Continue the story');assert.ok(next,'needs explicit next button');next.props.onClick();
  }
- tree=f.render();assert.ok(f.text(tree).includes('You found the way out.'));assert.equal(phraseLessonProgress(f.progress).complete,true);assert.equal(f.writes.length,13);
+ tree=f.render();assert.ok(f.text(tree).includes('You finished Glowtail’s story!'));assert.ok(!f.text(tree).includes('You brought Glowtail home.'));assert.equal(phraseLessonProgress(f.progress).complete,true);assert.equal(f.writes.length,31);
  const before=JSON.stringify(f.progress);f.button(tree,'Practise this story again').props.onClick();tree=f.render();assert.ok(f.text(tree).includes('The cave is dark.'));assert.equal(JSON.stringify(f.progress),before);
  f.button(tree,'Back to adventure').props.onClick();assert.equal(f.back,1);
 });

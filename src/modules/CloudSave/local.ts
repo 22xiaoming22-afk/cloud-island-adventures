@@ -34,18 +34,20 @@ export async function validateIslandForGame(island:CloudBundle['island']){
  validator.validateSaveSnapshot(JSON.stringify(island));
 }
 export async function readDeviceSlot(slot:number,accountId:string){
+ if(slot!==1)throw Error("此帳號只有一份冒險進度。");
  const unchanged=stableAccount(accountId);
  await verifyCloudAccount(accountId);
  const raw=localStorage.getItem(mainKey(slot));if(!raw)throw Error('這個網址尚無此 Slot 的房間進度。請選擇舊遊戲匯出的備份。');
  const island=await islandRecord(slot),legacy=localStorage.getItem(islandKey(slot));
  unchanged();
  if(localStorage.getItem(mainKey(slot))!==raw)throw Error('進度剛被其他分頁更新，請關閉遊戲後重試。');
- const text=island?.text??legacy;
+ const text=island?island.text:legacy;
  const result=cloudBundle({format:'local-adventure-slot',version:1,slot,savedAt:new Date().toISOString(),save:JSON.parse(raw)},text?JSON.parse(text):null,slot);
  await validateIslandForGame(result.island);unchanged();return result;
 }
 export async function restoreEmptyDevice(raw:unknown,accountId:string){
  const bundle=validateCloudBundle(raw),slot=bundle.slot;
+ if(slot!==1)throw Error("不同存檔不能載入此帳號。");
  const unchanged=stableAccount(accountId);
  await verifyCloudAccount(accountId);await validateIslandForGame(bundle.island);
  const key=mainKey(slot),island=islandKey(slot);

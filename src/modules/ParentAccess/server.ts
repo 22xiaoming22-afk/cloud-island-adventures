@@ -8,7 +8,7 @@ export type ParentCookieJar={
   getAll():{name:string;value:string}[];
   set(name:string,value:string,options:CookieOptions):void;
 };
-export type ParentAccessStatus='unconfigured'|'signed-out'|'unverified'|'inactive'|'active'|'unavailable';
+export type ParentAccessStatus='unconfigured'|'signed-out'|'unverified'|'inactive'|'replaced'|'active'|'unavailable';
 export type ParentAccess={configured:boolean;userId:string|null;email?:string;active:boolean;status:ParentAccessStatus};
 export type ParentEnvironment=Record<string,string|undefined>;
 
@@ -61,6 +61,9 @@ export async function getParentAccess(client?:SupabaseClient|null,env:ParentEnvi
     const access=await supabase.from('parent_access').select('user_id,state').eq('user_id',user.id).eq('state','active').maybeSingle();
     if(access.error)return result('unavailable',user.id,email);
     if(access.data?.user_id!==user.id||access.data?.state!=='active')return result('inactive',user.id,email);
+    const game=await supabase.rpc('current_game_session');
+    if(game.error||typeof game.data!=='boolean')return result('unavailable');
+    if(!game.data)return result('replaced');
     return result('active',user.id,email);
   }catch{return result('unavailable',verified?.id??null,verified?.email);}
 }

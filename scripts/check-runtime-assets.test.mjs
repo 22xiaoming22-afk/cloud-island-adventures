@@ -87,6 +87,13 @@ test('controller CSS, font CSS references and literal assets are checked indepen
  const f=fixture(t);f.remove(ISLAND+'/cave.css');f.remove('public/assets/literal/小屋.png');const result=f.check();
  assert.equal(result.ok,false);assert.ok(result.missing.some(row=>row.file===ISLAND+'/cave.css'));assert.ok(result.missing.some(row=>row.file==='public/assets/literal/小屋.png'));
 });
+test('browser cloud sync and its public module dependencies are checked as active code',t=>{
+ const f=fixture(t);f.put(ISLAND+'/live.mjs',"export const start=()=>import(/* webpackIgnore: true */ '/cloud-sync/browser.mjs');");
+ let result=f.check();assert.equal(result.ok,false);assert.ok(result.missing.some(row=>row.file==='public/cloud-sync/browser.mjs'));
+ f.put('public/cloud-sync/browser.mjs',"import './engine.mjs'; export const start=()=>{};");
+ result=f.check();assert.equal(result.ok,false);assert.ok(result.issues.some(row=>row.kind==='missing-active-import'&&row.target==='public/cloud-sync/engine.mjs'));
+ f.put('public/cloud-sync/engine.mjs','export const sync=()=>{};');assert.equal(f.check().ok,true);
+});
 test('external artwork env cannot conceal a missing local file',t=>{
  const f=fixture(t),old=process.env.CLOUDHAVEN_ASSET_ROOT;
  try{process.env.CLOUDHAVEN_ASSET_ROOT=os.tmpdir();f.remove('public/assets/original.png');const result=f.check();assert.equal(result.ok,false);assert.equal(result.externalAssetFallbackUsed,false);}

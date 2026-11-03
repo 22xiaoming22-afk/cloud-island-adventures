@@ -1,3 +1,4 @@
+import {isAccountGame} from '@/modules/Save/accountGame';
 import type { Difficulty, GrammarFocus, SpeechSound } from "@/modules/Speaking/contracts";
 import { ROOM_SLOT_COUNT } from "@/modules/Room/floorSpots";
 import { normalizeAdventureLedger, mergeAdventureCredit, type AdventureLedger } from "./adventureWallet";
@@ -173,7 +174,7 @@ export type GrammarQuestProgress = {
 
 const LEGACY_SAVE_KEY = "pokemon-adventure-save-v1";
 const ACTIVE_SLOT_KEY = "pokemon-adventure-active-slot";
-const slotKey = (slot: SaveSlot) => `pokemon-adventure-save-v2-slot-${slot}`;
+const slotKey = (slot: SaveSlot) => {if(isAccountGame()&&slot!==1)throw Error('This save belongs to a different adventure');return `pokemon-adventure-save-v2-slot-${slot}`;};
 const failedSlots = new Set<SaveSlot>();
 
 function isSaveSnapshot(value: unknown): boolean {
@@ -373,7 +374,7 @@ function normalizeSave(parsed: Partial<SaveData> | null): SaveData {
 }
 
 export function loadActiveSlot(): SaveSlot {
-  if (typeof window === "undefined") return 1;
+  if (typeof window === "undefined"||isAccountGame()) return 1;
   let slot: string | null = null;
   try { slot = localStorage.getItem(ACTIVE_SLOT_KEY); } catch { return 1; }
   if (slot === "test") return "test";
@@ -381,6 +382,7 @@ export function loadActiveSlot(): SaveSlot {
 }
 
 export function selectSaveSlot(slot: SaveSlot): void {
+  if(isAccountGame()){if(slot!==1)throw Error("Only the account adventure is available");return;}
   localStorage.setItem(ACTIVE_SLOT_KEY, String(slot));
 }
 
@@ -420,7 +422,7 @@ export function loadSave(slot: SaveSlot = loadActiveSlot()): SaveData {
 
 export function listSaveSlots(): SaveSlotSummary[] {
   if (typeof window === "undefined") return [];
-  return ([1, 2, 3, "test"] as SaveSlot[]).map((slot) => {
+  return ((isAccountGame()?[1]:[1, 2, 3, "test"]) as SaveSlot[]).map((slot) => {
     let stored: string | null = null;
     try { stored = localStorage.getItem(slotKey(slot)) || (slot === 1 ? localStorage.getItem(LEGACY_SAVE_KEY) : null); } catch {}
     const save = loadSave(slot);

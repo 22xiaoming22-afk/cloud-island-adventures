@@ -1,0 +1,160 @@
+// Runs the real island HTML, renderer, input and world reducer in disposable browser
+// profiles. Test-only HTTP transport, no production URLs, credentials or child data.
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import http from 'node:http';
+import pathUtil from 'node:path';
+import {fileURLToPath} from 'node:url';
+import fs from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+import {createIslandRequestHandler} from '../outputs/sky-island-preview/server.mjs';
+import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/world-engine.mjs';
+import {packWorld,executeWorld,unpackWorld} from '../src/modules/ServerProgress/world-service.mjs';
+import {CAVES} from '../outputs/sky-island-preview/cave/caveContent.mjs';
+import {REALMS} from '../outputs/sky-island-preview/rig/realmState.mjs';
+import {realmPhrase} from '../outputs/sky-island-preview/rig/realmPhrases.mjs';
+import {taskDefinition} from '../outputs/sky-island-preview/rig/islandTasks.mjs';
+import {encounters} from '../outputs/sky-island-preview/cave/phraseRescue.mjs';
+import {atFlightEdge} from '../src/modules/ServerProgress/world-flight.mjs';
+import {blocked,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
+const {chromium}=await import(process.env.SKYSPRIG_QA_BROWSER_MODULE||'playwright');
+const uid=randomUUID(),sid=[randomUUID(),randomUUID()],db=new PGlite(),log=[],errors=[],net=[],writes=[];
+const file=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const island=createIslandRequestHandler({networkPreview:true});let current=0,lose=false,browser;
+const cave=CAVES[0],seed=freshServerWorld(Date.now()-1000);
+const g=seed.state;const spot=[[-1,0],[1,0],[0,1],[0,-1]].map(([x,y])=>({x:cave.x+x,y:cave.y+y})).find(p=>!blocked(g,p.x,p.y));
+assert.ok(spot);g.hero={...spot};g.fox={...spot};const tree=g.objects.find(o=>o.type==='tree'),monster=g.objects.find(o=>o.id==='wild-slime0');
+const near=[[1,0],[0,-1],[-1,0],[0,1]].map(([x,y])=>({x:spot.x+x,y:spot.y+y})).filter(p=>!blocked(g,p.x,p.y));
+assert.ok(near.length>=2);Object.assign(tree,near[0]);Object.assign(monster,near[1],{home:{...near[1]},hp:1});
+const reply=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
+const io=id=>{const q=(sql,args)=>db.transaction(async tx=>{await tx.exec('set local role skysprig_world_worker');return(await tx.query('select '+sql+' v',args)).rows[0].v;});return{
+ load:()=>q('private.world_load($1,$2)',[uid,id]),
+ commit:(req,v,room,cmd,cp)=>q('private.world_commit($1,$2,$3,$4,$5,$6,$7)',[uid,id,req,v,room,JSON.stringify(cmd),cp===null?null:JSON.stringify(cp)])
+};};
+const server=http.createServer(async(req,res)=>{
+ try{const path=new URL(req.url,'http://127.0.0.1').pathname;const n=req.headers.cookie?.includes('synthetic=B')?1:0;const session=sid[n];
+ if(!/^127\.0\.0\.1:\d+$/.test(req.headers.host||'')||req.method==='POST'&&req.headers.origin!=='http://'+req.headers.host)return reply(res,403,{error:'local_only'});
+ if(path==='/parents/session')return reply(res,200,{configured:true,authenticated:n===current,active:n===current,status:n===current?'active':'replaced',userId:n===current?uid:null});
+ if(path==='/parents/speaking-access')return reply(res,200,{allowed:false});
+ if(path==='/api/game-progress')return reply(res,200,{accountId:uid,data:{enabled:true,worldPreview:true}});
+ if(path==='/api/game-world'){
+  if(req.method==='GET'){const row=await io(session).load();return row.error?reply(res,403,{error:row.error}):reply(res,200,{accountId:uid,revision:row.revision,snapshot:row.snapshot});}
+  if(req.method!=='POST')return reply(res,405,{});let body='';for await(const b of req){body+=b;if(body.length>1024)return reply(res,413,{});}const cmd=JSON.parse(body);
+  if(cmd.accountId!==uid)return reply(res,403,{});const result=await executeWorld(io(session),cmd);
+  log.push([n,cmd.command.kind,result.error||result.revision]);if(lose&&result.ok){lose=false;return reply(res,503,{error:'unavailable'});}
+  return reply(res,result.error?result.error==='access_required'?403:422:200,result.error?result:{accountId:uid,...result});
+ }
+ if(path==='/island/'){res.setHeader('Content-Type','text/html');return res.end(file('outputs/sky-island-preview/index.html').replace('<html ','<html data-network-mode="same-origin" data-parent-access="required" '));}
+ if(path.startsWith('/island/')){req.url=req.url.slice(7)||'/';return island(req,res);}
+ if(path==='/cloud-sync/authority.mjs'){res.setHeader('Content-Type','text/javascript');return res.end(file('public/cloud-sync/authority.mjs'));}
+ if(path.startsWith('/assets/')||path.startsWith('/fonts/')||path.startsWith('/branding/')||path==='/jade-ui.css'){
+  const root=fileURLToPath(new URL('../public/',import.meta.url)),target=pathUtil.resolve(root,'.'+decodeURIComponent(path));if(!target.startsWith(root)||!fs.existsSync(target)||!fs.statSync(target).isFile())return reply(res,404,{error:'asset_missing'});
+  const ext=pathUtil.extname(target);res.writeHead(200,{'Content-Type':({'.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.css':'text/css','.woff2':'font/woff2','.json':'application/json','.wav':'audio/wav'})[ext]||'application/octet-stream'});const stream=fs.createReadStream(target);res.once('close',()=>stream.destroy());stream.on('error',()=>res.destroy());return stream.pipe(res);
+ }
+ return reply(res,404,{error:'unknown_test_url'});
+ }catch{if(!res.headersSent)reply(res,500,{error:'fixture_error'});}
+});
+try{
+ await db.exec(`create role anon;create role authenticated;create schema auth;
+ create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,is_anonymous boolean default false,raw_user_meta_data jsonb default '{}');
+ create table auth.sessions(id uuid primary key,user_id uuid references auth.users,created_at timestamptz not null);
+ create function auth.jwt() returns jsonb language sql stable as $$select current_setting('request.jwt.claims',true)::jsonb$$;
+ create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;grant usage on schema auth to authenticated,anon;`);
+ for(const f of ['20261031135733_parent_access','20261101150347_account_cloud_saves','20261102014711_server_progress_authority','20261102062324_single_account_adventure','20261102142045_server_world_checkpoints','20261103024104_cave_phrase_companions'])await db.exec(file('supabase/migrations/'+f+'.sql'));
+ await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,'world-qa@example.invalid',now())",[uid]);await db.query("insert into public.parent_access(user_id,state,policy_version,consented_at) values($1,'active','fixture',now())",[uid]);await db.query('insert into private.online_rollout(user_id,enabled) values($1,true)',[uid]);await db.query("insert into private.online_slots(user_id,slot,state,policy) values($1,1,'{\"room\":{}}','server-progress-v1')",[uid]);await db.query('insert into auth.sessions values($1,$2,now())',[sid[0],uid]);
+ assert.equal((await io(sid[0]).commit(randomUUID(),0,1,{kind:'enter_world'},packWorld(seed))).revision,1);
+ await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+server.address().port;
+ browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
+ const open=async which=>{const ctx=await browser.newContext({viewport:{width:1250,height:880},permissions:[]});
+ await ctx.route('**/*',route=>{const u=route.request().url();if(!u.startsWith(origin+'/')&&!u.startsWith('data:')&&!u.startsWith('blob:')){net.push('external');return route.abort();}return route.continue();});
+ await ctx.addCookies([{url:origin,name:'synthetic',value:which}]);await ctx.addInitScript(id=>{if(location.protocol!=='http:')return;localStorage.setItem('cloud-island-parent-device-owner-v1',id);navigator.mediaDevices.getUserMedia=()=>Promise.reject(Error('microphone forbidden'));},uid);
+ const p=await ctx.newPage();p.on('console',m=>{if(m.text().startsWith('Cloud scene preparation'))console.log(m.text());});p.on('pageerror',e=>errors.push(e.message));p.on('response',v=>{if(v.status()===404&&errors.length<4)errors.push('missing '+v.url().split('/').slice(-2).join('/'));if(v.status()>=400&&v.url().includes('.mjs'))errors.push('module '+v.url().split('/').pop());});
+ await p.goto(origin+'/island/');await p.waitForFunction(()=>!!document.querySelector('#scene-load-error')||document.querySelector('#world')?.dataset.entryState==='ready',{},{timeout:16000}).catch(()=>{});if(await p.locator('#world').getAttribute('data-entry-state')!=='ready')console.log('entry diagnostics',await p.evaluate(()=>({gate:document.documentElement.dataset.parentSessionPaused,url:location.pathname,error:document.querySelector('#scene-load-error')?.textContent,entry:document.querySelector('.entry-screen')?.textContent,warmup:document.querySelector('#world')?.dataset.cloudWarmup,rig:document.querySelector('#world')?.dataset.rigReady,equipment:document.querySelector('#world')?.dataset.equipmentPreparation,sprites:document.querySelector('#world')?.dataset.spritePreparation,state:document.querySelector('#world')?.dataset.entryState,body:document.body.innerText.slice(-175)})));await p.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
+ return p;};
+ const a=await open('A');const rev=(p,n)=>p.waitForFunction(v=>+document.querySelector('#world')?.dataset.cloudRevision>=v,n,{timeout:12000});
+ const wood=p=>p.locator('#wood').innerText();assert.equal(await wood(a),'24');
+ await a.locator('#world').focus();await a.keyboard.press('e');await rev(a,2);assert.equal(await wood(a),'26');await new Promise(r=>setTimeout(r,820));
+ await a.keyboard.press('Space');await rev(a,3);const killed=await io(sid[0]).load();assert.equal(killed.snapshot.island.world.defeated,1);
+ await a.locator('#build').click();const neighborhood=Array.from({length:49},(_,i)=>({x:spot.x+i%7-3,y:spot.y+Math.floor(i/7)-3}));const good=neighborhood.find(p=>applyWorldIntent(unpackWorld(killed.snapshot),{kind:'build',piece:'floor',turn:0,...p},killed.nowMs).ok);assert.ok(good);
+ const box=await a.locator('#world').boundingBox(),zoom=box.width<600?.82:1;
+ lose=true;await a.mouse.click(box.x+box.width*.5+((good.x-spot.x)-(good.y-spot.y))*35*zoom,box.y+box.height*.57+((good.x-spot.x)+(good.y-spot.y))*18*zoom);
+ await a.getByRole('button',{name:'Check connection'}).click({timeout:9000});await rev(a,4);
+ assert.equal(await wood(a),'28');assert.equal((await io(sid[0]).load()).snapshot.island.world.built,1);
+ await db.query("insert into auth.sessions values($1,$2,now()+interval '2 seconds')",[sid[1],uid]);current=1;
+ const b=await open('B');await rev(b,4);assert.equal(await wood(b),'28');
+ const denied=await io(sid[0]).commit(randomUUID(),4,1,{kind:'step',x:1,y:0},null);assert.equal(denied.error,'access_required');
+ await b.reload();await b.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});assert.equal(await wood(b),'28');
+ assert.equal(await b.evaluate(()=>Object.keys(localStorage).filter(k=>k.includes('private-preview')||k.includes('slot-1')).length),0);
+ await b.getByRole('button',{name:'Enter '+cave.name,exact:true}).click();await b.locator('.cave-overlay:not([hidden]) canvas').waitFor({state:'visible'});
+ const caveAt=async()=>{const row=await io(sid[1]).load();assert.equal(row.snapshot.cave.id,cave.id);return row.snapshot.cave.run;};const entered=await caveAt();
+ await b.keyboard.down('ArrowDown');await b.waitForTimeout(1350);await b.keyboard.up('ArrowDown');await b.waitForTimeout(550);
+ const moved=await caveAt();assert.ok(Math.hypot(moved.hero.x-entered.hero.x,moved.hero.y-entered.hero.y)>.02,'accepted movement in cave');
+ await b.reload();await b.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});await b.locator('.cave-overlay:not([hidden]) canvas').waitFor();
+ const restored=await caveAt();assert.ok(Math.hypot(restored.hero.x-moved.hero.x,restored.hero.y-moved.hero.y)<.1,'cave position restored');
+ await b.locator('.cave-overlay:not([hidden]) .cave-attack').click();await b.waitForTimeout(700);assert.ok(log.some(x=>x[1]==='cave_attack'&&typeof x[2]==='number'));
+ // Move only the synthetic fixture beside the friend, then use the real rescue controls.
+ await b.goto('about:blank');const rescueRow=await io(sid[1]).load();const rescueState=unpackWorld(rescueRow.snapshot);Object.assign(rescueState.cave.run.hero,rescueState.cave.run.layout.friend);rescueState.cave.input=null;rescueState.cave.run.path=[];rescueState.cave.run.target=null;
+ await db.query('update private.world_checkpoint set snapshot=$2 where user_id=$1',[uid,JSON.stringify(packWorld(rescueState))]);
+ await b.goto(origin+'/island/');await b.getByRole('button',{name:'Help Glowtail',exact:true}).click();
+ const rescueDialog=b.locator('dialog.cloud-rescue-question');await rescueDialog.getByRole('button',{name:'Put the lantern away.'}).click();
+ await rescueDialog.getByText('Glowtail needs light to see the path.').waitFor();await rescueDialog.getByRole('button',{name:'Here is a lantern.'}).click();await rescueDialog.getByText('Glowtail is safe!',{exact:false}).waitFor();
+ assert.deepEqual((await db.query('select state from private.online_slots where user_id=$1',[uid])).rows[0].state.caveFriends,['spirit:glowtail']);
+ await rescueDialog.getByRole('button',{name:'Back to cave'}).click();
+ await b.locator('.cave-overlay:not([hidden]) .cave-leave').click();await b.locator('.cave-overlay:not([hidden])').waitFor({state:'detached'});assert.equal((await io(sid[1]).load()).snapshot.cave,null);
+ async function positionFixture(change){
+  await b.goto('about:blank');const row=await io(sid[1]).load();const world=change(unpackWorld(row.snapshot));
+  await db.query('update private.world_checkpoint set snapshot=$2 where user_id=$1',[uid,JSON.stringify(packWorld(world))]);
+  await b.goto(origin+'/island/');await b.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
+ }
+ for(const def of CAVES.filter(c=>['moss-den','crystal-hollow'].includes(c.id))){
+  const q=encounters[def.id];
+  await positionFixture(w=>{w.state.hero={x:def.x,y:def.y};const next=applyWorldIntent(w,{kind:'cave_enter',id:def.id},w.last).next;Object.assign(next.cave.run.hero,next.cave.run.layout.friend);return next;});
+  await b.getByRole('button',{name:'Help '+q.name,exact:true}).click();
+  await rescueDialog.getByRole('button',{name:q.choices.find(([k])=>k===q.answer)[1]}).click();
+  await rescueDialog.getByText(q.name+' is safe!',{exact:false}).waitFor();
+  const sound=b.waitForResponse(r=>new URL(r.url()).pathname===q.audio&&r.ok());await rescueDialog.getByRole('button',{name:'Listen to the phrase'}).click();await sound;
+  await rescueDialog.getByRole('button',{name:'Back to cave'}).click();await b.locator('.cave-overlay:not([hidden]) .cave-leave').click();await b.locator('.cave-overlay:not([hidden])').waitFor({state:'detached'});
+ }
+ const owned=(await db.query('select state from private.online_slots where user_id=$1',[uid])).rows[0].state.caveFriends;assert.equal(new Set(owned).size,3);
+ // Real browser buttons, authoritative phrase selections and rewards; only fixture positions are accelerated.
+ for(const r of REALMS){
+  await positionFixture(w=>{const p=taskDefinition(r.id);w.state.hero={x:p.x,y:p.y};w.cave=null;return w;});
+  await b.locator('.world-command-bar').getByRole('button',{name:'Enter '+taskDefinition(r.id).name,exact:true}).click();
+  await b.locator('.realm-overlay:not([hidden])').waitFor();assert.equal((await io(sid[1]).load()).snapshot.cave.id,r.id);
+  let positioned=false;const stand=async(p)=>{const change=w=>{Object.assign(w.cave.run.hero,p);w.cave.input=null;w.cave.run.path=[];w.cave.run.target=null;w.cave.run.enemies=[];return w;};if(!positioned){positioned=true;return positionFixture(change);}
+   const row=await io(sid[1]).load();await db.query('update private.world_checkpoint set snapshot=$2 where user_id=$1',[uid,JSON.stringify(packWorld(change(unpackWorld(row.snapshot))))]);
+   const check=b.locator('.world-command-bar').getByRole('button',{name:'Check cloud'});await check.click();await b.waitForFunction(p=>{const el=document.querySelector('.realm-overlay:not([hidden]) canvas');if(!el?.dataset.realmView)return false;const h=JSON.parse(el.dataset.realmView).hero;return h.x===p.x&&h.y===p.y;},p);};
+  await stand(r.goals[0]);const action=b.locator('.realm-overlay:not([hidden]) [data-action]');
+  await action.click();const dialog=b.locator('dialog.realm-phrase-cards[open]');await dialog.waitFor();
+  for(let i=0;i<2;i++){const snapshot=(await io(sid[1]).load()).snapshot,q=realmPhrase(snapshot.island.world,r.id);
+   if(i===0){await dialog.getByRole('button',{name:q.choices[(q.answer+1)%3],exact:true}).click();await dialog.getByText(q.clue,{exact:true}).waitFor();}
+   await dialog.getByRole('button',{name:q.choices[q.answer],exact:true}).click();
+   if(!i)await dialog.getByText('That’s right!',{exact:true}).waitFor();
+  }
+  await dialog.getByText('Your plan is ready!',{exact:true}).waitFor();const sound=b.waitForResponse(res=>res.url().includes('/speech-mini-v1/')&&res.ok());await dialog.getByRole('button',{name:'Listen to the plan'}).click();await sound;await dialog.getByRole('button',{name:'Back to the map'}).click();
+  for(let i=0;i<r.goals.length;i++){if(i)await stand(r.goals[i]);await action.click();await b.waitForFunction((n)=>document.querySelector('.realm-overlay:not([hidden]) canvas')?.dataset.realmView&&(()=>{const g=JSON.parse(document.querySelector('.realm-overlay:not([hidden]) canvas').dataset.realmView);return g.step>n||g.phase==='ready';})(),i);}
+  await stand({x:3,y:17});await action.click();await b.locator('.realm-overlay:not([hidden])').waitFor({state:'detached'});
+  assert.ok((await io(sid[1]).load()).snapshot.island.world.rareGear.owned.includes(r.reward));
+ }
+ // A child must confirm a blueprint, retain the house on reload, and recover materials after undo.
+ const bp={kind:'blueprint',plan:'camp',x:0,y:0,turn:0};
+ await positionFixture(w=>{w.state.materials.wood=500;w.state.materials.stone=500;
+  for(let y=3;y<32;y++)for(let x=3;x<31;x++){const candidate={...bp,x,y};if(blocked(w.state,x-1,y)||!applyWorldIntent(w,candidate,w.last).ok)continue;
+   w.state.hero={x:x-1,y};if(!applyWorldIntent(w,candidate,w.last).ok)continue;Object.assign(bp,{x,y});return w;}throw Error('no clear camp site');});
+ await b.locator('.workspace-tabs [aria-controls="panel-build"]').click();
+ const camp=b.locator('[data-blueprint="camp"]').first();if(!await camp.isVisible())await b.locator('.building-drawer > summary').click();await camp.click();
+ const bb=await b.locator('#world').boundingBox(),bz=bb.width<600?.82:1;
+ await b.mouse.click(bb.x+bb.width*.5+35*bz,bb.y+bb.height*.57+18*bz);await b.getByRole('button',{name:'Confirm building change'}).click();
+ await b.waitForFunction(()=>document.querySelector('#wood').textContent!=='500');
+ const builtRow=await io(sid[1]).load();assert.ok(builtRow.snapshot.island.world.tiles.some(([k,t])=>k===bp.x+','+bp.y&&t.garden));
+ await b.reload();await b.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});await b.locator('.workspace-tabs [aria-controls="panel-build"]').click();const undo=b.locator('[data-edit="undo"]').first();if(!await undo.isVisible())await b.locator('details.build-advanced:not([open]) > summary').click();await undo.click();
+ await b.getByRole('button',{name:'Confirm building change'}).click();await b.waitForFunction(()=>document.querySelector('#wood').textContent==='500');
+ await positionFixture(w=>{for(let y=0;y<WORLD_HEIGHT;y++)for(let x=0;x<WORLD_WIDTH;x++)if(atFlightEdge({x,y})&&!blocked(w.state,x,y)){w.state.hero={x,y};return w;}throw Error('no clear shore');});
+ await b.locator('.world-command-bar').getByRole('button',{name:'Ride a flying sword'}).click();await b.locator('.world-command-bar').getByRole('button',{name:'Land on island'}).waitFor();
+ assert.equal((await io(sid[1]).load()).snapshot.flight.active,true);
+ await b.reload();const landButton=b.locator('.world-command-bar').getByRole('button',{name:'Land on island'});await landButton.waitFor();await b.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});await landButton.click();
+ await b.locator('.world-command-bar').getByRole('button',{name:'Ride a flying sword'}).waitFor();assert.equal((await io(sid[1]).load()).snapshot.flight.active,false);
+ assert.deepEqual(errors,[]);assert.deepEqual(net,[]);console.log('PASS: real island renderer, gather, enemy drop, build, lost response/retry, clean second device, stale writer denied, cave entry, cave move, reload in cave, cave attack, three realm phrase missions and treasure claims, three phrase rescues, local voice samples, safe exit, flight, reload in flight, landing.');
+}catch(e){console.error('World browser check failed:',e.message,'page:',errors.slice(0,5),'commands:',log.slice(-8));process.exitCode=1;}
+finally{await browser?.close();server.closeAllConnections();await new Promise(r=>server.listening?server.close(r):r());await db.close();}

@@ -113,6 +113,8 @@ export function encounterReward(s,o){
 export function shielded(o){const d=encounterFor(o);return d?.move==='shield'&&o.windup>0&&o.intent?.move!=='summon';}
 export function encounterFrame(o){return o.hitTime>0?7:o.windup>0?4:o.leap>.13?5:o.leap>0?6:o.moving?Math.floor(o.walk||0)%4:1;}
 const runtimes=new WeakMap();
+// Only a server-owned checkpoint passes stored shots here. No client input.
+export function restoreEncounterShots(s,shots){const runtime={shots};runtimes.set(s,runtime);bindSummonThreats(s,()=>runtime.shots);}
 export function encounterShots(s){return runtimes.get(s)?.shots||[];}
 export function clearStormhornThreats(s){for(const o of s.objects)if(stormhorn(o))resetStormhorn(o);const rt=runtimes.get(s);if(rt)rt.shots=rt.shots.filter(p=>p.kind!=='stormhorn-guardian');}
 function move(s,o,x,y,distance,isBlocked){const dx=x-o.x,dy=y-o.y,len=Math.hypot(dx,dy);if(len<.01)return;const n=Math.min(len,distance),nx=o.x+dx/len*n,ny=o.y+dy/len*n;if(!isBlocked(Math.round(nx),Math.round(ny))&&!inStarterClearing(nx,ny)){o.x=nx;o.y=ny;}}

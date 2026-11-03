@@ -29,4 +29,9 @@ export function writeSnapshot(storage: LocalStore, key: string, text: string, va
     }
   }
   storage.setItem(key, text);
+  try {
+    if (typeof window !== 'undefined' && typeof Event !== 'undefined' && /^pokemon-adventure-save-v2-slot-[123]$/.test(key)) {
+      window.dispatchEvent(new Event('skysprig-local-save'));
+    }
+  } catch { /* A notification failure never invalidates a completed local save. */ }
 }

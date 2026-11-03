@@ -51,6 +51,11 @@ export async function runNetwork({env=process.env,dev=false,projectRoot=defaultR
  }
 
  try{
+  if(env.RENDER==='true'&&env.SKYSPRIG_WORLD_DATABASE_URL){
+   const {checkWorldConnection}=await import('./check-world-connection.mjs');
+   const status=await checkWorldConnection(env);log('World database preflight: '+status);
+   if(status!=='verified'&&env.SKYSPRIG_SERVER_WORLD==='1')throw Error('World database preflight failed');
+  }
   log('Starting same-origin network preview. External access requires an HTTPS reverse proxy.');
   start('Island server',[path.join(projectRoot,'outputs/sky-island-preview/server.mjs')]);
   if(!stopping)start('Next server',[path.join(projectRoot,'node_modules/next/dist/bin/next'),dev?'dev':'start',...(dev?['--webpack']:[]),'--hostname',settings.hostname,'--port',String(settings.port)]);

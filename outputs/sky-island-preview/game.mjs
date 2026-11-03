@@ -75,7 +75,11 @@ import {SAVE_KEY,readSave,encodeSave,decodeSave,decodeSlotBackup} from './persis
 import {prepareSlot,setIncomingBackpack} from './rig/slotStorage.mjs';
 import {openIslandStore} from './rig/asyncIslandStorage.mjs';
 import {prepareLocalOrigin} from './rig/localOrigin.mjs';
-if(!await prepareLocalOrigin())await new Promise(()=>{});
+import {activeOnlineWorld,displayCheckpoint} from './rig/onlineWorld.mjs';
+import {mountWorldInput} from './rig/worldInput.mjs';
+import {CAVES as onlineCaves} from './cave/caveContent.mjs';
+const cloudWorld=activeOnlineWorld();
+if(!cloudWorld&&!await prepareLocalOrigin())await new Promise(()=>{});
 import {weapons,syncRoomWeapon,currentWeapon,makeProjectile,stepProjectile,inRange,canEquip,canWear,equipGear,normalizeLoadout} from './equipment.mjs';
 import {createAdventureRig} from './rig/adventureRig.mjs';
 import {prepareRig} from './rig/rigPreparation.mjs';
@@ -100,7 +104,7 @@ import {mountParentSettings} from './rig/parentSettings.mjs';
 import {mountBuildingCatalog} from './rig/buildingCatalog.mjs';
 import {createSpiritSkills} from './spirit-abilities.mjs';
 import {createCharmRuntime} from './charm-effects.mjs';
-import {encounters,encounterFor,shielded,stepEncounters,rematch,clearStormhornThreats as clearBossThreats,encounterShots} from './rig/encounters.mjs';
+import {encounters,encounterFor,shielded,stepEncounters,rematch,clearStormhornThreats as clearBossThreats,encounterShots,restoreEncounterShots} from './rig/encounters.mjs';
 import {clearSummons,isSummoner,summonerState} from './rig/summoners.mjs';
 import {drawSummonedArrival,drawSummonedTag,summonedRenderSize} from './rig/summonerView.mjs';
 function clearOutdoorThreats(state){clearBossThreats(state);clearSummons(state);}
@@ -189,6 +193,7 @@ const jump=createJumpMotion();
 function requestJump(){if(!starterTools(s).jump||!entryGate.ready||mode!=='explore'||defense.paused||islandFlight.active||homesUI?.isOpen()||caveUI?.isOpen()||realmUI?.isOpen()||interactionModalOpen())return false;return jump.start();}
 const art={};let heroWalk=0,foxWalk=0,foxFace=-1,moveSpeed=0;const textureCache=new Map();
 let groundReady=false;
+const cloudGroundOwner={};let cloudTerrainKeys='',cloudGroundRevision=0;
 const groundCache=createProgressiveGround({createCanvas:()=>document.createElement('canvas'),paint:(layer,view)=>{
  const original={ctx,W,H,ox,oy};
  try{ctx=layer.getContext('2d');W=view.width;H=view.height;ox=view.x;oy=view.y;drawGround();}
@@ -207,14 +212,14 @@ let defense=defenseState(),blueprint=null,painting=false,lastPaint='',pendingHom
 let pendingBuild=null,buildingAssist=null,buildingIssues=[];
 function cancelBuildPreview(){pendingBuild=null;buildingAssist?.pending(null);painting=false;}
 let editAction=null,selectedKey=null;
-let browserStorage;try{browserStorage=window.localStorage;}catch{}
+let browserStorage;if(!cloudWorld)try{browserStorage=window.localStorage;}catch{}
 let activeSaveKey=SAVE_KEY;
-if(!tourPoint){try{const linked=await prepareSlot(browserStorage,location,history,fetch);browserStorage=linked.storage;activeSaveKey=linked.key;setIncomingBackpack(linked.backpack);}catch{document.body.textContent='Your island is unchanged. Return to My Room and connect this slot again.';throw Error('Island connection could not be prepared safely');}}
+if(!cloudWorld&&!tourPoint){try{const linked=await prepareSlot(browserStorage,location,history,fetch);browserStorage=linked.storage;activeSaveKey=linked.key;setIncomingBackpack(linked.backpack);}catch{document.body.textContent='Your island is unchanged. Return to My Room and connect this slot again.';throw Error('Island connection could not be prepared safely');}}
 let islandStore=null;
 function blockExternalSave(){saveBlocked=true;defense.paused=true;keys.clear();const status=$('save-status');if(status)status.textContent='This island was saved in another tab. Reload to continue there, or export this copy.';const pause=$('pause-world');if(pause)pause.textContent='▶ Resume';}
 let storageError='';
-if(!tourPoint)try{islandStore=await openIslandStore({key:activeSaveKey,legacy:browserStorage,onConflict:blockExternalSave});}catch(error){storageError=error.message;}
-const saved=tourPoint?{status:'empty'}:islandStore?islandStore.read():{...readSave(browserStorage),error:storageError+' Export a backup before leaving.'};let saveBlocked=!!tourPoint||saved.status==='damaged'||!tourPoint&&!islandStore,lastSnapshot='',saveBusy=false;
+if(!cloudWorld&&!tourPoint)try{islandStore=await openIslandStore({key:activeSaveKey,legacy:browserStorage,onConflict:blockExternalSave});}catch(error){storageError=error.message;}
+const saved=cloudWorld?displayCheckpoint(cloudWorld.current()):tourPoint?{status:'empty'}:islandStore?islandStore.read():{...readSave(browserStorage),error:storageError+' Export a backup before leaving.'};let saveBlocked=!!tourPoint||saved.status==='damaged'||!tourPoint&&!islandStore,lastSnapshot='',saveBusy=false;
 document.querySelector('.note').textContent='Private preview · Auto-saved on this browser. Export a backup before clearing browser data. Main-game saves are separate.';
 document.querySelector('.brand').setAttribute('aria-label','Reload your saved island');
 if(saved.state){s=saved.state;defense=saved.defense;}
@@ -490,7 +495,7 @@ function drawGround(){
 }
 function cachedGround(){
  const key=`${W},${H},${zoom},${s.tiles.size},${!!art.ground},${!!art.skyCliff}`;
- groundReady=groundCache.draw(ctx,{key,owner:s,width:W,height:H,x:ox,y:oy});
+ groundReady=groundCache.draw(ctx,{key:cloudWorld?key+':'+cloudGroundRevision:key,owner:cloudWorld?cloudGroundOwner:s,width:W,height:H,x:ox,y:oy});
  if(perfEnabled)canvas.dataset.groundWork=JSON.stringify(groundCache.stats());
 }
 function render(){enemyHits.clear();const renderStart=perfEnabled?performance.now():0;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);drawSkyBackdrop(ctx,W,H);
@@ -573,9 +578,43 @@ const hoveredObject=mode==='explore'&&!islandFlight.active&&pointerPosition&&!de
  if(perfEnabled)renderCPU=+(performance.now()-renderStart).toFixed(1);
 }
 sceneLoads.push(prepareIslandFlowers(),prepareLostPup(),prepareExplorationScenery());
-let sceneLoaded=false;Promise.allSettled(sceneLoads).then(async()=>{const flying=await prepareFlyingCreatures();canvas.dataset.creaturePreparation=JSON.stringify(await prepareCreatureFrames([...Object.values(art),...flying],layers=>enemyHits.prepare(layers)));const prepared=await prepareRig(drawEquipment,rareArmorLoadout(s),s.weapon||'practice');canvas.dataset.equipmentPreparation=JSON.stringify(prepared);for(const kind of Object.keys(GROUND_GAIT_ART))if(art['ground-motion-'+kind])prepareGroundGait(art['ground-motion-'+kind],kind);enemyHits.prepare(Object.values(art));const sprites=await prepareSceneSprites(art,sprite);canvas.dataset.spritePreparation=JSON.stringify(sprites);if(art.props)canvas.dataset.treePreparation=JSON.stringify(prepareLocalOcclusion(ctx,sceneryCell(art.props,atlasRect(art.props.width,art.props.height,3,3,0),151)));canvas.dataset.companionPreparation=JSON.stringify(await spiritsUI?.prepare());sceneLoaded=prepared.ready;}).catch(()=>{message('Some artwork could not get ready. Try refreshing.');});
+let sceneLoaded=false;Promise.allSettled(sceneLoads).then(async()=>{const flying=await prepareFlyingCreatures();canvas.dataset.creaturePreparation=JSON.stringify(await prepareCreatureFrames([...Object.values(art),...flying],layers=>enemyHits.prepare(layers)));const prepared=await prepareRig(drawEquipment,rareArmorLoadout(s),s.weapon||'practice');canvas.dataset.equipmentPreparation=JSON.stringify(prepared);for(const kind of Object.keys(GROUND_GAIT_ART))if(art['ground-motion-'+kind])prepareGroundGait(art['ground-motion-'+kind],kind);enemyHits.prepare(Object.values(art));const sprites=await prepareSceneSprites(art,sprite);canvas.dataset.spritePreparation=JSON.stringify(sprites);if(art.props)canvas.dataset.treePreparation=JSON.stringify(prepareLocalOcclusion(ctx,sceneryCell(art.props,atlasRect(art.props.width,art.props.height,3,3,0),151)));canvas.dataset.companionPreparation=JSON.stringify(await spiritsUI?.prepare());sceneLoaded=prepared.ready;}).catch(error=>{if(cloudWorld)console.warn('Cloud scene preparation:',error?.name,error?.message);message('Some artwork could not get ready. Try refreshing.');});
 const outdoorHeartbeat=createRenderHeartbeat(render);
-function tick(ms){if(document.hidden||document.documentElement.dataset.parentSessionPaused==='true'){last=ms;keys.clear();attackBuffer.clear();requestAnimationFrame(tick);return;}if(!frameReady(ms,last)){requestAnimationFrame(tick);return;}const cpuStart=performance.now(),frameMs=ms-last,dt=Math.min(frameMs/1000,.04)||.016;last=ms;
+let cloudView=null,cloudActions=null,cloudTween=null;
+function acceptOnlineWorld(envelope){
+ const next=displayCheckpoint(envelope),before={...s.hero};cloudView=next;s=next.state;defense=next.defense;bindDefense(s,defense);
+ const terrainKey=[...s.tiles.keys()].sort().join(';');if(terrainKey!==cloudTerrainKeys){cloudTerrainKeys=terrainKey;cloudGroundRevision++;}
+ restoreEncounterShots(s,cloudView.combat?.shots||[]);if(cloudView.flight)Object.assign(islandFlight,cloudView.flight);
+ canvas.dataset.cloudRevision=String(envelope.revision);
+ for(const m of ['wood','stone','crystal'])$(m).textContent=String(s.materials[m]);
+ for(const [id,n,total,label] of [['gather',s.gathered,5,'collected'],['build',s.built,4,'built'],['fight',s.defeated,3,'cleared']])$(id+'-progress').textContent=Math.min(n,total)+' / '+total+' '+label;
+ $('health').textContent='HP '+s.hp+' / '+maxHeroHp(s);
+ const diff=Math.hypot(before.x-s.hero.x,before.y-s.hero.y);
+ if(diff>.01&&diff<=1.5){const end={...s.hero};cloudTween={start:performance.now(),before,end};heroLocomotion.facing=locomotionFacing(end.x-before.x,end.y-before.y,heroLocomotion.facing);face=stableFacing(end.x-before.x,end.y-before.y,face);}else cloudTween=null;
+ caveUI?.applyCloudView(next.cave?.realm?null:next.cave);realmUI?.applyCloudView(next.cave);updateRareGear();
+}
+function tickOnlineDisplay(dt,ms,frameMs){
+ clock+=dt;if(cloudTween){const f=Math.min(1,(ms-cloudTween.start)/180);s.hero.x=cloudTween.before.x+(cloudTween.end.x-cloudTween.before.x)*f;s.hero.y=cloudTween.before.y+(cloudTween.end.y-cloudTween.before.y)*f;s.hero.moving=f<1;heroWalk+=dt*7;if(f===1)cloudTween=null;}
+ camera.x+=(s.hero.x-camera.x)*Math.min(1,dt*12);camera.y+=(s.hero.y-camera.y)*Math.min(1,dt*12);ox=W*.5-(camera.x-camera.y)*35*zoom;oy=H*.57-(camera.x+camera.y)*18*zoom;
+ if(cloudView?.cave?.realm&&entryGate.ready)realmUI?.paintCloudView();else if(cloudView?.cave&&entryGate.ready)caveUI?.paintCloudView();else render();
+ if(!entryGate.ready){canvas.dataset.cloudWarmup=JSON.stringify({sceneLoaded,groundReady,frameMs:Math.round(frameMs)});const check=entryGate.step({time:ms,frame:frameMs,ready:sceneLoaded&&groundReady&&canvas.dataset.rigReady==='true',hidden:document.hidden});canvas.dataset.entryState=check;if(check==='ready'){entryScreen.remove();canvas.focus();}else if(check==='slow')entryScreen.querySelector('button').hidden=false;}
+ cloudActions?.pump(ms);
+}
+function attachCloudScene(){
+ const coord=e=>{const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];};
+ const plan=(goal,action)=>{const clear=collisionSnapshot(s);let ends;
+  if(action?.kind==='attack'&&canAttackTarget(s.hero,goal,currentWeapon(s).range,clear)||action?.kind==='gather'&&Math.hypot(s.hero.x-goal.x,s.hero.y-goal.y)<=1.85||action?.kind==='cave_enter'&&Math.hypot(s.hero.x-goal.x,s.hero.y-goal.y)<=2.5)return [];
+  if(action?.kind==='attack')ends=attackPositions(goal,currentWeapon(s).range,clear);
+  else if(action)ends=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:Math.round(goal.x)+x,y:Math.round(goal.y)+y}));
+  else ends=[goal];const result=routeToAny(s,cloudTween?.end||s.hero,ends,clear);return result.found?result.path:null;};
+ cloudActions=mountWorldInput({client:cloudWorld,canvas,ready:()=>entryGate.ready&&!document.hidden&&document.documentElement.dataset.parentSessionPaused!=='true',world:()=>s,air:()=>cloudView?.flight,edge:()=>nearIslandEdge(s.hero),cave:()=>cloudView?.cave,defense:()=>defense,nearCave:()=>onlineCaves.find(c=>Math.hypot(s.hero.x-c.x,s.hero.y-c.y)<=2.5),nearRealm:()=>ISLAND_TASKS.find(t=>['mist-trail','sky-seals','waterfall-garden'].includes(t.id)&&Math.hypot(t.x-s.hero.x,t.y-s.hero.y)<4),planCave:e=>cloudView?.cave?.realm?realmUI?.cloudHit(e):caveUI?.cloudHit(e),apply:acceptOnlineWorld,message,routeTo:plan,
+ tile:e=>tileAt(...coord(e)),pick:e=>{const [x,y]=coord(e);return islandFlight.active?enemyHits.hit(x,y,o=>o.hp>0&&islandFlight.foes.includes(o)):pickInteraction(s,x,y,tileAt(x,y),point,zoom,null,enemyHits)?.object;},
+ arrival:e=>{const found=caveUI?.interaction(...coord(e),point,zoom);return found&&onlineCaves.find(c=>c.name===found.label);},
+ phase:next=>{mode=next;$('tools').hidden=mode!=='build';$('explore').setAttribute('aria-pressed',String(mode==='explore'));$('build').setAttribute('aria-pressed',String(mode==='build'));}});
+ document.documentElement.dataset.worldAuthority='server';acceptOnlineWorld(cloudWorld.current());document.querySelector('.note').textContent='Progress updates after the cloud confirms your action.';$('save-status').textContent='Server-confirmed island progress';$('reset').disabled=true;
+}
+function tick(ms){if(document.hidden||document.documentElement.dataset.parentSessionPaused==='true'||document.documentElement.dataset.cloudSyncPaused==='true'){last=ms;keys.clear();attackBuffer.clear();requestAnimationFrame(tick);return;}if(!frameReady(ms,last)){requestAnimationFrame(tick);return;}const cpuStart=performance.now(),frameMs=ms-last,dt=Math.min(frameMs/1000,.04)||.016;last=ms;
+ if(cloudWorld){tickOnlineDisplay(dt,ms,frameMs);requestAnimationFrame(tick);return;}
  if(aimPreviewFrozen&&entryGate.ready){render();requestAnimationFrame(tick);return;}
  if(returnPreparation){
   // Let the browser paint the loading message before any cold GPU work.
@@ -667,7 +706,7 @@ equipmentQueue=createPreparedEquipment({getState:()=>s,busy:()=>cooldown>0||atta
  else if(canWear(state,id))equipGear(draft,id);else if(canEquip(state,id))draft.weapon=id;else return null;
  return draft;
 },async prepare(draft,cancelled){const rig=createAdventureRig(),result=await prepareRig(rig,rareArmorLoadout(draft),draft.weapon||'practice',cancelled);return{...result,rig};},commit(state,draft,prepared){drawEquipment=prepared.rig;state.loadout=draft.loadout;state.weapon=draft.weapon;if(state.rareGear)state.rareGear.armor=draft.rareGear.armor;strike=null;spells=[];saveWorld(true);updateBackpack();updateRareGear();},notice(status){message(status==='loading'?'Getting your gear ready…':status==='failed'?'Your gear could not load. Try again.':'Ready to use! No coins spent.');}});
-updateBackpack=mountBackpack(()=>s,id=>{canvas.focus();if(!canEquip(s,id)&&!canWear(s,id))return;if(!equipmentQueue.request(id))message('Your gear will change after this move.');},backpack=>{const oldSlot=s.backpack?.slot,oldWeapon=s.weapon,oldLoadout=JSON.stringify(s.loadout);if(oldSlot!==backpack.slot){s.loadout={};questBoard?.clearTracking();speakingInvitation?.reset();}syncRoomWeapon(s,s.backpack,backpack);s.backpack=backpack;normalizeLoadout(s);syncParty(s);spiritsUI?.update(0);if(!canEquip(s,s.weapon))s.weapon='practice';if(oldSlot!==backpack.slot||oldWeapon!==s.weapon||oldLoadout!==JSON.stringify(s.loadout)){strike=null;spells=[];}updateUI();saveWorld(true);},message,()=>saveWorld(true));
+if(!cloudWorld)updateBackpack=mountBackpack(()=>s,id=>{canvas.focus();if(!canEquip(s,id)&&!canWear(s,id))return;if(!equipmentQueue.request(id))message('Your gear will change after this move.');},backpack=>{const oldSlot=s.backpack?.slot,oldWeapon=s.weapon,oldLoadout=JSON.stringify(s.loadout);if(oldSlot!==backpack.slot){s.loadout={};questBoard?.clearTracking();speakingInvitation?.reset();}syncRoomWeapon(s,s.backpack,backpack);s.backpack=backpack;normalizeLoadout(s);syncParty(s);spiritsUI?.update(0);if(!canEquip(s,s.weapon))s.weapon='practice';if(oldSlot!==backpack.slot||oldWeapon!==s.weapon||oldLoadout!==JSON.stringify(s.loadout)){strike=null;spells=[];}updateUI();saveWorld(true);},message,()=>saveWorld(true));
 caveUI=mountCaveAdventure({getSpeakingAllowed:speakingAllowed,verifySpeakingAllowed:verifySpeakingAccess,onDefeat:checkpointDefeat,getState:()=>s,onSpoken:()=>speakingInvitation?.completed(),getWorldScale:()=>zoom,blocked,route,notify:message,save:()=>saveWorld(true),sounds,preview:!!tourPoint,onOpen:approach=>{clearOutdoorThreats(s);setMode('explore');path=Array.isArray(approach)?approach:[];target=null;keys.clear();strike=null;attackTime=0;},onClose:()=>beginSceneReturn(()=>{updateBackpack();spiritsUI?.update(0);})});
 realmUI=mountRealms({getSpeakingAllowed:speakingAllowed,verifySpeakingAllowed:verifySpeakingAccess,onDefeat:checkpointDefeat,getSprintState:()=>sprint.state,drawCompanion:(c,p,size,moving,direction,time)=>spiritsUI?.drawFollower(c,p,size,moving,direction,time),getState:()=>s,onSpoken:()=>speakingInvitation?.completed(),getScale:()=>zoom,save:()=>saveWorld(true),notify:message,sounds,preview:!!tourPoint,onOpen:()=>{clearOutdoorThreats(s);setMode('explore');path=[];target=null;keys.clear();strike=null;attackTime=0;pendingRealm=null;pendingFlight=false;},onClose:()=>beginSceneReturn(()=>{updateBackpack();updateRareGear();})});
 snowUI=mountSnowIsland({onDefeat:checkpointDefeat,getState:()=>s,save:()=>saveWorld(true),notify:message,sounds,getWorldScale:()=>zoom,preview:!!tourPoint,canEnter:()=>starterTools(s).fight&&entryGate.ready&&!defense.paused&&!islandFlight.active&&!caveUI?.isOpen()&&!realmUI?.isOpen()&&!homesUI?.isOpen()&&!buddyRequests?.busy()&&!islandTasks?.busy()&&!companionHelp?.busy(),onOpen:()=>{clearOutdoorThreats(s);setMode('explore');path=[];target=null;keys.clear();strike=null;attackTime=0;pendingRealm=null;pendingFlight=false;},onClose:()=>beginSceneReturn(()=>{updateBackpack();updateRareGear();})});
@@ -790,5 +829,6 @@ if(tourPoint&&new URLSearchParams(location.search).get('stress')==='coastal-wild
  document.body.append(controls);
 }
 mountParentSettings({slot:/\.slot-(1|2|3|test)$/.exec(activeSaveKey)?.[1]||null,preview:!!tourPoint});
+if(cloudWorld)attachCloudScene();
 sounds.mount();creatureAudio(s);mountMusic(window,document,()=>sceneMusicPhase({snow:snowUI?.isOpen(),indoor:snowUI?.isIndoor(),cave:caveUI?.isOpen(),phase:defense.phase}));updateUI();updateExploration();if(tourPoint){for(const id of ['save-now','export-save','import-save','save-file','reset'])$(id).disabled=true;$('save-status').textContent='Scenery tour · saving and importing are disabled.';}resize();requestAnimationFrame(tick);
 import {mountPracticeModes,speakingAllowed,verifySpeakingAccess} from './rig/speakingAccessUI.mjs';

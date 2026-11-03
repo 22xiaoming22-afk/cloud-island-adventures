@@ -3,7 +3,7 @@ import {getParentAccess} from '@/modules/ParentAccess/server';
 import {parentRequestContext,privateParentResponse} from '@/modules/ParentAccess/requests';
 import {readCloudRequest,CloudRequestError} from '@/modules/CloudSave/request';
 import {CLOUD_SAVE_POLICY} from '@/modules/CloudSave/constants';
-import {validateCloudBundle,validSlot} from '@/modules/CloudSave/payload.mjs';
+import {validateCloudBundle} from '@/modules/CloudSave/payload.mjs';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -18,7 +18,7 @@ async function handle(request:NextRequest,write:boolean){
    const body=await readCloudRequest(request);
    // This is a stale-session guard, never the identity used by the database.
    if(body.accountId!==access.userId)return finish(NextResponse.json({error:'account_changed'},{status:409}));
-   if(!validSlot(body.slot)||!Number.isSafeInteger(body.revision)||Number(body.revision)<0||Number(body.revision)>=2147483647)throw new CloudRequestError(400);
+   if(body.slot!==1||!Number.isSafeInteger(body.revision)||Number(body.revision)<0||Number(body.revision)>=2147483647)throw new CloudRequestError(400);
    if(request.method==='DELETE'){
     if(body.confirmDelete!==true||Object.keys(body).some(key=>!['accountId','slot','revision','confirmDelete'].includes(key)))throw new CloudRequestError(400);
     operation='delete_cloud_save';args={target_slot:body.slot,expected_revision:body.revision};
@@ -32,7 +32,7 @@ async function handle(request:NextRequest,write:boolean){
    const params=request.nextUrl.searchParams;
    if([...params.keys()].some(key=>!['slot','revision'].includes(key))||params.getAll('slot').length>1||params.getAll('revision').length>1)throw new CloudRequestError(400);
    const slot=params.has('slot')?Number(params.get('slot')):null,revision=params.has('revision')?Number(params.get('revision')):null;
-   if(slot!==null&&!validSlot(slot)||revision!==null&&(!Number.isSafeInteger(revision)||revision<1||slot===null))throw new CloudRequestError(400);
+   if(slot!==null&&slot!==1||revision!==null&&(!Number.isSafeInteger(revision)||revision<1||slot===null))throw new CloudRequestError(400);
    operation='read_cloud_save';args={target_slot:slot,target_revision:revision};
   }
   const {data,error}=await context.client.rpc(operation,args);
