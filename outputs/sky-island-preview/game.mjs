@@ -584,7 +584,15 @@ sceneLoads.push(prepareIslandFlowers(),prepareLostPup(),prepareExplorationScener
 let sceneLoaded=false;Promise.allSettled(sceneLoads).then(async()=>{const flying=await prepareFlyingCreatures();canvas.dataset.creaturePreparation=JSON.stringify(await prepareCreatureFrames([...Object.values(art),...flying],layers=>enemyHits.prepare(layers)));const prepared=await prepareRig(drawEquipment,rareArmorLoadout(s),s.weapon||'practice');canvas.dataset.equipmentPreparation=JSON.stringify(prepared);for(const kind of Object.keys(GROUND_GAIT_ART))if(art['ground-motion-'+kind])prepareGroundGait(art['ground-motion-'+kind],kind);enemyHits.prepare(Object.values(art));const sprites=await prepareSceneSprites(art,sprite);canvas.dataset.spritePreparation=JSON.stringify(sprites);if(art.props)canvas.dataset.treePreparation=JSON.stringify(prepareLocalOcclusion(ctx,sceneryCell(art.props,atlasRect(art.props.width,art.props.height,3,3,0),151)));canvas.dataset.companionPreparation=JSON.stringify(await spiritsUI?.prepare());sceneLoaded=prepared.ready||!!cloudWorld;}).catch(error=>{if(cloudWorld){sceneLoaded=true;console.warn('Cloud scene preparation:',error?.name,error?.message);return;}message('Some artwork could not get ready. Try refreshing.');});
 const outdoorHeartbeat=createRenderHeartbeat(render);
 let cloudView=null,cloudActions=null,cloudTween=null;
-function animateGroundStep(end){const before={...s.hero};cloudTween={start:performance.now(),before,end,duration:310};heroLocomotion.facing=locomotionFacing(end.x-before.x,end.y-before.y,heroLocomotion.facing);face=stableFacing(end.x-before.x,end.y-before.y,face);}
+let lastWindup=-Infinity;
+function onlineWindup(actor,kind){
+ if(!actor)return;const now=performance.now(),weapon=currentWeapon(s);
+ if(now-lastWindup<Math.max(220,(weapon.cooldown||.5)*1000))return;
+ lastWindup=now;sounds.play(weaponCue(weapon,'release'));
+ if(kind==='cave_attack'){(cloudView?.cave?.realm?realmUI:caveUI)?.previewSwing(actor);return;}
+ const aim=attackAim(s.hero,actor,heroLocomotion.facing,face);attackTime=.7;strike={aim,obj:actor,weapon};face=aim.face;
+}
+function animateGroundStep(end,duration=310){const before={...s.hero};cloudTween={start:performance.now(),before,end,duration};heroLocomotion.facing=locomotionFacing(end.x-before.x,end.y-before.y,heroLocomotion.facing);face=stableFacing(end.x-before.x,end.y-before.y,face);}
 function acceptOnlineWorld(envelope,keepMotion=false){
  const next=displayCheckpoint(envelope),before={...s.hero};cloudView=next;s=next.state;defense=next.defense;bindDefense(s,defense);
  const terrainKey=[...s.tiles.keys()].sort().join(';');if(terrainKey!==cloudTerrainKeys){cloudTerrainKeys=terrainKey;cloudGroundRevision++;}
@@ -598,9 +606,9 @@ function acceptOnlineWorld(envelope,keepMotion=false){
  caveUI?.applyCloudView(next.cave?.realm?null:next.cave);realmUI?.applyCloudView(next.cave);updateRareGear();
 }
 function tickOnlineDisplay(dt,ms,frameMs){
- clock+=dt;if(cloudTween){const f=Math.min(1,(ms-cloudTween.start)/(cloudTween.duration||180));s.hero.x=cloudTween.before.x+(cloudTween.end.x-cloudTween.before.x)*f;s.hero.y=cloudTween.before.y+(cloudTween.end.y-cloudTween.before.y)*f;s.hero.moving=f<1;heroWalk+=dt*7;if(f===1)cloudTween=null;}
+ clock+=dt;attackTime=Math.max(0,attackTime-dt);if(!attackTime)strike=null;if(cloudTween){const f=Math.max(0,Math.min(1,(ms-cloudTween.start)/(cloudTween.duration||180)));s.hero.x=cloudTween.before.x+(cloudTween.end.x-cloudTween.before.x)*f;s.hero.y=cloudTween.before.y+(cloudTween.end.y-cloudTween.before.y)*f;s.hero.moving=f<1;heroWalk+=dt*7;if(f===1)cloudTween=null;}
  camera.x+=(s.hero.x-camera.x)*Math.min(1,dt*12);camera.y+=(s.hero.y-camera.y)*Math.min(1,dt*12);ox=W*.5-(camera.x-camera.y)*35*zoom;oy=H*.57-(camera.x+camera.y)*18*zoom;
- if(cloudView?.cave?.realm&&entryGate.ready)realmUI?.paintCloudView();else if(cloudView?.cave&&entryGate.ready)caveUI?.paintCloudView();else render();
+ if(cloudView?.cave?.realm&&entryGate.ready)realmUI?.paintCloudView();else if(cloudView?.cave&&entryGate.ready)caveUI?.paintCloudView();else {render();for(const p of cloudActions?.placements||[]){poly([point(p.x-.48,p.y-.48),point(p.x+.48,p.y-.48),point(p.x+.48,p.y+.48),point(p.x-.48,p.y+.48)],'#ead8a566','#fff5c9');}}
  if(!entryGate.ready){canvas.dataset.cloudWarmup=JSON.stringify({sceneLoaded,groundReady,frameMs:Math.round(frameMs)});const check=entryGate.step({time:ms,frame:frameMs,ready:sceneLoaded&&groundReady&&canvas.dataset.rigReady==='true',hidden:document.hidden});canvas.dataset.entryState=check;if(check==='ready'){entryScreen.remove();canvas.focus();}else if(check==='slow')entryScreen.querySelector('button').hidden=false;}
  cloudActions?.pump(ms);
 }
@@ -611,7 +619,7 @@ function attachCloudScene(){
   if(action?.kind==='attack')ends=attackPositions(goal,currentWeapon(s).range,clear);
   else if(action)ends=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:Math.round(goal.x)+x,y:Math.round(goal.y)+y}));
   else ends=[goal];const result=routeToAny(s,start,ends,clear);return result.found?result.path:null;};
- cloudActions=mountWorldInput({client:cloudWorld,canvas,ready:()=>entryGate.ready&&!document.hidden&&document.documentElement.dataset.parentSessionPaused!=='true',world:()=>s,air:()=>cloudView?.flight,edge:()=>nearIslandEdge(s.hero),cave:()=>cloudView?.cave,defense:()=>defense,nearCave:()=>onlineCaves.find(c=>Math.hypot(s.hero.x-c.x,s.hero.y-c.y)<=2.5),nearRealm:()=>ISLAND_TASKS.find(t=>['mist-trail','sky-seals','waterfall-garden'].includes(t.id)&&Math.hypot(t.x-s.hero.x,t.y-s.hero.y)<4),planCave:e=>cloudView?.cave?.realm?realmUI?.cloudHit(e):caveUI?.cloudHit(e),animateStep:animateGroundStep,apply:acceptOnlineWorld,message,routeTo:plan,
+ cloudActions=mountWorldInput({client:cloudWorld,canvas,ready:()=>entryGate.ready&&!document.hidden&&document.documentElement.dataset.parentSessionPaused!=='true',world:()=>s,air:()=>cloudView?.flight,edge:()=>nearIslandEdge(s.hero),cave:()=>cloudView?.cave,defense:()=>defense,nearCave:()=>onlineCaves.find(c=>Math.hypot(s.hero.x-c.x,s.hero.y-c.y)<=2.5),nearRealm:()=>ISLAND_TASKS.find(t=>['mist-trail','sky-seals','waterfall-garden'].includes(t.id)&&Math.hypot(t.x-s.hero.x,t.y-s.hero.y)<4),planCave:e=>cloudView?.cave?.realm?realmUI?.cloudHit(e):caveUI?.cloudHit(e),windup:onlineWindup,animateStep:animateGroundStep,apply:acceptOnlineWorld,message,routeTo:plan,
  tile:e=>tileAt(...coord(e)),pick:e=>{const [x,y]=coord(e);return islandFlight.active?enemyHits.hit(x,y,o=>o.hp>0&&islandFlight.foes.includes(o)):pickInteraction(s,x,y,tileAt(x,y),point,zoom,null,enemyHits)?.object;},
  arrival:e=>{const found=caveUI?.interaction(...coord(e),point,zoom);return found&&onlineCaves.find(c=>c.name===found.label);},
  phase:next=>{mode=next;$('tools').hidden=mode!=='build';$('explore').setAttribute('aria-pressed',String(mode==='explore'));$('build').setAttribute('aria-pressed',String(mode==='build'));}});

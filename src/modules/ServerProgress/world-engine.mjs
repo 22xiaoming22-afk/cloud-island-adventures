@@ -82,7 +82,13 @@ export function applyWorldIntent(prior,c,now){
   return result;
  }
  const bindings={takeoff:[],land:[],flight_input:['x','y'],sky_attack:['target'],outdoor_tick:[],start_night:[],undo_build:[],blueprint:['plan','x','y','turn'],move_building:['x','y','toX','toY','whole'],rotate_building:['x','y'],harvest_garden:['x','y'],step:['x','y'],gather:['target'],attack:['target'],build:['x','y','piece','turn'],remove:['x','y','piece'],equip_realm:['id','wear'],realm_enter:['id'],realm_begin:[],realm_answer:['question','choice'],realm_work:['step'],realm_claim:[],realm_walk:['x','y'],cave_enter:['id'],cave_input:['x','y'],cave_attack:['target'],cave_phrase_begin:[],cave_phrase_rescue:['question','answer'],cave_leave:[]};
+ bindings.steer_path=['fromX','fromY','dirs'];
  if(!c||!Object.hasOwn(bindings,c.kind)||!shape(c,['kind',...bindings[c.kind]]))return fail('invalid_command');
+ if(c.kind==='steer_path'){
+  if(typeof c.dirs!=='string'||!c.dirs.length||c.dirs.length>16||/[^0-7]/.test(c.dirs))return fail('invalid_command');
+  if(prior.cave||prior.flight?.active)return fail('wrong_scene');
+  if(now-(c.dirs.length-1)*STEP_MS<prior.nextStep)return fail('cooldown');
+ }
  // Failed or stale actions can never leak partial changes to the stored row.
  const next=structuredClone(prior),s=next.state,d=next.defense;
  bindDefense(s,d);
@@ -145,6 +151,11 @@ export function applyWorldIntent(prior,c,now){
  }else if(c.kind==='start_night'){
   if(!firstNightUnlocked(s,d)||!readyForNight(d))return fail('protected');
   s.hero={x:7,y:9};s.fox={x:6,y:10};
+ }else if(c.kind==='steer_path'){
+  if(s.hero.x!==c.fromX||s.hero.y!==c.fromY)return fail('blocked');
+  const clear=collisionSnapshot(s),old={...s.hero};
+  for(const dir of c.dirs){const p=steerPoint(s.hero,Number(dir),clear);if(!p)return fail('blocked');Object.assign(s.hero,p);}
+  Object.assign(s.fox,{x:old.x,y:old.y});next.nextStep=now+STEP_MS;
  }else if(c.kind==='step'){
   if(!vec(c.x,c.y)||Math.abs(c.x)+Math.abs(c.y)!==1)return fail('invalid_command');
   if(now<next.nextStep)return fail('cooldown');
@@ -200,3 +211,4 @@ export function applyWorldIntent(prior,c,now){
  }else return fail('wrong_scene');
  next.last=now;return {ok:true,next};
 }
+import {steerPoint,STEP_MS} from '../../../outputs/sky-island-preview/rig/steering.mjs';

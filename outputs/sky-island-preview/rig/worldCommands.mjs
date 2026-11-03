@@ -27,7 +27,9 @@ export function createWorldClient({accountId,storage,locks,request,makeId,guard=
   let saved;
   try{const receipt=await remote(p);
    if(receipt.ok!==true||receipt.revision!==p.revision+1)throw error('invalid_response');
-   saved=await read(receipt.revision);
+   if(receipt.replayed===false&&receipt.snapshot?.version===1&&obj(receipt.snapshot?.island?.world)){
+    check();value={accountId,revision:receipt.revision,snapshot:receipt.snapshot};saved=structuredClone(value);
+   }else saved=await read(receipt.revision);
   }catch(e){
    if(!rejected.has(e.code))throw e;
    // Only a definitive rejection can clear before read-back, and never rebase.

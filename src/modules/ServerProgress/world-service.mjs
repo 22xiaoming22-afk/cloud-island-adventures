@@ -55,5 +55,11 @@ export async function executeWorld(io,{requestId,revision,command}){
   if(!row.snapshot)return {error:'not_initialized'};
   const result=applyWorldIntent(world,command,row.nowMs);if(!result.ok)return {error:result.reason};world=result.next;
  }
- return commit(packWorld(world));
+ const snapshot=packWorld(world),receipt=await commit(snapshot);
+ if(receipt.ok&&receipt.replayed===false&&receipt.revision===revision+1){
+  // This exact checkpoint committed. No extra authenticated HTTP round trip.
+  const {buildHistory,...visible}=snapshot;void buildHistory;
+  return {...receipt,snapshot:visible};
+ }
+ return receipt; // A replay must read the latest state, not a newly simulated one.
 }

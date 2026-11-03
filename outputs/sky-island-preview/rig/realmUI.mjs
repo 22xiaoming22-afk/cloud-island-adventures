@@ -1,3 +1,4 @@
+import {attackAim} from '../cave/combatAim.mjs';
 import {appURL,islandURL} from './siteRuntime.mjs';
 import {drawPlayerOverhead} from './playerOverhead.mjs';
 import {maxHeroHp} from './speakingHealth.mjs';
@@ -205,5 +206,8 @@ export function mountRealms({getState,getScale,save,notify,sounds,onOpen,onClose
   }
  }
  function cloudHit(event){const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;const foe=enemyAt(x,y);return foe?{kind:'cave_attack',target:foe.id}:{kind:'realm_walk',...pick(x,y)};}
- return{applyCloudView,cloudHit,paintCloudView:()=>{if(cloud)render();},syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),enter,prepare,isOpen:()=>open,simulationPaused:()=>preparingVisit||paused||!!popup||questionOpen,flight:()=>flight};
+ let swingUntil=0,swingAim=null;
+ function previewSwing(actor){if(!cloud||!run||!actor)return;swingAim=attackAim(run.hero,actor,run.facing,run.face);swingUntil=performance.now()+480;}
+ function paintOnline(){if(!cloud)return;const left=swingUntil-performance.now();if(!swingAim||left<=0){render();return;}const previous=run;run={...run,moving:false,facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480};try{render();}finally{run=previous;}}
+ return{applyCloudView,cloudHit,previewSwing,paintCloudView:paintOnline,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),enter,prepare,isOpen:()=>open,simulationPaused:()=>preparingVisit||paused||!!popup||questionOpen,flight:()=>flight};
 }

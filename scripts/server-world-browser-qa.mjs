@@ -20,6 +20,7 @@ import {blocked,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/wo
 const {chromium}=await import(process.env.SKYSPRIG_QA_BROWSER_MODULE||'playwright');
 const touchQA=process.argv.includes('--touch');
 const latencyQA=process.argv.includes('--latency');
+const actionQA=process.argv.includes('--actions');let holdAction,holdKind;
 let holdGround;
 const uid=randomUUID(),sid=[randomUUID(),randomUUID()],db=new PGlite(),log=[],errors=[],net=[],writes=[];
 const file=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -46,12 +47,13 @@ const server=http.createServer(async(req,res)=>{
   if(cmd.accountId!==uid)return reply(res,403,{});const result=await executeWorld(io(session),cmd);
   log.push([n,cmd.command.kind,result.error||result.revision]);if(lose&&result.ok){lose=false;return reply(res,503,{error:'unavailable'});}
   if(holdGround&&cmd.command.kind==='walk_path')await holdGround;
+  if(holdAction&&cmd.command.kind===holdKind)await holdAction;
   return reply(res,result.error?result.error==='access_required'?403:422:200,result.error?result:{accountId:uid,...result});
  }
  if(path==='/island/'){res.setHeader('Content-Type','text/html');return res.end(file('outputs/sky-island-preview/index.html').replace('<html ','<html data-network-mode="same-origin" data-parent-access="required" '));}
- if(latencyQA&&path==='/island/game.mjs'){
+ if((latencyQA||actionQA)&&path==='/island/game.mjs'){
   res.setHeader('Content-Type','text/javascript');return res.end(file('outputs/sky-island-preview/game.mjs')+`
-  window.groundProbe=()=>({x:s.hero.x,y:s.hero.y,revision:Number(canvas.dataset.cloudRevision)});
+  window.groundProbe=()=>({x:s.hero.x,y:s.hero.y,revision:Number(canvas.dataset.cloudRevision),swing:attackTime,pending:cloudActions.placements.length,built:s.built});
   window.groundPoint=(goal)=>{const pos=point(goal.x,goal.y),box=canvas.getBoundingClientRect();return{x:box.left+pos.x,y:box.top+pos.y};};
   window.groundGoal=()=>{for(let y=Math.round(s.hero.y)-4;y<=s.hero.y+4;y++)for(let x=Math.round(s.hero.x)-4;x<=s.hero.x+4;x++){
    if(Math.hypot(x-s.hero.x,y-s.hero.y)<3)continue;
@@ -88,7 +90,27 @@ try{
  await p.goto(origin+'/island/');await p.waitForFunction(()=>!!document.querySelector('#scene-load-error')||document.querySelector('#world')?.dataset.entryState==='ready',{},{timeout:16000}).catch(()=>{});if(await p.locator('#world').getAttribute('data-entry-state')!=='ready')console.log('entry diagnostics',await p.evaluate(()=>({gate:document.documentElement.dataset.parentSessionPaused,url:location.pathname,error:document.querySelector('#scene-load-error')?.textContent,entry:document.querySelector('.entry-screen')?.textContent,warmup:document.querySelector('#world')?.dataset.cloudWarmup,rig:document.querySelector('#world')?.dataset.rigReady,equipment:document.querySelector('#world')?.dataset.equipmentPreparation,sprites:document.querySelector('#world')?.dataset.spritePreparation,state:document.querySelector('#world')?.dataset.entryState,body:document.body.innerText.slice(-175)})));await p.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
  return p;};
  const a=await open('A');
- if(latencyQA){
+ if(actionQA){
+  let release;const hold=k=>{holdKind=k;holdAction=new Promise(resolve=>{release=resolve;});},unhold=()=>{release();holdAction=null;};
+  await a.locator('#world').focus();hold('attack');
+  try{await a.keyboard.press('Space');await a.waitForFunction(()=>window.groundProbe().swing>0&&window.groundProbe().revision===1);
+   await a.keyboard.down('w');await a.waitForFunction(p=>Math.hypot(window.groundProbe().x-p.x,window.groundProbe().y-p.y)>.04,pickStart(),{timeout:1500});await a.keyboard.up('w');
+  }finally{unhold();}
+  function pickStart(){return {x:spot.x,y:spot.y};}
+  await a.waitForFunction(()=>window.groundProbe().revision>=3);await a.waitForTimeout(400);
+  const loaded=await io(sid[0]).load();assert.equal(loaded.snapshot.island.world.defeated,1);
+  const w=unpackWorld(loaded.snapshot),good=[];
+  for(let radius=1;radius<=8&&good.length<2;radius++)for(let y=spot.y-radius;y<=spot.y+radius;y++)for(let x=spot.x-radius;x<=spot.x+radius;x++){
+   if(Math.max(Math.abs(x-spot.x),Math.abs(y-spot.y))!==radius||!applyWorldIntent(w,{kind:'build',piece:'floor',turn:0,x,y},loaded.nowMs).ok)continue;
+   if(await a.evaluate(g=>{const p=window.groundPoint(g);return document.elementFromPoint(p.x,p.y)?.id==='world';},{x,y}))good.push({x,y});
+  }
+  assert.ok(good.length>=2);await a.locator('#build').click();const ver=await a.evaluate(()=>window.groundProbe().revision);hold('build');
+  try{for(const g of [good[0],good[0],good[1]]){const p=await a.evaluate(q=>window.groundPoint(q),g);await a.mouse.click(p.x,p.y);}
+   await a.waitForFunction(v=>window.groundProbe().pending===2&&window.groundProbe().built===0&&window.groundProbe().revision===v,ver);
+  }finally{unhold();}
+  await a.waitForFunction(()=>window.groundProbe().pending===0&&window.groundProbe().built===2);
+  assert.equal(log.filter(l=>l[1]==='build'&&typeof l[2]==='number').length,2);assert.deepEqual(errors,[]);console.log('PASS delayed combat and building: swing and moving while attack awaits confirmation; two queued previews, duplicate tile ignored, exactly two commits.');
+ }else if(latencyQA){
   const from=await a.evaluate(()=>window.groundProbe()),goal=await a.evaluate(()=>window.groundGoal());
   const point=await a.evaluate(g=>window.groundPoint(g),goal);
   let release;holdGround=new Promise(resolve=>{release=resolve;});
@@ -122,10 +144,10 @@ async function coords(el,id,dx=0,dy=0){await el.waitFor({state:'visible'});const
   const dir=[[1,0],[0,-1],[-1,0],[0,1]].find(([x,y])=>!blocked(g,spot.x+x,spot.y+y));
   const pt=await coords(stick,1,(dir[0]-dir[1])*22,(dir[0]+dir[1])*22);
   await touch('touchStart',[pt]);await a.waitForTimeout(600);await touch('touchEnd',[]);await a.waitForTimeout(650);
-  const steps=accepted('walk_path');assert(steps>0);await a.waitForTimeout(700);assert.equal(accepted('walk_path'),steps,'released stick must stop');
+  const steps=accepted('steer_path');assert(steps>0);await a.waitForTimeout(700);assert.equal(accepted('steer_path'),steps,'released stick must stop');
   await a.setViewportSize({width:390,height:844});await a.waitForTimeout(250);await coords(hit,2);
   const edge=await coords(stick,1,22,0);await touch('touchStart',[edge]);await touch('touchMove',[{...edge,x:edge.x+95}]);
-  await a.waitForTimeout(660);const outside=accepted('walk_path');await a.waitForTimeout(480);assert.equal(accepted('walk_path'),outside,'outside stick must stop');await touch('touchEnd',[]);
+  await a.waitForTimeout(660);const outside=accepted('steer_path');await a.waitForTimeout(480);assert.equal(accepted('steer_path'),outside,'outside stick must stop');await touch('touchEnd',[]);
   await a.setViewportSize({width:820,height:1180});
   await checkpoint(w=>{w.state.hero={x:cave.x,y:cave.y};return applyWorldIntent(w,{kind:'cave_enter',id:cave.id},w.last+2000).next;});
   await a.locator('.cave-overlay:not([hidden]) .pilot-stick').waitFor();
