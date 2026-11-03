@@ -1,0 +1,52 @@
+// Thumb direction is in screen space; the server world uses an isometric grid.
+export function stickAxes(dx,dy,r){
+ const mag=Math.hypot(dx,dy);if(mag<r*.20)return [0,0];
+ const angle=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4;
+ return [Math.round(Math.cos(angle))||0,Math.round(Math.sin(angle))||0];
+}
+export function gridAxes(sx,sy){return {x:Math.sign(sy+sx)||0,y:Math.sign(sy-sx)||0};}
+export function groundStep(dir,alternate){return dir.x&&dir.y?(alternate?{x:0,y:dir.y}:{x:dir.x,y:0}):dir;}
+
+// Only occupies the two thumb targets. The rest of the canvas stays tappable.
+export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
+ const media=matchMedia('(any-pointer: coarse)');
+ const hud=document.createElement('div');hud.className='touch-pilot';hud.hidden=true;
+ hud.innerHTML='<button type="button" class="pilot-stick" aria-label="Drag to move"><span aria-hidden="true">✥</span><b>Move</b></button><button type="button" class="pilot-hit" aria-label="Attack a creature">Attack</button>';
+ const [stick,hit]=hud.children,knob=stick.firstElementChild;
+ let pointer=null,axes=[0,0],owner=null,sceneId=null,timer=0;
+ function steer(x,y){if(axes[0]!==x||axes[1]!==y){axes=[x,y];move(x,y);}}
+ function stop(){const id=pointer;pointer=null;if(id!==null&&stick.hasPointerCapture(id))stick.releasePointerCapture(id);steer(0,0);knob.style.transform='';}
+ function layout(){
+  const s=media.matches&&!document.hidden?scene():null;
+  if(!s||s.canvas!==owner||s.id!==sceneId){stop();cancel();}
+  owner=s?.canvas;sceneId=s?.id;
+  if(!s){hud.hidden=true;return;}
+  if(hud.parentNode!==owner.parentNode)owner.parentNode.append(hud);
+  const box=owner.getBoundingClientRect(),tools=s.tools?.getBoundingClientRect();
+  const left=Math.max(box.left,0),right=Math.min(box.right,innerWidth);
+  const bottom=Math.min(box.bottom,innerHeight,tools?.height&&tools.top>box.top?tools.top:Infinity);
+  hud.hidden=right-left<175||bottom-Math.max(box.top,0)<100;
+  if(hud.hidden){stop();return;}
+  hud.style.left=left+'px';hud.style.width=(right-left)+'px';hud.style.bottom=(innerHeight-bottom)+'px';
+ }
+ function track(e){
+  if(e.pointerId!==pointer)return;
+  const b=stick.getBoundingClientRect(),r=b.width/2,x=e.clientX-b.left-r,y=e.clientY-b.top-b.height/2;
+  if(Math.abs(x)>r||Math.abs(y)>b.height/2){stop();return;}
+  const factor=Math.min(1,18/(Math.hypot(x,y)||1));
+  knob.style.transform='translate('+x*factor+'px,'+y*factor+'px)';steer(...stickAxes(x,y,r));
+ }
+ stick.onpointerdown=e=>{if(pointer!==null||!scene()||e.button!==0)return;e.preventDefault();pointer=e.pointerId;stick.setPointerCapture(pointer);track(e);};
+ stick.onpointermove=track;
+ stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(pointer===e.pointerId)stop();};
+ // Cloud input captures click on window. Use pointerdown for the touch button,
+ // and accept detail=0 clicks separately for keyboard / assistive activation.
+ hit.onpointerdown=e=>{if(e.button===0&&scene()){e.preventDefault();attack();}};
+ hit.onclick=e=>{if(e.detail===0&&scene())attack();};
+ function suspend(){stop();cancel();}
+ function reset(){suspend();layout();}
+ function schedule(){clearInterval(timer);reset();if(media.matches)timer=setInterval(layout,140);}
+ window.addEventListener('blur',suspend);window.addEventListener('pagehide',suspend);
+ document.addEventListener('visibilitychange',reset);media.addEventListener('change',schedule);schedule();
+ return ()=>{clearInterval(timer);suspend();media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);document.removeEventListener('visibilitychange',reset);hud.remove();};
+}

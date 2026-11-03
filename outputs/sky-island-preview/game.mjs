@@ -33,6 +33,7 @@ import {drawQuestBridge} from './rig/questBridge.mjs';
 import {villageDecor,decorNames,drawVillageDecor} from './rig/villageDecor.mjs';
 import {taskWorldDone,ISLAND_TASKS,prepareOutdoorSites} from './rig/islandTasks.mjs';
 import {needsAttackApproach,bindAttackButton,isGameplaySpace} from './rig/combatInput.mjs';
+import {mountTouchPilot} from './rig/touchPilot.mjs';
 let equipmentQueue=null;
 import {weaponFeel,strikeEvents} from './rig/weaponFeel.mjs';
 import {weaponCue,drawWeaponImpact,effectFor} from './rig/weaponEffects.mjs';
@@ -832,5 +833,21 @@ if(tourPoint&&new URLSearchParams(location.search).get('stress')==='coastal-wild
 }
 mountParentSettings({slot:/\.slot-(1|2|3|test)$/.exec(activeSaveKey)?.[1]||null,preview:!!tourPoint});
 if(cloudWorld)attachCloudScene();
+{
+ const pressed=new Map();
+ const scene=()=>{
+  if(!entryGate.ready||mode!=='explore'||interactionModalOpen()||homesUI?.isOpen()||document.hidden||document.documentElement.dataset.parentSessionPaused==='true'||document.documentElement.dataset.cloudSyncPaused==='true'||document.querySelector('dialog[open],.cave-wait:not([hidden]):not(.cave-overlay[hidden] *),.realm-question:not([hidden]):not(.realm-overlay[hidden] *)'))return null;
+  const overlay=document.querySelector('.cave-overlay:not([hidden]),.realm-overlay:not([hidden])');
+  if(overlay){if(caveUI?.simulationPaused()||realmUI?.simulationPaused())return null;return {canvas:overlay.querySelector('canvas'),id:overlay,tools:null};}
+  return defense.paused?null:{canvas,id:islandFlight.active||cloudView?.flight?.active?'flight':'island',tools:document.querySelector('.bottom')};
+ };
+ const keyEvent=(target,type,key)=>target.dispatchEvent(new KeyboardEvent(type,{key,bubbles:true,cancelable:true}));
+ mountTouchPilot({scene,move(x,y){
+  if(cloudActions){cloudActions.touchMove(x,y);return;}
+  const next=[x<0?'ArrowLeft':x>0?'ArrowRight':'',y<0?'ArrowUp':y>0?'ArrowDown':''].filter(Boolean);
+  for(const [key,element] of pressed)if(!next.includes(key)){keyEvent(element,'keyup',key);pressed.delete(key);}
+  const active=scene();if(active)for(const key of next)if(!pressed.has(key)){pressed.set(key,active.canvas);keyEvent(active.canvas,'keydown',key);}
+ },attack(){if(cloudActions){cloudActions.touchAttack();return;}const active=scene();if(active){keyEvent(active.canvas,'keydown',' ');keyEvent(active.canvas,'keyup',' ');}},cancel:()=>cloudActions?.cancelTouch()});
+}
 sounds.mount();creatureAudio(s);mountMusic(window,document,()=>sceneMusicPhase({snow:snowUI?.isOpen(),indoor:snowUI?.isIndoor(),cave:caveUI?.isOpen(),phase:defense.phase}));updateUI();updateExploration();if(tourPoint){for(const id of ['save-now','export-save','import-save','save-file','reset'])$(id).disabled=true;$('save-status').textContent='Scenery tour · saving and importing are disabled.';}resize();requestAnimationFrame(tick);
 import {mountPracticeModes,speakingAllowed,verifySpeakingAccess} from './rig/speakingAccessUI.mjs';

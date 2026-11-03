@@ -1,4 +1,5 @@
 import {mountRealmCards} from './realmCards.mjs';
+import {gridAxes,groundStep} from './touchPilot.mjs';
 import {realmGuidance} from './realmGuidance.mjs';
 import {REALMS,realmLayout} from './realmState.mjs';
 import {besideRealmFriend} from './realmPhrases.mjs';
@@ -7,6 +8,10 @@ import {nearbyRescue} from '../cave/phraseRescue.mjs';
 // simulation/input handlers must not also award a hit under the same pointer.
 export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCave,nearRealm,defense,planCave,pick,tile,arrival,apply,message,phase,routeTo}){
  let caveDir={x:0,y:0},pulseDue=0,lastCaveId=null;
+ let thumb={x:0,y:0},alt=false,queuedSwing=null;
+ const sceneKey=()=>cave()?.id??(air()?.active?'flight':'island');
+ function touchMove(x,y){thumb=gridAxes(x,y);if(x||y){sequence++;alt=false;}}
+ function touchAttack(){if(ready()&&!needsCheck&&!stopped)queuedSwing=sceneKey();}
  let plan=null,edit=null,selected=null,pendingBuild=null;
  let busy=false,needsCheck=false,stopped=false,build=false,piece='floor',turn=0,sequence=0;
  const status=document.createElement('output'),retry=document.createElement('button'),back=document.createElement('a'),bar=document.createElement('div');
@@ -50,7 +55,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCav
   }
  }
  function keyup(e){if(cave()||air()?.active){caveDir={x:0,y:0};e.stopImmediatePropagation();}}
- function clearDirection(){caveDir={x:0,y:0};sequence++;}
+ function clearDirection(){caveDir={x:0,y:0};thumb={x:0,y:0};queuedSwing=null;sequence++;}
  function skySwing(){const f=air();if(!f?.active)return;const o=f.foes.filter(o=>o.hp>0).sort((a,b)=>Math.hypot(a.x-f.position.x,a.y-f.position.y)-Math.hypot(b.x-f.position.x,b.y-f.position.y))[0];if(o)void send({kind:'sky_attack',target:o.id});}
  function caveSwing(){const r=cave()?.run;if(!r)return;const o=r.enemies.filter(a=>a.hp>0).sort((a,b)=>Math.hypot(a.x-r.hero.x,a.y-r.hero.y)-Math.hypot(b.x-r.hero.x,b.y-r.hero.y))[0];if(o)void send({kind:'cave_attack',target:o.id});}
  function pointer(e){
@@ -69,7 +74,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCav
   if(actor)void walk(actor,{kind:actor.type==='slime'?'attack':'gather',target:actor.id});else void walk(p);
  }
  function click(e){
-  if(stopped||e.target.closest('.world-command-bar,dialog[open],.workspace-tabs button,summary,.parent-settings-link'))return;
+  if(stopped||e.target.closest('.touch-pilot,.world-command-bar,dialog[open],.workspace-tabs button,summary,.parent-settings-link'))return;
   const b=e.target.closest('button, a, input, summary');if(!b)return;
   e.preventDefault();e.stopImmediatePropagation();if(!ready()||needsCheck)return;
   if(cave()?.realm){
@@ -122,8 +127,11 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCav
  const fly=document.createElement('button');fly.type='button';bar.append(fly);fly.onclick=()=>{clearDirection();void send({kind:air()?.active?'land':'takeoff'});};const enter=document.createElement('button');enter.type='button';bar.append(enter);enter.onclick=()=>{const c=nearCave()||nearRealm();if(c&&!cave())void send({kind:REALMS.some(r=>r.id===c.id)?'realm_enter':'cave_enter',id:c.id});};
  status.textContent='Cloud saved · '+client.current().revision;
  return {send,pump(ms){const current=cave(),cid=current?.id??null;if(cid!==lastCaveId){lastCaveId=cid;const header=cid?document.querySelector(current.realm?'.realm-overlay:not([hidden]) header':'.cave-overlay:not([hidden]) header'):document.querySelector('body>header');header?.append(bar);caveDir={x:0,y:0};}const q=nearbyRescue(current,world().caveAdventure);help.hidden=!q;if(q&&help.textContent!=='Help '+q.name)help.textContent='Help '+q.name;more.hidden=!current?.realm||world().realmProgress?.runs?.[cid]?.phase==='talk'||!besideRealmFriend(cid,{...current?.run,layout:layouts.get(cid)});if(dialog.open||realmCards.active()||openingQuestion)return;const flying=!!air()?.active;fly.hidden=!!current||(!flying&&!edge());const flyLabel=flying?'Land on island':'Ride a flying sword';if(fly.textContent!==flyLabel)fly.textContent=flyLabel;const near=nearCave()||nearRealm();enter.hidden=!near||!!cave()||flying;if(near&&enter.textContent!=='Enter '+near.name)enter.textContent='Enter '+near.name;if(!ready()||busy||needsCheck||ms<pulseDue)return;
-   if(flying){pulseDue=ms+410;void send({kind:'flight_input',...caveDir});}
-   else if(current&&(caveDir.x||caveDir.y||current.input||current.run.path?.length||current.run.strike||current.run.enemies.some(e=>e.hp>0))){pulseDue=ms+410;void send({kind:'cave_input',...caveDir});}
+   if(queuedSwing){const targetScene=queuedSwing;queuedSwing=null;if(targetScene===sceneKey()){key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});return;}}
+   const dir=thumb.x||thumb.y?thumb:caveDir;
+   if(flying){pulseDue=ms+410;void send({kind:'flight_input',...dir});}
+   else if(current&&(dir.x||dir.y||current.input||current.run.path?.length||current.run.strike||current.run.enemies.some(e=>e.hp>0))){pulseDue=ms+410;void send({kind:'cave_input',...dir});}
+   else if(!current&&!build&&(thumb.x||thumb.y)){pulseDue=ms+330;void send({kind:'step',...groundStep(thumb,alt)}).finally(()=>{pulseDue=Math.max(pulseDue,performance.now()+310);});alt=!alt;}
    else if(defense().phase!=='day'){pulseDue=ms+520;void send({kind:'outdoor_tick'});}
-},destroy(){window.removeEventListener('keyup',keyup,true);window.removeEventListener('blur',clearDirection);document.removeEventListener('visibilitychange',clearDirection);stopped=true;sequence++;window.removeEventListener('keydown',key,true);window.removeEventListener('pointerdown',pointer,true);window.removeEventListener('click',click,true);dialog.remove();realmCards.destroy();bar.remove();client.close();}};
+},touchMove,touchAttack,cancelTouch(){thumb={x:0,y:0};queuedSwing=null;},destroy(){window.removeEventListener('keyup',keyup,true);window.removeEventListener('blur',clearDirection);document.removeEventListener('visibilitychange',clearDirection);stopped=true;sequence++;window.removeEventListener('keydown',key,true);window.removeEventListener('pointerdown',pointer,true);window.removeEventListener('click',click,true);dialog.remove();realmCards.destroy();bar.remove();client.close();}};
 }

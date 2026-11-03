@@ -18,6 +18,7 @@ import {encounters} from '../outputs/sky-island-preview/cave/phraseRescue.mjs';
 import {atFlightEdge} from '../src/modules/ServerProgress/world-flight.mjs';
 import {blocked,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
 const {chromium}=await import(process.env.SKYSPRIG_QA_BROWSER_MODULE||'playwright');
+const touchQA=process.argv.includes('--touch');
 const uid=randomUUID(),sid=[randomUUID(),randomUUID()],db=new PGlite(),log=[],errors=[],net=[],writes=[];
 const file=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const island=createIslandRequestHandler({networkPreview:true});let current=0,lose=false,browser;
@@ -66,13 +67,43 @@ try{
  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
- const open=async which=>{const ctx=await browser.newContext({viewport:{width:1250,height:880},permissions:[]});
+ const open=async which=>{const ctx=await browser.newContext({viewport:touchQA?{width:844,height:390}:{width:1250,height:880},hasTouch:touchQA,permissions:[]});
  await ctx.route('**/*',route=>{const u=route.request().url();if(!u.startsWith(origin+'/')&&!u.startsWith('data:')&&!u.startsWith('blob:')){net.push('external');return route.abort();}return route.continue();});
  await ctx.addCookies([{url:origin,name:'synthetic',value:which}]);await ctx.addInitScript(id=>{if(location.protocol!=='http:')return;localStorage.setItem('cloud-island-parent-device-owner-v1',id);navigator.mediaDevices.getUserMedia=()=>Promise.reject(Error('microphone forbidden'));},uid);
  const p=await ctx.newPage();p.on('console',m=>{if(m.text().startsWith('Cloud scene preparation'))console.log(m.text());});p.on('pageerror',e=>errors.push(e.message));p.on('response',v=>{if(v.status()===404&&errors.length<4)errors.push('missing '+v.url().split('/').slice(-2).join('/'));if(v.status()>=400&&v.url().includes('.mjs'))errors.push('module '+v.url().split('/').pop());});
  await p.goto(origin+'/island/');await p.waitForFunction(()=>!!document.querySelector('#scene-load-error')||document.querySelector('#world')?.dataset.entryState==='ready',{},{timeout:16000}).catch(()=>{});if(await p.locator('#world').getAttribute('data-entry-state')!=='ready')console.log('entry diagnostics',await p.evaluate(()=>({gate:document.documentElement.dataset.parentSessionPaused,url:location.pathname,error:document.querySelector('#scene-load-error')?.textContent,entry:document.querySelector('.entry-screen')?.textContent,warmup:document.querySelector('#world')?.dataset.cloudWarmup,rig:document.querySelector('#world')?.dataset.rigReady,equipment:document.querySelector('#world')?.dataset.equipmentPreparation,sprites:document.querySelector('#world')?.dataset.spritePreparation,state:document.querySelector('#world')?.dataset.entryState,body:document.body.innerText.slice(-175)})));await p.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
  return p;};
- const a=await open('A');const rev=(p,n)=>p.waitForFunction(v=>+document.querySelector('#world')?.dataset.cloudRevision>=v,n,{timeout:12000});
+ const a=await open('A');
+ if(touchQA){
+  const cdp=await a.context().newCDPSession(a),stick=a.locator('.pilot-stick'),hit=a.locator('.pilot-hit');
+  async function touch(type,points){await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});}
+async function coords(el,id,dx=0,dy=0){await el.waitFor({state:'visible'});const b=await el.boundingBox();const p={id,x:b.x+b.width/2+dx,y:b.y+b.height/2+dy};const obstruction=await el.evaluate((node,p)=>{const top=document.elementFromPoint(p.x,p.y);return node.contains(top)?null:[node.className,p,top?.outerHTML.slice(0,180),innerWidth,innerHeight];},p);assert.equal(obstruction,null,JSON.stringify(obstruction));return p;}
+  async function checkpoint(edit){
+   await a.goto('about:blank');const row=await io(sid[0]).load();const w=edit(unpackWorld(row.snapshot));
+   await db.query('update private.world_checkpoint set snapshot=$2 where user_id=$1',[uid,JSON.stringify(packWorld(w))]);
+   await a.goto(origin+'/island/');await a.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});await stick.waitFor();
+  }
+  const accepted=kind=>log.filter(e=>e[1]===kind&&typeof e[2]==='number').length;
+  await hit.tap();await a.waitForFunction(()=>Number(document.querySelector('#world').dataset.cloudRevision)>=2);assert.equal(accepted('attack'),1);
+  const dir=[[1,0],[0,-1],[-1,0],[0,1]].find(([x,y])=>!blocked(g,spot.x+x,spot.y+y));
+  const pt=await coords(stick,1,(dir[0]-dir[1])*22,(dir[0]+dir[1])*22);
+  await touch('touchStart',[pt]);await a.waitForTimeout(600);await touch('touchEnd',[]);await a.waitForTimeout(650);
+  const steps=accepted('step');assert(steps>0);await a.waitForTimeout(700);assert.equal(accepted('step'),steps,'released stick must stop');
+  await a.setViewportSize({width:390,height:844});await a.waitForTimeout(250);await coords(hit,2);
+  const edge=await coords(stick,1,22,0);await touch('touchStart',[edge]);await touch('touchMove',[{...edge,x:edge.x+95}]);
+  await a.waitForTimeout(660);const outside=accepted('step');await a.waitForTimeout(480);assert.equal(accepted('step'),outside,'outside stick must stop');await touch('touchEnd',[]);
+  await a.setViewportSize({width:820,height:1180});
+  await checkpoint(w=>{w.state.hero={x:cave.x,y:cave.y};return applyWorldIntent(w,{kind:'cave_enter',id:cave.id},w.last+2000).next;});
+  await a.locator('.cave-overlay:not([hidden]) .pilot-stick').waitFor();
+  const cp=await coords(stick,1,20,19),ap=await coords(hit,2);await touch('touchStart',[cp]);await a.waitForTimeout(600);
+  await touch('touchStart',[cp,ap]);await touch('touchEnd',[cp]);await a.waitForTimeout(450);await touch('touchEnd',[]);await a.waitForTimeout(1250);
+  assert(accepted('cave_input')>0);assert.equal(log.filter(e=>e[1]==='cave_attack').length,1,'one tap, one attack request');
+  await checkpoint(w=>{w.cave=null;for(let y=0;y<WORLD_HEIGHT;y++)for(let x=0;x<WORLD_WIDTH;x++)if(atFlightEdge({x,y})&&!blocked(w.state,x,y)){w.state.hero={x,y};return applyWorldIntent(w,{kind:'takeoff'},w.last+2000).next;}throw Error('no shore');});
+  const fp=await coords(stick,1,22,-17);await touch('touchStart',[fp]);await a.waitForTimeout(700);await touch('touchCancel',[]);await a.waitForTimeout(800);
+  assert(accepted('flight_input')>0);assert.deepEqual((await io(sid[0]).load()).snapshot.flight.input,{x:0,y:0});await hit.tap();await a.waitForTimeout(1100);assert.equal(log.filter(e=>e[1]==='sky_attack').length,1);
+  assert.deepEqual(errors,[]);assert.deepEqual(net,[]);console.log('PASS touch: phone island attack and movement, tablet cave two fingers, flight movement and attack, release and cancel, no external requests.');
+ }else{
+ const rev=(p,n)=>p.waitForFunction(v=>+document.querySelector('#world')?.dataset.cloudRevision>=v,n,{timeout:12000});
  const wood=p=>p.locator('#wood').innerText();assert.equal(await wood(a),'24');
  await a.locator('#world').focus();await a.keyboard.press('e');await rev(a,2);assert.equal(await wood(a),'26');await new Promise(r=>setTimeout(r,820));
  await a.keyboard.press('Space');await rev(a,3);const killed=await io(sid[0]).load();assert.equal(killed.snapshot.island.world.defeated,1);
@@ -156,5 +187,6 @@ try{
  await b.reload();const landButton=b.locator('.world-command-bar').getByRole('button',{name:'Land on island'});await landButton.waitFor();await b.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});await landButton.click();
  await b.locator('.world-command-bar').getByRole('button',{name:'Ride a flying sword'}).waitFor();assert.equal((await io(sid[1]).load()).snapshot.flight.active,false);
  assert.deepEqual(errors,[]);assert.deepEqual(net,[]);console.log('PASS: real island renderer, gather, enemy drop, build, lost response/retry, clean second device, stale writer denied, cave entry, cave move, reload in cave, cave attack, three realm phrase missions and treasure claims, three phrase rescues, local voice samples, safe exit, flight, reload in flight, landing.');
-}catch(e){console.error('World browser check failed:',e.message,'page:',errors.slice(0,5),'commands:',log.slice(-8));process.exitCode=1;}
+ }
+}catch(e){console.error('World browser check failed:',e.stack,'page:',errors.slice(0,5),'commands:',log.slice(-8));process.exitCode=1;}
 finally{await browser?.close();server.closeAllConnections();await new Promise(r=>server.listening?server.close(r):r());await db.close();}
