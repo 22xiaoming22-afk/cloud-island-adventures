@@ -69,6 +69,18 @@ export function freshServerWorld(now){
 }
 export function applyWorldIntent(prior,c,now){
  if(!Number.isSafeInteger(now)||now<prior.last)return fail('invalid_clock');
+ // A short walk is one transaction, not a client-authored position. Replay
+ // ordinary steps against the same collision, combat and server clock rules.
+ if(c?.kind==='walk_path'){
+  if(!shape(c,['kind','fromX','fromY','dirs'])||!Number.isSafeInteger(c.fromX)||!Number.isSafeInteger(c.fromY)||typeof c.dirs!=='string'||!/^[NESW]{1,4}$/.test(c.dirs))return fail('invalid_command');
+  if(prior.cave||prior.flight?.active)return fail('wrong_scene');
+  if(c.fromX!==Math.round(prior.state.hero.x)||c.fromY!==Math.round(prior.state.hero.y))return fail('blocked');
+  const first=now-(c.dirs.length-1)*300;
+  if(first<Math.max(prior.last,prior.nextStep))return fail('cooldown');
+  let result={ok:true,next:prior},t=first;
+  for(const d of c.dirs){const [x,y]={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}[d];result=applyWorldIntent(result.next,{kind:'step',x,y},t);if(!result.ok)return result;t+=300;}
+  return result;
+ }
  const bindings={takeoff:[],land:[],flight_input:['x','y'],sky_attack:['target'],outdoor_tick:[],start_night:[],undo_build:[],blueprint:['plan','x','y','turn'],move_building:['x','y','toX','toY','whole'],rotate_building:['x','y'],harvest_garden:['x','y'],step:['x','y'],gather:['target'],attack:['target'],build:['x','y','piece','turn'],remove:['x','y','piece'],equip_realm:['id','wear'],realm_enter:['id'],realm_begin:[],realm_answer:['question','choice'],realm_work:['step'],realm_claim:[],realm_walk:['x','y'],cave_enter:['id'],cave_input:['x','y'],cave_attack:['target'],cave_phrase_begin:[],cave_phrase_rescue:['question','answer'],cave_leave:[]};
  if(!c||!Object.hasOwn(bindings,c.kind)||!shape(c,['kind',...bindings[c.kind]]))return fail('invalid_command');
  // Failed or stale actions can never leak partial changes to the stored row.
