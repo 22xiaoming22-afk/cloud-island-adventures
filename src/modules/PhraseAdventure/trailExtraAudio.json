@@ -1,1872 +1,1872 @@
 {
  "about": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 0.0,
-  "end": 0.86
+  "url": "/assets/cultivation/phrase-mini-v1/b1702dbb731f8bae7eadf071.wav",
+  "start": 0,
+  "end": 0.9
  },
  "acts": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 0.9433125,
-  "end": 1.6833125
+  "url": "/assets/cultivation/phrase-mini-v1/91a87fa239c43123d8aef5f6.wav",
+  "start": 0,
+  "end": 0.95
  },
  "actually": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 1.766625,
-  "end": 2.856625
+  "url": "/assets/cultivation/phrase-mini-v1/ce17a9103addc710ad760190.wav",
+  "start": 0,
+  "end": 0.85
  },
  "again": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 2.9399375,
-  "end": 3.6449375
+  "url": "/assets/cultivation/phrase-mini-v1/e1a4bd88126da2954dfd3a35.wav",
+  "start": 0,
+  "end": 0.65
  },
  "ahead": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 3.72825,
-  "end": 4.47325
+  "url": "/assets/cultivation/phrase-mini-v1/51a34b1eba01e634891a84d2.wav",
+  "start": 0,
+  "end": 0.9
  },
  "air": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 4.5565625,
-  "end": 5.2715625
+  "url": "/assets/cultivation/phrase-mini-v1/fdc4c82c66cbfb77d406e719.wav",
+  "start": 0,
+  "end": 0.7
  },
  "all": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 5.354875,
-  "end": 6.099875
+  "url": "/assets/cultivation/phrase-mini-v1/6c0e4a9a3ad397653c78c39c.wav",
+  "start": 0,
+  "end": 0.75
  },
  "already": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 6.1831875,
-  "end": 7.0881875
+  "url": "/assets/cultivation/phrase-mini-v1/af1d0e7d6d7ecd71cff05141.wav",
+  "start": 0,
+  "end": 1.1
  },
  "an": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 7.1715,
-  "end": 7.9215
+  "url": "/assets/cultivation/phrase-mini-v1/cb6611db298b0dab6bcc111f.wav",
+  "start": 0,
+  "end": 0.85
  },
  "animal": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 8.0048125,
-  "end": 8.9498125
+  "url": "/assets/cultivation/phrase-mini-v1/bce0337ffdc5648fcb64c203.wav",
+  "start": 0,
+  "end": 0.7
  },
  "another": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 9.033125,
-  "end": 9.858125
+  "url": "/assets/cultivation/phrase-mini-v1/25a33a3ce72381070ac1ccc1.wav",
+  "start": 0,
+  "end": 1
  },
  "arrangement": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 9.9414375,
-  "end": 11.0664375
+  "url": "/assets/cultivation/phrase-mini-v1/698380319e43e92f04596a5d.wav",
+  "start": 0,
+  "end": 1.2
  },
  "arrow": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 11.14975,
-  "end": 11.95475
- },
- "as": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 12.0380625,
-  "end": 12.7630625
- },
- "asking": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 12.846375,
-  "end": 13.886375
- },
- "at": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 13.9696875,
-  "end": 14.6596875
- },
- "away": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 14.743,
-  "end": 15.593
- },
- "back": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 15.6763125,
-  "end": 16.3113125
- },
- "bag": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 16.394625,
-  "end": 17.144625
- },
- "be": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 17.2279375,
-  "end": 17.9329375
- },
- "became": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 18.01625,
-  "end": 18.92125
- },
- "become": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 19.0045625,
-  "end": 19.8795625
- },
- "been": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 19.962875,
-  "end": 20.682875
- },
- "before": {
-  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
-  "start": 20.7661875,
-  "end": 21.5611875
- },
- "begins": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 0.0,
-  "end": 0.865
- },
- "behind": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 0.9483125,
-  "end": 2.0033125
- },
- "below": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 2.086625,
-  "end": 3.091625
- },
- "beneath": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 3.1749375,
-  "end": 4.0899375
- },
- "beside": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 4.17325,
-  "end": 5.12825
- },
- "better": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 5.2115625,
-  "end": 5.8965625
- },
- "between": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 5.979875,
-  "end": 6.819875
- },
- "beyond": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 6.9031875,
-  "end": 7.8181875
- },
- "bigger": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 7.9015,
-  "end": 8.6065
- },
- "blanket": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 8.6898125,
-  "end": 9.5198125
- },
- "blow": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 9.603125,
-  "end": 10.528125
- },
- "blowing": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 10.6114375,
-  "end": 11.4514375
- },
- "blown": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 11.53475,
-  "end": 12.41975
- },
- "both": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 12.5030625,
-  "end": 13.1830625
- },
- "bottom": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 13.266375,
-  "end": 14.171375
- },
- "branch": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 14.2546875,
-  "end": 15.1746875
- },
- "branches": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 15.258,
-  "end": 16.293
- },
- "bridges": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 16.3763125,
-  "end": 17.2063125
- },
- "broad": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 17.289625,
-  "end": 18.079625
- },
- "brown": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 18.1629375,
-  "end": 19.0029375
- },
- "bunny": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 19.08625,
-  "end": 19.88625
- },
- "bunny's": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 19.9695625,
-  "end": 20.8745625
- },
- "but": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 20.957875,
-  "end": 21.587875
- },
- "by": {
-  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
-  "start": 21.6711875,
-  "end": 22.3461875
- },
- "carry": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 0.0,
-  "end": 0.935
- },
- "catch": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 1.0183125,
-  "end": 1.8233125
- },
- "cause": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 1.906625,
-  "end": 2.676625
- },
- "change": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 2.7599375,
-  "end": 3.7399375
- },
- "changed": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 3.82325,
-  "end": 4.71825
- },
- "checking": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 4.8015625,
-  "end": 5.7665625
- },
- "chest": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 5.849875,
-  "end": 6.654875
- },
- "chick": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 6.7381875,
-  "end": 7.5081875
- },
- "choosing": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 7.5915,
-  "end": 8.5065
- },
- "clipped": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 8.5898125,
-  "end": 9.4648125
- },
- "close": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 9.548125,
-  "end": 10.503125
- },
- "closing": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 10.5864375,
-  "end": 11.5714375
- },
- "cloud": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 11.65475,
-  "end": 12.55975
- },
- "clue": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 12.6430625,
-  "end": 13.6280625
- },
- "color": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 13.711375,
-  "end": 14.651375
- },
- "coming": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 14.7346875,
-  "end": 15.6496875
- },
- "compare": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 15.733,
-  "end": 16.673
- },
- "corner": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 16.7563125,
-  "end": 17.6313125
- },
- "could": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 17.714625,
-  "end": 18.499625
- },
- "cover": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 18.5829375,
-  "end": 19.3679375
- },
- "cross": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 19.45125,
-  "end": 20.39125
- },
- "crossing": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 20.4745625,
-  "end": 21.5245625
- },
- "cub's": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 21.607875,
-  "end": 22.327875
- },
- "cup": {
-  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
-  "start": 22.4111875,
-  "end": 23.1311875
- },
- "damage": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 0.0,
-  "end": 0.97
- },
- "danger": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 1.0533125,
-  "end": 2.0333125
- },
- "day": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 2.116625,
-  "end": 2.876625
- },
- "deep": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 2.9599375,
-  "end": 3.7099375
- },
- "deer": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 3.79325,
-  "end": 4.50825
- },
- "definitely": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 4.5915625,
-  "end": 5.7815625
- },
- "deliver": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 5.864875,
-  "end": 6.704875
- },
- "delivery": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 6.7881875,
-  "end": 7.7981875
- },
- "detail": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 7.8815,
-  "end": 8.7515
- },
- "did": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 8.8348125,
-  "end": 9.5348125
- },
- "difference": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 9.618125,
-  "end": 10.453125
- },
- "direction": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 10.5364375,
-  "end": 11.6014375
- },
- "disappears": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 11.68475,
-  "end": 12.77475
- },
- "do": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 12.8580625,
-  "end": 13.6030625
- },
- "does": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 13.686375,
-  "end": 14.426375
- },
- "done": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 14.5096875,
-  "end": 15.2646875
- },
- "downhill": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 15.348,
-  "end": 16.483
- },
- "downstream": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 16.5663125,
-  "end": 17.8013125
- },
- "dried": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 17.884625,
-  "end": 18.689625
- },
- "drink": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 18.7729375,
-  "end": 19.6379375
- },
- "dripping": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 19.72125,
-  "end": 20.64625
- },
- "drops": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 20.7295625,
-  "end": 21.5145625
- },
- "earlier": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 21.597875,
-  "end": 22.467875
- },
- "earth": {
-  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
-  "start": 22.5511875,
-  "end": 23.1461875
- },
- "edge": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 0.0,
-  "end": 0.805
- },
- "edges": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 0.8883125,
-  "end": 1.6933125
- },
- "effort": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 1.776625,
-  "end": 2.631625
- },
- "either": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 2.7149375,
-  "end": 3.3699375
- },
- "else": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 3.45325,
-  "end": 4.15325
- },
- "empty": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 4.2365625,
-  "end": 5.2565625
- },
- "ending": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 5.339875,
-  "end": 6.289875
- },
- "enough": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 6.3731875,
-  "end": 7.2031875
- },
- "evenly": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 7.2865,
-  "end": 8.2015
- },
- "everyone": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 8.2848125,
-  "end": 9.1998125
- },
- "everything": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 9.283125,
-  "end": 10.278125
- },
- "expect": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 10.3614375,
-  "end": 11.4614375
- },
- "explains": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 11.54475,
-  "end": 12.72975
- },
- "extra": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 12.8130625,
-  "end": 13.6830625
- },
- "falls": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 13.766375,
-  "end": 14.656375
- },
- "far": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 14.7396875,
-  "end": 15.3896875
- },
- "feels": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 15.473,
-  "end": 16.308
- },
- "fill": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 16.3913125,
-  "end": 17.2163125
- },
- "filled": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 17.299625,
-  "end": 18.099625
- },
- "find": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 18.1829375,
-  "end": 19.0379375
- },
- "finish": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 19.12125,
-  "end": 19.92125
- },
- "firm": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 20.0045625,
-  "end": 20.7545625
- },
- "fits": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 20.837875,
-  "end": 21.422875
- },
- "flask": {
-  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
-  "start": 21.5061875,
-  "end": 22.3311875
- },
- "flower": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 0.0,
-  "end": 0.77
- },
- "found": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 0.8533125,
-  "end": 1.7333125
- },
- "fox": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 1.816625,
-  "end": 2.406625
- },
- "fox's": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 2.4899375,
-  "end": 3.5349375
- },
- "freely": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 3.61825,
-  "end": 4.53325
- },
- "friend": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 4.6165625,
-  "end": 5.4515625
- },
- "friend's": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 5.534875,
-  "end": 6.359875
- },
- "friends": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 6.4431875,
-  "end": 7.3731875
- },
- "fruit": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 7.4565,
-  "end": 8.1615
- },
- "full": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 8.2448125,
-  "end": 9.0798125
- },
- "garden": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 9.163125,
-  "end": 10.008125
- },
- "getting": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 10.0914375,
-  "end": 11.0464375
- },
- "gift": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 11.12975,
-  "end": 11.90975
- },
- "goes": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 11.9930625,
-  "end": 12.7580625
- },
- "good": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 12.841375,
-  "end": 13.596375
- },
- "green": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 13.6796875,
-  "end": 14.4346875
- },
- "grew": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 14.518,
-  "end": 15.463
- },
- "grips": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 15.5463125,
-  "end": 16.3313125
- },
- "ground": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 16.414625,
-  "end": 17.354625
- },
- "growth": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 17.4379375,
-  "end": 18.2429375
- },
- "guess": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 18.32625,
-  "end": 19.00625
- },
- "gust": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 19.0895625,
-  "end": 19.7895625
- },
- "had": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 19.872875,
-  "end": 20.592875
- },
- "hand": {
-  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
-  "start": 20.6761875,
-  "end": 21.4611875
- },
- "hands": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 0.0,
-  "end": 0.835
- },
- "hang": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 0.9183125,
-  "end": 1.6383125
- },
- "happen": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 1.721625,
-  "end": 2.606625
- },
- "hard": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 2.6899375,
-  "end": 3.4849375
- },
- "has": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 3.56825,
-  "end": 4.31325
- },
- "have": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 4.3965625,
-  "end": 5.1715625
- },
- "held": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 5.254875,
-  "end": 6.064875
- },
- "helped": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 6.1481875,
-  "end": 7.0081875
- },
- "helper": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 7.0915,
-  "end": 8.0465
- },
- "here": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 8.1298125,
-  "end": 8.8248125
- },
- "hide": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 8.908125,
-  "end": 9.618125
- },
- "hides": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 9.7014375,
-  "end": 10.5414375
- },
- "hold": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 10.62475,
-  "end": 11.53475
- },
- "holding": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 11.6180625,
-  "end": 12.6480625
- },
- "home": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 12.731375,
-  "end": 13.556375
- },
- "house": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 13.6396875,
-  "end": 14.4546875
- },
- "how": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 14.538,
-  "end": 15.133
- },
- "if": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 15.2163125,
-  "end": 15.8613125
- },
- "ignore": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 15.944625,
-  "end": 16.759625
- },
- "imagine": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 16.8429375,
-  "end": 17.9379375
- },
- "instead": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 18.02125,
-  "end": 18.95625
- },
- "item": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 19.0395625,
-  "end": 19.8995625
- },
- "its": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 19.982875,
-  "end": 20.662875
- },
- "itself": {
-  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
-  "start": 20.7461875,
-  "end": 21.7811875
- },
- "job": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 0.0,
+  "url": "/assets/cultivation/phrase-mini-v1/11c8e92611e32d189bca5aa2.wav",
+  "start": 0,
   "end": 0.8
  },
+ "as": {
+  "url": "/assets/cultivation/phrase-mini-v1/4a1ba1eee057951dd41b8278.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "asking": {
+  "url": "/assets/cultivation/phrase-mini-v1/664af2eb6ecbe1eb710f1a82.wav",
+  "start": 0,
+  "end": 1.15
+ },
+ "at": {
+  "url": "/assets/cultivation/phrase-mini-v1/d01648a467c52f6c159a038d.wav",
+  "start": 0,
+  "end": 0.55
+ },
+ "away": {
+  "url": "/assets/cultivation/phrase-mini-v1/24b979fe6a36a4ad43ad7092.wav",
+  "start": 0,
+  "end": 1.2
+ },
+ "back": {
+  "url": "/assets/cultivation/phrase-mini-v1/73d69fe058814fcbc35618a6.wav",
+  "start": 0,
+  "end": 1
+ },
+ "bag": {
+  "url": "/assets/cultivation/phrase-mini-v1/40174bed8742d5878c9e4bb2.wav",
+  "start": 0,
+  "end": 0.85
+ },
+ "be": {
+  "url": "/assets/cultivation/phrase-mini-v1/439f952f821b5e7a9906a887.wav",
+  "start": 0,
+  "end": 0.5
+ },
+ "became": {
+  "url": "/assets/cultivation/phrase-mini-v1/e1f8244518da0901e675bd86.wav",
+  "start": 0,
+  "end": 1.05
+ },
+ "become": {
+  "url": "/assets/cultivation/phrase-mini-v1/b58ce78aedf9775071415ed4.wav",
+  "start": 0,
+  "end": 1.45
+ },
+ "been": {
+  "url": "/assets/cultivation/phrase-mini-v1/79160cdd13e8871df2669a7c.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "before": {
+  "url": "/assets/cultivation/phrase-mini-v1/804c9c4c7b80428af00b57a4.wav",
+  "start": 0,
+  "end": 0.75
+ },
+ "begins": {
+  "url": "/assets/cultivation/phrase-mini-v1/9e14a594bf22e987db9e36c6.wav",
+  "start": 0,
+  "end": 1
+ },
+ "behind": {
+  "url": "/assets/cultivation/phrase-mini-v1/6a7cfbc081c4dc8c47648243.wav",
+  "start": 0,
+  "end": 1.05
+ },
+ "below": {
+  "url": "/assets/cultivation/phrase-mini-v1/5b7241b5cc2c44b5fb998be7.wav",
+  "start": 0,
+  "end": 1.2
+ },
+ "beneath": {
+  "url": "/assets/cultivation/phrase-mini-v1/aacf6fb2847b8d81858dbba1.wav",
+  "start": 0,
+  "end": 1.1
+ },
+ "beside": {
+  "url": "/assets/cultivation/phrase-mini-v1/e9a3498714061453fb258df6.wav",
+  "start": 0,
+  "end": 1
+ },
+ "better": {
+  "url": "/assets/cultivation/phrase-mini-v1/9626b4024d1e43cc55409d7f.wav",
+  "start": 0,
+  "end": 0.75
+ },
+ "between": {
+  "url": "/assets/cultivation/phrase-mini-v1/1eea569998ea770e49d48ea5.wav",
+  "start": 0,
+  "end": 0.65
+ },
+ "beyond": {
+  "url": "/assets/cultivation/phrase-mini-v1/fda88823f3849170fe5b5e25.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "bigger": {
+  "url": "/assets/cultivation/phrase-mini-v1/6735fd58084ac10c0146999a.wav",
+  "start": 0,
+  "end": 0.95
+ },
+ "blanket": {
+  "url": "/assets/cultivation/phrase-mini-v1/bf796270e85f0ad9e8d32c45.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "blow": {
+  "url": "/assets/cultivation/phrase-mini-v1/3f133a7ee7df5f57403baf9f.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "blowing": {
+  "url": "/assets/cultivation/phrase-mini-v1/710378c9415e3452f94bf062.wav",
+  "start": 0,
+  "end": 1.3
+ },
+ "blown": {
+  "url": "/assets/cultivation/phrase-mini-v1/dbf64f156aaf8e8ca1444092.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "both": {
+  "url": "/assets/cultivation/phrase-mini-v1/2a25ef16eeecec0f8ac90a8b.wav",
+  "start": 0,
+  "end": 1
+ },
+ "bottom": {
+  "url": "/assets/cultivation/phrase-mini-v1/3b93c528636ff308171e1b47.wav",
+  "start": 0,
+  "end": 0.65
+ },
+ "branch": {
+  "url": "/assets/cultivation/phrase-mini-v1/d6f0735fc82e7ae4002e2569.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "branches": {
+  "url": "/assets/cultivation/phrase-mini-v1/5fe826efffbfcd1641e87bc8.wav",
+  "start": 0,
+  "end": 1.05
+ },
+ "bridges": {
+  "url": "/assets/cultivation/phrase-mini-v1/dd3ab344f42c61372a5b2ed4.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "broad": {
+  "url": "/assets/cultivation/phrase-mini-v1/4fe93186f9b4316d7b27860d.wav",
+  "start": 0,
+  "end": 1
+ },
+ "brown": {
+  "url": "/assets/cultivation/phrase-mini-v1/ac4aa706b0f5d242fc7958b9.wav",
+  "start": 0,
+  "end": 1
+ },
+ "bunny": {
+  "url": "/assets/cultivation/phrase-mini-v1/ddbf3a7b462a5753894b19ef.wav",
+  "start": 0,
+  "end": 0.55
+ },
+ "bunny's": {
+  "url": "/assets/cultivation/phrase-mini-v1/3b7792e87fedcae13deb95e0.wav",
+  "start": 0,
+  "end": 1
+ },
+ "but": {
+  "url": "/assets/cultivation/phrase-mini-v1/215a622c4a28afcef1d16a32.wav",
+  "start": 0,
+  "end": 0.95
+ },
+ "by": {
+  "url": "/assets/cultivation/phrase-mini-v1/f3c0038d32605e306cd16d9d.wav",
+  "start": 0,
+  "end": 2.05
+ },
+ "carry": {
+  "url": "/assets/cultivation/phrase-mini-v1/1fb99475617373f1888a6dbb.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "catch": {
+  "url": "/assets/cultivation/phrase-mini-v1/06a5fa48c73afa501e3eb5d9.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "cause": {
+  "url": "/assets/cultivation/phrase-mini-v1/0d41fc24766feed76ccd92b5.wav",
+  "start": 0,
+  "end": 0.95
+ },
+ "change": {
+  "url": "/assets/cultivation/phrase-mini-v1/d9292ce237302880e41edfda.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "changed": {
+  "url": "/assets/cultivation/phrase-mini-v1/c542b778a67796a0a3aa4f70.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "checking": {
+  "url": "/assets/cultivation/phrase-mini-v1/c06cdee01a8a5b60cdb1b107.wav",
+  "start": 0,
+  "end": 1.15
+ },
+ "chest": {
+  "url": "/assets/cultivation/phrase-mini-v1/178e8b9310cede88882228cc.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "chick": {
+  "url": "/assets/cultivation/phrase-mini-v1/53f12e2eecc6091cbafa5ebe.wav",
+  "start": 0,
+  "end": 0.5
+ },
+ "choosing": {
+  "url": "/assets/cultivation/phrase-mini-v1/b42c7bb993a81a1149f52cbb.wav",
+  "start": 0,
+  "end": 0.85
+ },
+ "clipped": {
+  "url": "/assets/cultivation/phrase-mini-v1/6c3604f4d9e9aec203b8f4e0.wav",
+  "start": 0,
+  "end": 0.6
+ },
+ "close": {
+  "url": "/assets/cultivation/phrase-mini-v1/8b026c414469800ac3e5e25a.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "closing": {
+  "url": "/assets/cultivation/phrase-mini-v1/95c3055ab9afa8d6cd4f3970.wav",
+  "start": 0,
+  "end": 1
+ },
+ "cloud": {
+  "url": "/assets/cultivation/phrase-mini-v1/90f776990bb373d2fce14750.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "clue": {
+  "url": "/assets/cultivation/phrase-mini-v1/fa4d38f7a6b942ba79644166.wav",
+  "start": 0,
+  "end": 1
+ },
+ "color": {
+  "url": "/assets/cultivation/phrase-mini-v1/6e208fe2b384a338459c8797.wav",
+  "start": 0,
+  "end": 1
+ },
+ "coming": {
+  "url": "/assets/cultivation/phrase-mini-v1/18a7215b68008b7ba1053dfc.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "compare": {
+  "url": "/assets/cultivation/phrase-mini-v1/332098b2026a4cfe8ea35598.wav",
+  "start": 0,
+  "end": 1
+ },
+ "corner": {
+  "url": "/assets/cultivation/phrase-mini-v1/9789d51ad4d2ef94ae6fba3d.wav",
+  "start": 0,
+  "end": 0.65
+ },
+ "could": {
+  "url": "/assets/cultivation/phrase-mini-v1/28d7bfe7f376709907933dbc.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "cover": {
+  "url": "/assets/cultivation/phrase-mini-v1/5f3098b3f21f3ceb1a0d4f46.wav",
+  "start": 0,
+  "end": 0.75
+ },
+ "cross": {
+  "url": "/assets/cultivation/phrase-mini-v1/712232c74d4056c6ab90b71a.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "crossing": {
+  "url": "/assets/cultivation/phrase-mini-v1/3e0f8e4031c81c0daeac7427.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "cub's": {
+  "url": "/assets/cultivation/phrase-mini-v1/c4db16cac00e8222909740b2.wav",
+  "start": 0,
+  "end": 1.05
+ },
+ "cup": {
+  "url": "/assets/cultivation/phrase-mini-v1/568364a7443910b7b334a4f4.wav",
+  "start": 0,
+  "end": 0.5
+ },
+ "damage": {
+  "url": "/assets/cultivation/phrase-mini-v1/6c1bd8407ed82d196da546a0.wav",
+  "start": 0,
+  "end": 1.15
+ },
+ "danger": {
+  "url": "/assets/cultivation/phrase-mini-v1/72cf8f7fbfc9bcda8305a56f.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "day": {
+  "url": "/assets/cultivation/phrase-mini-v1/b5ddbd017009db86cf87455a.wav",
+  "start": 0,
+  "end": 0.95
+ },
+ "deep": {
+  "url": "/assets/cultivation/phrase-mini-v1/af7b3ade890e05b66ad0ef2d.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "deer": {
+  "url": "/assets/cultivation/phrase-mini-v1/7016a6d60604c45abb96ddee.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "definitely": {
+  "url": "/assets/cultivation/phrase-mini-v1/6c13754dad203f075904edf0.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "deliver": {
+  "url": "/assets/cultivation/phrase-mini-v1/b4021c195debc4d5ec992668.wav",
+  "start": 0,
+  "end": 1.05
+ },
+ "delivery": {
+  "url": "/assets/cultivation/phrase-mini-v1/63c08b8d51ea0a08bf349c53.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "detail": {
+  "url": "/assets/cultivation/phrase-mini-v1/499a3451d6ca9c74f10d9e60.wav",
+  "start": 0,
+  "end": 1.1
+ },
+ "did": {
+  "url": "/assets/cultivation/phrase-mini-v1/bbd64b11c9b1b6b5db2bf725.wav",
+  "start": 0,
+  "end": 0.65
+ },
+ "difference": {
+  "url": "/assets/cultivation/phrase-mini-v1/509d42987c34a9b0c0fe7bd1.wav",
+  "start": 0,
+  "end": 1.4
+ },
+ "direction": {
+  "url": "/assets/cultivation/phrase-mini-v1/eb3a7de2c8fc4dc2bbd647e3.wav",
+  "start": 0,
+  "end": 1
+ },
+ "disappears": {
+  "url": "/assets/cultivation/phrase-mini-v1/66629496e865993318789dd0.wav",
+  "start": 0,
+  "end": 1.05
+ },
+ "do": {
+  "url": "/assets/cultivation/phrase-mini-v1/327cf4a9abf873d300cde93d.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "does": {
+  "url": "/assets/cultivation/phrase-mini-v1/07087e8031b3f1c5613ff65e.wav",
+  "start": 0,
+  "end": 1.25
+ },
+ "done": {
+  "url": "/assets/cultivation/phrase-mini-v1/5a071bf7c0072373cc82cada.wav",
+  "start": 0,
+  "end": 0.5
+ },
+ "downhill": {
+  "url": "/assets/cultivation/phrase-mini-v1/17686069b6cbc5d6235f9467.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "downstream": {
+  "url": "/assets/cultivation/phrase-mini-v1/fd95d5382c4f3216d746309f.wav",
+  "start": 0,
+  "end": 1.85
+ },
+ "dried": {
+  "url": "/assets/cultivation/phrase-mini-v1/0af2658a0e083ecdf0fdbb09.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "drink": {
+  "url": "/assets/cultivation/phrase-mini-v1/09f3017d8bb44115151fa296.wav",
+  "start": 0,
+  "end": 0.85
+ },
+ "dripping": {
+  "url": "/assets/cultivation/phrase-mini-v1/f886a2137932d90bf3bdc3e9.wav",
+  "start": 0,
+  "end": 0.85
+ },
+ "drops": {
+  "url": "/assets/cultivation/phrase-mini-v1/acc87caaf38d2251e6feb7da.wav",
+  "start": 0,
+  "end": 0.95
+ },
+ "earlier": {
+  "url": "/assets/cultivation/phrase-mini-v1/453d67359450333eecd59a7c.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "earth": {
+  "url": "/assets/cultivation/phrase-mini-v1/8265996175201db5b9a752f4.wav",
+  "start": 0,
+  "end": 0.85
+ },
+ "edge": {
+  "url": "/assets/cultivation/phrase-mini-v1/ed48f0895ad0bf9ea2354da3.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "edges": {
+  "url": "/assets/cultivation/phrase-mini-v1/04e7089928d45313b150f21a.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "effort": {
+  "url": "/assets/cultivation/phrase-mini-v1/d2ba6deb773ae2988013038b.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "either": {
+  "url": "/assets/cultivation/phrase-mini-v1/aa902f6948fafce4f20479da.wav",
+  "start": 0,
+  "end": 0.55
+ },
+ "else": {
+  "url": "/assets/cultivation/phrase-mini-v1/281136ca33c2760bb888f069.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "empty": {
+  "url": "/assets/cultivation/phrase-mini-v1/9c3fdb26116d0737cd18f4db.wav",
+  "start": 0,
+  "end": 0.95
+ },
+ "ending": {
+  "url": "/assets/cultivation/phrase-mini-v1/1c70f14c38394d0bf8f231da.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "enough": {
+  "url": "/assets/cultivation/phrase-mini-v1/ec56af025ece0adcc69b2b9c.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "evenly": {
+  "url": "/assets/cultivation/phrase-mini-v1/d32b238468c81e32470116c8.wav",
+  "start": 0,
+  "end": 0.95
+ },
+ "everyone": {
+  "url": "/assets/cultivation/phrase-mini-v1/0c1a6a167633985ebfdbdda3.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "everything": {
+  "url": "/assets/cultivation/phrase-mini-v1/b522244722a0e81906bc62b6.wav",
+  "start": 0,
+  "end": 1.05
+ },
+ "expect": {
+  "url": "/assets/cultivation/phrase-mini-v1/33a6d2a2516042f6c8ecccd6.wav",
+  "start": 0,
+  "end": 1.15
+ },
+ "explains": {
+  "url": "/assets/cultivation/phrase-mini-v1/49d7503e367350ad4221ca5b.wav",
+  "start": 0,
+  "end": 1.35
+ },
+ "extra": {
+  "url": "/assets/cultivation/phrase-mini-v1/347b383d1df64346281f2ef6.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "falls": {
+  "url": "/assets/cultivation/phrase-mini-v1/c9157cc403459654e9c213b2.wav",
+  "start": 0,
+  "end": 0.95
+ },
+ "far": {
+  "url": "/assets/cultivation/phrase-mini-v1/f42e08eca0bb27f84d7d9291.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "feels": {
+  "url": "/assets/cultivation/phrase-mini-v1/1c5f6a1e93b8197d6b6710a1.wav",
+  "start": 0,
+  "end": 1
+ },
+ "fill": {
+  "url": "/assets/cultivation/phrase-mini-v1/3ab72c83b4023d397f377f03.wav",
+  "start": 0,
+  "end": 0.5
+ },
+ "filled": {
+  "url": "/assets/cultivation/phrase-mini-v1/bf10858ef6f1f72db1314c60.wav",
+  "start": 0,
+  "end": 0.85
+ },
+ "find": {
+  "url": "/assets/cultivation/phrase-mini-v1/aa35d48626173b8d2dfc1ddf.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "finish": {
+  "url": "/assets/cultivation/phrase-mini-v1/16dabde105dab0baae027c7c.wav",
+  "start": 0,
+  "end": 0.95
+ },
+ "firm": {
+  "url": "/assets/cultivation/phrase-mini-v1/1878ec1d3f25d75472609284.wav",
+  "start": 0,
+  "end": 0.65
+ },
+ "fits": {
+  "url": "/assets/cultivation/phrase-mini-v1/4906982d6db2de7d52e6081a.wav",
+  "start": 0,
+  "end": 0.5
+ },
+ "flask": {
+  "url": "/assets/cultivation/phrase-mini-v1/44d1ea59a7c41607a7a16579.wav",
+  "start": 0,
+  "end": 0.75
+ },
+ "flower": {
+  "url": "/assets/cultivation/phrase-mini-v1/56e72d9f223cf17a21f6d53c.wav",
+  "start": 0,
+  "end": 1
+ },
+ "found": {
+  "url": "/assets/cultivation/phrase-mini-v1/820e66ede357939fa339f8dd.wav",
+  "start": 0,
+  "end": 0.75
+ },
+ "fox": {
+  "url": "/assets/cultivation/phrase-mini-v1/6a53d7b369f146d2414a180f.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "fox's": {
+  "url": "/assets/cultivation/phrase-mini-v1/9220877899f8f039767dfe07.wav",
+  "start": 0,
+  "end": 1.15
+ },
+ "freely": {
+  "url": "/assets/cultivation/phrase-mini-v1/c7b971088ca3362422acc914.wav",
+  "start": 0,
+  "end": 1.05
+ },
+ "friend": {
+  "url": "/assets/cultivation/phrase-mini-v1/5604aaf259a8dd9efbb0581e.wav",
+  "start": 0,
+  "end": 0.75
+ },
+ "friend's": {
+  "url": "/assets/cultivation/phrase-mini-v1/d9d10ff86388a027d01dbe4c.wav",
+  "start": 0,
+  "end": 1.2
+ },
+ "friends": {
+  "url": "/assets/cultivation/phrase-mini-v1/f504f97b55a1d510109d95ec.wav",
+  "start": 0,
+  "end": 0.95
+ },
+ "fruit": {
+  "url": "/assets/cultivation/phrase-mini-v1/4214093cb96bb25574554e3b.wav",
+  "start": 0,
+  "end": 1
+ },
+ "full": {
+  "url": "/assets/cultivation/phrase-mini-v1/71ec1f11e265a82650be1652.wav",
+  "start": 0,
+  "end": 0.65
+ },
+ "garden": {
+  "url": "/assets/cultivation/phrase-mini-v1/1a015b85db958f1c12e4fc61.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "getting": {
+  "url": "/assets/cultivation/phrase-mini-v1/784fb4327de2f79658f1c39d.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "gift": {
+  "url": "/assets/cultivation/phrase-mini-v1/f9c86791c830dcfa5a63278a.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "goes": {
+  "url": "/assets/cultivation/phrase-mini-v1/c1a466e4d34f33cc59892f11.wav",
+  "start": 0,
+  "end": 0.65
+ },
+ "good": {
+  "url": "/assets/cultivation/phrase-mini-v1/82b39b1b0df9f437a5ccc366.wav",
+  "start": 0,
+  "end": 0.55
+ },
+ "green": {
+  "url": "/assets/cultivation/phrase-mini-v1/e4dec221f0cfa6276128f9f1.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "grew": {
+  "url": "/assets/cultivation/phrase-mini-v1/e57fd7bf6b77f61743b4c86e.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "grips": {
+  "url": "/assets/cultivation/phrase-mini-v1/6eb1cf605698e85f5a0914f2.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "ground": {
+  "url": "/assets/cultivation/phrase-mini-v1/a91c08376136317781bac93f.wav",
+  "start": 0,
+  "end": 1
+ },
+ "growth": {
+  "url": "/assets/cultivation/phrase-mini-v1/401746e5482e9df1420fdb93.wav",
+  "start": 0,
+  "end": 0.85
+ },
+ "guess": {
+  "url": "/assets/cultivation/phrase-mini-v1/7050955c53f98a569b8dda5f.wav",
+  "start": 0,
+  "end": 0.75
+ },
+ "gust": {
+  "url": "/assets/cultivation/phrase-mini-v1/537aeac5992fac442f427d16.wav",
+  "start": 0,
+  "end": 0.75
+ },
+ "had": {
+  "url": "/assets/cultivation/phrase-mini-v1/411c9a6f31246802efd20df2.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "hand": {
+  "url": "/assets/cultivation/phrase-mini-v1/d7b1963a63d0857be94c1bef.wav",
+  "start": 0,
+  "end": 1
+ },
+ "hands": {
+  "url": "/assets/cultivation/phrase-mini-v1/acba129ae5dd9b3236ac3cb2.wav",
+  "start": 0,
+  "end": 1
+ },
+ "hang": {
+  "url": "/assets/cultivation/phrase-mini-v1/48a513314c85a5cf565a5161.wav",
+  "start": 0,
+  "end": 0.7
+ },
+ "happen": {
+  "url": "/assets/cultivation/phrase-mini-v1/b1ab840fe1b5ccee54f23ed0.wav",
+  "start": 0,
+  "end": 1
+ },
+ "hard": {
+  "url": "/assets/cultivation/phrase-mini-v1/6282acd6e112e893d6dd0622.wav",
+  "start": 0,
+  "end": 0.5
+ },
+ "has": {
+  "url": "/assets/cultivation/phrase-mini-v1/95b5b1b44d78d94cf6624ad9.wav",
+  "start": 0,
+  "end": 0.6
+ },
+ "have": {
+  "url": "/assets/cultivation/phrase-mini-v1/35c5b0b7029328a40ae8ec0e.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "held": {
+  "url": "/assets/cultivation/phrase-mini-v1/d0fbd25484a4aa5cb076668a.wav",
+  "start": 0,
+  "end": 0.85
+ },
+ "helped": {
+  "url": "/assets/cultivation/phrase-mini-v1/cb852217ab6d65c4fcfbb4b2.wav",
+  "start": 0,
+  "end": 1
+ },
+ "helper": {
+  "url": "/assets/cultivation/phrase-mini-v1/6bf8be6c8772bb73888f7877.wav",
+  "start": 0,
+  "end": 0.65
+ },
+ "here": {
+  "url": "/assets/cultivation/phrase-mini-v1/4057938031feb92927b9adec.wav",
+  "start": 0,
+  "end": 0.85
+ },
+ "hide": {
+  "url": "/assets/cultivation/phrase-mini-v1/7939aa0c4913920d94c2e888.wav",
+  "start": 0,
+  "end": 1.25
+ },
+ "hides": {
+  "url": "/assets/cultivation/phrase-mini-v1/9af6ab9a7068c3037e2c5566.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "hold": {
+  "url": "/assets/cultivation/phrase-mini-v1/1023c7465c628989877f118c.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "holding": {
+  "url": "/assets/cultivation/phrase-mini-v1/acc825fa12242ededaa0b6e9.wav",
+  "start": 0,
+  "end": 1.1
+ },
+ "home": {
+  "url": "/assets/cultivation/phrase-mini-v1/4e9239c2cd9d2b8270b5f157.wav",
+  "start": 0,
+  "end": 0.8
+ },
+ "house": {
+  "url": "/assets/cultivation/phrase-mini-v1/43e34e54650e07e370730100.wav",
+  "start": 0,
+  "end": 1.15
+ },
+ "how": {
+  "url": "/assets/cultivation/phrase-mini-v1/4e214f0fc55a5e0305512af2.wav",
+  "start": 0,
+  "end": 0.5
+ },
+ "if": {
+  "url": "/assets/cultivation/phrase-mini-v1/01110ca43c6b1837c120dd8d.wav",
+  "start": 0,
+  "end": 1
+ },
+ "ignore": {
+  "url": "/assets/cultivation/phrase-mini-v1/49363d5cd1c39f068e73f168.wav",
+  "start": 0,
+  "end": 0.95
+ },
+ "imagine": {
+  "url": "/assets/cultivation/phrase-mini-v1/2cd78180d5a5595c4530f11e.wav",
+  "start": 0,
+  "end": 1
+ },
+ "instead": {
+  "url": "/assets/cultivation/phrase-mini-v1/8bb36729c736dd1dbd1aa405.wav",
+  "start": 0,
+  "end": 1.35
+ },
+ "item": {
+  "url": "/assets/cultivation/phrase-mini-v1/89e9cd9e7f688ffe3087212f.wav",
+  "start": 0,
+  "end": 0.65
+ },
+ "its": {
+  "url": "/assets/cultivation/phrase-mini-v1/2494747421711ef3933596a2.wav",
+  "start": 0,
+  "end": 0.55
+ },
+ "itself": {
+  "url": "/assets/cultivation/phrase-mini-v1/67c970d223e32e6ff1a5a404.wav",
+  "start": 0,
+  "end": 0.9
+ },
+ "job": {
+  "url": "/assets/cultivation/phrase-mini-v1/edb5c385464940c418bb36ee.wav",
+  "start": 0,
+  "end": 1.25
+ },
  "join": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 0.8833125,
-  "end": 1.8233125
+  "url": "/assets/cultivation/phrase-mini-v1/d89eb9c8f38a4b5037cdabca.wav",
+  "start": 0,
+  "end": 0.75
  },
  "jug": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 1.906625,
-  "end": 2.701625
+  "url": "/assets/cultivation/phrase-mini-v1/885f41792cea45c447ccee03.wav",
+  "start": 0,
+  "end": 1
  },
  "just": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 2.7849375,
-  "end": 3.5349375
+  "url": "/assets/cultivation/phrase-mini-v1/d399e2fc83c1ad2029cbd1a3.wav",
+  "start": 0,
+  "end": 0.55
  },
  "lamp": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 3.61825,
-  "end": 4.39325
+  "url": "/assets/cultivation/phrase-mini-v1/b87bb8d172c6d607f8fe1af9.wav",
+  "start": 0,
+  "end": 0.8
  },
  "land": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 4.4765625,
-  "end": 5.3265625
+  "url": "/assets/cultivation/phrase-mini-v1/14ae726b98fca40cc6cddc39.wav",
+  "start": 0,
+  "end": 0.8
  },
  "lanterns": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 5.409875,
-  "end": 6.609875
+  "url": "/assets/cultivation/phrase-mini-v1/aa759eb947772d935392290f.wav",
+  "start": 0,
+  "end": 1.05
  },
  "last": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 6.6931875,
-  "end": 7.4881875
+  "url": "/assets/cultivation/phrase-mini-v1/b0ede6bcc616e902a241be26.wav",
+  "start": 0,
+  "end": 0.8
  },
  "learned": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 7.5715,
-  "end": 8.5315
+  "url": "/assets/cultivation/phrase-mini-v1/47ad9567cfbeeff29c495579.wav",
+  "start": 0,
+  "end": 0.8
  },
  "leave": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 8.6148125,
-  "end": 9.3648125
+  "url": "/assets/cultivation/phrase-mini-v1/903d2cd826a2fab657fd1227.wav",
+  "start": 0,
+  "end": 0.8
  },
  "leaves": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 9.448125,
-  "end": 10.238125
+  "url": "/assets/cultivation/phrase-mini-v1/117a9697e7f8f0e8671e233c.wav",
+  "start": 0,
+  "end": 1.25
  },
  "left": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 10.3214375,
-  "end": 11.0664375
+  "url": "/assets/cultivation/phrase-mini-v1/9ad77b6e7450a132c6fd8fc9.wav",
+  "start": 0,
+  "end": 1
  },
  "lift": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 11.14975,
-  "end": 11.90975
+  "url": "/assets/cultivation/phrase-mini-v1/4c08172516c1b115e17c74ea.wav",
+  "start": 0,
+  "end": 0.8
  },
  "like": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 11.9930625,
-  "end": 12.7430625
+  "url": "/assets/cultivation/phrase-mini-v1/da1947885fdf496e76135f2d.wav",
+  "start": 0,
+  "end": 0.8
  },
  "listen": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 12.826375,
-  "end": 13.701375
+  "url": "/assets/cultivation/phrase-mini-v1/055b30b60124b38675301102.wav",
+  "start": 0,
+  "end": 0.7
  },
  "load": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 13.7846875,
-  "end": 14.6196875
+  "url": "/assets/cultivation/phrase-mini-v1/30a9e4f2c6419173d9eaa843.wav",
+  "start": 0,
+  "end": 1.2
  },
  "loads": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 14.703,
-  "end": 15.633
+  "url": "/assets/cultivation/phrase-mini-v1/c0c6f8cdc89b707b150dc3a4.wav",
+  "start": 0,
+  "end": 1
  },
  "long": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 15.7163125,
-  "end": 16.5213125
+  "url": "/assets/cultivation/phrase-mini-v1/a59c575f1673fc3659114eec.wav",
+  "start": 0,
+  "end": 0.9
  },
  "longer": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 16.604625,
-  "end": 17.449625
+  "url": "/assets/cultivation/phrase-mini-v1/28647fd6211319864e9dab4e.wav",
+  "start": 0,
+  "end": 0.95
  },
  "look": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 17.5329375,
-  "end": 18.3079375
+  "url": "/assets/cultivation/phrase-mini-v1/de0a2fc8aa13333e271daeb3.wav",
+  "start": 0,
+  "end": 0.75
  },
  "looking": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 18.39125,
-  "end": 19.31125
+  "url": "/assets/cultivation/phrase-mini-v1/e0840c6125ed5f0ec06b0f6f.wav",
+  "start": 0,
+  "end": 0.9
  },
  "looks": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 19.3945625,
-  "end": 20.1395625
+  "url": "/assets/cultivation/phrase-mini-v1/f20f6ef57b4dbf7006aadfe2.wav",
+  "start": 0,
+  "end": 0.7
  },
  "losing": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 20.222875,
-  "end": 21.132875
+  "url": "/assets/cultivation/phrase-mini-v1/4f7c37e38b6e3f751fc20b4b.wav",
+  "start": 0,
+  "end": 0.9
  },
  "lost": {
-  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
-  "start": 21.2161875,
-  "end": 22.1461875
+  "url": "/assets/cultivation/phrase-mini-v1/3b16aa960cafc7259fbee844.wav",
+  "start": 0,
+  "end": 1.7
  },
  "made": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 0.0,
-  "end": 0.745
+  "url": "/assets/cultivation/phrase-mini-v1/dea702d0a4f8de1903942f27.wav",
+  "start": 0,
+  "end": 0.8
  },
  "make": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 0.8283125,
-  "end": 1.5283125
+  "url": "/assets/cultivation/phrase-mini-v1/d57f07eeb5c4445b1315b961.wav",
+  "start": 0,
+  "end": 0.95
  },
  "makes": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 1.611625,
-  "end": 2.431625
+  "url": "/assets/cultivation/phrase-mini-v1/d2771498e8253a8d972d587d.wav",
+  "start": 0,
+  "end": 0.9
  },
  "making": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 2.5149375,
-  "end": 3.5149375
+  "url": "/assets/cultivation/phrase-mini-v1/b3e4748d320b1c2c8529eef8.wav",
+  "start": 0,
+  "end": 1.25
  },
  "many": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 3.59825,
-  "end": 4.44325
+  "url": "/assets/cultivation/phrase-mini-v1/8e61c6e1cc0f5aff5cece3a5.wav",
+  "start": 0,
+  "end": 0.85
  },
  "map": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 4.5265625,
-  "end": 5.2015625
+  "url": "/assets/cultivation/phrase-mini-v1/3b2d92410773fe3776b2e213.wav",
+  "start": 0,
+  "end": 0.7
  },
  "marks": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 5.284875,
-  "end": 6.189875
+  "url": "/assets/cultivation/phrase-mini-v1/d02e00c0b21fddd21307b34b.wav",
+  "start": 0,
+  "end": 0.85
  },
  "match": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 6.2731875,
-  "end": 7.0681875
+  "url": "/assets/cultivation/phrase-mini-v1/023947c42a307babf3fe27b1.wav",
+  "start": 0,
+  "end": 0.85
  },
  "matter": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 7.1515,
-  "end": 7.8915
+  "url": "/assets/cultivation/phrase-mini-v1/8b4467a6a7b2f4a76f108bfe.wav",
+  "start": 0,
+  "end": 0.8
  },
  "may": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 7.9748125,
-  "end": 8.7098125
+  "url": "/assets/cultivation/phrase-mini-v1/eed3eec1654107b8f85f4956.wav",
+  "start": 0,
+  "end": 0.95
  },
  "mean": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 8.793125,
-  "end": 9.618125
+  "url": "/assets/cultivation/phrase-mini-v1/c2455bbc7b3df4cdd948d513.wav",
+  "start": 0,
+  "end": 1
  },
  "means": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 9.7014375,
-  "end": 10.5014375
+  "url": "/assets/cultivation/phrase-mini-v1/6a5e99f79016b1bd6348159e.wav",
+  "start": 0,
+  "end": 0.55
  },
  "message": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 10.58475,
-  "end": 11.59475
+  "url": "/assets/cultivation/phrase-mini-v1/d2b6ff32896b2c238cedd789.wav",
+  "start": 0,
+  "end": 0.8
  },
  "middle": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 11.6780625,
-  "end": 12.5330625
+  "url": "/assets/cultivation/phrase-mini-v1/f536115496b8961e5fd0579d.wav",
+  "start": 0,
+  "end": 0.85
  },
  "might": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 12.616375,
-  "end": 13.306375
+  "url": "/assets/cultivation/phrase-mini-v1/3ce6a41bf056db4f09da3380.wav",
+  "start": 0,
+  "end": 0.8
  },
  "missing": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 13.3896875,
-  "end": 14.3046875
+  "url": "/assets/cultivation/phrase-mini-v1/09041592a44ee6db80476a4e.wav",
+  "start": 0,
+  "end": 0.8
  },
  "moon": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 14.388,
-  "end": 15.268
+  "url": "/assets/cultivation/phrase-mini-v1/dfe6762fe5aae20c65f653bb.wav",
+  "start": 0,
+  "end": 0.9
  },
  "more": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 15.3513125,
-  "end": 16.2563125
+  "url": "/assets/cultivation/phrase-mini-v1/ec167a225e69f1fb6065a9c9.wav",
+  "start": 0,
+  "end": 0.65
  },
  "mouth": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 16.339625,
-  "end": 17.149625
+  "url": "/assets/cultivation/phrase-mini-v1/67c2c4e8e68094834110cb1e.wav",
+  "start": 0,
+  "end": 0.5
  },
  "moving": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 17.2329375,
-  "end": 18.1379375
+  "url": "/assets/cultivation/phrase-mini-v1/88ea71b7bbd9a7b353a022a0.wav",
+  "start": 0,
+  "end": 0.95
  },
  "muddy": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 18.22125,
-  "end": 19.04125
+  "url": "/assets/cultivation/phrase-mini-v1/23d0a33ccb5cde1ab5b12dae.wav",
+  "start": 0,
+  "end": 0.8
  },
  "name": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 19.1245625,
-  "end": 19.9845625
+  "url": "/assets/cultivation/phrase-mini-v1/7056dab17250aa546d3858f8.wav",
+  "start": 0,
+  "end": 0.8
  },
  "need": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 20.067875,
-  "end": 20.862875
+  "url": "/assets/cultivation/phrase-mini-v1/e689b685985fa6ca5cc5ce01.wav",
+  "start": 0,
+  "end": 0.8
  },
  "needed": {
-  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
-  "start": 20.9461875,
-  "end": 21.7961875
+  "url": "/assets/cultivation/phrase-mini-v1/4d4133bad32e2e7d1c19d481.wav",
+  "start": 0,
+  "end": 0.75
  },
  "net": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 0.0,
-  "end": 0.605
+  "url": "/assets/cultivation/phrase-mini-v1/a690ea42c20489dfc6694271.wav",
+  "start": 0,
+  "end": 0.75
  },
  "never": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 0.6883125,
-  "end": 1.4533125
+  "url": "/assets/cultivation/phrase-mini-v1/2016efbf3134f64144939897.wav",
+  "start": 0,
+  "end": 0.75
  },
  "new": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 1.536625,
-  "end": 2.341625
+  "url": "/assets/cultivation/phrase-mini-v1/792a87833ea2404e96f19993.wav",
+  "start": 0,
+  "end": 0.65
  },
  "night": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 2.4249375,
-  "end": 3.1299375
+  "url": "/assets/cultivation/phrase-mini-v1/4cd875549182b48899419cfe.wav",
+  "start": 0,
+  "end": 0.85
  },
  "no": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 3.21325,
-  "end": 4.00325
+  "url": "/assets/cultivation/phrase-mini-v1/2cf8976efa6528eed57fc30e.wav",
+  "start": 0,
+  "end": 0.7
  },
  "noisy": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 4.0865625,
-  "end": 5.0915625
+  "url": "/assets/cultivation/phrase-mini-v1/bdeeb1d18b4ad52a8f59d4fa.wav",
+  "start": 0,
+  "end": 0.95
  },
  "not": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 5.174875,
-  "end": 5.869875
+  "url": "/assets/cultivation/phrase-mini-v1/a8a2f84f0f879c74942ec3aa.wav",
+  "start": 0,
+  "end": 0.9
  },
  "of": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 5.9531875,
-  "end": 6.6381875
+  "url": "/assets/cultivation/phrase-mini-v1/c8bc573e3cd4ff68ad15e0d0.wav",
+  "start": 0,
+  "end": 0.85
  },
  "off": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 6.7215,
-  "end": 7.4865
+  "url": "/assets/cultivation/phrase-mini-v1/31be35c7fc601f88bc498827.wav",
+  "start": 0,
+  "end": 0.8
  },
  "offering": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 7.5698125,
-  "end": 8.5648125
+  "url": "/assets/cultivation/phrase-mini-v1/366ad1c56b6042e188f4f3f6.wav",
+  "start": 0,
+  "end": 1.1
  },
  "old": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 8.648125,
-  "end": 9.393125
+  "url": "/assets/cultivation/phrase-mini-v1/b8058fdde8ad59331b17cf81.wav",
+  "start": 0,
+  "end": 0.75
  },
  "only": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 9.4764375,
-  "end": 10.3814375
+  "url": "/assets/cultivation/phrase-mini-v1/97192a47b637b52137cddd15.wav",
+  "start": 0,
+  "end": 0.8
  },
  "our": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 10.46475,
-  "end": 11.30475
+  "url": "/assets/cultivation/phrase-mini-v1/780ca525528ba60266d1f44f.wav",
+  "start": 0,
+  "end": 0.9
  },
  "out": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 11.3880625,
-  "end": 12.1030625
+  "url": "/assets/cultivation/phrase-mini-v1/6295d693144a11a54b7d35a9.wav",
+  "start": 0,
+  "end": 0.8
  },
  "over": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 12.186375,
-  "end": 12.881375
+  "url": "/assets/cultivation/phrase-mini-v1/67b5112b295f8c1893361420.wav",
+  "start": 0,
+  "end": 0.9
  },
  "overhead": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 12.9646875,
-  "end": 13.9496875
+  "url": "/assets/cultivation/phrase-mini-v1/4086cf6da22af324d2bbb8b8.wav",
+  "start": 0,
+  "end": 0.95
  },
  "part": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 14.033,
-  "end": 14.788
+  "url": "/assets/cultivation/phrase-mini-v1/4e7fe1139cf7d3777985a8f4.wav",
+  "start": 0,
+  "end": 0.9
  },
  "parts": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 14.8713125,
-  "end": 15.7263125
+  "url": "/assets/cultivation/phrase-mini-v1/23ce9fb1174520a14250fcbf.wav",
+  "start": 0,
+  "end": 0.75
  },
  "past": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 15.809625,
-  "end": 16.604625
+  "url": "/assets/cultivation/phrase-mini-v1/9c23533c753ecba1f75788e5.wav",
+  "start": 0,
+  "end": 1.2
  },
  "paw": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 16.6879375,
-  "end": 17.4729375
+  "url": "/assets/cultivation/phrase-mini-v1/e29dc74bb216626adf6f1216.wav",
+  "start": 0,
+  "end": 0.9
  },
  "paws": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 17.55625,
-  "end": 18.43625
+  "url": "/assets/cultivation/phrase-mini-v1/67bcd1f62284435a06596c6c.wav",
+  "start": 0,
+  "end": 0.9
  },
  "petals": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 18.5195625,
-  "end": 19.3745625
+  "url": "/assets/cultivation/phrase-mini-v1/acf85560d7c75d1b1fc22c8a.wav",
+  "start": 0,
+  "end": 0.8
  },
  "picked": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 19.457875,
-  "end": 20.322875
+  "url": "/assets/cultivation/phrase-mini-v1/410d62e62120d44bdaf12b53.wav",
+  "start": 0,
+  "end": 0.7
  },
  "picking": {
-  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
-  "start": 20.4061875,
-  "end": 21.3311875
+  "url": "/assets/cultivation/phrase-mini-v1/5e14bdd0d5e385d90d81dd5d.wav",
+  "start": 0,
+  "end": 1.05
  },
  "pile": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 0.0,
-  "end": 0.87
+  "url": "/assets/cultivation/phrase-mini-v1/38d2b95015cec03645d05c9a.wav",
+  "start": 0,
+  "end": 0.95
  },
  "place": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 0.9533125,
-  "end": 1.8983125
+  "url": "/assets/cultivation/phrase-mini-v1/4d5759f9b55adb2139f17ebb.wav",
+  "start": 0,
+  "end": 1.25
  },
  "plan": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 1.981625,
-  "end": 2.841625
+  "url": "/assets/cultivation/phrase-mini-v1/f42751cab4c615967784cccd.wav",
+  "start": 0,
+  "end": 0.75
  },
  "plank": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 2.9249375,
-  "end": 3.8149375
+  "url": "/assets/cultivation/phrase-mini-v1/21450c0de19753104411b5d7.wav",
+  "start": 0,
+  "end": 0.7
  },
  "planted": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 3.89825,
-  "end": 4.79825
+  "url": "/assets/cultivation/phrase-mini-v1/8ab86d593001abac94b6660a.wav",
+  "start": 0,
+  "end": 0.95
  },
  "plants": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 4.8815625,
-  "end": 5.8065625
+  "url": "/assets/cultivation/phrase-mini-v1/e32c577831b924c326a17e02.wav",
+  "start": 0,
+  "end": 1.05
  },
  "point": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 5.889875,
-  "end": 6.774875
+  "url": "/assets/cultivation/phrase-mini-v1/bdd36d785d927b078901c5ce.wav",
+  "start": 0,
+  "end": 0.7
  },
  "preparing": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 6.8581875,
-  "end": 7.8181875
+  "url": "/assets/cultivation/phrase-mini-v1/a3ed6ed7d2d1c41aa89d5049.wav",
+  "start": 0,
+  "end": 1.3
  },
  "press": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 7.9015,
-  "end": 8.7615
+  "url": "/assets/cultivation/phrase-mini-v1/feefa5731a2f246a6169b071.wav",
+  "start": 0,
+  "end": 1.15
  },
  "prints": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 8.8448125,
-  "end": 9.7348125
+  "url": "/assets/cultivation/phrase-mini-v1/45e6ecf2e8e42094837a34cd.wav",
+  "start": 0,
+  "end": 0.95
  },
  "problem": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 9.818125,
-  "end": 10.763125
+  "url": "/assets/cultivation/phrase-mini-v1/d41dd73d9922a20a0328f4d1.wav",
+  "start": 0,
+  "end": 1.2
  },
  "proof": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 10.8464375,
-  "end": 11.7264375
+  "url": "/assets/cultivation/phrase-mini-v1/9bc44da95124d26f9e9a312f.wav",
+  "start": 0,
+  "end": 1.05
  },
  "prove": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 11.80975,
-  "end": 12.65475
+  "url": "/assets/cultivation/phrase-mini-v1/5356cca486b354affff1d563.wav",
+  "start": 0,
+  "end": 0.8
  },
  "puddle": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 12.7380625,
-  "end": 13.6630625
+  "url": "/assets/cultivation/phrase-mini-v1/39dfe275cb25e30627290ed9.wav",
+  "start": 0,
+  "end": 0.65
  },
  "pull": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 13.746375,
-  "end": 14.711375
+  "url": "/assets/cultivation/phrase-mini-v1/9e1a739404accee3da48173a.wav",
+  "start": 0,
+  "end": 0.5
  },
  "put": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 14.7946875,
-  "end": 15.4446875
+  "url": "/assets/cultivation/phrase-mini-v1/c0327341b860fe44f6645bc9.wav",
+  "start": 0,
+  "end": 0.8
  },
  "putting": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 15.528,
-  "end": 16.423
+  "url": "/assets/cultivation/phrase-mini-v1/0ed846090a7a8e44e97a18e0.wav",
+  "start": 0,
+  "end": 0.8
  },
  "rains": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 16.5063125,
-  "end": 17.4113125
+  "url": "/assets/cultivation/phrase-mini-v1/e54a29372981e27c7f5d43b0.wav",
+  "start": 0,
+  "end": 0.75
  },
  "rainy": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 17.494625,
-  "end": 18.339625
+  "url": "/assets/cultivation/phrase-mini-v1/2c5a2d3bde107158f414fe4e.wav",
+  "start": 0,
+  "end": 0.8
  },
  "reach": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 18.4229375,
-  "end": 19.2229375
+  "url": "/assets/cultivation/phrase-mini-v1/ffff480f1273a739895f9561.wav",
+  "start": 0,
+  "end": 0.7
  },
  "reached": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 19.30625,
-  "end": 20.13625
+  "url": "/assets/cultivation/phrase-mini-v1/b88559a05a2e6e7c08199789.wav",
+  "start": 0,
+  "end": 0.95
  },
  "reaches": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 20.2195625,
-  "end": 21.1795625
+  "url": "/assets/cultivation/phrase-mini-v1/8f9d54f15b10dffc275db146.wav",
+  "start": 0,
+  "end": 1.15
  },
  "read": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 21.262875,
-  "end": 21.952875
+  "url": "/assets/cultivation/phrase-mini-v1/0ef49896818c44a6a009a875.wav",
+  "start": 0,
+  "end": 0.45
  },
  "reason": {
-  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
-  "start": 22.0361875,
-  "end": 22.9111875
+  "url": "/assets/cultivation/phrase-mini-v1/8355acc5ee37b11f748591b3.wav",
+  "start": 0,
+  "end": 0.7
  },
  "remember": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 0.0,
-  "end": 1.055
+  "url": "/assets/cultivation/phrase-mini-v1/6666698da00f77688cb95baf.wav",
+  "start": 0,
+  "end": 1.35
  },
  "remove": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 1.1383125,
-  "end": 2.0083125
+  "url": "/assets/cultivation/phrase-mini-v1/e411b9119fc4834a7320db38.wav",
+  "start": 0,
+  "end": 0.85
  },
  "rests": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 2.091625,
-  "end": 2.951625
+  "url": "/assets/cultivation/phrase-mini-v1/ae6e1bcd1441a684fd5ea5b9.wav",
+  "start": 0,
+  "end": 0.85
  },
  "rise": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 3.0349375,
-  "end": 3.8349375
+  "url": "/assets/cultivation/phrase-mini-v1/8e4001b6aae05e6e53114524.wav",
+  "start": 0,
+  "end": 1
  },
  "road": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 3.91825,
-  "end": 4.68825
+  "url": "/assets/cultivation/phrase-mini-v1/d0a2f752b657df29c6a985ba.wav",
+  "start": 0,
+  "end": 0.85
  },
  "rocks": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 4.7715625,
-  "end": 5.4465625
+  "url": "/assets/cultivation/phrase-mini-v1/a899c6c794e4645e93e17bf8.wav",
+  "start": 0,
+  "end": 0.85
  },
  "roof": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 5.529875,
-  "end": 6.329875
+  "url": "/assets/cultivation/phrase-mini-v1/4f602ac259ae6b4a4c3012ca.wav",
+  "start": 0,
+  "end": 0.9
  },
  "room": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 6.4131875,
-  "end": 7.2031875
+  "url": "/assets/cultivation/phrase-mini-v1/d207d273b8db74374d5cf5c6.wav",
+  "start": 0,
+  "end": 1.55
  },
  "root": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 7.2865,
-  "end": 8.0065
+  "url": "/assets/cultivation/phrase-mini-v1/290891c30458cb67ae5a679e.wav",
+  "start": 0,
+  "end": 0.75
  },
  "route": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 8.0898125,
-  "end": 8.8098125
+  "url": "/assets/cultivation/phrase-mini-v1/e73654677af861b561e30b5a.wav",
+  "start": 0,
+  "end": 0.85
  },
  "safest": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 8.893125,
-  "end": 9.703125
+  "url": "/assets/cultivation/phrase-mini-v1/e72aec5e2109f78c4da8698f.wav",
+  "start": 0,
+  "end": 0.95
  },
  "same": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 9.7864375,
-  "end": 10.5214375
+  "url": "/assets/cultivation/phrase-mini-v1/9072a004017f78300b7df1c7.wav",
+  "start": 0,
+  "end": 1.05
  },
  "saves": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 10.60475,
-  "end": 11.46475
+  "url": "/assets/cultivation/phrase-mini-v1/2957bb30ffc0411c1e47609d.wav",
+  "start": 0,
+  "end": 1.05
  },
  "saving": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 11.5480625,
-  "end": 12.4180625
+  "url": "/assets/cultivation/phrase-mini-v1/07b58be42131e1d9d5cb5422.wav",
+  "start": 0,
+  "end": 0.9
  },
  "say": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 12.501375,
-  "end": 13.136375
+  "url": "/assets/cultivation/phrase-mini-v1/9bd8bed34a24f387b92f4bc8.wav",
+  "start": 0,
+  "end": 0.7
  },
  "search": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 13.2196875,
-  "end": 14.0896875
+  "url": "/assets/cultivation/phrase-mini-v1/602c6a128210e36a43521634.wav",
+  "start": 0,
+  "end": 0.8
  },
  "sends": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 14.173,
-  "end": 15.003
+  "url": "/assets/cultivation/phrase-mini-v1/cde423b04754b9a3a1eb752e.wav",
+  "start": 0,
+  "end": 0.65
  },
  "share": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 15.0863125,
-  "end": 15.8113125
+  "url": "/assets/cultivation/phrase-mini-v1/7d6ce9d622ae5faed88bcb00.wav",
+  "start": 0,
+  "end": 0.7
  },
  "shared": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 15.894625,
-  "end": 16.669625
+  "url": "/assets/cultivation/phrase-mini-v1/3f0a66d3586fa48969c87baf.wav",
+  "start": 0,
+  "end": 0.9
  },
  "shines": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 16.7529375,
-  "end": 17.6479375
+  "url": "/assets/cultivation/phrase-mini-v1/53d2ede881045334d67eb8fa.wav",
+  "start": 0,
+  "end": 1.2
  },
  "short": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 17.73125,
-  "end": 18.60125
+  "url": "/assets/cultivation/phrase-mini-v1/591c940320e2fb0d1c244d4b.wav",
+  "start": 0,
+  "end": 0.6
  },
  "shortest": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 18.6845625,
-  "end": 19.6845625
+  "url": "/assets/cultivation/phrase-mini-v1/9e8e4803b870866c42434bfd.wav",
+  "start": 0,
+  "end": 1.1
  },
  "show": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 19.767875,
-  "end": 20.467875
+  "url": "/assets/cultivation/phrase-mini-v1/5677b59321edc0cde4a1b867.wav",
+  "start": 0,
+  "end": 0.6
  },
  "shows": {
-  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
-  "start": 20.5511875,
-  "end": 21.3661875
+  "url": "/assets/cultivation/phrase-mini-v1/f4d1076179b585f0aa87f6b6.wav",
+  "start": 0,
+  "end": 0.8
  },
  "side": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 0.0,
-  "end": 0.725
+  "url": "/assets/cultivation/phrase-mini-v1/48bfcf0f0998fe8b049f4857.wav",
+  "start": 0,
+  "end": 0.7
  },
  "sides": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 0.8083125,
-  "end": 1.6633125
+  "url": "/assets/cultivation/phrase-mini-v1/253074fb8e7e2bd50e6ce692.wav",
+  "start": 0,
+  "end": 0.9
  },
  "sign": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 1.746625,
-  "end": 2.561625
+  "url": "/assets/cultivation/phrase-mini-v1/e9d6c760ca2369b9b0d9b624.wav",
+  "start": 0,
+  "end": 0.95
  },
  "sky": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 2.6449375,
-  "end": 3.4949375
+  "url": "/assets/cultivation/phrase-mini-v1/a7ef5394ab304e700c67c4de.wav",
+  "start": 0,
+  "end": 1.1
  },
  "sleepy": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 3.57825,
-  "end": 4.49325
+  "url": "/assets/cultivation/phrase-mini-v1/15860a84f1a488b7556abe1a.wav",
+  "start": 0,
+  "end": 1
  },
  "solve": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 4.5765625,
-  "end": 5.4965625
+  "url": "/assets/cultivation/phrase-mini-v1/78d4b91cb24f4eac179dddf9.wav",
+  "start": 0,
+  "end": 0.8
  },
  "someone": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 5.579875,
-  "end": 6.564875
+  "url": "/assets/cultivation/phrase-mini-v1/f49a44547e23ec63880c4121.wav",
+  "start": 0,
+  "end": 0.9
  },
  "something": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 6.6481875,
-  "end": 7.6931875
+  "url": "/assets/cultivation/phrase-mini-v1/bb88986115fd3f9d79808122.wav",
+  "start": 0,
+  "end": 1.15
  },
  "somewhere": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 7.7765,
-  "end": 8.8215
+  "url": "/assets/cultivation/phrase-mini-v1/f882e66f53dd5cf442a8e0b5.wav",
+  "start": 0,
+  "end": 0.85
  },
  "space": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 8.9048125,
-  "end": 9.7848125
+  "url": "/assets/cultivation/phrase-mini-v1/bcd12993a0ac4f3734cca7d3.wav",
+  "start": 0,
+  "end": 0.95
  },
  "split": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 9.868125,
-  "end": 10.588125
+  "url": "/assets/cultivation/phrase-mini-v1/f65be7a85d595f8039f08c68.wav",
+  "start": 0,
+  "end": 1.35
  },
  "spots": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 10.6714375,
-  "end": 11.4064375
+  "url": "/assets/cultivation/phrase-mini-v1/32a7030978d77a52f638d19f.wav",
+  "start": 0,
+  "end": 1.05
  },
  "spread": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 11.48975,
-  "end": 12.26975
+  "url": "/assets/cultivation/phrase-mini-v1/136d837c6f2e3151b5e3fe6c.wav",
+  "start": 0,
+  "end": 0.8
  },
  "start": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 12.3530625,
-  "end": 13.2480625
+  "url": "/assets/cultivation/phrase-mini-v1/1e324961af88c11b7cbdbfc1.wav",
+  "start": 0,
+  "end": 0.8
  },
  "starting": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 13.331375,
-  "end": 14.401375
+  "url": "/assets/cultivation/phrase-mini-v1/aac279ff87d8a36f5aaab3c2.wav",
+  "start": 0,
+  "end": 0.8
  },
  "stay": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 14.4846875,
-  "end": 15.4396875
+  "url": "/assets/cultivation/phrase-mini-v1/8f3eb045355158a91720e92f.wav",
+  "start": 0,
+  "end": 0.8
  },
  "steady": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 15.523,
-  "end": 16.353
+  "url": "/assets/cultivation/phrase-mini-v1/0fe0c9562796d77e33246286.wav",
+  "start": 0,
+  "end": 1.05
  },
  "stepped": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 16.4363125,
-  "end": 17.3013125
+  "url": "/assets/cultivation/phrase-mini-v1/458505e2ddc4ade79bb74362.wav",
+  "start": 0,
+  "end": 0.9
  },
  "still": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 17.384625,
-  "end": 18.234625
+  "url": "/assets/cultivation/phrase-mini-v1/4799e15f92789bab0e2245a4.wav",
+  "start": 0,
+  "end": 0.7
  },
  "stones": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 18.3179375,
-  "end": 19.1879375
+  "url": "/assets/cultivation/phrase-mini-v1/12558e2e09dc338b834c9b0c.wav",
+  "start": 0,
+  "end": 1
  },
  "stop": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 19.27125,
-  "end": 20.11125
+  "url": "/assets/cultivation/phrase-mini-v1/da5f328815296afcd95da817.wav",
+  "start": 0,
+  "end": 0.8
  },
  "stops": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 20.1945625,
-  "end": 21.0195625
+  "url": "/assets/cultivation/phrase-mini-v1/9de830d7b4085ebb1e4751e4.wav",
+  "start": 0,
+  "end": 0.8
  },
  "story": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 21.102875,
-  "end": 22.107875
+  "url": "/assets/cultivation/phrase-mini-v1/f849a876379a9d7226e8766a.wav",
+  "start": 0,
+  "end": 1.05
  },
  "stretch": {
-  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
-  "start": 22.1911875,
-  "end": 23.0311875
+  "url": "/assets/cultivation/phrase-mini-v1/f44b7b1b75af1cf792a7e49b.wav",
+  "start": 0,
+  "end": 0.95
  },
  "sure": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 0.0,
-  "end": 0.74
+  "url": "/assets/cultivation/phrase-mini-v1/b056769ed3330e3bf29775fb.wav",
+  "start": 0,
+  "end": 0.55
  },
  "surface": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 0.8233125,
-  "end": 1.5933125
+  "url": "/assets/cultivation/phrase-mini-v1/c1f7dc6385e6840d6f50e828.wav",
+  "start": 0,
+  "end": 1.1
  },
  "sweeps": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 1.676625,
-  "end": 2.436625
+  "url": "/assets/cultivation/phrase-mini-v1/7030c95f374894d2edb47af9.wav",
+  "start": 0,
+  "end": 0.95
  },
  "table": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 2.5199375,
-  "end": 3.4649375
+  "url": "/assets/cultivation/phrase-mini-v1/238f88c3e263c306fd5e1bd7.wav",
+  "start": 0,
+  "end": 1.3
  },
  "taps": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 3.54825,
-  "end": 4.34825
+  "url": "/assets/cultivation/phrase-mini-v1/134828cd6de2acfc54b67915.wav",
+  "start": 0,
+  "end": 0.9
  },
  "tell": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 4.4315625,
-  "end": 5.3215625
+  "url": "/assets/cultivation/phrase-mini-v1/623393b2bdff093a32441fa4.wav",
+  "start": 0,
+  "end": 0.8
  },
  "tells": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 5.404875,
-  "end": 6.294875
+  "url": "/assets/cultivation/phrase-mini-v1/a72fc7033ab84deef52b2e54.wav",
+  "start": 0,
+  "end": 1.1
  },
  "that": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 6.3781875,
-  "end": 7.0381875
+  "url": "/assets/cultivation/phrase-mini-v1/086ad1e4dccfff9522b0a08c.wav",
+  "start": 0,
+  "end": 1.3
  },
  "thick": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 7.1215,
-  "end": 7.7965
+  "url": "/assets/cultivation/phrase-mini-v1/98131a482fdf342f421ac8cc.wav",
+  "start": 0,
+  "end": 1
  },
  "thin": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 7.8798125,
-  "end": 8.6198125
+  "url": "/assets/cultivation/phrase-mini-v1/7993bbaac7d4635ee6f21054.wav",
+  "start": 0,
+  "end": 0.8
  },
  "think": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 8.703125,
-  "end": 9.428125
+  "url": "/assets/cultivation/phrase-mini-v1/e687ce47be7de4e01da851d5.wav",
+  "start": 0,
+  "end": 1.1
  },
  "through": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 9.5114375,
-  "end": 10.4064375
+  "url": "/assets/cultivation/phrase-mini-v1/1d5f94edc5acfb392d1bc2e6.wav",
+  "start": 0,
+  "end": 0.75
  },
  "tightly": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 10.48975,
-  "end": 11.42475
+  "url": "/assets/cultivation/phrase-mini-v1/5e4a8cc9217958b00c9b3478.wav",
+  "start": 0,
+  "end": 0.7
  },
  "time": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 11.5080625,
-  "end": 12.4030625
+  "url": "/assets/cultivation/phrase-mini-v1/806030c293eafc9d3b5b71f2.wav",
+  "start": 0,
+  "end": 0.85
  },
  "timing": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 12.486375,
-  "end": 13.356375
+  "url": "/assets/cultivation/phrase-mini-v1/2aa0b27638e0ae1ba5a9432d.wav",
+  "start": 0,
+  "end": 0.9
  },
  "tiny": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 13.4396875,
-  "end": 14.1946875
+  "url": "/assets/cultivation/phrase-mini-v1/8a12b39f6da77c890ab253b0.wav",
+  "start": 0,
+  "end": 0.8
  },
  "tool": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 14.278,
-  "end": 15.243
+  "url": "/assets/cultivation/phrase-mini-v1/12644c9539bb70e24a01e0f2.wav",
+  "start": 0,
+  "end": 1.05
  },
  "tracks": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 15.3263125,
-  "end": 16.0813125
+  "url": "/assets/cultivation/phrase-mini-v1/2282aa6ddca2e56b76d06099.wav",
+  "start": 0,
+  "end": 0.85
  },
  "traveller": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 16.164625,
-  "end": 17.064625
+  "url": "/assets/cultivation/phrase-mini-v1/68fdb92c8b89e543ce2b5ad1.wav",
+  "start": 0,
+  "end": 1
  },
  "travellers": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 17.1479375,
-  "end": 18.0379375
+  "url": "/assets/cultivation/phrase-mini-v1/39735dd4c123864bc328145d.wav",
+  "start": 0,
+  "end": 1.1
  },
  "tree": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 18.12125,
-  "end": 19.03625
+  "url": "/assets/cultivation/phrase-mini-v1/c80d4cee8c2c75126e98dae5.wav",
+  "start": 0,
+  "end": 0.75
  },
  "try": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 19.1195625,
-  "end": 19.9895625
+  "url": "/assets/cultivation/phrase-mini-v1/0ec60b6756ce49ece271ac82.wav",
+  "start": 0,
+  "end": 0.8
  },
  "turned": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 20.072875,
-  "end": 20.892875
+  "url": "/assets/cultivation/phrase-mini-v1/7be04870eabb1a5b02fe0dc1.wav",
+  "start": 0,
+  "end": 1.2
  },
  "two": {
-  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
-  "start": 20.9761875,
-  "end": 21.7311875
+  "url": "/assets/cultivation/phrase-mini-v1/11dd9f9610f793d6b9677a6a.wav",
+  "start": 0,
+  "end": 0.55
  },
  "under": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 0.0,
-  "end": 0.81
+  "url": "/assets/cultivation/phrase-mini-v1/0b5987f370a61f1f85871629.wav",
+  "start": 0,
+  "end": 0.85
  },
  "underfoot": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 0.8933125,
-  "end": 1.7783125
+  "url": "/assets/cultivation/phrase-mini-v1/e5f9b9165174ee00e6104392.wav",
+  "start": 0,
+  "end": 1.15
  },
  "unrolls": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 1.861625,
-  "end": 2.831625
+  "url": "/assets/cultivation/phrase-mini-v1/c9937937032a75b1f5d1f091.wav",
+  "start": 0,
+  "end": 1.15
  },
  "up": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 2.9149375,
-  "end": 3.5649375
+  "url": "/assets/cultivation/phrase-mini-v1/46b6d41658c4153f886e77da.wav",
+  "start": 0,
+  "end": 0.5
  },
  "use": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 3.64825,
-  "end": 4.25825
+  "url": "/assets/cultivation/phrase-mini-v1/8599dc4b3de2e67bda6e734d.wav",
+  "start": 0,
+  "end": 0.95
  },
  "useful": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 4.3415625,
-  "end": 5.4215625
+  "url": "/assets/cultivation/phrase-mini-v1/1efea04ddb3d0b46a6abfc6d.wav",
+  "start": 0,
+  "end": 0.95
  },
  "uses": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 5.504875,
-  "end": 6.439875
+  "url": "/assets/cultivation/phrase-mini-v1/6eb30cd716c257d4c1bc30f5.wav",
+  "start": 0,
+  "end": 1.3
  },
  "wait": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 6.5231875,
-  "end": 7.2881875
+  "url": "/assets/cultivation/phrase-mini-v1/a23074180d815048bfaa6758.wav",
+  "start": 0,
+  "end": 1.05
  },
  "waiting": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 7.3715,
-  "end": 8.2815
+  "url": "/assets/cultivation/phrase-mini-v1/0f5cf13d3da9a04cc39b9297.wav",
+  "start": 0,
+  "end": 0.95
  },
  "waits": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 8.3648125,
-  "end": 9.2148125
+  "url": "/assets/cultivation/phrase-mini-v1/8c90485815cf6c5204060aee.wav",
+  "start": 0,
+  "end": 0.85
  },
  "walk": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 9.298125,
-  "end": 10.043125
+  "url": "/assets/cultivation/phrase-mini-v1/cc4fc191ec3558426eeafbec.wav",
+  "start": 0,
+  "end": 0.6
  },
  "walking": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 10.1264375,
-  "end": 11.0814375
+  "url": "/assets/cultivation/phrase-mini-v1/ae28901994e4ccf41b392e3a.wav",
+  "start": 0,
+  "end": 0.7
  },
  "wall": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 11.16475,
-  "end": 12.07975
+  "url": "/assets/cultivation/phrase-mini-v1/23329f5d1db9af421ab600a1.wav",
+  "start": 0,
+  "end": 1.5
  },
  "want": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 12.1630625,
-  "end": 13.0180625
+  "url": "/assets/cultivation/phrase-mini-v1/1bbdee3023d01aa1628e98c9.wav",
+  "start": 0,
+  "end": 0.8
  },
  "wants": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 13.101375,
-  "end": 13.956375
+  "url": "/assets/cultivation/phrase-mini-v1/8451e6eac77aee86e6498575.wav",
+  "start": 0,
+  "end": 0.95
  },
  "warns": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 14.0396875,
-  "end": 15.0546875
+  "url": "/assets/cultivation/phrase-mini-v1/dd93ece14e9e677f0347eaca.wav",
+  "start": 0,
+  "end": 0.9
  },
  "was": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 15.138,
-  "end": 15.718
+  "url": "/assets/cultivation/phrase-mini-v1/41960303e8861e468f9824a2.wav",
+  "start": 0,
+  "end": 0.85
  },
  "wash": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 15.8013125,
-  "end": 16.5913125
+  "url": "/assets/cultivation/phrase-mini-v1/eab75890f69f1a0b6a1cc7e3.wav",
+  "start": 0,
+  "end": 1.05
  },
  "washing": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 16.674625,
-  "end": 17.704625
+  "url": "/assets/cultivation/phrase-mini-v1/216a8fe011fdd704d2b9ce29.wav",
+  "start": 0,
+  "end": 1.4
  },
  "watch": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 17.7879375,
-  "end": 18.6129375
+  "url": "/assets/cultivation/phrase-mini-v1/8b152d592c3aae7ddb6bd4a7.wav",
+  "start": 0,
+  "end": 0.7
  },
  "watering": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 18.69625,
-  "end": 19.71125
+  "url": "/assets/cultivation/phrase-mini-v1/b2175c0427b75310a07d8cf0.wav",
+  "start": 0,
+  "end": 1.2
  },
  "way": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 19.7945625,
-  "end": 20.5745625
+  "url": "/assets/cultivation/phrase-mini-v1/f03363bfa3f93f277832a13e.wav",
+  "start": 0,
+  "end": 0.75
  },
  "what": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 20.657875,
-  "end": 21.247875
+  "url": "/assets/cultivation/phrase-mini-v1/858e67a45d855c938ba46b23.wav",
+  "start": 0,
+  "end": 0.7
  },
  "wheels": {
-  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
-  "start": 21.3311875,
-  "end": 22.2811875
+  "url": "/assets/cultivation/phrase-mini-v1/793eb052d3cd7dbc4a2d1dc1.wav",
+  "start": 0,
+  "end": 0.9
  },
  "where": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 0.0,
-  "end": 0.655
+  "url": "/assets/cultivation/phrase-mini-v1/bd86c087fe6378f35bc6b746.wav",
+  "start": 0,
+  "end": 0.8
  },
  "which": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 0.7383125,
-  "end": 1.5583125
+  "url": "/assets/cultivation/phrase-mini-v1/1313d0628a892066da429704.wav",
+  "start": 0,
+  "end": 0.75
  },
  "while": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 1.641625,
-  "end": 2.366625
+  "url": "/assets/cultivation/phrase-mini-v1/47332a7b6bcde47249e91655.wav",
+  "start": 0,
+  "end": 0.9
  },
  "who": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 2.4499375,
-  "end": 3.1099375
+  "url": "/assets/cultivation/phrase-mini-v1/1976a757971004acfbc5c028.wav",
+  "start": 0,
+  "end": 3.3
  },
  "whole": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 3.19325,
-  "end": 4.12325
+  "url": "/assets/cultivation/phrase-mini-v1/abc556ae851b841e9047fe62.wav",
+  "start": 0,
+  "end": 0.6
  },
  "why": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 4.2065625,
-  "end": 4.9365625
+  "url": "/assets/cultivation/phrase-mini-v1/b7aa56504b456f05f791dbbc.wav",
+  "start": 0,
+  "end": 0.8
  },
  "with": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 5.019875,
-  "end": 5.594875
+  "url": "/assets/cultivation/phrase-mini-v1/789f481431df1f76b0467076.wav",
+  "start": 0,
+  "end": 0.9
  },
  "without": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 5.6781875,
-  "end": 6.5781875
+  "url": "/assets/cultivation/phrase-mini-v1/c5588d6400d769b9f78ea897.wav",
+  "start": 0,
+  "end": 1.05
  },
  "words": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 6.6615,
-  "end": 7.5865
+  "url": "/assets/cultivation/phrase-mini-v1/33fbc1a308069c1f82390378.wav",
+  "start": 0,
+  "end": 0.85
  },
  "worked": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 7.6698125,
-  "end": 8.5148125
+  "url": "/assets/cultivation/phrase-mini-v1/ff2a83d9854ac88d3272d16c.wav",
+  "start": 0,
+  "end": 0.6
  },
  "worried": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 8.598125,
-  "end": 9.413125
+  "url": "/assets/cultivation/phrase-mini-v1/10febee69a50ee7abae4094c.wav",
+  "start": 0,
+  "end": 1.1
  },
  "would": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 9.4964375,
-  "end": 10.2064375
+  "url": "/assets/cultivation/phrase-mini-v1/0067e5569081fd1e2ad3c2b3.wav",
+  "start": 0,
+  "end": 0.55
  },
  "wrap": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 10.28975,
-  "end": 10.95975
+  "url": "/assets/cultivation/phrase-mini-v1/5fef09a018a0eaaa5b009925.wav",
+  "start": 0,
+  "end": 0.75
  },
  "young": {
-  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
-  "start": 11.0430625,
-  "end": 11.7980625
+  "url": "/assets/cultivation/phrase-mini-v1/93c51bcf9327fd9b061bd0a9.wav",
+  "start": 0,
+  "end": 0.9
  }
 }

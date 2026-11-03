@@ -79,7 +79,7 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
   if((!player||editingHero)&&screen!=='settings'&&screen!=='dashboard')return <PlayerSetup slot={activeSlot} onBack={player?()=>setEditingHero(false):undefined} onHelp={()=>setScreen('settings')} onComplete={(slot,next)=>{selectSaveSlot(slot);loadedSlotRef.current=slot;setActiveSlot(slot);setRawSave(next);setEditingHero(false);setScreen(initialScreen);}}/>;
   if (screen === "home") return <main className="game-shell adventure-home-screen"><ForestDecor /><AdventureHome speakingAllowed={speakingAllowed} playerName={player?.name} onEditHero={()=>setEditingHero(true)} onGo={setScreen} onSpiritRoom={goRoom} /></main>;
   if (screen === "dashboard") return <OriginalParentDashboard speakingAllowed={speakingAllowed} onSpeaking={()=>setScreen('cultivation')} onPhrases={()=>setScreen('phrases')} save={save} onBack={goHome} />;
-  if (screen === "phrases") return <PhraseAdventure key={String(activeSlot)} progress={save.phraseAdventure} onBack={goHome} onProgress={progress=>{
+  if (screen === "phrases") return <PhraseAdventure key={String(activeSlot)} chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} progress={save.phraseAdventure} onBack={goHome} onProgress={progress=>{
     setSave(current=>{
       const next=mergePhraseProgressSave({...current,phraseAdventure:progress},current);
       persistSave(next,activeSlot);return next;

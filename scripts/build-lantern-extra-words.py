@@ -4,6 +4,8 @@ from pathlib import Path
 root = Path(__file__).resolve().parent.parent
 data = root / 'src/modules/PhraseAdventure'
 out = root / 'public/assets/cultivation/lantern-words-v1'
+if (out.parent / 'phrase-mini-v1').exists():
+    sys.exit('Mini recordings are installed; refusing to overwrite the live word index.')
 out.mkdir(exist_ok=True)
 read = lambda name: json.loads((data / name).read_text())
 lines = []

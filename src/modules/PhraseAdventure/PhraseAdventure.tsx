@@ -5,7 +5,7 @@ import {QuestionReplay} from '@/modules/Speaking/QuestionReplay';
 import {PHRASE_LESSONS,PHRASE_MANIFEST,normalizePhraseProgress,recordPhraseAnswer,phraseLessonProgress,orderedPhraseChoices,type PhraseProgress,type PhraseChunk} from './content.mjs';
 import styles from './PhraseAdventure.module.css';
 
-type Props={progress?:unknown;onProgress?:(next:PhraseProgress)=>void;onAnswer?:(questionId:string,answerId:string)=>Promise<boolean>;onBack:()=>void};
+type Props={chinese?:boolean;listen?:(line:string)=>React.ReactNode;onStop?:()=>void;progress?:unknown;onProgress?:(next:PhraseProgress)=>void;onAnswer?:(questionId:string,answerId:string)=>Promise<boolean>;onBack:()=>void};
 type Phase='learn'|'listen'|'apply'|'complete';
 const lesson=PHRASE_LESSONS[0];
 function firstStep(value:unknown):{index:number;phase:Phase}{
@@ -19,16 +19,16 @@ function firstStep(value:unknown):{index:number;phase:Phase}{
 }
 function sentence(phrase:PhraseChunk){const start=phrase.sentence.indexOf(phrase.focus);return start<0?phrase.sentence:<>{phrase.sentence.slice(0,start)}<mark>{phrase.focus}</mark>{phrase.sentence.slice(start+phrase.focus.length)}</>;}
 
-export function PhraseAdventure({progress,onProgress,onAnswer,onBack}:Props){
+export function PhraseAdventure({progress,onProgress,onAnswer,onBack,chinese=true,listen,onStop}:Props){
  const [step,setStep]=useState(()=>firstStep(progress));
  const [answer,setAnswer]=useState(''),[solved,setSolved]=useState(false),[feedback,setFeedback]=useState('');
  const inFlight=useRef(false),[checking,setChecking]=useState(false);
  const safe=normalizePhraseProgress(progress),summary=phraseLessonProgress(safe),phrase=lesson.phrases[step.index],question=phrase.questions[step.phase==='apply'?1:0];
  const complete=step.phase==='complete',learning=step.phase==='learn';
- function change(index:number,phase:Phase){setStep({index,phase});setAnswer('');setSolved(false);setFeedback('');}
+ function change(index:number,phase:Phase){onStop?.();setStep({index,phase});setAnswer('');setSolved(false);setFeedback('');}
  async function choose(id:string){
   if(solved||learning||complete||inFlight.current)return;
-  inFlight.current=true;setChecking(true);
+  onStop?.();inFlight.current=true;setChecking(true);
   try{
    // Online mode receives the result, not a locally calculated score/snapshot.
    let correct:boolean;
@@ -49,18 +49,17 @@ export function PhraseAdventure({progress,onProgress,onAnswer,onBack}:Props){
   <section className={styles.trail} aria-label="Story practice progress"><span>{lesson.title}</span><strong>{summary.correct} / {summary.total} practised</strong><progress max={summary.total} value={summary.correct} aria-label="Phrases and meanings practised"/></section>
   {complete?<section className={styles.finish}>
    <div className={styles.portrait}><Image src={lesson.phrases.at(-1)!.art.image} alt="Glowtail after reaching safety" width={380} height={380}/></div>
-   <div><p className={styles.eyebrow}>YOUR FIRST STORY IS COMPLETE</p><h2>You finished Glowtail’s story!</h2><p>You practised {lesson.phrases.length} useful phrases with Glowtail. These are listening and sentence activities, not a speaking score.</p><p className={styles.translation} lang="zh-Hant">這裡是故事練習，不需要錄音。要邀請靈獸到房間，請到洞穴裡找到牠。</p><div className={styles.finishActions}><button className={styles.primary} onClick={()=>change(0,'learn')}>Practise this story again</button><button className={styles.secondary} onClick={onBack}>Back to adventure</button></div></div>
-   <div className={styles.review}>{lesson.phrases.map(row=><article key={row.id}><strong>{row.sentence}</strong><span lang="zh-Hant">{row.meaning}</span><QuestionReplay text={row.sentence} manifest={PHRASE_MANIFEST} recordedOnly label="Listen"/></article>)}</div>
+   <div><p className={styles.eyebrow}>YOUR FIRST STORY IS COMPLETE</p><h2>You finished Glowtail’s story!</h2><p>You practised {lesson.phrases.length} useful phrases with Glowtail. These are listening and sentence activities, not a speaking score.</p>{chinese&&<p className={styles.translation} lang="zh-Hant">這裡是故事練習，不需要錄音。要邀請靈獸到房間，請到洞穴裡找到牠。</p>}<div className={styles.finishActions}><button className={styles.primary} onClick={()=>change(0,'learn')}>Practise this story again</button><button className={styles.secondary} onClick={onBack}>Back to adventure</button></div></div>
+   <div className={styles.review}>{lesson.phrases.map(row=><article key={row.id}><strong>{row.sentence}</strong>{chinese&&<span lang="zh-Hant">{row.meaning}</span>}{listen?listen(row.sentence):<QuestionReplay text={row.sentence} manifest={PHRASE_MANIFEST} recordedOnly label="Listen"/>}</article>)}</div>
   </section>:<section className={styles.story}>
-   <figure className={`${styles.art} ${phrase.art.portrait?styles.portrait:''}`}><Image src={phrase.art.image} alt={phrase.art.alt} width={960} height={960} sizes="(max-width: 800px) 94vw, 46vw" priority/><figcaption><span>GLOWTAIL&apos;S STORY</span>{phrase.context}</figcaption></figure>
+   <figure className={`${styles.art} ${phrase.art.portrait?styles.portrait:''}`}><Image src={phrase.art.image} alt={phrase.art.alt} width={960} height={960} sizes="(max-width: 800px) 94vw, 46vw" priority/><figcaption><span>GLOWTAIL&apos;S STORY</span>{phrase.context} {listen?.(phrase.context)}</figcaption></figure>
    <div className={styles.panel} key={question.id+'|'+step.phase}>
     <p className={styles.eyebrow}>PHRASE {step.index+1} OF {lesson.phrases.length} · {learning?'DISCOVER':step.phase==='listen'?'LISTEN FOR MEANING':'USE IT IN THE STORY'}</p>
-    {learning?<><h2 className={styles.sentence}>{sentence(phrase)}</h2><p className={styles.translation} lang="zh-Hant">{phrase.meaning}</p><QuestionReplay text={phrase.sentence} manifest={PHRASE_MANIFEST} recordedOnly label="Listen to the sentence"/><p className={styles.focus}>Notice the phrase <strong>{phrase.focus}</strong><span lang="zh-Hant">{phrase.focusMeaning}</span></p><p>Hear the whole sentence. Then use it to help your friend.</p><button className={styles.primary} onClick={next}>Try the story</button></>:<>
-     <h2>{question.prompt}</h2>
-     <QuestionReplay text={phrase.sentence} manifest={PHRASE_MANIFEST} recordedOnly label="Listen again"/>
-     <details className={styles.help}><summary>Need a reading clue?</summary><p>{phrase.sentence}</p><p lang="zh-Hant">{phrase.meaning}</p></details>
-     <div className={styles.options} aria-label="Choose an answer" aria-busy={checking}>{orderedPhraseChoices(question).map(option=><button key={option.id} className={answer===option.id?(solved?styles.correct:styles.selected):''} disabled={solved||checking} onClick={()=>void choose(option.id)}>{option.label}</button>)}</div>
-     <p className={styles.feedback} role="status" aria-live="polite">{checking?'Checking your answer…':feedback||'Choose the idea that fits this story.'}</p>
+    {learning?<><h2 className={styles.sentence}>{sentence(phrase)}</h2>{chinese&&<p className={styles.translation} lang="zh-Hant">{phrase.meaning}</p>}{listen?listen(phrase.sentence):<QuestionReplay text={phrase.sentence} manifest={PHRASE_MANIFEST} recordedOnly label="Listen to the sentence"/>}<p className={styles.focus}>Notice the phrase <strong>{phrase.focus}</strong>{chinese&&<span lang="zh-Hant">{phrase.focusMeaning}</span>}</p><p>Hear the whole sentence. Then use it to help your friend.</p><button className={styles.primary} onClick={next}>Try the story</button></>:<>
+     <h2>{question.prompt}</h2>{listen?.(question.prompt)}
+     <details className={styles.help}><summary>Need a reading clue?</summary><p>{phrase.sentence} {listen?listen(phrase.sentence):<QuestionReplay text={phrase.sentence} manifest={PHRASE_MANIFEST} recordedOnly label="Listen again"/>}</p>{chinese&&<p lang="zh-Hant">{phrase.meaning}</p>}</details>
+     <div className={styles.options} aria-label="Choose an answer" aria-busy={checking}>{orderedPhraseChoices(question).map(option=><div key={option.id}><button className={answer===option.id?(solved?styles.correct:styles.selected):''} disabled={solved||checking} onClick={()=>void choose(option.id)}>{option.label}</button> {listen?.(option.label)}</div>)}</div>
+     <p className={styles.feedback} role="status" aria-live="polite">{checking?'Checking your answer…':feedback||'Choose the idea that fits this story.'}</p>{feedback&&listen?.(feedback)}
      {solved&&<button className={styles.primary} onClick={next}>{step.phase==='listen'?'Use the phrase':step.index===lesson.phrases.length-1?'Finish the story':'Continue the story'}</button>}
     </>}
    </div>
