@@ -1,0 +1,1332 @@
+[
+  {
+    "level": 1,
+    "title": "A drink for Cloud Fox",
+    "zh": "泉邊的一口水",
+    "intro": "Your lantern trail begins at an empty spring. Cloud Fox has been waiting for a drink.",
+    "skill": "補水",
+    "image": "/assets/cultivation/mission-scenes/cloud-fox-dry-spring-v1.webp",
+    "alt": "Cloud Fox waits beside an empty spring.",
+    "after": "/assets/cultivation/mission-scenes/turn-v2/cloud-fox-spring-restored.webp",
+    "afterAlt": "Clear water runs into the spring beside Cloud Fox.",
+    "questions": [
+      {
+        "id": "lantern-1-1",
+        "sentence": "The spring is dry. I am thirsty.",
+        "audio": "/assets/cultivation/speech-mini-v1/e7fd7def1a97e5e76de17877.wav",
+        "word": "dry",
+        "meaning": "泉水乾了，我好渴。",
+        "prompt": "What does Fox need first?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "A drink."
+          },
+          {
+            "id": "2",
+            "label": "A blanket."
+          },
+          {
+            "id": "3",
+            "label": "A lamp."
+          }
+        ],
+        "answer": "1",
+        "clue": "Listen for what Fox feels."
+      },
+      {
+        "id": "lantern-1-2",
+        "sentence": "Are you thirsty?",
+        "audio": "/assets/cultivation/speech-mini-v1/6265190ef5b1c9f0fcb35481.wav",
+        "word": "thirsty",
+        "meaning": "你渴了嗎？",
+        "prompt": "What are you checking?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Is Fox lost?"
+          },
+          {
+            "id": "2",
+            "label": "Does Fox want a drink?"
+          },
+          {
+            "id": "3",
+            "label": "Is Fox sleepy?"
+          }
+        ],
+        "answer": "2",
+        "clue": "Think about a dry mouth."
+      },
+      {
+        "id": "lantern-1-3",
+        "sentence": "Water for you.",
+        "audio": "/assets/cultivation/speech-mini-v1/152b1bb5c4c3e89392d8cf3a.wav",
+        "word": "Water",
+        "meaning": "給你水。",
+        "prompt": "Who is the drink for?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Only you."
+          },
+          {
+            "id": "2",
+            "label": "The lantern."
+          },
+          {
+            "id": "3",
+            "label": "Your friend."
+          }
+        ],
+        "answer": "3",
+        "clue": "You are offering something."
+      },
+      {
+        "id": "lantern-1-4",
+        "sentence": "I can give you water.",
+        "audio": "/assets/cultivation/speech-mini-v1/cb16b6b4649e52d4ec3f1e5d.wav",
+        "word": "give",
+        "meaning": "我可以給你水。",
+        "prompt": "What will you do with your flask?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Share it with Fox."
+          },
+          {
+            "id": "2",
+            "label": "Hide it from Fox."
+          },
+          {
+            "id": "3",
+            "label": "Leave it empty."
+          }
+        ],
+        "answer": "1",
+        "clue": "Give means it goes to someone else."
+      },
+      {
+        "id": "lantern-1-5",
+        "sentence": "Thank you! The cool water helps me.",
+        "audio": "/assets/cultivation/speech-mini-v1/220b83e8883a42e4e7b987f9.wav",
+        "word": "cool",
+        "meaning": "謝謝！這些涼水幫了我。",
+        "prompt": "How did your gift help?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Fox can see in the dark."
+          },
+          {
+            "id": "2",
+            "label": "Fox feels less thirsty."
+          },
+          {
+            "id": "3",
+            "label": "Fox has a roof."
+          }
+        ],
+        "answer": "2",
+        "clue": "Remember what Fox needed."
+      }
+    ]
+  },
+  {
+    "level": 2,
+    "title": "A light for the bridge",
+    "zh": "橋上的第一盞燈",
+    "intro": "Cloud Fox sends you on. Moon Bunny waits where the trail disappears into the dark.",
+    "skill": "照路",
+    "image": "/assets/cultivation/mission-scenes/turn-v2/moon-bunny-clear-lantern-problem.webp",
+    "alt": "An upright tall framed lantern with pale window panels and an obvious loop handle replaces the chest-like prop. It is unlit and the bridge stays dark, preserving the before-help problem.",
+    "after": "/assets/cultivation/mission-scenes/turn-v2/core-0-after.webp",
+    "afterAlt": "A lit framed lantern with a carry handle stands at the bridge entrance, and its amber light reveals the planks and railing. Moon Bunny smiles while the surrounding night remains dark.",
+    "questions": [
+      {
+        "id": "lantern-2-1",
+        "sentence": "The path is dark. I cannot see the bridge.",
+        "audio": "/assets/cultivation/speech-mini-v1/73dc156a62eef19bb9e97293.wav",
+        "word": "dark",
+        "meaning": "小路很暗，我看不見橋。",
+        "prompt": "Why does Bunny stop?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "The bridge is too short."
+          },
+          {
+            "id": "2",
+            "label": "The bridge is too noisy."
+          },
+          {
+            "id": "3",
+            "label": "The bridge is hard to see."
+          }
+        ],
+        "answer": "3",
+        "clue": "Think about walking at night."
+      },
+      {
+        "id": "lantern-2-2",
+        "sentence": "The path is dark.",
+        "audio": "/assets/cultivation/speech-mini-v1/a2124425308e053b8b1b28b6.wav",
+        "word": "path",
+        "meaning": "小路很暗。",
+        "prompt": "Which place needs light?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "The way to the bridge."
+          },
+          {
+            "id": "2",
+            "label": "The roof of the house."
+          },
+          {
+            "id": "3",
+            "label": "The bottom of a cup."
+          }
+        ],
+        "answer": "1",
+        "clue": "A path is somewhere you walk."
+      },
+      {
+        "id": "lantern-2-3",
+        "sentence": "Lantern for you.",
+        "audio": "/assets/cultivation/speech-mini-v1/e28a7e70b9857b813a2652d5.wav",
+        "word": "Lantern",
+        "meaning": "這盞燈籠給你。",
+        "prompt": "What are you offering Bunny?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Something to wrap a gift."
+          },
+          {
+            "id": "2",
+            "label": "Something to light the way."
+          },
+          {
+            "id": "3",
+            "label": "Something to catch rain."
+          }
+        ],
+        "answer": "2",
+        "clue": "What shines when you carry it?"
+      },
+      {
+        "id": "lantern-2-4",
+        "sentence": "Light helps us see.",
+        "audio": "/assets/cultivation/speech-mini-v1/7679aad14fb21e302e8af1f8.wav",
+        "word": "Light",
+        "meaning": "光讓我們看得見。",
+        "prompt": "Where should Bunny point the lantern?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Inside a closed bag."
+          },
+          {
+            "id": "2",
+            "label": "Behind a thick wall."
+          },
+          {
+            "id": "3",
+            "label": "At the path ahead."
+          }
+        ],
+        "answer": "3",
+        "clue": "Light up the next step."
+      },
+      {
+        "id": "lantern-2-5",
+        "sentence": "I can see the bridge now!",
+        "audio": "/assets/cultivation/speech-mini-v1/95e4e10f2c35b0c9b4b14add.wav",
+        "word": "now",
+        "meaning": "我現在看得見橋了！",
+        "prompt": "What changed after you helped?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Bunny can find the crossing."
+          },
+          {
+            "id": "2",
+            "label": "The bridge grew longer."
+          },
+          {
+            "id": "3",
+            "label": "The river dried up."
+          }
+        ],
+        "answer": "1",
+        "clue": "Compare before and after the light."
+      }
+    ]
+  },
+  {
+    "level": 3,
+    "title": "A roof for a nest",
+    "zh": "葉子做的小屋頂",
+    "intro": "Across the bridge, rain taps a tiny nest. Leaf Deer looks up at the dripping branches.",
+    "skill": "遮雨",
+    "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-leaf-deer-rain.webp",
+    "alt": "Leaf Deer notices gentle rain falling onto a little sparrow's uncovered nest. A broad leaf lies nearby, ready to help.",
+    "after": "/assets/cultivation/mission-scenes/turn-v2/core-1-after.webp",
+    "afterAlt": "A broad leaf roof sits over the nest. Rain lands above it while the small bird and nest beneath are dry; Leaf Deer keeps its recognizable cream-green design.",
+    "questions": [
+      {
+        "id": "lantern-3-1",
+        "sentence": "It is raining.",
+        "audio": "/assets/cultivation/speech-mini-v1/686e9dc0157a364f2fffba7c.wav",
+        "word": "raining",
+        "meaning": "正在下雨。",
+        "prompt": "What falls from the sky?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Dry leaves only."
+          },
+          {
+            "id": "2",
+            "label": "Drops of water."
+          },
+          {
+            "id": "3",
+            "label": "Small stones."
+          }
+        ],
+        "answer": "2",
+        "clue": "Think about a rainy day."
+      },
+      {
+        "id": "lantern-3-2",
+        "sentence": "Rain is falling on the little bird's nest.",
+        "audio": "/assets/cultivation/speech-mini-v1/bdc8ed3be194b19e8c60aa05.wav",
+        "word": "nest",
+        "meaning": "雨落在小鳥的巢上。",
+        "prompt": "Which home is getting wet?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Fox’s cave."
+          },
+          {
+            "id": "2",
+            "label": "Cub’s cart."
+          },
+          {
+            "id": "3",
+            "label": "The bird’s home."
+          }
+        ],
+        "answer": "3",
+        "clue": "A nest holds a bird and its young."
+      },
+      {
+        "id": "lantern-3-3",
+        "sentence": "The leaf keeps the nest dry.",
+        "audio": "/assets/cultivation/speech-mini-v1/e0cf99b114fb698487d3420e.wav",
+        "word": "leaf",
+        "meaning": "葉子讓鳥巢保持乾燥。",
+        "prompt": "Where should Deer hold the leaf?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Over the nest."
+          },
+          {
+            "id": "2",
+            "label": "Under the tree roots."
+          },
+          {
+            "id": "3",
+            "label": "Beside the river."
+          }
+        ],
+        "answer": "1",
+        "clue": "Make a little roof."
+      },
+      {
+        "id": "lantern-3-4",
+        "sentence": "Your nest is safe.",
+        "audio": "/assets/cultivation/speech-mini-v1/889d5c486db2b028ff991f1a.wav",
+        "word": "safe",
+        "meaning": "你的巢很安全。",
+        "prompt": "What can you tell the worried bird?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Your home is washing away."
+          },
+          {
+            "id": "2",
+            "label": "The drops cannot reach you here."
+          },
+          {
+            "id": "3",
+            "label": "The leaf has blown away."
+          }
+        ],
+        "answer": "2",
+        "clue": "Look under the leaf."
+      },
+      {
+        "id": "lantern-3-5",
+        "sentence": "The baby bird is warm and dry!",
+        "audio": "/assets/cultivation/speech-mini-v1/a60aa8b7812376ae33012936.wav",
+        "word": "warm",
+        "meaning": "幼鳥身上暖暖的，也乾了！",
+        "prompt": "How can you tell the cover worked?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "The chick needs a bigger puddle."
+          },
+          {
+            "id": "2",
+            "label": "Rain is falling inside the nest."
+          },
+          {
+            "id": "3",
+            "label": "The chick is no longer wet."
+          }
+        ],
+        "answer": "3",
+        "clue": "Think about the chick, not the sky."
+      }
+    ]
+  },
+  {
+    "level": 4,
+    "title": "The gate that would not budge",
+    "zh": "推不動的園門",
+    "intro": "Beyond the nest is a garden gate. Stone Cub cannot open it alone.",
+    "skill": "合力",
+    "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-stone-cub-teamwork.webp",
+    "alt": "Stone Cub braces both paws against a closed heavy garden gate, unable to push it open alone.",
+    "after": "/assets/cultivation/mission-scenes/turn-v2/core-8-after.webp",
+    "afterAlt": "The garden gate stands fully open, revealing clear passage. Stone Cub and a small rear-facing child in a cream-jade robe are together beside it, rather than straining at a closed gate.",
+    "questions": [
+      {
+        "id": "lantern-4-1",
+        "sentence": "This gate is too heavy for me to move alone.",
+        "audio": "/assets/cultivation/speech-mini-v1/a5cff131d5a8d255853ce010.wav",
+        "word": "alone",
+        "meaning": "這扇門太重，我一個人推不動。",
+        "prompt": "Why does Cub stop at the gate?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "One helper is not enough."
+          },
+          {
+            "id": "2",
+            "label": "The gate is already open."
+          },
+          {
+            "id": "3",
+            "label": "The gate is too small to see."
+          }
+        ],
+        "answer": "1",
+        "clue": "Alone means without a friend."
+      },
+      {
+        "id": "lantern-4-2",
+        "sentence": "Can you help me?",
+        "audio": "/assets/cultivation/speech-mini-v1/f34917cdc9849d93dc744dea.wav",
+        "word": "help",
+        "meaning": "你可以幫我嗎？",
+        "prompt": "What does Cub want you to do?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Watch from far away."
+          },
+          {
+            "id": "2",
+            "label": "Join in the job."
+          },
+          {
+            "id": "3",
+            "label": "Walk through without Cub."
+          }
+        ],
+        "answer": "2",
+        "clue": "Cub is asking for a hand."
+      },
+      {
+        "id": "lantern-4-3",
+        "sentence": "Push together.",
+        "audio": "/assets/cultivation/speech-mini-v1/f6d1fe914abe3f1050c179a2.wav",
+        "word": "Push",
+        "meaning": "一起推。",
+        "prompt": "What should your hands do?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Pull it toward your chest."
+          },
+          {
+            "id": "2",
+            "label": "Lift the lantern overhead."
+          },
+          {
+            "id": "3",
+            "label": "Press the gate away from you."
+          }
+        ],
+        "answer": "3",
+        "clue": "Think about the direction of a push."
+      },
+      {
+        "id": "lantern-4-4",
+        "sentence": "We can push together.",
+        "audio": "/assets/cultivation/speech-mini-v1/054c855113d654b2ff9af7d0.wav",
+        "word": "together",
+        "meaning": "我們可以一起推。",
+        "prompt": "When should you push?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "At the same time as Cub."
+          },
+          {
+            "id": "2",
+            "label": "After Cub goes home."
+          },
+          {
+            "id": "3",
+            "label": "Only while Cub rests."
+          }
+        ],
+        "answer": "1",
+        "clue": "Match your friend's timing."
+      },
+      {
+        "id": "lantern-4-5",
+        "sentence": "We moved the heavy gate together!",
+        "audio": "/assets/cultivation/speech-mini-v1/8a8b68bee9a131710780a993.wav",
+        "word": "moved",
+        "meaning": "我們一起把重門推開了！",
+        "prompt": "What made the difference?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "The gate became paper."
+          },
+          {
+            "id": "2",
+            "label": "Two friends shared the effort."
+          },
+          {
+            "id": "3",
+            "label": "The path moved under the gate."
+          }
+        ],
+        "answer": "2",
+        "clue": "Remember the first try."
+      }
+    ]
+  },
+  {
+    "level": 5,
+    "title": "Tomorrow’s garden",
+    "zh": "種下明天的花園",
+    "intro": "Inside the gate, Leaf Deer saves one small seed. Help it grow for the next traveller.",
+    "skill": "順序",
+    "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-leaf-deer-seed-v1.webp",
+    "alt": "Leaf Deer looks at a seed in a prepared soil bed with an unused watering jug beside it.",
+    "after": null,
+    "afterAlt": null,
+    "questions": [
+      {
+        "id": "lantern-5-1",
+        "sentence": "The seed is in the soil. It needs the next step to begin growing.",
+        "audio": "/assets/cultivation/speech-mini-v1/9e674e7a4b542ce6403307f7.wav",
+        "word": "soil",
+        "meaning": "種子已在土裡。它還需要下一步才能開始生長。",
+        "prompt": "Where is the seed now?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Inside the jug."
+          },
+          {
+            "id": "2",
+            "label": "On the lantern."
+          },
+          {
+            "id": "3",
+            "label": "In the earth."
+          }
+        ],
+        "answer": "3",
+        "clue": "Think about its place in the garden."
+      },
+      {
+        "id": "lantern-5-2",
+        "sentence": "First, the seed went in the soil.",
+        "audio": "/assets/cultivation/speech-mini-v1/ff9197c66ee1fbb8a413dd6c.wav",
+        "word": "First",
+        "meaning": "首先，種子進了土裡。",
+        "prompt": "What has Deer already done?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Planted the seed."
+          },
+          {
+            "id": "2",
+            "label": "Picked a flower."
+          },
+          {
+            "id": "3",
+            "label": "Filled a basket with fruit."
+          }
+        ],
+        "answer": "1",
+        "clue": "First tells about an earlier step."
+      },
+      {
+        "id": "lantern-5-3",
+        "sentence": "Next, water the seed.",
+        "audio": "/assets/cultivation/speech-mini-v1/41110b7afeee0b825ea36767.wav",
+        "word": "Next",
+        "meaning": "接著，給種子澆水。",
+        "prompt": "Which tool is useful now?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "A paper clip."
+          },
+          {
+            "id": "2",
+            "label": "A small watering jug."
+          },
+          {
+            "id": "3",
+            "label": "A bridge plank."
+          }
+        ],
+        "answer": "2",
+        "clue": "The seed is planted but dry."
+      },
+      {
+        "id": "lantern-5-4",
+        "sentence": "First prepare the soil, next plant the seed, and then add water.",
+        "audio": "/assets/cultivation/speech-mini-v1/3e39137ca0b532918e409471.wav",
+        "word": "then",
+        "meaning": "先備土，再播種，然後加水。",
+        "prompt": "What goes between preparing the soil and watering?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Picking the flower."
+          },
+          {
+            "id": "2",
+            "label": "Closing the garden gate."
+          },
+          {
+            "id": "3",
+            "label": "Putting in the seed."
+          }
+        ],
+        "answer": "3",
+        "clue": "Listen for the middle step."
+      },
+      {
+        "id": "lantern-5-5",
+        "sentence": "Soil, seed, then water—the sprout can grow!",
+        "audio": "/assets/cultivation/speech-mini-v1/9c4a63772acb19f69c7ef713.wav",
+        "word": "sprout",
+        "meaning": "土、種子，然後澆水，小芽就能長出來！",
+        "prompt": "What is a sprout?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "A new little plant."
+          },
+          {
+            "id": "2",
+            "label": "A full watering jug."
+          },
+          {
+            "id": "3",
+            "label": "An old dry branch."
+          }
+        ],
+        "answer": "1",
+        "clue": "Look for the first green growth."
+      }
+    ]
+  },
+  {
+    "level": 6,
+    "title": "A map in the wind",
+    "zh": "風裡的地圖",
+    "intro": "Cloud Fox unrolls the map for the next stretch. A gust sweeps through the window.",
+    "skill": "固定",
+    "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-cloud-fox-scroll-v1.webp",
+    "alt": "Cloud Fox reaches toward blank pages lifted by wind through the open study window. An unused paper clip lies on the desk.",
+    "after": "/assets/cultivation/mission-scenes/turn-v2/scroll-secured.webp",
+    "afterAlt": "All loose pages are gathered under a visible large metal clip on the desk. The open window remains, but no pages fly; Cloud Fox has the same white-blue coat and jade pendant.",
+    "questions": [
+      {
+        "id": "lantern-6-1",
+        "sentence": "The window is open, and the wind is lifting every page.",
+        "audio": "/assets/cultivation/speech-mini-v1/90b286dce1d0bef3cfaa5fe8.wav",
+        "word": "lifting",
+        "meaning": "窗戶開著，風把每一頁都吹了起來。",
+        "prompt": "What is making the pages rise?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Water under the table."
+          },
+          {
+            "id": "2",
+            "label": "Air coming through the window."
+          },
+          {
+            "id": "3",
+            "label": "A stone on the scroll."
+          }
+        ],
+        "answer": "2",
+        "clue": "Look toward the open window."
+      },
+      {
+        "id": "lantern-6-2",
+        "sentence": "The wind moved the pages.",
+        "audio": "/assets/cultivation/speech-mini-v1/38e0a77668c0e2927dc0d37c.wav",
+        "word": "wind",
+        "meaning": "風把紙頁吹動了。",
+        "prompt": "What would happen to a loose page in another gust?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "It would become heavier."
+          },
+          {
+            "id": "2",
+            "label": "It would stay clipped by itself."
+          },
+          {
+            "id": "3",
+            "label": "It might blow away."
+          }
+        ],
+        "answer": "3",
+        "clue": "The first gust already moved it."
+      },
+      {
+        "id": "lantern-6-3",
+        "sentence": "The clip holds the paper.",
+        "audio": "/assets/cultivation/speech-mini-v1/768402502e99e17ab7789659.wav",
+        "word": "clip",
+        "meaning": "夾子把紙夾住。",
+        "prompt": "Why choose a clip instead of another loose page?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "It grips the edges."
+          },
+          {
+            "id": "2",
+            "label": "It makes more wind."
+          },
+          {
+            "id": "3",
+            "label": "It hides the map."
+          }
+        ],
+        "answer": "1",
+        "clue": "Think about what keeps pages together."
+      },
+      {
+        "id": "lantern-6-4",
+        "sentence": "After using the clip, the scroll stays closed and secure.",
+        "audio": "/assets/cultivation/speech-mini-v1/c44459162c05402cc8326cda.wav",
+        "word": "secure",
+        "meaning": "用了夾子以後，卷軸穩穩地合著。",
+        "prompt": "What does secure mean here?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Blowing freely."
+          },
+          {
+            "id": "2",
+            "label": "Held in place."
+          },
+          {
+            "id": "3",
+            "label": "Too wet to read."
+          }
+        ],
+        "answer": "2",
+        "clue": "Compare the scroll before and after."
+      },
+      {
+        "id": "lantern-6-5",
+        "sentence": "The scroll is secure, and every word is safe!",
+        "audio": "/assets/cultivation/speech-mini-v1/a6c1faf5ed673ab1e82cc15c.wav",
+        "word": "word",
+        "meaning": "卷軸收穩了，每個字都保住了！",
+        "prompt": "Why does saving every page matter?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "The window will close by itself."
+          },
+          {
+            "id": "2",
+            "label": "The river will stop moving."
+          },
+          {
+            "id": "3",
+            "label": "The whole message can still be read."
+          }
+        ],
+        "answer": "3",
+        "clue": "One missing page could hide part of the map."
+      }
+    ]
+  },
+  {
+    "level": 7,
+    "title": "Two ways across",
+    "zh": "河上的兩條路",
+    "intro": "The map leads Moon Bunny to two bridges. The shortest-looking route may not be the safest.",
+    "skill": "比較",
+    "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-moon-bunny-bridge-v1.webp",
+    "alt": "Moon Bunny waits on the bank beside a wide strong bridge and a narrow cracked bridge.",
+    "after": null,
+    "afterAlt": null,
+    "questions": [
+      {
+        "id": "lantern-7-1",
+        "sentence": "One bridge is wide and strong. The other is narrow and cracked.",
+        "audio": "/assets/cultivation/speech-mini-v1/97063bc199ec262aea98eb0b.wav",
+        "word": "cracked",
+        "meaning": "一座橋寬又堅固，另一座窄窄的，還裂開了。",
+        "prompt": "Which detail warns you of danger?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "A split in the bridge."
+          },
+          {
+            "id": "2",
+            "label": "Space for two travellers."
+          },
+          {
+            "id": "3",
+            "label": "Firm stone underfoot."
+          }
+        ],
+        "answer": "1",
+        "clue": "Look for a sign of damage."
+      },
+      {
+        "id": "lantern-7-2",
+        "sentence": "One is wide; one is narrow.",
+        "audio": "/assets/cultivation/speech-mini-v1/0c5bf99622d204b266b752c9.wav",
+        "word": "narrow",
+        "meaning": "一座寬，一座窄。",
+        "prompt": "Which bridge has less room side to side?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "The wide one."
+          },
+          {
+            "id": "2",
+            "label": "The narrow one."
+          },
+          {
+            "id": "3",
+            "label": "Both have the same space."
+          }
+        ],
+        "answer": "2",
+        "clue": "Imagine two friends walking side by side."
+      },
+      {
+        "id": "lantern-7-3",
+        "sentence": "Choose the wide stone bridge.",
+        "audio": "/assets/cultivation/speech-mini-v1/eb840106afe891b96c89b230.wav",
+        "word": "Choose",
+        "meaning": "選寬的石橋。",
+        "prompt": "Which route fits Bunny’s plan?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "The thin cracked crossing."
+          },
+          {
+            "id": "2",
+            "label": "The deep water below."
+          },
+          {
+            "id": "3",
+            "label": "The broad stone crossing."
+          }
+        ],
+        "answer": "3",
+        "clue": "Bunny wants a safe route across."
+      },
+      {
+        "id": "lantern-7-4",
+        "sentence": "It is safer because it is strong.",
+        "audio": "/assets/cultivation/speech-mini-v1/e89b027e7d3c6543df384004.wav",
+        "word": "because",
+        "meaning": "它比較安全，因為它很堅固。",
+        "prompt": "Which words give the reason for choosing it?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "It can hold our weight."
+          },
+          {
+            "id": "2",
+            "label": "It is on our map."
+          },
+          {
+            "id": "3",
+            "label": "We want to cross."
+          }
+        ],
+        "answer": "1",
+        "clue": "A reason explains why this bridge is safer."
+      },
+      {
+        "id": "lantern-7-5",
+        "sentence": "The wide bridge leads safely across the river!",
+        "audio": "/assets/cultivation/speech-mini-v1/fad06e910fbf13377a1163de.wav",
+        "word": "across",
+        "meaning": "寬橋讓我們安全到達河的另一邊！",
+        "prompt": "Where does Bunny finish?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "In the middle of the water."
+          },
+          {
+            "id": "2",
+            "label": "On the other bank."
+          },
+          {
+            "id": "3",
+            "label": "Back at the starting sign."
+          }
+        ],
+        "answer": "2",
+        "clue": "Across means from one side to the other."
+      }
+    ]
+  },
+  {
+    "level": 8,
+    "title": "Stone Cub’s cart",
+    "zh": "卸下石頭的小車",
+    "intro": "Past the river, Stone Cub needs to deliver a basket. The cart will not roll.",
+    "skill": "重量",
+    "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-stone-cub-cart-v1.webp",
+    "alt": "Stone Cub tries to pull a cart containing a large heavy rock and a small empty basket.",
+    "after": "/assets/cultivation/mission-scenes/turn-v2/cart-light.webp",
+    "afterAlt": "The large boulder rests outside the cart on the ground. Only the small basket remains in the cart, and Stone Cub pulls it with a relaxed posture on level paving.",
+    "questions": [
+      {
+        "id": "lantern-8-1",
+        "sentence": "The cart is too heavy. A small basket and a large rock are inside.",
+        "audio": "/assets/cultivation/speech-mini-v1/eca906c890b3335bb95e2958.wav",
+        "word": "heavy",
+        "meaning": "車太重了，裡面有個小籃子和一塊大石頭。",
+        "prompt": "What problem stops the delivery?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "The basket is missing."
+          },
+          {
+            "id": "2",
+            "label": "The cart has no load."
+          },
+          {
+            "id": "3",
+            "label": "The load is hard to move."
+          }
+        ],
+        "answer": "3",
+        "clue": "Think about the weight inside."
+      },
+      {
+        "id": "lantern-8-2",
+        "sentence": "The rock is heavier than the basket.",
+        "audio": "/assets/cultivation/speech-mini-v1/706a076d6bba2d0eef0797da.wav",
+        "word": "heavier",
+        "meaning": "石頭比籃子重。",
+        "prompt": "Which item should Cub lift out to remove more weight?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "The rock."
+          },
+          {
+            "id": "2",
+            "label": "The basket."
+          },
+          {
+            "id": "3",
+            "label": "Either removes the same weight."
+          }
+        ],
+        "answer": "1",
+        "clue": "Compare the two loads."
+      },
+      {
+        "id": "lantern-8-3",
+        "sentence": "The cart carries less weight after Stone Cub removes the rock.",
+        "audio": "/assets/cultivation/speech-mini-v1/9da84674f1c5c7d0516f5cbb.wav",
+        "word": "removes",
+        "meaning": "石熊把石頭搬走後，車載的重量變小了。",
+        "prompt": "What did Cub change?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "How long the road was."
+          },
+          {
+            "id": "2",
+            "label": "What was inside the cart."
+          },
+          {
+            "id": "3",
+            "label": "How many wheels it had."
+          }
+        ],
+        "answer": "2",
+        "clue": "Look at the load before and after."
+      },
+      {
+        "id": "lantern-8-4",
+        "sentence": "The cart can roll because it carries less weight and is balanced.",
+        "audio": "/assets/cultivation/speech-mini-v1/67abad426057496765df5357.wav",
+        "word": "balanced",
+        "meaning": "車變輕了，重量也平衡了，所以能滾動。",
+        "prompt": "Which arrangement helps the cart stay steady?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Pile everything on the left edge."
+          },
+          {
+            "id": "2",
+            "label": "Hang the basket off one corner."
+          },
+          {
+            "id": "3",
+            "label": "Spread the load evenly."
+          }
+        ],
+        "answer": "3",
+        "clue": "Think about both sides of the cart."
+      },
+      {
+        "id": "lantern-8-5",
+        "sentence": "The cart is lighter and ready to roll!",
+        "audio": "/assets/cultivation/speech-mini-v1/ce3784333a555d0b77727458.wav",
+        "word": "lighter",
+        "meaning": "車比較輕，可以出發了！",
+        "prompt": "Which delivery plan uses what Cub learned?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Carry the basket without the extra rock."
+          },
+          {
+            "id": "2",
+            "label": "Put the heavy rock back first."
+          },
+          {
+            "id": "3",
+            "label": "Add rocks to just one side."
+          }
+        ],
+        "answer": "1",
+        "clue": "Keep the useful load and leave extra weight behind."
+      }
+    ]
+  },
+  {
+    "level": 9,
+    "title": "Prints in the mist",
+    "zh": "霧裡的腳印",
+    "intro": "The delivery reaches the river, but a cub is missing. Cloud Fox spots a clue in the mud.",
+    "skill": "推理",
+    "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-cloud-fox-tracks-v1.webp",
+    "alt": "Cloud Fox follows fresh wet pawprints from the river bank toward a warmly lit cave; the missing cub remains unseen.",
+    "after": null,
+    "afterAlt": null,
+    "questions": [
+      {
+        "id": "lantern-9-1",
+        "sentence": "Fresh wet footprints lead from the river toward a warm cave.",
+        "audio": "/assets/cultivation/speech-mini-v1/3616dd522b2757c6e6f8b1e3.wav",
+        "word": "footprints",
+        "meaning": "新鮮的濕腳印從河邊一路朝溫暖的洞穴延伸。",
+        "prompt": "What clue tells Fox where to look?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "The color of the sky."
+          },
+          {
+            "id": "2",
+            "label": "Marks left by wet paws."
+          },
+          {
+            "id": "3",
+            "label": "The weight of the cart."
+          }
+        ],
+        "answer": "2",
+        "clue": "Look for something the cub left behind."
+      },
+      {
+        "id": "lantern-9-2",
+        "sentence": "The fresh footprints are evidence.",
+        "audio": "/assets/cultivation/speech-mini-v1/00d40c3a1ccdde968bdcec9e.wav",
+        "word": "evidence",
+        "meaning": "新鮮的腳印就是線索。",
+        "prompt": "Why are the prints better than a guess?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "They prove every cave is empty."
+          },
+          {
+            "id": "2",
+            "label": "They tell you the cub’s name."
+          },
+          {
+            "id": "3",
+            "label": "They show where an animal actually stepped."
+          }
+        ],
+        "answer": "3",
+        "clue": "Evidence is something you can check."
+      },
+      {
+        "id": "lantern-9-3",
+        "sentence": "The cub is likely in the cave.",
+        "audio": "/assets/cultivation/speech-mini-v1/0d0a3c67361b3e1f3c3a11ca.wav",
+        "word": "likely",
+        "meaning": "幼獸很可能在洞裡。",
+        "prompt": "What does likely tell us?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "The cave is a good place to check."
+          },
+          {
+            "id": "2",
+            "label": "The cub has definitely been found."
+          },
+          {
+            "id": "3",
+            "label": "The cub cannot be in the cave."
+          }
+        ],
+        "answer": "1",
+        "clue": "A strong clue is not proof of the ending."
+      },
+      {
+        "id": "lantern-9-4",
+        "sentence": "They should follow the fresh trail together and check the warm shelter.",
+        "audio": "/assets/cultivation/speech-mini-v1/fe7351014f619aa27c144129.wav",
+        "word": "shelter",
+        "meaning": "他們應該一起沿著新腳印走，去暖和的避風處看看。",
+        "prompt": "Which search plan uses the clue safely?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Split up and ignore the prints."
+          },
+          {
+            "id": "2",
+            "label": "Stay together and check the cave."
+          },
+          {
+            "id": "3",
+            "label": "Wait beside the empty cart."
+          }
+        ],
+        "answer": "2",
+        "clue": "Use both parts of the plan."
+      },
+      {
+        "id": "lantern-9-5",
+        "sentence": "The fresh trail leads safely to the cave!",
+        "audio": "/assets/cultivation/speech-mini-v1/6eb6351eae9c2113c857d55b.wav",
+        "word": "leads",
+        "meaning": "新腳印一路安全地通到了洞穴！",
+        "prompt": "What can Fox say for sure now?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "The cub will never leave again."
+          },
+          {
+            "id": "2",
+            "label": "All paw prints lead to this cave."
+          },
+          {
+            "id": "3",
+            "label": "The tracks reached the cave."
+          }
+        ],
+        "answer": "3",
+        "clue": "Say only what the trail actually shows."
+      }
+    ]
+  },
+  {
+    "level": 10,
+    "title": "Bring the river back",
+    "zh": "讓河水重新清澈",
+    "intro": "One last stretch of river has turned brown. Leaf Deer wants to protect the water for everyone downstream.",
+    "skill": "因果",
+    "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g3-leaf-deer-stream-v1.webp",
+    "alt": "Leaf Deer sees loose soil slide from a bare bank into the stream, turning the downstream water muddy.",
+    "after": null,
+    "afterAlt": null,
+    "questions": [
+      {
+        "id": "lantern-10-1",
+        "sentence": "After heavy rain, loose soil slides from the bare bank into the clear stream.",
+        "audio": "/assets/cultivation/speech-mini-v1/443c3c4ca5182ac2c5cceeb4.wav",
+        "word": "loose",
+        "meaning": "大雨後，鬆散的泥土從光禿的河岸滑進清澈的溪水。",
+        "prompt": "Why is the bare bank losing soil?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Rain carries loose earth downhill."
+          },
+          {
+            "id": "2",
+            "label": "The water is too clear."
+          },
+          {
+            "id": "3",
+            "label": "Roots are holding it too tightly."
+          }
+        ],
+        "answer": "1",
+        "clue": "Follow the soil after the rain."
+      },
+      {
+        "id": "lantern-10-2",
+        "sentence": "Rain moved soil into the stream.",
+        "audio": "/assets/cultivation/speech-mini-v1/f49b11f24e1a1ace0fcca6f5.wav",
+        "word": "into",
+        "meaning": "雨水把泥土沖進了溪裡。",
+        "prompt": "Which arrow tells the story?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Stream to sky."
+          },
+          {
+            "id": "2",
+            "label": "Bank to stream."
+          },
+          {
+            "id": "3",
+            "label": "Cave to cart."
+          }
+        ],
+        "answer": "2",
+        "clue": "Start where the soil was before the rain."
+      },
+      {
+        "id": "lantern-10-3",
+        "sentence": "Roots keep soil on the bank.",
+        "audio": "/assets/cultivation/speech-mini-v1/0ff7f92bdfd1376471e8e01d.wav",
+        "word": "Roots",
+        "meaning": "根把泥土留在河岸上。",
+        "prompt": "Which part of a plant acts like a net below ground?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Its petals."
+          },
+          {
+            "id": "2",
+            "label": "Its fruit."
+          },
+          {
+            "id": "3",
+            "label": "Its roots."
+          }
+        ],
+        "answer": "3",
+        "clue": "Look beneath the surface."
+      },
+      {
+        "id": "lantern-10-4",
+        "sentence": "When roots protect the bank, less mud will flow into the stream.",
+        "audio": "/assets/cultivation/speech-mini-v1/a9715f243cd0fcf9ed41d6c9.wav",
+        "word": "less",
+        "meaning": "根保護河岸時，流進溪裡的泥就會變少。",
+        "prompt": "If more roots grow, what should Fox expect after rain?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Less mud will reach the water."
+          },
+          {
+            "id": "2",
+            "label": "More soil will wash away."
+          },
+          {
+            "id": "3",
+            "label": "The stream will fill with lanterns."
+          }
+        ],
+        "answer": "1",
+        "clue": "Think about soil held in place."
+      },
+      {
+        "id": "lantern-10-5",
+        "sentence": "Strong roots protect the bank and the stream!",
+        "audio": "/assets/cultivation/speech-mini-v1/49727424e125625f5231889c.wav",
+        "word": "protect",
+        "meaning": "強壯的根同時保護河岸和溪流！",
+        "prompt": "How can Deer help both the land and the water?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "Pull out every root before it rains."
+          },
+          {
+            "id": "2",
+            "label": "Grow plants that hold the bank together."
+          },
+          {
+            "id": "3",
+            "label": "Push loose soil into the stream."
+          }
+        ],
+        "answer": "2",
+        "clue": "Solve the cause, not just the muddy water."
+      }
+    ]
+  }
+]

@@ -1,0 +1,516 @@
+{
+ "a": [
+  "一個（不特指）"
+ ],
+ "across": [
+  "到另一邊",
+  "bridge"
+ ],
+ "add": [
+  "加入",
+  "jug"
+ ],
+ "after": [
+  "在…之後"
+ ],
+ "alone": [
+  "獨自一人"
+ ],
+ "am": [
+  "是（和 I 一起用）"
+ ],
+ "and": [
+  "和；而且"
+ ],
+ "are": [
+  "是（和 you 等一起用）"
+ ],
+ "baby": [
+  "幼小的",
+  "bird"
+ ],
+ "balanced": [
+  "重量均衡的",
+  "cart"
+ ],
+ "bank": [
+  "河岸",
+  "pond"
+ ],
+ "bare": [
+  "光禿、沒有植物的",
+  "sand"
+ ],
+ "basket": [
+  "籃子",
+  "basket"
+ ],
+ "because": [
+  "因為（接原因）"
+ ],
+ "begin": [
+  "開始"
+ ],
+ "bird": [
+  "鳥",
+  "bird"
+ ],
+ "bird's": [
+  "鳥的",
+  "bird"
+ ],
+ "bridge": [
+  "橋",
+  "bridge"
+ ],
+ "can": [
+  "可以；能夠"
+ ],
+ "cannot": [
+  "不能"
+ ],
+ "carries": [
+  "載著",
+  "cart"
+ ],
+ "cart": [
+  "手推車",
+  "cart"
+ ],
+ "cave": [
+  "洞穴",
+  "cave"
+ ],
+ "check": [
+  "查看"
+ ],
+ "choose": [
+  "選擇"
+ ],
+ "clear": [
+  "清澈的",
+  "water"
+ ],
+ "clip": [
+  "夾子"
+ ],
+ "closed": [
+  "合起來的",
+  "scroll"
+ ],
+ "cool": [
+  "涼的",
+  "temperature"
+ ],
+ "cracked": [
+  "裂開的",
+  "crack"
+ ],
+ "cub": [
+  "幼獸",
+  "paw"
+ ],
+ "dark": [
+  "黑暗的",
+  "dark-bridge"
+ ],
+ "dry": [
+  "乾的",
+  "dry-flower"
+ ],
+ "every": [
+  "每一個"
+ ],
+ "evidence": [
+  "證據；可查的線索",
+  "footsteps"
+ ],
+ "falling": [
+  "正在落下",
+  "rain"
+ ],
+ "first": [
+  "首先"
+ ],
+ "flow": [
+  "流動",
+  "water"
+ ],
+ "follow": [
+  "跟著",
+  "footsteps"
+ ],
+ "footprints": [
+  "腳印",
+  "footsteps"
+ ],
+ "for": [
+  "給；為了"
+ ],
+ "fresh": [
+  "新留下的",
+  "footsteps"
+ ],
+ "from": [
+  "從（起點）"
+ ],
+ "gate": [
+  "門；柵門",
+  "gate"
+ ],
+ "give": [
+  "給予",
+  "hand"
+ ],
+ "grow": [
+  "生長",
+  "plant"
+ ],
+ "growing": [
+  "正在生長",
+  "plant"
+ ],
+ "heavier": [
+  "更重的",
+  "stone"
+ ],
+ "heavy": [
+  "重的",
+  "stone"
+ ],
+ "help": [
+  "幫忙",
+  "hand"
+ ],
+ "helps": [
+  "有幫助"
+ ],
+ "holds": [
+  "固定住"
+ ],
+ "i": [
+  "我"
+ ],
+ "in": [
+  "在…裡面"
+ ],
+ "inside": [
+  "在裡面"
+ ],
+ "into": [
+  "進入…裡"
+ ],
+ "is": [
+  "是；處於"
+ ],
+ "it": [
+  "它"
+ ],
+ "keep": [
+  "讓…保持"
+ ],
+ "keeps": [
+  "讓…保持"
+ ],
+ "lantern": [
+  "燈籠",
+  "lantern"
+ ],
+ "large": [
+  "大的"
+ ],
+ "lead": [
+  "通往"
+ ],
+ "leads": [
+  "通往"
+ ],
+ "leaf": [
+  "葉子",
+  "leaf"
+ ],
+ "less": [
+  "更少"
+ ],
+ "lifting": [
+  "正把…吹起"
+ ],
+ "light": [
+  "光",
+  "lantern"
+ ],
+ "lighter": [
+  "較輕的"
+ ],
+ "likely": [
+  "很可能"
+ ],
+ "little": [
+  "小小的"
+ ],
+ "loose": [
+  "鬆散的",
+  "sand"
+ ],
+ "me": [
+  "我（接受動作的人）"
+ ],
+ "move": [
+  "移動"
+ ],
+ "moved": [
+  "移動了"
+ ],
+ "mud": [
+  "泥",
+  "muddy-boot"
+ ],
+ "narrow": [
+  "狹窄的"
+ ],
+ "needs": [
+  "需要"
+ ],
+ "nest": [
+  "鳥巢",
+  "nest"
+ ],
+ "next": [
+  "接下來"
+ ],
+ "now": [
+  "現在"
+ ],
+ "on": [
+  "在…上面"
+ ],
+ "one": [
+  "一個；其中一個"
+ ],
+ "open": [
+  "開著的"
+ ],
+ "other": [
+  "另一個"
+ ],
+ "page": [
+  "一頁紙",
+  "paper"
+ ],
+ "pages": [
+  "幾頁紙",
+  "paper"
+ ],
+ "paper": [
+  "紙",
+  "paper"
+ ],
+ "path": [
+  "小路",
+  "path"
+ ],
+ "plant": [
+  "種下",
+  "seed"
+ ],
+ "prepare": [
+  "準備"
+ ],
+ "protect": [
+  "保護"
+ ],
+ "push": [
+  "推",
+  "hand"
+ ],
+ "rain": [
+  "雨",
+  "rain"
+ ],
+ "raining": [
+  "正在下雨",
+  "rain"
+ ],
+ "ready": [
+  "準備好了"
+ ],
+ "removes": [
+  "搬走；移開"
+ ],
+ "river": [
+  "河流",
+  "water"
+ ],
+ "rock": [
+  "岩石",
+  "stone"
+ ],
+ "roll": [
+  "滾動",
+  "wheel"
+ ],
+ "roots": [
+  "植物的根",
+  "roots"
+ ],
+ "safe": [
+  "安全的"
+ ],
+ "safely": [
+  "安全地"
+ ],
+ "safer": [
+  "更安全的"
+ ],
+ "scroll": [
+  "卷軸",
+  "scroll"
+ ],
+ "secure": [
+  "固定牢靠的",
+  "scroll"
+ ],
+ "see": [
+  "看見"
+ ],
+ "seed": [
+  "種子",
+  "seed"
+ ],
+ "shelter": [
+  "避風處",
+  "cave"
+ ],
+ "should": [
+  "應該"
+ ],
+ "slides": [
+  "滑落"
+ ],
+ "small": [
+  "小的"
+ ],
+ "soil": [
+  "土壤",
+  "soil"
+ ],
+ "spring": [
+  "泉水；泉眼",
+  "spring"
+ ],
+ "sprout": [
+  "小芽",
+  "plant"
+ ],
+ "stays": [
+  "保持"
+ ],
+ "step": [
+  "步驟"
+ ],
+ "stone": [
+  "石頭；石造的",
+  "stone"
+ ],
+ "stream": [
+  "溪流",
+  "water"
+ ],
+ "strong": [
+  "堅固或強壯的"
+ ],
+ "than": [
+  "比（比較兩者）"
+ ],
+ "thank": [
+  "感謝"
+ ],
+ "the": [
+  "那個；這個（特指）"
+ ],
+ "then": [
+  "然後"
+ ],
+ "they": [
+  "他們"
+ ],
+ "thirsty": [
+  "口渴的",
+  "cup"
+ ],
+ "this": [
+  "這個"
+ ],
+ "to": [
+  "到；用來連接下一個動作"
+ ],
+ "together": [
+  "一起"
+ ],
+ "too": [
+  "太；過於"
+ ],
+ "toward": [
+  "朝著",
+  "arrow"
+ ],
+ "trail": [
+  "小徑或蹤跡",
+  "footsteps"
+ ],
+ "us": [
+  "我們（接受動作的人）"
+ ],
+ "using": [
+  "使用"
+ ],
+ "warm": [
+  "暖和的",
+  "temperature"
+ ],
+ "water": [
+  "水；澆水",
+  "water"
+ ],
+ "we": [
+  "我們"
+ ],
+ "weight": [
+  "重量",
+  "stone"
+ ],
+ "went": [
+  "去了；進入了"
+ ],
+ "wet": [
+  "濕的",
+  "wet-grass"
+ ],
+ "when": [
+  "當…的時候"
+ ],
+ "wide": [
+  "寬的",
+  "bridge"
+ ],
+ "will": [
+  "將會"
+ ],
+ "wind": [
+  "風",
+  "wind"
+ ],
+ "window": [
+  "窗戶"
+ ],
+ "word": [
+  "字；單詞",
+  "book"
+ ],
+ "you": [
+  "你；你們"
+ ],
+ "your": [
+  "你的；你們的"
+ ]
+}

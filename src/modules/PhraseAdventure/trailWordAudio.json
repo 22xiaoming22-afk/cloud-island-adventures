@@ -1,0 +1,890 @@
+{
+  "a": {
+    "end": 0.33,
+    "source": "A rain drop made your paper letter wet.",
+    "start": 0.065,
+    "url": "/assets/cultivation/speech-mini-v1/7ee7aa0a78733d5a87494712.wav"
+  },
+  "across": {
+    "end": 0.52,
+    "source": "Across the broken part.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/fa20485405ee97c751beafa5.wav"
+  },
+  "add": {
+    "end": 0.68,
+    "source": "Add a little water to the sand.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/f41c3cf56254abdc76588fea.wav"
+  },
+  "after": {
+    "end": 0.54,
+    "source": "After the crack is sealed, the canal carries water to the dry plants.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/d1427e851bab0fcf1430520a.wav"
+  },
+  "alone": {
+    "end": 3.05,
+    "source": "This gate is too heavy for me to move alone.",
+    "start": 2.5,
+    "url": "/assets/cultivation/speech-mini-v1/a5cff131d5a8d255853ce010.wav"
+  },
+  "am": {
+    "end": 0.88,
+    "source": "I am ready. Ask me to come with you.",
+    "start": 0.2,
+    "url": "/assets/cultivation/speech-mini-v1/996667ceaa06edb92296ad54.wav"
+  },
+  "and": {
+    "end": 1.18,
+    "source": "Wide and narrow.",
+    "start": 0.62,
+    "url": "/assets/cultivation/speech-mini-v1/9375375bb1347b9661095675.wav"
+  },
+  "are": {
+    "end": 0.79,
+    "source": "Friends are strong together.",
+    "start": 0.49,
+    "url": "/assets/cultivation/speech-mini-v1/3857768d99851caf3113d6f7.wav"
+  },
+  "baby": {
+    "end": 0.59,
+    "source": "The baby bird can keep sleeping.",
+    "start": 0.06,
+    "url": "/assets/cultivation/speech-mini-v1/e0b1a04a1470ca937ae6885a.wav"
+  },
+  "balanced": {
+    "end": 3.395,
+    "source": "The cart can roll because it carries less weight and is balanced.",
+    "start": 2.73,
+    "url": "/assets/cultivation/speech-mini-v1/67abad426057496765df5357.wav"
+  },
+  "bank": {
+    "end": 2.3,
+    "source": "Roots keep soil on the bank.",
+    "start": 1.72,
+    "url": "/assets/cultivation/speech-mini-v1/0ff7f92bdfd1376471e8e01d.wav"
+  },
+  "bare": {
+    "end": 4.65,
+    "source": "The stream became muddy because heavy rain washed loose soil from the bare bank.",
+    "start": 4.35,
+    "url": "/assets/cultivation/speech-mini-v1/efa1d5a95544a34163a573e0.wav"
+  },
+  "basket": {
+    "end": 1.265,
+    "source": "Empty basket.",
+    "start": 0.47,
+    "url": "/assets/cultivation/speech-mini-v1/8fba1272733011acfc9cb462.wav"
+  },
+  "because": {
+    "end": 3.34,
+    "source": "I infer that the cub is in the warm cave because the tracks lead there.",
+    "start": 2.88,
+    "url": "/assets/cultivation/speech-mini-v1/914395dac0a91a34ccadb251.wav"
+  },
+  "begin": {
+    "end": 3.9,
+    "source": "Hello, friend. We can play together. Tap a picture to begin.",
+    "start": 3.28,
+    "url": "/assets/cultivation/speech-mini-v1/0bea15da3eac07bbb5a419a4.wav"
+  },
+  "bird": {
+    "end": 0.635,
+    "source": "Bird.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/43b14b09a82c4bb2da5e0a72.wav"
+  },
+  "bird's": {
+    "end": 1.95,
+    "source": "Rain is falling on the little bird's nest.",
+    "start": 1.52,
+    "url": "/assets/cultivation/speech-mini-v1/bdc8ed3be194b19e8c60aa05.wav"
+  },
+  "bridge": {
+    "end": 0.635,
+    "source": "Bridge.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/ca8c8fca8a2c64eddc7222d2.wav"
+  },
+  "can": {
+    "end": 1.645,
+    "source": "Yes, we can.",
+    "start": 1.02,
+    "url": "/assets/cultivation/speech-mini-v1/a0f00ce39cbb15735ec53238.wav"
+  },
+  "cannot": {
+    "end": 1.18,
+    "source": "The crew cannot see through fog.",
+    "start": 0.61,
+    "url": "/assets/cultivation/speech-mini-v1/f1091c991344cf1766e77426.wav"
+  },
+  "carries": {
+    "end": 1.07,
+    "source": "The cart carries less weight after Stone Cub removes the rock.",
+    "start": 0.57,
+    "url": "/assets/cultivation/speech-mini-v1/9da84674f1c5c7d0516f5cbb.wav"
+  },
+  "cart": {
+    "end": 1.085,
+    "source": "Your cart is heavy.",
+    "start": 0.41,
+    "url": "/assets/cultivation/speech-mini-v1/8e4f333389bef3a5da727a83.wav"
+  },
+  "cave": {
+    "end": 1.175,
+    "source": "In the cave.",
+    "start": 0.41,
+    "url": "/assets/cultivation/speech-mini-v1/66d85aace7e88e82232307cc.wav"
+  },
+  "check": {
+    "end": 1.675,
+    "source": "What should we check before crossing?",
+    "start": 1.07,
+    "url": "/assets/cultivation/speech-mini-v1/4e97f58205c7308393a8ab29.wav"
+  },
+  "choose": {
+    "end": 0.835,
+    "source": "Choose the wide bridge.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/8be66725f35cb0fcf40390dc.wav"
+  },
+  "clear": {
+    "end": 0.59,
+    "source": "Clear a path near the Boss trail first.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/bce1895c7c923dc6f2c1a7b1.wav"
+  },
+  "clip": {
+    "end": 1.165,
+    "source": "The clip holds the paper.",
+    "start": 0.55,
+    "url": "/assets/cultivation/speech-mini-v1/768402502e99e17ab7789659.wav"
+  },
+  "closed": {
+    "end": 1.885,
+    "source": "The fixed nest is closed, warm, and safe again.",
+    "start": 1.11,
+    "url": "/assets/cultivation/speech-mini-v1/2eb337ed65db82935834b1d9.wav"
+  },
+  "cool": {
+    "end": 2.85,
+    "source": "The tree, because the shade is cool.",
+    "start": 2.19,
+    "url": "/assets/cultivation/speech-mini-v1/df7754d396af08d3bf1d1a52.wav"
+  },
+  "cracked": {
+    "end": 5.6,
+    "source": "One bridge is wide and strong. The other is narrow and cracked.",
+    "start": 4.83,
+    "url": "/assets/cultivation/speech-mini-v1/97063bc199ec262aea98eb0b.wav"
+  },
+  "cub": {
+    "end": 1.55,
+    "source": "Where is the cub most likely to be?",
+    "start": 0.96,
+    "url": "/assets/cultivation/speech-mini-v1/db4d5a582491c8e9e10f4a9e.wav"
+  },
+  "dark": {
+    "end": 0.525,
+    "source": "Dark.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/f414354ea09fdfe8d8de43e2.wav"
+  },
+  "dry": {
+    "end": 0.595,
+    "source": "Dry.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/11af0f4b584a671976465cd6.wav"
+  },
+  "every": {
+    "end": 3.4,
+    "source": "The window is open, and the wind is lifting every page.",
+    "start": 2.79,
+    "url": "/assets/cultivation/speech-mini-v1/90b286dce1d0bef3cfaa5fe8.wav"
+  },
+  "evidence": {
+    "end": 3.835,
+    "source": "Choose the best material and give evidence.",
+    "start": 3.04,
+    "url": "/assets/cultivation/speech-mini-v1/c600c36fce888b76e48b26cf.wav"
+  },
+  "falling": {
+    "end": 1.04,
+    "source": "Rain is falling in the bamboo valley.",
+    "start": 0.56,
+    "url": "/assets/cultivation/speech-mini-v1/9fd2fd3dff21670235eba0a3.wav"
+  },
+  "first": {
+    "end": 2.645,
+    "source": "Which clue should we check first?",
+    "start": 1.87,
+    "url": "/assets/cultivation/speech-mini-v1/dddf02fb432127b663fb9cc3.wav"
+  },
+  "flow": {
+    "end": 1.58,
+    "source": "The stream can flow to your pond again.",
+    "start": 1.15,
+    "url": "/assets/cultivation/speech-mini-v1/ed5c9045c9653173a4819770.wav"
+  },
+  "follow": {
+    "end": 0.63,
+    "source": "Follow the blue flowers.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/9e132514b4d811ca4eccf259.wav"
+  },
+  "footprints": {
+    "end": 2.365,
+    "source": "Fresh footprints.",
+    "start": 1.145,
+    "url": "/assets/cultivation/speech-mini-v1/17b86824cb7f0331f28b3133.wav"
+  },
+  "for": {
+    "end": 0.75,
+    "source": "Water for you.",
+    "start": 0.47,
+    "url": "/assets/cultivation/speech-mini-v1/152b1bb5c4c3e89392d8cf3a.wav"
+  },
+  "fresh": {
+    "end": 0.915,
+    "source": "Fresh footprints.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/17b86824cb7f0331f28b3133.wav"
+  },
+  "from": {
+    "end": 0.72,
+    "source": "From the jug.",
+    "start": 0.135,
+    "url": "/assets/cultivation/speech-mini-v1/b1df35d688c7bc0550d66aa4.wav"
+  },
+  "gate": {
+    "end": 1.525,
+    "source": "The tall gate.",
+    "start": 0.89,
+    "url": "/assets/cultivation/speech-mini-v1/1dcc24578ae9d2fd75637da5.wav"
+  },
+  "give": {
+    "end": 1.4,
+    "source": "They give food.",
+    "start": 0.745,
+    "url": "/assets/cultivation/speech-mini-v1/b953789611fff0411fc80751.wav"
+  },
+  "grow": {
+    "end": 2.35,
+    "source": "The seed needs sunlight to grow.",
+    "start": 1.76,
+    "url": "/assets/cultivation/speech-mini-v1/86949787de2a9857781ca7eb.wav"
+  },
+  "growing": {
+    "end": 4.125,
+    "source": "The seed is in the soil. It needs the next step to begin growing.",
+    "start": 3.58,
+    "url": "/assets/cultivation/speech-mini-v1/9e674e7a4b542ce6403307f7.wav"
+  },
+  "heavier": {
+    "end": 1.895,
+    "source": "The rock is heavier than the basket.",
+    "start": 1.12,
+    "url": "/assets/cultivation/speech-mini-v1/706a076d6bba2d0eef0797da.wav"
+  },
+  "heavy": {
+    "end": 0.455,
+    "source": "Heavy.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/1d0c0b15e67544ef06c3f5be.wav"
+  },
+  "help": {
+    "end": 1.3,
+    "source": "Two groups help.",
+    "start": 0.67,
+    "url": "/assets/cultivation/speech-mini-v1/332a5cd2f812804ab26dc828.wav"
+  },
+  "helps": {
+    "end": 1.185,
+    "source": "Water helps.",
+    "start": 0.38,
+    "url": "/assets/cultivation/speech-mini-v1/df576209c329622b073ac37a.wav"
+  },
+  "holds": {
+    "end": 1.51,
+    "source": "The tied ribbon holds the box closed.",
+    "start": 0.93,
+    "url": "/assets/cultivation/speech-mini-v1/098583a874b64a3188bda012.wav"
+  },
+  "i": {
+    "end": 0.28,
+    "source": "I can give you a flask of cool water.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/9a86d8b9b82a2a2372a15bfb.wav"
+  },
+  "in": {
+    "end": 0.655,
+    "source": "In the tree.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/c6093180fea2a2e1ac97908e.wav"
+  },
+  "inside": {
+    "end": 2.885,
+    "source": "The beads will stay inside.",
+    "start": 2.04,
+    "url": "/assets/cultivation/speech-mini-v1/c800acd98db14c9c9ad78250.wav"
+  },
+  "into": {
+    "end": 1.65,
+    "source": "Rain carried mud into it.",
+    "start": 1.25,
+    "url": "/assets/cultivation/speech-mini-v1/cf6d58c34fc1e7b8ea187a76.wav"
+  },
+  "is": {
+    "end": 0.755,
+    "source": "It is steeper.",
+    "start": 0.18,
+    "url": "/assets/cultivation/speech-mini-v1/ae563642174b79c422064c5b.wav"
+  },
+  "it": {
+    "end": 0.95,
+    "source": "Open it.",
+    "start": 0.44,
+    "url": "/assets/cultivation/speech-mini-v1/9a5b22bd7a3ceb734646dbb2.wav"
+  },
+  "keep": {
+    "end": 1.67,
+    "source": "The baby bird can keep sleeping.",
+    "start": 1.26,
+    "url": "/assets/cultivation/speech-mini-v1/e0b1a04a1470ca937ae6885a.wav"
+  },
+  "keeps": {
+    "end": 1.32,
+    "source": "The basket keeps the nuts from falling out.",
+    "start": 0.8,
+    "url": "/assets/cultivation/speech-mini-v1/ffaa8635ceb7936b48eb2516.wav"
+  },
+  "lantern": {
+    "end": 1.055,
+    "source": "Lantern.",
+    "start": 0.145,
+    "url": "/assets/cultivation/speech-mini-v1/17fd48d2feb1d8a6f2c80f77.wav"
+  },
+  "large": {
+    "end": 0.77,
+    "source": "The large rock weighs more than the small basket.",
+    "start": 0.16,
+    "url": "/assets/cultivation/speech-mini-v1/2ed86f162ea6c784242e6c42.wav"
+  },
+  "lead": {
+    "end": 4.2,
+    "source": "I infer that the cub is in the warm cave because the tracks lead there.",
+    "start": 3.96,
+    "url": "/assets/cultivation/speech-mini-v1/914395dac0a91a34ccadb251.wav"
+  },
+  "leads": {
+    "end": 2.59,
+    "source": "How can Mist Otter find the tunnel that leads to the bell?",
+    "start": 2.22,
+    "url": "/assets/cultivation/speech-mini-v1/4999c61dcd2954555123ea17.wav"
+  },
+  "leaf": {
+    "end": 1.65,
+    "source": "Leaf.",
+    "start": 0.865,
+    "url": "/assets/cultivation/speech-mini-v1/5dfd9de08008300ab15a4439.wav"
+  },
+  "less": {
+    "end": 0.635,
+    "source": "Less weight.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/eea494614e5d96887605df89.wav"
+  },
+  "lifting": {
+    "end": 1.12,
+    "source": "What keeps lifting my cloth?",
+    "start": 0.64,
+    "url": "/assets/cultivation/speech-mini-v1/e633b5d000d05cc0e1035932.wav"
+  },
+  "light": {
+    "end": 0.65,
+    "source": "Light helps you see.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/dd4a5d480e1cf645ff487504.wav"
+  },
+  "lighter": {
+    "end": 1.8,
+    "source": "The boat will be lighter.",
+    "start": 1.16,
+    "url": "/assets/cultivation/speech-mini-v1/16eada5991541b89f2b13abf.wav"
+  },
+  "likely": {
+    "end": 1.63,
+    "source": "The cub is likely in the cave.",
+    "start": 1.03,
+    "url": "/assets/cultivation/speech-mini-v1/0d0a3c67361b3e1f3c3a11ca.wav"
+  },
+  "little": {
+    "end": 1.2,
+    "source": "Add a little water to the sand.",
+    "start": 0.73,
+    "url": "/assets/cultivation/speech-mini-v1/f41c3cf56254abdc76588fea.wav"
+  },
+  "loose": {
+    "end": 0.625,
+    "source": "Loose.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/d39522ba48b2423f1465345b.wav"
+  },
+  "me": {
+    "end": 0.815,
+    "source": "Follow me.",
+    "start": 0.37,
+    "url": "/assets/cultivation/speech-mini-v1/16a0c48cbd3dd048f010fc27.wav"
+  },
+  "move": {
+    "end": 1.855,
+    "source": "The lighter cart can move. Let's go!",
+    "start": 1.31,
+    "url": "/assets/cultivation/speech-mini-v1/d9ecc51bee08c35451c3a5e9.wav"
+  },
+  "moved": {
+    "end": 1.015,
+    "source": "The sun moved, so the tower shadow moved too!",
+    "start": 0.33,
+    "url": "/assets/cultivation/speech-mini-v1/64b12d5d270935c5f02f0c94.wav"
+  },
+  "mud": {
+    "end": 0.525,
+    "source": "Mud.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/f78297444632ef3f2019f557.wav"
+  },
+  "narrow": {
+    "end": 1.985,
+    "source": "Wide and narrow.",
+    "start": 1.18,
+    "url": "/assets/cultivation/speech-mini-v1/9375375bb1347b9661095675.wav"
+  },
+  "needs": {
+    "end": 2.715,
+    "source": "Which material best meets both needs?",
+    "start": 2.1,
+    "url": "/assets/cultivation/speech-mini-v1/c882a4d8b34f8ffb57b1e86c.wav"
+  },
+  "nest": {
+    "end": 1.315,
+    "source": "Safe nest.",
+    "start": 0.56,
+    "url": "/assets/cultivation/speech-mini-v1/9ceb5e42653d3271845fe48f.wav"
+  },
+  "next": {
+    "end": 0.725,
+    "source": "Next, water the seed.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/41110b7afeee0b825ea36767.wav"
+  },
+  "now": {
+    "end": 0.95,
+    "source": "Warm now.",
+    "start": 0.27,
+    "url": "/assets/cultivation/speech-mini-v1/2e053bf979c5379e7e279ea8.wav"
+  },
+  "on": {
+    "end": 0.62,
+    "source": "On the shelf.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/c1292ce61b039680355b8cf1.wav"
+  },
+  "one": {
+    "end": 1.95,
+    "source": "Three cups are more than one.",
+    "start": 1.41,
+    "url": "/assets/cultivation/speech-mini-v1/b1bb4e60cb4720cd9afede9c.wav"
+  },
+  "open": {
+    "end": 0.605,
+    "source": "Open.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/322b1a53e60dff5661c3ad8d.wav"
+  },
+  "other": {
+    "end": 1.18,
+    "source": "In the other pot.",
+    "start": 0.71,
+    "url": "/assets/cultivation/speech-mini-v1/2108cd162c354e89102f61fb.wav"
+  },
+  "page": {
+    "end": 4.055,
+    "source": "The window is open, and the wind is lifting every page.",
+    "start": 3.4,
+    "url": "/assets/cultivation/speech-mini-v1/90b286dce1d0bef3cfaa5fe8.wav"
+  },
+  "pages": {
+    "end": 2.87,
+    "source": "The clip is useful because it holds the pages without hiding the words.",
+    "start": 2.33,
+    "url": "/assets/cultivation/speech-mini-v1/7aadfae49322d74b0e0b7138.wav"
+  },
+  "paper": {
+    "end": 2.59,
+    "source": "Only the material should differ: paper or cloth.",
+    "start": 1.995,
+    "url": "/assets/cultivation/speech-mini-v1/331eee9b3bcca78beb88f1fd.wav"
+  },
+  "path": {
+    "end": 1.455,
+    "source": "Clear a path near the Boss trail first.",
+    "start": 0.67,
+    "url": "/assets/cultivation/speech-mini-v1/bce1895c7c923dc6f2c1a7b1.wav"
+  },
+  "plant": {
+    "end": 0.835,
+    "source": "My plant has water and light. It can grow!",
+    "start": 0.23,
+    "url": "/assets/cultivation/speech-mini-v1/0f938471b451ae7f213ac734.wav"
+  },
+  "prepare": {
+    "end": 1.56,
+    "source": "What is the best way to prepare the seeds for two garden beds?",
+    "start": 1.14,
+    "url": "/assets/cultivation/speech-mini-v1/09ff8e17b6278d5115b9ec8f.wav"
+  },
+  "protect": {
+    "end": 1.16,
+    "source": "How can we protect the invitation on this trip?",
+    "start": 0.65,
+    "url": "/assets/cultivation/speech-mini-v1/2125909917b135f1d7282b8a.wav"
+  },
+  "push": {
+    "end": 0.9,
+    "source": "We can push together.",
+    "start": 0.48,
+    "url": "/assets/cultivation/speech-mini-v1/054c855113d654b2ff9af7d0.wav"
+  },
+  "rain": {
+    "end": 0.695,
+    "source": "Rain.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/389be6297686686ab318446c.wav"
+  },
+  "raining": {
+    "end": 1.5,
+    "source": "It is raining.",
+    "start": 0.69,
+    "url": "/assets/cultivation/speech-mini-v1/686e9dc0157a364f2fffba7c.wav"
+  },
+  "ready": {
+    "end": 3.1,
+    "source": "My cloth stays down. Our picnic is ready!",
+    "start": 2.51,
+    "url": "/assets/cultivation/speech-mini-v1/363e196c362f9460012ae0e1.wav"
+  },
+  "removes": {
+    "end": 3.56,
+    "source": "The cart carries less weight after Stone Cub removes the rock.",
+    "start": 3.14,
+    "url": "/assets/cultivation/speech-mini-v1/9da84674f1c5c7d0516f5cbb.wav"
+  },
+  "river": {
+    "end": 0.675,
+    "source": "The river.",
+    "start": 0.08,
+    "url": "/assets/cultivation/speech-mini-v1/f3e073656a1485a2915122b2.wav"
+  },
+  "rock": {
+    "end": 1.11,
+    "source": "A big rock is blocking the small stream. The water cannot flow to my pond.",
+    "start": 0.51,
+    "url": "/assets/cultivation/speech-mini-v1/9b71a2b8177a30c4c7cb17aa.wav"
+  },
+  "roll": {
+    "end": 1.775,
+    "source": "Where did the piece roll?",
+    "start": 1.18,
+    "url": "/assets/cultivation/speech-mini-v1/6a0fee58c7239f307b959d45.wav"
+  },
+  "roots": {
+    "end": 2.745,
+    "source": "So the water reaches the roots.",
+    "start": 2.16,
+    "url": "/assets/cultivation/speech-mini-v1/ecba501a34e41a1c2a5635a6.wav"
+  },
+  "safe": {
+    "end": 1.865,
+    "source": "Words are safe.",
+    "start": 1.07,
+    "url": "/assets/cultivation/speech-mini-v1/7689b264bf261406186926b4.wav"
+  },
+  "safely": {
+    "end": 2.75,
+    "source": "Tell Plum Turtle how to cross safely.",
+    "start": 1.9,
+    "url": "/assets/cultivation/speech-mini-v1/7c1b0220f5f097a76e7980c4.wav"
+  },
+  "safer": {
+    "end": 1.855,
+    "source": "Which path is safer?",
+    "start": 1.09,
+    "url": "/assets/cultivation/speech-mini-v1/6e05306ab378df9b97c431c6.wav"
+  },
+  "scroll": {
+    "end": 1.5,
+    "source": "Describe the scroll after using the clip.",
+    "start": 0.69,
+    "url": "/assets/cultivation/speech-mini-v1/afab34799f5ddca614a1c973.wav"
+  },
+  "secure": {
+    "end": 1.79,
+    "source": "The scroll is secure, and every word is safe!",
+    "start": 1.02,
+    "url": "/assets/cultivation/speech-mini-v1/a6c1faf5ed673ab1e82cc15c.wav"
+  },
+  "see": {
+    "end": 1.95,
+    "source": "Light helps us see.",
+    "start": 1.38,
+    "url": "/assets/cultivation/speech-mini-v1/7679aad14fb21e302e8af1f8.wav"
+  },
+  "seed": {
+    "end": 1.825,
+    "source": "Soil, seed, water.",
+    "start": 1.005,
+    "url": "/assets/cultivation/speech-mini-v1/7def17be5ddbd67640da5e4b.wav"
+  },
+  "shelter": {
+    "end": 2.675,
+    "source": "The wind folds the shelter.",
+    "start": 1.97,
+    "url": "/assets/cultivation/speech-mini-v1/cd1387b9b9079c3301d1c078.wav"
+  },
+  "should": {
+    "end": 0.76,
+    "source": "What should we do with the loose button?",
+    "start": 0.4,
+    "url": "/assets/cultivation/speech-mini-v1/7e7e3abbd0ec5b477027bcc5.wav"
+  },
+  "slides": {
+    "end": 2.59,
+    "source": "After heavy rain, loose soil slides from the bare bank into the clear stream.",
+    "start": 2.08,
+    "url": "/assets/cultivation/speech-mini-v1/443c3c4ca5182ac2c5cceeb4.wav"
+  },
+  "small": {
+    "end": 0.91,
+    "source": "The small pot.",
+    "start": 0.27,
+    "url": "/assets/cultivation/speech-mini-v1/64d689f4db295876ec44d0d6.wav"
+  },
+  "soil": {
+    "end": 0.985,
+    "source": "The soil feels dry.",
+    "start": 0.1,
+    "url": "/assets/cultivation/speech-mini-v1/2eddea82543c3e97025eeb2c.wav"
+  },
+  "spring": {
+    "end": 0.54,
+    "source": "The spring shines again. Tell Cloud Fox why water helps.",
+    "start": 0.06,
+    "url": "/assets/cultivation/speech-mini-v1/f86e087a6b5afbcdb27cdc62.wav"
+  },
+  "sprout": {
+    "end": 2.55,
+    "source": "Does warmth help seeds sprout faster?",
+    "start": 2.0,
+    "url": "/assets/cultivation/speech-mini-v1/c6cd8ce882c41dfcd7bf1524.wav"
+  },
+  "stays": {
+    "end": 1.83,
+    "source": "No. It stays in the bowl.",
+    "start": 1.27,
+    "url": "/assets/cultivation/speech-mini-v1/00312bee6f1ab21a5428c650.wav"
+  },
+  "step": {
+    "end": 2.25,
+    "source": "The light helps us see where to step.",
+    "start": 1.67,
+    "url": "/assets/cultivation/speech-mini-v1/f9aaa46674c1abc025c93850.wav"
+  },
+  "stone": {
+    "end": 0.865,
+    "source": "Stone.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/4902a8a00d9add2fc0a10e19.wav"
+  },
+  "stream": {
+    "end": 0.87,
+    "source": "The stream flows to my pond again!",
+    "start": 0.12,
+    "url": "/assets/cultivation/speech-mini-v1/4779412a46f7ce6cea5e5bab.wav"
+  },
+  "strong": {
+    "end": 1.925,
+    "source": "The current is strong.",
+    "start": 1.05,
+    "url": "/assets/cultivation/speech-mini-v1/19701b0669a3683913baa46d.wav"
+  },
+  "than": {
+    "end": 4.14,
+    "source": "The stone bridge is wider and stronger than the cracked bridge.",
+    "start": 3.845,
+    "url": "/assets/cultivation/speech-mini-v1/7dcccfd492f35cb369708463.wav"
+  },
+  "thank": {
+    "end": 0.42,
+    "source": "Thank you. That was tasty!",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/6cd0f2ec3f9b895802bcf8de.wav"
+  },
+  "the": {
+    "end": 1.43,
+    "source": "In the tree.",
+    "start": 0.885,
+    "url": "/assets/cultivation/speech-mini-v1/c6093180fea2a2e1ac97908e.wav"
+  },
+  "then": {
+    "end": 0.6,
+    "source": "Then the floor will stay dry.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/6b4e39d3df483595ca65ac39.wav"
+  },
+  "they": {
+    "end": 0.565,
+    "source": "They give food.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/b953789611fff0411fc80751.wav"
+  },
+  "thirsty": {
+    "end": 0.645,
+    "source": "Thirsty?",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/a817f0abba19e96f162998de.wav"
+  },
+  "this": {
+    "end": 0.37,
+    "source": "This seed needs sunlight. The sunny pot is by the window. The shelf is dark.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/1458493a7ddbc3aca172cfe9.wav"
+  },
+  "to": {
+    "end": 0.47,
+    "source": "To the pond.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/060d30319129a4fa20e0e250.wav"
+  },
+  "together": {
+    "end": 2.165,
+    "source": "Let's stay safe together.",
+    "start": 1.38,
+    "url": "/assets/cultivation/speech-mini-v1/89448c940954c96d24ef1f36.wav"
+  },
+  "too": {
+    "end": 1.22,
+    "source": "What is too high?",
+    "start": 0.76,
+    "url": "/assets/cultivation/speech-mini-v1/9210484cf61f9a57e101ce13.wav"
+  },
+  "toward": {
+    "end": 2.1,
+    "source": "What can move the bead toward us?",
+    "start": 1.67,
+    "url": "/assets/cultivation/speech-mini-v1/f14a33a460125d1fbca2aabc.wav"
+  },
+  "trail": {
+    "end": 1.325,
+    "source": "Follow the trail.",
+    "start": 0.61,
+    "url": "/assets/cultivation/speech-mini-v1/f4603f2d11179f166ccfc72c.wav"
+  },
+  "us": {
+    "end": 2.535,
+    "source": "Gently brush the bead toward us.",
+    "start": 2.07,
+    "url": "/assets/cultivation/speech-mini-v1/7adf553edaa1afd1414c6de8.wav"
+  },
+  "using": {
+    "end": 2.43,
+    "source": "Wash the brush before using yellow.",
+    "start": 1.93,
+    "url": "/assets/cultivation/speech-mini-v1/947ca1a1133b77a508cdbfd6.wav"
+  },
+  "warm": {
+    "end": 1.26,
+    "source": "Here is a warm scarf.",
+    "start": 0.61,
+    "url": "/assets/cultivation/speech-mini-v1/d91456423ab68d9355d71b02.wav"
+  },
+  "water": {
+    "end": 0.505,
+    "source": "Water.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/d2175348659423895c2c0801.wav"
+  },
+  "we": {
+    "end": 0.33,
+    "source": "We moved the heavy gate together!",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/8a8b68bee9a131710780a993.wav"
+  },
+  "weight": {
+    "end": 1.99,
+    "source": "The cart carries less weight after Stone Cub removes the rock.",
+    "start": 1.41,
+    "url": "/assets/cultivation/speech-mini-v1/9da84674f1c5c7d0516f5cbb.wav"
+  },
+  "went": {
+    "end": 2.645,
+    "source": "What evidence shows where the cub went?",
+    "start": 2.15,
+    "url": "/assets/cultivation/speech-mini-v1/d2dcb50f993e9ec2675ec34c.wav"
+  },
+  "wet": {
+    "end": 0.405,
+    "source": "Wet.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/1f97884771371285a9600932.wav"
+  },
+  "when": {
+    "end": 1.57,
+    "source": "It tips when long brushes go in.",
+    "start": 1.295,
+    "url": "/assets/cultivation/speech-mini-v1/7fc69061b48087153ff2d34e.wav"
+  },
+  "wide": {
+    "end": 2.08,
+    "source": "Choose the wide bridge.",
+    "start": 1.22,
+    "url": "/assets/cultivation/speech-mini-v1/8be66725f35cb0fcf40390dc.wav"
+  },
+  "will": {
+    "end": 0.89,
+    "source": "Water will help.",
+    "start": 0.595,
+    "url": "/assets/cultivation/speech-mini-v1/b5bd3d3fabc4a1cd054f27be.wav"
+  },
+  "wind": {
+    "end": 0.485,
+    "source": "Wind.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/8b1dab526988e47e19bdb38a.wav"
+  },
+  "window": {
+    "end": 4.465,
+    "source": "This seed needs sunlight. The sunny pot is by the window. The shelf is dark.",
+    "start": 3.89,
+    "url": "/assets/cultivation/speech-mini-v1/1458493a7ddbc3aca172cfe9.wav"
+  },
+  "word": {
+    "end": 3.06,
+    "source": "The scroll is secure, and every word is safe!",
+    "start": 2.67,
+    "url": "/assets/cultivation/speech-mini-v1/a6c1faf5ed673ab1e82cc15c.wav"
+  },
+  "you": {
+    "end": 1.9,
+    "source": "Scarf for you.",
+    "start": 1.24,
+    "url": "/assets/cultivation/speech-mini-v1/6da7ab461ae18403b42967e3.wav"
+  },
+  "your": {
+    "end": 0.45,
+    "source": "Your shell.",
+    "start": 0,
+    "url": "/assets/cultivation/speech-mini-v1/c479c7b23f26568a91d07d65.wav"
+  }
+}

@@ -71,7 +71,9 @@ export const PHRASE_LESSONS=[{
   ]},
  ],
 }];
+import trailLevels from './trailLevels.json' with {type:'json'};
 const questions=new Map(PHRASE_LESSONS.flatMap(lesson=>lesson.phrases.flatMap(phrase=>phrase.questions.map(row=>[row.id,row]))));
+for(const level of trailLevels)for(const row of level.questions)questions.set(row.id,row);
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:null;
 export function normalizePhraseProgress(value){
  const raw=object(value),rows=object(raw?.questions),result={version:1,questions:{}};
@@ -95,6 +97,7 @@ export function mergePhraseProgress(a,b){
  }
  return merged;
 }
+export function allPhraseProgress(value){const correct=Object.values(normalizePhraseProgress(value).questions).filter(row=>row.correct).length;return {correct,total:questions.size};}
 export function phraseLessonProgress(value,lessonId=PHRASE_LESSONS[0].id){
  const progress=normalizePhraseProgress(value),lesson=PHRASE_LESSONS.find(row=>row.id===lessonId),ids=lesson?.phrases.flatMap(phrase=>phrase.questions.map(row=>row.id))||[];
  const correct=ids.filter(id=>progress.questions[id]?.correct).length;

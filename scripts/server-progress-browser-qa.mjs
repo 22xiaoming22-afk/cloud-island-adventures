@@ -17,7 +17,7 @@ create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamp
 create function auth.jwt() returns jsonb language sql stable as $qa$select jsonb_build_object('session_id',current_setting('request.jwt.claim.sid',true))$qa$;
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;`);
-for(const file of ['20261031135733_parent_access.sql','20261101150347_account_cloud_saves.sql','20261102014711_server_progress_authority.sql','20261102062324_single_account_adventure.sql'])await db.exec(fs.readFileSync(root+'/supabase/migrations/'+file,'utf8'));
+for(const file of ['20261031135733_parent_access.sql','20261101150347_account_cloud_saves.sql','20261102014711_server_progress_authority.sql','20261102062324_single_account_adventure.sql','20261103065506_lantern_trail_levels.sql'])await db.exec(fs.readFileSync(root+'/supabase/migrations/'+file,'utf8'));
 await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,'synthetic@example.invalid',now())",[uid]);
 await db.query("insert into public.parent_access(user_id,state,policy_version,consented_at) values($1,'active','synthetic',now())",[uid]);
 await db.query('insert into private.online_rollout(user_id,enabled) values($1,true)',[uid]);

@@ -4,8 +4,8 @@ import {AdventureHome} from '@/modules/Adventure/AdventureHome';
 import {HeroSetupForm} from '@/modules/Adventure/PlayerSetup';
 import {roomFriends} from '@/modules/Adventure/roomFriends';
 import {SharedRoom} from '@/modules/Room/SharedRoom';
-import {PhraseAdventure} from '@/modules/PhraseAdventure/PhraseAdventure';
-import {phraseLessonProgress} from '@/modules/PhraseAdventure/content.mjs';
+import {TrailAdventure as PhraseAdventure} from '@/modules/PhraseAdventure/TrailAdventure';
+import {allPhraseProgress} from '@/modules/PhraseAdventure/content.mjs';
 import {projectProgress,type OnlineView} from './projection';
 import {roomCommand} from './roomCommands';
 import {useOnlineProgress} from './useOnlineProgress';
@@ -51,7 +51,7 @@ export function OnlineGameView({session,initialScreen='home'}:{session:Session;i
    :screen==='room'?<OnlineRoom model={model} submit={submit} onBack={()=>setScreen('home')}/>
    :screen==='phrases'?<PhraseAdventure progress={model.phraseAdventure} onBack={()=>setScreen('home')} onAnswer={async(questionId,answerId)=>{const reply=await submit({type:'phrase_answer',questionId,answerId});if(typeof reply.result?.correct!=='boolean')throw Error('invalid_response');return reply.result.correct;}}/>
    :screen==='settings'?<main className={styles.setup}><h1>Cloud settings</h1><p>Purchases, outfit changes and story answers save when the server confirms them. No two-minute wait.</p><button onClick={()=>setScreen('hero')}>Change your hero</button><Preference label="Music" enabled={model.settings.music} change={()=>submit({type:'preferences',music:!model.settings.music,soundEffects:model.settings.soundEffects})}/><Preference label="Sound effects" enabled={model.settings.soundEffects} change={()=>submit({type:'preferences',music:model.settings.music,soundEffects:!model.settings.soundEffects})}/><p>Your original backups are kept separately.</p><a href="/parents/cloud-save">Original cloud backups</a><button onClick={()=>setScreen('home')}>Back to adventure</button></main>
-   :screen==='dashboard'?<main className={styles.setup} lang="zh-Hant"><h1>學習進度</h1><p>此帳號已完成 {phraseLessonProgress(model.phraseAdventure).correct} / {phraseLessonProgress(model.phraseAdventure).total} 題情境片語練習。</p><p>這是遊戲練習紀錄，不是正式程度評量。沒有錄音、逐字稿或假造的口說成績。</p><button onClick={()=>setScreen('phrases')}>繼續情境練習</button><button onClick={()=>setScreen('home')}>回到冒險</button></main>
+   :screen==='dashboard'?<main className={styles.setup} lang="zh-Hant"><h1>學習進度</h1><p>此帳號已完成 {allPhraseProgress(model.phraseAdventure).correct} / {allPhraseProgress(model.phraseAdventure).total} 題情境片語練習。</p><p>這是遊戲練習紀錄，不是正式程度評量。沒有錄音、逐字稿或假造的口說成績。</p><button onClick={()=>setScreen('phrases')}>繼續情境練習</button><button onClick={()=>setScreen('home')}>回到冒險</button></main>
    :<main className={styles.setup}><h1>This area is being connected</h1><p>Its rewards are not server-verified yet. Your saved progress is unchanged.</p><button onClick={()=>setScreen('home')}>Back to adventure</button></main>}
   </div>
  </>;

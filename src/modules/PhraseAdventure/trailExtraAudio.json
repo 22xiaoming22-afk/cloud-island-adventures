@@ -1,0 +1,1872 @@
+{
+ "about": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 0.0,
+  "end": 0.86
+ },
+ "acts": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 0.9433125,
+  "end": 1.6833125
+ },
+ "actually": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 1.766625,
+  "end": 2.856625
+ },
+ "again": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 2.9399375,
+  "end": 3.6449375
+ },
+ "ahead": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 3.72825,
+  "end": 4.47325
+ },
+ "air": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 4.5565625,
+  "end": 5.2715625
+ },
+ "all": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 5.354875,
+  "end": 6.099875
+ },
+ "already": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 6.1831875,
+  "end": 7.0881875
+ },
+ "an": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 7.1715,
+  "end": 7.9215
+ },
+ "animal": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 8.0048125,
+  "end": 8.9498125
+ },
+ "another": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 9.033125,
+  "end": 9.858125
+ },
+ "arrangement": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 9.9414375,
+  "end": 11.0664375
+ },
+ "arrow": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 11.14975,
+  "end": 11.95475
+ },
+ "as": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 12.0380625,
+  "end": 12.7630625
+ },
+ "asking": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 12.846375,
+  "end": 13.886375
+ },
+ "at": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 13.9696875,
+  "end": 14.6596875
+ },
+ "away": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 14.743,
+  "end": 15.593
+ },
+ "back": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 15.6763125,
+  "end": 16.3113125
+ },
+ "bag": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 16.394625,
+  "end": 17.144625
+ },
+ "be": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 17.2279375,
+  "end": 17.9329375
+ },
+ "became": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 18.01625,
+  "end": 18.92125
+ },
+ "become": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 19.0045625,
+  "end": 19.8795625
+ },
+ "been": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 19.962875,
+  "end": 20.682875
+ },
+ "before": {
+  "url": "/assets/cultivation/lantern-words-v1/words-01.wav",
+  "start": 20.7661875,
+  "end": 21.5611875
+ },
+ "begins": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 0.0,
+  "end": 0.865
+ },
+ "behind": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 0.9483125,
+  "end": 2.0033125
+ },
+ "below": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 2.086625,
+  "end": 3.091625
+ },
+ "beneath": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 3.1749375,
+  "end": 4.0899375
+ },
+ "beside": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 4.17325,
+  "end": 5.12825
+ },
+ "better": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 5.2115625,
+  "end": 5.8965625
+ },
+ "between": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 5.979875,
+  "end": 6.819875
+ },
+ "beyond": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 6.9031875,
+  "end": 7.8181875
+ },
+ "bigger": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 7.9015,
+  "end": 8.6065
+ },
+ "blanket": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 8.6898125,
+  "end": 9.5198125
+ },
+ "blow": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 9.603125,
+  "end": 10.528125
+ },
+ "blowing": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 10.6114375,
+  "end": 11.4514375
+ },
+ "blown": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 11.53475,
+  "end": 12.41975
+ },
+ "both": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 12.5030625,
+  "end": 13.1830625
+ },
+ "bottom": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 13.266375,
+  "end": 14.171375
+ },
+ "branch": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 14.2546875,
+  "end": 15.1746875
+ },
+ "branches": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 15.258,
+  "end": 16.293
+ },
+ "bridges": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 16.3763125,
+  "end": 17.2063125
+ },
+ "broad": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 17.289625,
+  "end": 18.079625
+ },
+ "brown": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 18.1629375,
+  "end": 19.0029375
+ },
+ "bunny": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 19.08625,
+  "end": 19.88625
+ },
+ "bunny's": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 19.9695625,
+  "end": 20.8745625
+ },
+ "but": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 20.957875,
+  "end": 21.587875
+ },
+ "by": {
+  "url": "/assets/cultivation/lantern-words-v1/words-02.wav",
+  "start": 21.6711875,
+  "end": 22.3461875
+ },
+ "carry": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 0.0,
+  "end": 0.935
+ },
+ "catch": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 1.0183125,
+  "end": 1.8233125
+ },
+ "cause": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 1.906625,
+  "end": 2.676625
+ },
+ "change": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 2.7599375,
+  "end": 3.7399375
+ },
+ "changed": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 3.82325,
+  "end": 4.71825
+ },
+ "checking": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 4.8015625,
+  "end": 5.7665625
+ },
+ "chest": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 5.849875,
+  "end": 6.654875
+ },
+ "chick": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 6.7381875,
+  "end": 7.5081875
+ },
+ "choosing": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 7.5915,
+  "end": 8.5065
+ },
+ "clipped": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 8.5898125,
+  "end": 9.4648125
+ },
+ "close": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 9.548125,
+  "end": 10.503125
+ },
+ "closing": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 10.5864375,
+  "end": 11.5714375
+ },
+ "cloud": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 11.65475,
+  "end": 12.55975
+ },
+ "clue": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 12.6430625,
+  "end": 13.6280625
+ },
+ "color": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 13.711375,
+  "end": 14.651375
+ },
+ "coming": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 14.7346875,
+  "end": 15.6496875
+ },
+ "compare": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 15.733,
+  "end": 16.673
+ },
+ "corner": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 16.7563125,
+  "end": 17.6313125
+ },
+ "could": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 17.714625,
+  "end": 18.499625
+ },
+ "cover": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 18.5829375,
+  "end": 19.3679375
+ },
+ "cross": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 19.45125,
+  "end": 20.39125
+ },
+ "crossing": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 20.4745625,
+  "end": 21.5245625
+ },
+ "cub's": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 21.607875,
+  "end": 22.327875
+ },
+ "cup": {
+  "url": "/assets/cultivation/lantern-words-v1/words-03.wav",
+  "start": 22.4111875,
+  "end": 23.1311875
+ },
+ "damage": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 0.0,
+  "end": 0.97
+ },
+ "danger": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 1.0533125,
+  "end": 2.0333125
+ },
+ "day": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 2.116625,
+  "end": 2.876625
+ },
+ "deep": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 2.9599375,
+  "end": 3.7099375
+ },
+ "deer": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 3.79325,
+  "end": 4.50825
+ },
+ "definitely": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 4.5915625,
+  "end": 5.7815625
+ },
+ "deliver": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 5.864875,
+  "end": 6.704875
+ },
+ "delivery": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 6.7881875,
+  "end": 7.7981875
+ },
+ "detail": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 7.8815,
+  "end": 8.7515
+ },
+ "did": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 8.8348125,
+  "end": 9.5348125
+ },
+ "difference": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 9.618125,
+  "end": 10.453125
+ },
+ "direction": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 10.5364375,
+  "end": 11.6014375
+ },
+ "disappears": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 11.68475,
+  "end": 12.77475
+ },
+ "do": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 12.8580625,
+  "end": 13.6030625
+ },
+ "does": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 13.686375,
+  "end": 14.426375
+ },
+ "done": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 14.5096875,
+  "end": 15.2646875
+ },
+ "downhill": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 15.348,
+  "end": 16.483
+ },
+ "downstream": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 16.5663125,
+  "end": 17.8013125
+ },
+ "dried": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 17.884625,
+  "end": 18.689625
+ },
+ "drink": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 18.7729375,
+  "end": 19.6379375
+ },
+ "dripping": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 19.72125,
+  "end": 20.64625
+ },
+ "drops": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 20.7295625,
+  "end": 21.5145625
+ },
+ "earlier": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 21.597875,
+  "end": 22.467875
+ },
+ "earth": {
+  "url": "/assets/cultivation/lantern-words-v1/words-04.wav",
+  "start": 22.5511875,
+  "end": 23.1461875
+ },
+ "edge": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 0.0,
+  "end": 0.805
+ },
+ "edges": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 0.8883125,
+  "end": 1.6933125
+ },
+ "effort": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 1.776625,
+  "end": 2.631625
+ },
+ "either": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 2.7149375,
+  "end": 3.3699375
+ },
+ "else": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 3.45325,
+  "end": 4.15325
+ },
+ "empty": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 4.2365625,
+  "end": 5.2565625
+ },
+ "ending": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 5.339875,
+  "end": 6.289875
+ },
+ "enough": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 6.3731875,
+  "end": 7.2031875
+ },
+ "evenly": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 7.2865,
+  "end": 8.2015
+ },
+ "everyone": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 8.2848125,
+  "end": 9.1998125
+ },
+ "everything": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 9.283125,
+  "end": 10.278125
+ },
+ "expect": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 10.3614375,
+  "end": 11.4614375
+ },
+ "explains": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 11.54475,
+  "end": 12.72975
+ },
+ "extra": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 12.8130625,
+  "end": 13.6830625
+ },
+ "falls": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 13.766375,
+  "end": 14.656375
+ },
+ "far": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 14.7396875,
+  "end": 15.3896875
+ },
+ "feels": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 15.473,
+  "end": 16.308
+ },
+ "fill": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 16.3913125,
+  "end": 17.2163125
+ },
+ "filled": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 17.299625,
+  "end": 18.099625
+ },
+ "find": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 18.1829375,
+  "end": 19.0379375
+ },
+ "finish": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 19.12125,
+  "end": 19.92125
+ },
+ "firm": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 20.0045625,
+  "end": 20.7545625
+ },
+ "fits": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 20.837875,
+  "end": 21.422875
+ },
+ "flask": {
+  "url": "/assets/cultivation/lantern-words-v1/words-05.wav",
+  "start": 21.5061875,
+  "end": 22.3311875
+ },
+ "flower": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 0.0,
+  "end": 0.77
+ },
+ "found": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 0.8533125,
+  "end": 1.7333125
+ },
+ "fox": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 1.816625,
+  "end": 2.406625
+ },
+ "fox's": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 2.4899375,
+  "end": 3.5349375
+ },
+ "freely": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 3.61825,
+  "end": 4.53325
+ },
+ "friend": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 4.6165625,
+  "end": 5.4515625
+ },
+ "friend's": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 5.534875,
+  "end": 6.359875
+ },
+ "friends": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 6.4431875,
+  "end": 7.3731875
+ },
+ "fruit": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 7.4565,
+  "end": 8.1615
+ },
+ "full": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 8.2448125,
+  "end": 9.0798125
+ },
+ "garden": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 9.163125,
+  "end": 10.008125
+ },
+ "getting": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 10.0914375,
+  "end": 11.0464375
+ },
+ "gift": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 11.12975,
+  "end": 11.90975
+ },
+ "goes": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 11.9930625,
+  "end": 12.7580625
+ },
+ "good": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 12.841375,
+  "end": 13.596375
+ },
+ "green": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 13.6796875,
+  "end": 14.4346875
+ },
+ "grew": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 14.518,
+  "end": 15.463
+ },
+ "grips": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 15.5463125,
+  "end": 16.3313125
+ },
+ "ground": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 16.414625,
+  "end": 17.354625
+ },
+ "growth": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 17.4379375,
+  "end": 18.2429375
+ },
+ "guess": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 18.32625,
+  "end": 19.00625
+ },
+ "gust": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 19.0895625,
+  "end": 19.7895625
+ },
+ "had": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 19.872875,
+  "end": 20.592875
+ },
+ "hand": {
+  "url": "/assets/cultivation/lantern-words-v1/words-06.wav",
+  "start": 20.6761875,
+  "end": 21.4611875
+ },
+ "hands": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 0.0,
+  "end": 0.835
+ },
+ "hang": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 0.9183125,
+  "end": 1.6383125
+ },
+ "happen": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 1.721625,
+  "end": 2.606625
+ },
+ "hard": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 2.6899375,
+  "end": 3.4849375
+ },
+ "has": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 3.56825,
+  "end": 4.31325
+ },
+ "have": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 4.3965625,
+  "end": 5.1715625
+ },
+ "held": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 5.254875,
+  "end": 6.064875
+ },
+ "helped": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 6.1481875,
+  "end": 7.0081875
+ },
+ "helper": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 7.0915,
+  "end": 8.0465
+ },
+ "here": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 8.1298125,
+  "end": 8.8248125
+ },
+ "hide": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 8.908125,
+  "end": 9.618125
+ },
+ "hides": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 9.7014375,
+  "end": 10.5414375
+ },
+ "hold": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 10.62475,
+  "end": 11.53475
+ },
+ "holding": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 11.6180625,
+  "end": 12.6480625
+ },
+ "home": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 12.731375,
+  "end": 13.556375
+ },
+ "house": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 13.6396875,
+  "end": 14.4546875
+ },
+ "how": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 14.538,
+  "end": 15.133
+ },
+ "if": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 15.2163125,
+  "end": 15.8613125
+ },
+ "ignore": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 15.944625,
+  "end": 16.759625
+ },
+ "imagine": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 16.8429375,
+  "end": 17.9379375
+ },
+ "instead": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 18.02125,
+  "end": 18.95625
+ },
+ "item": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 19.0395625,
+  "end": 19.8995625
+ },
+ "its": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 19.982875,
+  "end": 20.662875
+ },
+ "itself": {
+  "url": "/assets/cultivation/lantern-words-v1/words-07.wav",
+  "start": 20.7461875,
+  "end": 21.7811875
+ },
+ "job": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 0.0,
+  "end": 0.8
+ },
+ "join": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 0.8833125,
+  "end": 1.8233125
+ },
+ "jug": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 1.906625,
+  "end": 2.701625
+ },
+ "just": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 2.7849375,
+  "end": 3.5349375
+ },
+ "lamp": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 3.61825,
+  "end": 4.39325
+ },
+ "land": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 4.4765625,
+  "end": 5.3265625
+ },
+ "lanterns": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 5.409875,
+  "end": 6.609875
+ },
+ "last": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 6.6931875,
+  "end": 7.4881875
+ },
+ "learned": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 7.5715,
+  "end": 8.5315
+ },
+ "leave": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 8.6148125,
+  "end": 9.3648125
+ },
+ "leaves": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 9.448125,
+  "end": 10.238125
+ },
+ "left": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 10.3214375,
+  "end": 11.0664375
+ },
+ "lift": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 11.14975,
+  "end": 11.90975
+ },
+ "like": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 11.9930625,
+  "end": 12.7430625
+ },
+ "listen": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 12.826375,
+  "end": 13.701375
+ },
+ "load": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 13.7846875,
+  "end": 14.6196875
+ },
+ "loads": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 14.703,
+  "end": 15.633
+ },
+ "long": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 15.7163125,
+  "end": 16.5213125
+ },
+ "longer": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 16.604625,
+  "end": 17.449625
+ },
+ "look": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 17.5329375,
+  "end": 18.3079375
+ },
+ "looking": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 18.39125,
+  "end": 19.31125
+ },
+ "looks": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 19.3945625,
+  "end": 20.1395625
+ },
+ "losing": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 20.222875,
+  "end": 21.132875
+ },
+ "lost": {
+  "url": "/assets/cultivation/lantern-words-v1/words-08.wav",
+  "start": 21.2161875,
+  "end": 22.1461875
+ },
+ "made": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 0.0,
+  "end": 0.745
+ },
+ "make": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 0.8283125,
+  "end": 1.5283125
+ },
+ "makes": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 1.611625,
+  "end": 2.431625
+ },
+ "making": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 2.5149375,
+  "end": 3.5149375
+ },
+ "many": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 3.59825,
+  "end": 4.44325
+ },
+ "map": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 4.5265625,
+  "end": 5.2015625
+ },
+ "marks": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 5.284875,
+  "end": 6.189875
+ },
+ "match": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 6.2731875,
+  "end": 7.0681875
+ },
+ "matter": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 7.1515,
+  "end": 7.8915
+ },
+ "may": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 7.9748125,
+  "end": 8.7098125
+ },
+ "mean": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 8.793125,
+  "end": 9.618125
+ },
+ "means": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 9.7014375,
+  "end": 10.5014375
+ },
+ "message": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 10.58475,
+  "end": 11.59475
+ },
+ "middle": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 11.6780625,
+  "end": 12.5330625
+ },
+ "might": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 12.616375,
+  "end": 13.306375
+ },
+ "missing": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 13.3896875,
+  "end": 14.3046875
+ },
+ "moon": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 14.388,
+  "end": 15.268
+ },
+ "more": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 15.3513125,
+  "end": 16.2563125
+ },
+ "mouth": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 16.339625,
+  "end": 17.149625
+ },
+ "moving": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 17.2329375,
+  "end": 18.1379375
+ },
+ "muddy": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 18.22125,
+  "end": 19.04125
+ },
+ "name": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 19.1245625,
+  "end": 19.9845625
+ },
+ "need": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 20.067875,
+  "end": 20.862875
+ },
+ "needed": {
+  "url": "/assets/cultivation/lantern-words-v1/words-09.wav",
+  "start": 20.9461875,
+  "end": 21.7961875
+ },
+ "net": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 0.0,
+  "end": 0.605
+ },
+ "never": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 0.6883125,
+  "end": 1.4533125
+ },
+ "new": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 1.536625,
+  "end": 2.341625
+ },
+ "night": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 2.4249375,
+  "end": 3.1299375
+ },
+ "no": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 3.21325,
+  "end": 4.00325
+ },
+ "noisy": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 4.0865625,
+  "end": 5.0915625
+ },
+ "not": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 5.174875,
+  "end": 5.869875
+ },
+ "of": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 5.9531875,
+  "end": 6.6381875
+ },
+ "off": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 6.7215,
+  "end": 7.4865
+ },
+ "offering": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 7.5698125,
+  "end": 8.5648125
+ },
+ "old": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 8.648125,
+  "end": 9.393125
+ },
+ "only": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 9.4764375,
+  "end": 10.3814375
+ },
+ "our": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 10.46475,
+  "end": 11.30475
+ },
+ "out": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 11.3880625,
+  "end": 12.1030625
+ },
+ "over": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 12.186375,
+  "end": 12.881375
+ },
+ "overhead": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 12.9646875,
+  "end": 13.9496875
+ },
+ "part": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 14.033,
+  "end": 14.788
+ },
+ "parts": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 14.8713125,
+  "end": 15.7263125
+ },
+ "past": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 15.809625,
+  "end": 16.604625
+ },
+ "paw": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 16.6879375,
+  "end": 17.4729375
+ },
+ "paws": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 17.55625,
+  "end": 18.43625
+ },
+ "petals": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 18.5195625,
+  "end": 19.3745625
+ },
+ "picked": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 19.457875,
+  "end": 20.322875
+ },
+ "picking": {
+  "url": "/assets/cultivation/lantern-words-v1/words-10.wav",
+  "start": 20.4061875,
+  "end": 21.3311875
+ },
+ "pile": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 0.0,
+  "end": 0.87
+ },
+ "place": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 0.9533125,
+  "end": 1.8983125
+ },
+ "plan": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 1.981625,
+  "end": 2.841625
+ },
+ "plank": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 2.9249375,
+  "end": 3.8149375
+ },
+ "planted": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 3.89825,
+  "end": 4.79825
+ },
+ "plants": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 4.8815625,
+  "end": 5.8065625
+ },
+ "point": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 5.889875,
+  "end": 6.774875
+ },
+ "preparing": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 6.8581875,
+  "end": 7.8181875
+ },
+ "press": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 7.9015,
+  "end": 8.7615
+ },
+ "prints": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 8.8448125,
+  "end": 9.7348125
+ },
+ "problem": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 9.818125,
+  "end": 10.763125
+ },
+ "proof": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 10.8464375,
+  "end": 11.7264375
+ },
+ "prove": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 11.80975,
+  "end": 12.65475
+ },
+ "puddle": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 12.7380625,
+  "end": 13.6630625
+ },
+ "pull": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 13.746375,
+  "end": 14.711375
+ },
+ "put": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 14.7946875,
+  "end": 15.4446875
+ },
+ "putting": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 15.528,
+  "end": 16.423
+ },
+ "rains": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 16.5063125,
+  "end": 17.4113125
+ },
+ "rainy": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 17.494625,
+  "end": 18.339625
+ },
+ "reach": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 18.4229375,
+  "end": 19.2229375
+ },
+ "reached": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 19.30625,
+  "end": 20.13625
+ },
+ "reaches": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 20.2195625,
+  "end": 21.1795625
+ },
+ "read": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 21.262875,
+  "end": 21.952875
+ },
+ "reason": {
+  "url": "/assets/cultivation/lantern-words-v1/words-11.wav",
+  "start": 22.0361875,
+  "end": 22.9111875
+ },
+ "remember": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 0.0,
+  "end": 1.055
+ },
+ "remove": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 1.1383125,
+  "end": 2.0083125
+ },
+ "rests": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 2.091625,
+  "end": 2.951625
+ },
+ "rise": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 3.0349375,
+  "end": 3.8349375
+ },
+ "road": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 3.91825,
+  "end": 4.68825
+ },
+ "rocks": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 4.7715625,
+  "end": 5.4465625
+ },
+ "roof": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 5.529875,
+  "end": 6.329875
+ },
+ "room": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 6.4131875,
+  "end": 7.2031875
+ },
+ "root": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 7.2865,
+  "end": 8.0065
+ },
+ "route": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 8.0898125,
+  "end": 8.8098125
+ },
+ "safest": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 8.893125,
+  "end": 9.703125
+ },
+ "same": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 9.7864375,
+  "end": 10.5214375
+ },
+ "saves": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 10.60475,
+  "end": 11.46475
+ },
+ "saving": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 11.5480625,
+  "end": 12.4180625
+ },
+ "say": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 12.501375,
+  "end": 13.136375
+ },
+ "search": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 13.2196875,
+  "end": 14.0896875
+ },
+ "sends": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 14.173,
+  "end": 15.003
+ },
+ "share": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 15.0863125,
+  "end": 15.8113125
+ },
+ "shared": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 15.894625,
+  "end": 16.669625
+ },
+ "shines": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 16.7529375,
+  "end": 17.6479375
+ },
+ "short": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 17.73125,
+  "end": 18.60125
+ },
+ "shortest": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 18.6845625,
+  "end": 19.6845625
+ },
+ "show": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 19.767875,
+  "end": 20.467875
+ },
+ "shows": {
+  "url": "/assets/cultivation/lantern-words-v1/words-12.wav",
+  "start": 20.5511875,
+  "end": 21.3661875
+ },
+ "side": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 0.0,
+  "end": 0.725
+ },
+ "sides": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 0.8083125,
+  "end": 1.6633125
+ },
+ "sign": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 1.746625,
+  "end": 2.561625
+ },
+ "sky": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 2.6449375,
+  "end": 3.4949375
+ },
+ "sleepy": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 3.57825,
+  "end": 4.49325
+ },
+ "solve": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 4.5765625,
+  "end": 5.4965625
+ },
+ "someone": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 5.579875,
+  "end": 6.564875
+ },
+ "something": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 6.6481875,
+  "end": 7.6931875
+ },
+ "somewhere": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 7.7765,
+  "end": 8.8215
+ },
+ "space": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 8.9048125,
+  "end": 9.7848125
+ },
+ "split": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 9.868125,
+  "end": 10.588125
+ },
+ "spots": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 10.6714375,
+  "end": 11.4064375
+ },
+ "spread": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 11.48975,
+  "end": 12.26975
+ },
+ "start": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 12.3530625,
+  "end": 13.2480625
+ },
+ "starting": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 13.331375,
+  "end": 14.401375
+ },
+ "stay": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 14.4846875,
+  "end": 15.4396875
+ },
+ "steady": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 15.523,
+  "end": 16.353
+ },
+ "stepped": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 16.4363125,
+  "end": 17.3013125
+ },
+ "still": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 17.384625,
+  "end": 18.234625
+ },
+ "stones": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 18.3179375,
+  "end": 19.1879375
+ },
+ "stop": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 19.27125,
+  "end": 20.11125
+ },
+ "stops": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 20.1945625,
+  "end": 21.0195625
+ },
+ "story": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 21.102875,
+  "end": 22.107875
+ },
+ "stretch": {
+  "url": "/assets/cultivation/lantern-words-v1/words-13.wav",
+  "start": 22.1911875,
+  "end": 23.0311875
+ },
+ "sure": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 0.0,
+  "end": 0.74
+ },
+ "surface": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 0.8233125,
+  "end": 1.5933125
+ },
+ "sweeps": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 1.676625,
+  "end": 2.436625
+ },
+ "table": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 2.5199375,
+  "end": 3.4649375
+ },
+ "taps": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 3.54825,
+  "end": 4.34825
+ },
+ "tell": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 4.4315625,
+  "end": 5.3215625
+ },
+ "tells": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 5.404875,
+  "end": 6.294875
+ },
+ "that": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 6.3781875,
+  "end": 7.0381875
+ },
+ "thick": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 7.1215,
+  "end": 7.7965
+ },
+ "thin": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 7.8798125,
+  "end": 8.6198125
+ },
+ "think": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 8.703125,
+  "end": 9.428125
+ },
+ "through": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 9.5114375,
+  "end": 10.4064375
+ },
+ "tightly": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 10.48975,
+  "end": 11.42475
+ },
+ "time": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 11.5080625,
+  "end": 12.4030625
+ },
+ "timing": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 12.486375,
+  "end": 13.356375
+ },
+ "tiny": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 13.4396875,
+  "end": 14.1946875
+ },
+ "tool": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 14.278,
+  "end": 15.243
+ },
+ "tracks": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 15.3263125,
+  "end": 16.0813125
+ },
+ "traveller": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 16.164625,
+  "end": 17.064625
+ },
+ "travellers": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 17.1479375,
+  "end": 18.0379375
+ },
+ "tree": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 18.12125,
+  "end": 19.03625
+ },
+ "try": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 19.1195625,
+  "end": 19.9895625
+ },
+ "turned": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 20.072875,
+  "end": 20.892875
+ },
+ "two": {
+  "url": "/assets/cultivation/lantern-words-v1/words-14.wav",
+  "start": 20.9761875,
+  "end": 21.7311875
+ },
+ "under": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 0.0,
+  "end": 0.81
+ },
+ "underfoot": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 0.8933125,
+  "end": 1.7783125
+ },
+ "unrolls": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 1.861625,
+  "end": 2.831625
+ },
+ "up": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 2.9149375,
+  "end": 3.5649375
+ },
+ "use": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 3.64825,
+  "end": 4.25825
+ },
+ "useful": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 4.3415625,
+  "end": 5.4215625
+ },
+ "uses": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 5.504875,
+  "end": 6.439875
+ },
+ "wait": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 6.5231875,
+  "end": 7.2881875
+ },
+ "waiting": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 7.3715,
+  "end": 8.2815
+ },
+ "waits": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 8.3648125,
+  "end": 9.2148125
+ },
+ "walk": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 9.298125,
+  "end": 10.043125
+ },
+ "walking": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 10.1264375,
+  "end": 11.0814375
+ },
+ "wall": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 11.16475,
+  "end": 12.07975
+ },
+ "want": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 12.1630625,
+  "end": 13.0180625
+ },
+ "wants": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 13.101375,
+  "end": 13.956375
+ },
+ "warns": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 14.0396875,
+  "end": 15.0546875
+ },
+ "was": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 15.138,
+  "end": 15.718
+ },
+ "wash": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 15.8013125,
+  "end": 16.5913125
+ },
+ "washing": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 16.674625,
+  "end": 17.704625
+ },
+ "watch": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 17.7879375,
+  "end": 18.6129375
+ },
+ "watering": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 18.69625,
+  "end": 19.71125
+ },
+ "way": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 19.7945625,
+  "end": 20.5745625
+ },
+ "what": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 20.657875,
+  "end": 21.247875
+ },
+ "wheels": {
+  "url": "/assets/cultivation/lantern-words-v1/words-15.wav",
+  "start": 21.3311875,
+  "end": 22.2811875
+ },
+ "where": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 0.0,
+  "end": 0.655
+ },
+ "which": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 0.7383125,
+  "end": 1.5583125
+ },
+ "while": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 1.641625,
+  "end": 2.366625
+ },
+ "who": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 2.4499375,
+  "end": 3.1099375
+ },
+ "whole": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 3.19325,
+  "end": 4.12325
+ },
+ "why": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 4.2065625,
+  "end": 4.9365625
+ },
+ "with": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 5.019875,
+  "end": 5.594875
+ },
+ "without": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 5.6781875,
+  "end": 6.5781875
+ },
+ "words": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 6.6615,
+  "end": 7.5865
+ },
+ "worked": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 7.6698125,
+  "end": 8.5148125
+ },
+ "worried": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 8.598125,
+  "end": 9.413125
+ },
+ "would": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 9.4964375,
+  "end": 10.2064375
+ },
+ "wrap": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 10.28975,
+  "end": 10.95975
+ },
+ "young": {
+  "url": "/assets/cultivation/lantern-words-v1/words-16.wav",
+  "start": 11.0430625,
+  "end": 11.7980625
+ }
+}

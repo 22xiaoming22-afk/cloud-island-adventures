@@ -8,5 +8,6 @@ export const PHRASE_LESSONS:PhraseLesson[];
 export function normalizePhraseProgress(value?:unknown):PhraseProgress;
 export function recordPhraseAnswer(value:unknown,questionId:string,answerId:string):PhraseProgress;
 export function mergePhraseProgress(a:unknown,b:unknown):PhraseProgress;
+export function allPhraseProgress(value:unknown):{correct:number;total:number};
 export function phraseLessonProgress(value:unknown,lessonId?:string):{correct:number;total:number;complete:boolean};
 export function orderedPhraseChoices(row:PhraseQuestion):PhraseChoice[];

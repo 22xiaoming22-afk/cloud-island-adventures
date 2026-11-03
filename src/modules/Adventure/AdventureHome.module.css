@@ -198,6 +198,7 @@
 :global(html[data-game-theme="ink-jade"]) .palace,:global(html[data-game-theme="ink-jade"]) .roomPortal,:global(html[data-game-theme="ink-jade"]) .islandPortal{display:flex;flex-direction:column;align-items:stretch;padding:0;min-height:0;border:1px solid #bfa77755;border-radius:20px;background:#232529;color:#f5f1e8;box-shadow:0 8px 24px #0002;overflow:hidden}
 .palace{order:1}.portals>.islandPortal:last-child{order:2}.portals>.islandPortal:nth-last-child(2){order:3}.roomPortal{order:4}
 .palace::before{content:'';display:block;aspect-ratio:2.15;width:100%;background:url('/assets/cultivation/sky-palace-hero.png') 65% 45%/cover}
+.palace.lanternTrail::before{background-image:url('/assets/cultivation/mission-scenes/turn-v2/lantern-lit-exit.webp');background-position:center}
 .roomPicture,.starterPicture,.islandPicture{height:auto;aspect-ratio:2.15;width:100%;flex-shrink:0}
 .islandPicture::before{inset:0;background-size:auto 120%;background-position:center 45%}
 :global(html[data-game-theme="ink-jade"]) .islandPicture{background:radial-gradient(ellipse at 50% 100%,#385746,#1d2e32)}
