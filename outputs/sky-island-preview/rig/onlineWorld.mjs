@@ -8,7 +8,20 @@ export async function connectOnlineWorld(accountId){
  const generation=localStorage.getItem(PARENT_AUTH_CHANGE_KEY);
  function guard(){if(document.hidden||document.documentElement.dataset.parentSessionPaused==='true'||localStorage.getItem(DEVICE_OWNER_KEY)!==accountId||localStorage.getItem(PARENT_AUTH_CHANGE_KEY)!==generation)throw Error('session_blocked');}
  const client=createWorldClient({accountId,guard,storage:localStorage,locks:navigator.locks,request:fetch,makeId:()=>crypto.randomUUID()});
- try{const first=await client.refresh();if(!first.revision)await client.submit({kind:'enter_world'});guard();}
+ // Safari may deliver pageshow/focus during module import. A temporary
+ // "checking" pause is not a failed login. Never proceed on a timer alone.
+ async function confirmed(operation){
+  for(let attempt=0;;attempt++){try{return await operation();}catch(e){
+   if(e.message!=='session_blocked'||attempt>=3||localStorage.getItem(DEVICE_OWNER_KEY)!==accountId||localStorage.getItem(PARENT_AUTH_CHANGE_KEY)!==generation)throw e;
+   await new Promise((resolve,reject)=>{
+    const cleanup=()=>{clearTimeout(timer);document.removeEventListener('parent-session-state',update);};
+    const update=event=>{const status=event?.detail?.status;if(status&& !['allowed','checking','suspended'].includes(status)){cleanup();reject(e);return;}
+     try{guard();cleanup();resolve();}catch{/* wait for verified foreground session */}};
+    const timer=setTimeout(()=>{cleanup();reject(e);},20000);document.addEventListener('parent-session-state',update);update();
+   });
+  }}
+ }
+ try{await confirmed(async()=>{const first=await client.refresh();if(!first.revision)await client.submit({kind:'enter_world'});guard();});}
  catch(e){client.close();throw e;}
  active=client;return client;
 }
