@@ -5,7 +5,7 @@ import styles from "./AdventureHome.module.css";
 
 type Destination = "room" | "settings" | "dashboard" | "cultivation" | "phrases";
 
-export function AdventureHome({ onGo, onSpiritRoom,playerName,onEditHero,speakingAllowed=false }: { onGo: (screen: Destination) => void; onSpiritRoom: () => void;playerName?:string;onEditHero?:()=>void;speakingAllowed?:boolean }) {
+export function AdventureHome({ onGo, onSpiritRoom,playerName,onEditHero,directIsland=false,speakingAllowed=false }: { onGo: (screen: Destination) => void; onSpiritRoom: () => void;playerName?:string;onEditHero?:()=>void;directIsland?:boolean;speakingAllowed?:boolean }) {
   const mode=useSyncExternalStore(subscribePracticeMode,()=>practiceMode(speakingAllowed),()=>'phrases' as const);
   const oral=speakingAllowed&&mode==='speaking';
   return <section className={styles.card} aria-label="Main menu">
@@ -35,10 +35,10 @@ export function AdventureHome({ onGo, onSpiritRoom,playerName,onEditHero,speakin
       <span className={styles.starterPicture} aria-hidden="true"><span className={styles.badge}>START HERE</span></span>
       <span className={styles.portalCopy}><span><strong>First time playing</strong><small>Play with your guide. One step at a time.</small></span><span className={styles.portalArrow} aria-hidden="true">→</span></span>
     </Link>:<button className={styles.islandPortal} onClick={()=>onGo('phrases')} aria-label="First time playing · Sentence adventure"><span className={styles.starterPicture} aria-hidden="true"><span className={styles.badge}>START HERE</span></span><span className={styles.portalCopy}><span><strong>First time playing</strong><small>Listen, choose, and help your friend.</small></span><span className={styles.portalArrow} aria-hidden="true">→</span></span></button>}
-    <Link prefetch={false} className={styles.islandPortal} href="/labs/cloudhaven-link?launch=1" aria-label="Cloudhaven · Enter your island">
+    <a className={styles.islandPortal} href={directIsland?'/island/':'/labs/cloudhaven-link?launch=1'} aria-label="Cloudhaven · Enter your island">
       <span className={styles.islandPicture} aria-hidden="true"><span className={styles.badge}>EARLY ACCESS</span></span>
       <span className={styles.portalCopy}><span><strong>Cloudhaven</strong><small>Build a home in the clouds.</small></span><span className={styles.portalArrow} aria-hidden="true">→</span></span>
-    </Link>
+    </a>
     </div>
     <footer className={styles.footer}><span>Grown-up corner</span><div><Link prefetch={false} href="/">About Skysprig</Link><Link prefetch={false} href="/account">Account</Link>{onEditHero&&<button onClick={onEditHero}>Your hero</button>}<button onClick={() => onGo("settings")}>Settings</button><button onClick={() => onGo("dashboard")}>Parent Dashboard</button></div></footer>
   </section>;

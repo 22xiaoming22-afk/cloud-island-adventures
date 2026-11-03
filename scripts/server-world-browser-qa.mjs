@@ -90,7 +90,19 @@ try{
  await p.goto(origin+'/island/');await p.waitForFunction(()=>!!document.querySelector('#scene-load-error')||document.querySelector('#world')?.dataset.entryState==='ready',{},{timeout:16000}).catch(()=>{});if(await p.locator('#world').getAttribute('data-entry-state')!=='ready')console.log('entry diagnostics',await p.evaluate(()=>({gate:document.documentElement.dataset.parentSessionPaused,url:location.pathname,error:document.querySelector('#scene-load-error')?.textContent,entry:document.querySelector('.entry-screen')?.textContent,warmup:document.querySelector('#world')?.dataset.cloudWarmup,rig:document.querySelector('#world')?.dataset.rigReady,equipment:document.querySelector('#world')?.dataset.equipmentPreparation,sprites:document.querySelector('#world')?.dataset.spritePreparation,state:document.querySelector('#world')?.dataset.entryState,body:document.body.innerText.slice(-175)})));await p.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
  return p;};
  const a=await open('A');
- if(actionQA){
+ if(process.argv.includes('--focus')){
+  let release;const gate=new Promise(res=>release=res);
+  await a.route('**/parents/session',async r=>{await gate;await r.continue();});
+  const modal=a.getByRole('dialog',{name:'確認家長登入'}),rev=await a.locator('#world').getAttribute('data-cloud-revision');
+  await a.evaluate(()=>window.dispatchEvent(new Event('blur')));
+  assert.equal(await a.locator('html').getAttribute('data-parent-session-paused'),'true');assert.equal(await modal.isVisible(),false);
+  await a.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await a.keyboard.press('Space');await a.waitForTimeout(300);
+  assert.equal(await modal.isVisible(),false);assert.equal(await a.locator('#world').getAttribute('data-cloud-revision'),rev);
+  release();await a.waitForFunction(()=>document.documentElement.dataset.parentSessionPaused==='false');
+  current=1;await a.evaluate(()=>{window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('focus'));});
+  await modal.waitFor();assert.match(await modal.innerText(),/另一台裝置/);assert.deepEqual(errors,[]);console.log('PASS: ordinary focus recheck silent, input blocked until verified, real replacement remains visible.');
+ }else if(actionQA){
   let release;const hold=k=>{holdKind=k;holdAction=new Promise(resolve=>{release=resolve;});},unhold=()=>{release();holdAction=null;};
   await a.locator('#world').focus();hold('attack');
   try{await a.keyboard.press('Space');await a.waitForFunction(()=>window.groundProbe().swing>0&&window.groundProbe().revision===1);

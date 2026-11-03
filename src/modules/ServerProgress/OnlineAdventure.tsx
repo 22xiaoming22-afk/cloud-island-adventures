@@ -2,6 +2,8 @@
 import {useMemo,useState} from 'react';
 import {AdventureHome} from '@/modules/Adventure/AdventureHome';
 import {useSpeakingAccess} from '@/modules/ParentAccess/useSpeakingAccess';
+import {AdventureLoading} from '@/modules/UI/AdventureLoading';
+import {useWorldAvailable} from './ProgressModeBoundary';
 import {OnlinePalace} from './OnlinePalace';
 import {HeroSetupForm} from '@/modules/Adventure/PlayerSetup';
 import {roomFriends} from '@/modules/Adventure/roomFriends';
@@ -33,24 +35,27 @@ export function OnlineAdventure({accountId,initialScreen='home'}:{accountId:stri
 /** Also mounted by the isolated, disposable local integration harness. */
 export function OnlineGameView({session,initialScreen='home',speakingAllowed=false}:{session:Session;initialScreen?:'home'|'room'|'phrases';speakingAllowed?:boolean}){
  const slot=1;
+ const directIsland=useWorldAvailable();
  const [screen,setScreen]=useState<Screen>(initialScreen);
  const [initialized,setInitialized]=useState(false);
  const state=session.snapshot;
  const model=useMemo(()=>{if(!state?.initialized)return null;try{return projectProgress(state);}catch{return null;}},[state]);
  const confirmed=session.status==='ready',pending=session.status==='saving';
  const submit=async(command:Record<string,unknown>)=>session.submit(command);
+ const checking=session.status==='loading'||(session.status==='session'&&['checking','suspended'].includes(session.code));
+ if(!state&&checking)return <AdventureLoading/>;
  if(!state||!state.initialized)return <main className={styles.setup}>
-  <h1>Your cloud adventure</h1><p>Your old local saves stay untouched.</p>
-  {confirmed&&state&&!state.initialized?<><p>Your account has one adventure. Start with your reviewed backup, or begin a new adventure if you have none.</p><button disabled={initialized} onClick={()=>{setInitialized(true);void submit({type:'initialize',policy:'server-progress-v1'}).catch(()=>{}).finally(()=>setInitialized(false));}}>Open my adventure</button></>:<Status session={session}/>}
+  {confirmed&&state&&!state.initialized&&<h1>Start your adventure</h1>}
+  {confirmed&&state&&!state.initialized?<><p>Continue from your backup, or start a new adventure if this is your first visit.</p><button disabled={initialized} onClick={()=>{setInitialized(true);void submit({type:'initialize',policy:'server-progress-v1'}).catch(()=>{}).finally(()=>setInitialized(false));}}>Open my adventure</button></>:<Status session={session}/>}
  </main>;
  if(!model)return <main className={styles.setup}><h1>Progress needs a check</h1><p>The server response could not be safely displayed. We have not replaced it with an empty save.</p><button onClick={session.retry}>Check again</button></main>;
  const blocked=!confirmed&&!pending;
  return <>
-  <div className={styles.bar}><span role="status">{pending?'Saving…':confirmed?'Cloud saved':'Cloud check needed'} · Version {model.revision}</span><button disabled={!confirmed} onClick={session.retry}>Check cloud</button><button disabled={!confirmed} onClick={()=>setScreen('settings')}>Settings</button></div>
-  {blocked&&<div className={styles.blocker}><Status session={session}/></div>}
-  <div key={session.readEpoch} inert={blocked||pending} hidden={blocked} aria-busy={pending}>
+  <div className={styles.bar}><span role="status">{pending?'Saving…':confirmed||checking?'Cloud saved':'Cloud check needed'} · Version {model.revision}</span><button disabled={!confirmed} onClick={session.retry}>Check cloud</button><button disabled={!confirmed} onClick={()=>setScreen('settings')}>Settings</button></div>
+  {blocked&&!checking&&<div className={styles.blocker}><Status session={session}/></div>}
+  <div key={session.readEpoch} inert={blocked||pending} hidden={blocked&&!checking} aria-busy={pending}>
    {!model.player||screen==='hero'?<main className={styles.setup}><h1>Create your hero</h1><p>Choose a nickname. It is saved with this cloud slot, never sent to a voice service.</p><HeroSetupForm slot={slot} initial={model.player} blocked={!confirmed} onSave={async profile=>{await submit({type:'profile',name:profile.name,gender:profile.gender});setScreen(initialScreen);}}/>{model.player&&<button onClick={()=>setScreen('home')}>Back to adventure</button>}</main>
-   :screen==='home'||(screen==='cultivation'&&!speakingAllowed)?<main className="game-shell adventure-home-screen"><AdventureHome playerName={model.player.name} onEditHero={()=>setScreen('hero')} onGo={setScreen} onSpiritRoom={()=>setScreen('room')} speakingAllowed={speakingAllowed}/></main>
+   :screen==='home'||(screen==='cultivation'&&!speakingAllowed)?<main className="game-shell adventure-home-screen"><AdventureHome directIsland={directIsland} playerName={model.player.name} onEditHero={()=>setScreen('hero')} onGo={setScreen} onSpiritRoom={()=>setScreen('room')} speakingAllowed={speakingAllowed}/></main>
    :screen==='cultivation'?<OnlinePalace completed={model.completed} onBack={()=>setScreen('home')}/>
    :screen==='room'?<OnlineRoom model={model} submit={submit} onBack={()=>setScreen('home')}/>
    :screen==='phrases'?<PhraseAdventure progress={model.phraseAdventure} onBack={()=>setScreen('home')} onAnswer={async(questionId,answerId)=>{const reply=await submit({type:'phrase_answer',questionId,answerId});if(typeof reply.result?.correct!=='boolean')throw Error('invalid_response');return reply.result.correct;}}/>

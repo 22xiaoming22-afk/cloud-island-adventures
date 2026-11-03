@@ -62,7 +62,7 @@ export function mountParentIslandLifecycle({document:doc=globalThis.document,win
  for(const type of inputEvents)win.addEventListener(type,prevent,{capture:true,passive:false});
  const setPaused=(paused,status)=>{
   blocked=paused;doc.documentElement.dataset.parentSessionPaused=String(paused);
-  if(paused){curtain.hidden=false;curtain.style.display='grid';if(!curtain.open){try{curtain.showModal();}catch{curtain.setAttribute('open','');}}}
+  if(paused&&status!=='checking'&&status!=='suspended'){curtain.hidden=false;curtain.style.display='grid';if(!curtain.open){try{curtain.showModal();}catch{curtain.setAttribute('open','');}}}
   else{if(curtain.open)curtain.close();curtain.hidden=true;curtain.style.display='none';}
   const EventClass=win.CustomEvent??globalThis.CustomEvent;
   if(EventClass)doc.dispatchEvent(new EventClass('parent-session-state',{detail:{paused,status}}));

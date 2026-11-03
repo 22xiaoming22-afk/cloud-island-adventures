@@ -155,17 +155,17 @@ test('island lifecycle curtain pauses synchronously, blocks input, and resumes o
  const requests=[],store=storageFixture([[DEVICE_OWNER_KEY,PARENT_A]]);
  const guard=mountParentIslandLifecycle({window:win,document:doc,location:{pathname:'/island/',search:'?slot=1',reload(){}},storage:()=>store,userId:PARENT_A,channelFactory:()=>null,fetcher:()=>new Promise(resolve=>requests.push(access=>resolve({ok:true,json:async()=>access})))});
  const curtain=doc.body.children[0];assert.equal(doc.documentElement.dataset.parentSessionPaused,'false');assert.equal(curtain.hidden,true);
- win.dispatchEvent(new Event('blur'));assert.equal(doc.documentElement.dataset.parentSessionPaused,'true');assert.equal(curtain.open,true);
+ win.dispatchEvent(new Event('blur'));assert.equal(doc.documentElement.dataset.parentSessionPaused,'true');assert.equal(curtain.hidden,true);
  const click=new Event('click',{cancelable:true});win.dispatchEvent(click);assert.equal(click.defaultPrevented,true);
  win.dispatchEvent(new Event('focus'));assert.equal(doc.documentElement.dataset.parentSessionPaused,'true');requests[0](active);await flush();assert.equal(doc.documentElement.dataset.parentSessionPaused,'false');
  win.dispatchEvent(storageEvent(PARENT_AUTH_CHANGE_KEY));assert.equal(doc.documentElement.dataset.parentSessionPaused,'true');
- win.dispatchEvent(new Event('focus'));assert.equal(requests.length,1);assert.equal(store.writes.length,0);guard.destroy();
+ assert.equal(curtain.open,true);win.dispatchEvent(new Event('focus'));assert.equal(requests.length,1);assert.equal(store.writes.length,0);guard.destroy();
 });
 
 test('curtain keyboard events cannot leak to global gameplay handlers; native control defaults remain',()=>{
  const win=new EventTarget(),doc=new EventTarget();win.CustomEvent=CustomEvent;doc.hidden=false;doc.documentElement={dataset:{}};doc.body=new SyntheticElement('body');doc.createElement=tag=>new SyntheticElement(tag);
  const guard=mountParentIslandLifecycle({window:win,document:doc,location:{pathname:'/island/',search:'',reload(){}},storage:()=>storageFixture([[DEVICE_OWNER_KEY,PARENT_A]]),userId:PARENT_A,channelFactory:()=>null});
- win.dispatchEvent(new Event('blur'));
+ win.dispatchEvent(storageEvent(PARENT_AUTH_CHANGE_KEY));
  const curtain=doc.body.children[0],retry=curtain.children[0].children[2];let gameplayKeys=0,allowedClicks=0;
  for(const type of ['keydown','keyup','keypress'])win.addEventListener(type,()=>gameplayKeys++,{capture:true});
  for(const type of ['keydown','keyup','keypress'])for(const key of ['w','ArrowUp','j','e','Tab','Enter',' ','Escape']){
@@ -198,7 +198,7 @@ test('all island combat frame entrances stop before simulation while parent sess
 
 test('React keeps an already-started game mounted but hidden and inert during session checks',()=>{
  const boundary=fs.readFileSync(new URL('../src/modules/ParentAccess/DeviceAccountBoundary.tsx',import.meta.url),'utf8');
- assert.match(boundary,/createParentSessionLifecycle\(\{userId,onState/);assert.match(boundary,/started&&status!=='replaced'&&<div hidden=\{status!=='allowed'\} inert=\{status!=='allowed'\}/);
+ assert.match(boundary,/createParentSessionLifecycle\(\{userId,onState/);assert.match(boundary,/started===userId&&status!=='replaced'&&<div hidden=\{status!=='allowed'\} inert=\{status!=='allowed'\}/);
  assert.match(boundary,/if\(!confirmed\|\|!sessionAllowed\.current\)return/);
  assert.equal(fs.readFileSync(new URL('../outputs/sky-island-preview/rig/parentSession.mjs',import.meta.url),'utf8'),fs.readFileSync(new URL('../src/modules/ParentAccess/parentSession.mjs',import.meta.url),'utf8'));
 });
@@ -256,7 +256,7 @@ test('generated island policy stays byte-identical and both entry points gate be
  const policy=fs.readFileSync(new URL('../src/modules/ParentAccess/devicePolicy.mjs',import.meta.url),'utf8');
  assert.equal(fs.readFileSync(new URL('../outputs/sky-island-preview/rig/parentDevicePolicy.mjs',import.meta.url),'utf8'),policy);
  const bootstrap=fs.readFileSync(new URL('../outputs/sky-island-preview/rig/gameBootstrap.mjs',import.meta.url),'utf8');
- assert.match(bootstrap,/requireParentDevice\(\)\.then\(allowed=>\{if\(!allowed\)return;/);
+ assert.match(bootstrap,/requireParentDevice\(\)\.then\(allowed=>\{if\(!allowed\)\{entrance\.remove\(\);return;\}/);
  assert.ok(bootstrap.indexOf('requireParentDevice().then')<bootstrap.indexOf("import('../game.mjs')"));
  const starter=fs.readFileSync(new URL('../outputs/sky-island-preview/rig/starterJourneyUI.mjs',import.meta.url),'utf8');
  assert.ok(starter.indexOf('if(!await requireParentDevice())')<starter.indexOf('await prepareSlot(localStorage'));
