@@ -1,6 +1,8 @@
 'use client';
 import {useMemo,useState} from 'react';
 import {AdventureHome} from '@/modules/Adventure/AdventureHome';
+import {useSpeakingAccess} from '@/modules/ParentAccess/useSpeakingAccess';
+import {OnlinePalace} from './OnlinePalace';
 import {HeroSetupForm} from '@/modules/Adventure/PlayerSetup';
 import {roomFriends} from '@/modules/Adventure/roomFriends';
 import {SharedRoom} from '@/modules/Room/SharedRoom';
@@ -24,11 +26,12 @@ const explanation:Record<string,string>={
 /** Separate from the legacy save hooks: never calls loadSave, persistSave or a disk merge. */
 export function OnlineAdventure({accountId,initialScreen='home'}:{accountId:string;initialScreen?:'home'|'room'|'phrases'}){
  const session=useOnlineProgress(accountId,1);
- return <OnlineGameView session={session} initialScreen={initialScreen}/>;
+ const speakingAllowed=useSpeakingAccess();
+ return <OnlineGameView session={session} initialScreen={initialScreen} speakingAllowed={speakingAllowed}/>;
 }
 
 /** Also mounted by the isolated, disposable local integration harness. */
-export function OnlineGameView({session,initialScreen='home'}:{session:Session;initialScreen?:'home'|'room'|'phrases'}){
+export function OnlineGameView({session,initialScreen='home',speakingAllowed=false}:{session:Session;initialScreen?:'home'|'room'|'phrases';speakingAllowed?:boolean}){
  const slot=1;
  const [screen,setScreen]=useState<Screen>(initialScreen);
  const [initialized,setInitialized]=useState(false);
@@ -47,7 +50,8 @@ export function OnlineGameView({session,initialScreen='home'}:{session:Session;i
   {blocked&&<div className={styles.blocker}><Status session={session}/></div>}
   <div key={session.readEpoch} inert={blocked||pending} hidden={blocked} aria-busy={pending}>
    {!model.player||screen==='hero'?<main className={styles.setup}><h1>Create your hero</h1><p>Choose a nickname. It is saved with this cloud slot, never sent to a voice service.</p><HeroSetupForm slot={slot} initial={model.player} blocked={!confirmed} onSave={async profile=>{await submit({type:'profile',name:profile.name,gender:profile.gender});setScreen(initialScreen);}}/>{model.player&&<button onClick={()=>setScreen('home')}>Back to adventure</button>}</main>
-   :screen==='home'?<main className="game-shell adventure-home-screen"><AdventureHome playerName={model.player.name} onEditHero={()=>setScreen('hero')} onGo={setScreen} onSpiritRoom={()=>setScreen('room')} speakingAllowed={false}/></main>
+   :screen==='home'||(screen==='cultivation'&&!speakingAllowed)?<main className="game-shell adventure-home-screen"><AdventureHome playerName={model.player.name} onEditHero={()=>setScreen('hero')} onGo={setScreen} onSpiritRoom={()=>setScreen('room')} speakingAllowed={speakingAllowed}/></main>
+   :screen==='cultivation'?<OnlinePalace completed={model.completed} onBack={()=>setScreen('home')}/>
    :screen==='room'?<OnlineRoom model={model} submit={submit} onBack={()=>setScreen('home')}/>
    :screen==='phrases'?<PhraseAdventure progress={model.phraseAdventure} onBack={()=>setScreen('home')} onAnswer={async(questionId,answerId)=>{const reply=await submit({type:'phrase_answer',questionId,answerId});if(typeof reply.result?.correct!=='boolean')throw Error('invalid_response');return reply.result.correct;}}/>
    :screen==='settings'?<main className={styles.setup}><h1>Cloud settings</h1><p>Purchases, outfit changes and story answers save when the server confirms them. No two-minute wait.</p><button onClick={()=>setScreen('hero')}>Change your hero</button><Preference label="Music" enabled={model.settings.music} change={()=>submit({type:'preferences',music:!model.settings.music,soundEffects:model.settings.soundEffects})}/><Preference label="Sound effects" enabled={model.settings.soundEffects} change={()=>submit({type:'preferences',music:model.settings.music,soundEffects:!model.settings.soundEffects})}/><p>Your original backups are kept separately.</p><a href="/parents/cloud-save">Original cloud backups</a><button onClick={()=>setScreen('home')}>Back to adventure</button></main>
