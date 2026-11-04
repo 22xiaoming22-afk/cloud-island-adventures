@@ -69,6 +69,15 @@ export function freshServerWorld(now){
 }
 export function applyWorldIntent(prior,c,now){
  if(!Number.isSafeInteger(now)||now<prior.last)return fail('invalid_clock');
+ // A swing at the end of a predicted path uses ONE receipt and server clock.
+ // Only legal movement survives a miss; the client can never supply damage.
+ if((c?.kind==='steer_path'||c?.kind==='walk_path')&&Object.hasOwn(c,'strike')){
+  if(!id(c.strike))return fail('invalid_command');
+  const {strike,...path}=c,moved=applyWorldIntent(prior,path,now);
+  if(!moved.ok)return moved;
+  const hit=applyWorldIntent(moved.next,{kind:'attack',target:strike},now);
+  return hit.ok?hit:['unknown_target','out_of_range','protected','cooldown'].includes(hit.reason)?moved:hit;
+ }
  // A short walk is one transaction, not a client-authored position. Replay
  // ordinary steps against the same collision, combat and server clock rules.
  if(c?.kind==='walk_path'){
@@ -85,7 +94,7 @@ export function applyWorldIntent(prior,c,now){
  bindings.steer_path=['fromX','fromY','dirs'];
  if(!c||!Object.hasOwn(bindings,c.kind)||!shape(c,['kind',...bindings[c.kind]]))return fail('invalid_command');
  if(c.kind==='steer_path'){
-  if(typeof c.dirs!=='string'||!c.dirs.length||c.dirs.length>16||/[^0-7]/.test(c.dirs))return fail('invalid_command');
+  if(typeof c.dirs!=='string'||!c.dirs.length||c.dirs.length>32||/[^0-7]/.test(c.dirs))return fail('invalid_command');
   if(prior.cave||prior.flight?.active)return fail('wrong_scene');
   if(now-(c.dirs.length-1)*STEP_MS<prior.nextStep)return fail('cooldown');
  }

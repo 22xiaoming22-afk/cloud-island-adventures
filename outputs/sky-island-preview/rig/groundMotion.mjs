@@ -30,7 +30,7 @@ export function createGroundMotion({start,blocked,animate}){
  function clear(p){queue=[];base=pos(p);flight=null;retryAt=0;}
  return {end,base:()=>base,pending:()=>queue.length,mark:()=>queue.at(-1),through:mark=>queue.indexOf(mark)+1,microPending:()=>!!queue[0]?.micro,tilesPending:()=>queue.length&&!queue[0].micro,active:()=>!!flight,
   steer(x,y,ms){
-   if(!x&&!y||queue.length>=32||ms<due||queue.some(i=>!i.micro))return false;
+   if(!x&&!y||queue.length>=56||ms<due||queue.some(i=>!i.micro))return false;
    const code=heading(x,y),next=steerPoint(end(),code,blocked);if(!next)return false;
    queue.push({end:next,dir:String(code),ms,micro:true});animate(next,STEP_MS);due=Math.max(ms-STEP_MS/2,due)+STEP_MS;return true;
   },
@@ -43,7 +43,7 @@ export function createGroundMotion({start,blocked,animate}){
    const micro=queue[0]?.micro;
    const firstBurst=micro&&ms-lastSent>1200;
    if(flight||!queue.length||ms<retryAt||(!flush&&queue.length<(micro?8:3)&&ms-queue[0].ms<(firstBurst?100:micro?400:650)))return null;
-   const n=Math.min(micro?16:4,queue.length,limit);if(!n)return null;flight={n,end:queue[n-1].end};
+   const n=Math.min(micro?32:4,queue.length,limit);if(!n)return null;flight={n,end:queue[n-1].end};
    lastSent=ms;return {kind:micro?'steer_path':'walk_path',fromX:micro?base.x:Math.round(base.x),fromY:micro?base.y:Math.round(base.y),dirs:queue.slice(0,n).map(i=>i.dir).join('')};
   },ack(p){
    if(!flight||!same(flight.end,p)){clear(p);return false;}

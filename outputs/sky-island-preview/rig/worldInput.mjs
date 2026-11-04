@@ -154,7 +154,15 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCav
    if(nearAction&&!busy){if(build||current||flying){nearAction=null;pendingStrike(null);}else{
     // Confirm only steps taken before this swing. Later steps keep animating.
     const count=motion.through(nearAction.mark);
-    if(count){const batch=motion.next(ms,true,count);if(batch)void send(batch);}
+    if(count){const batch=motion.next(ms,true,count);if(batch){
+     if(batch.dirs.length===count){
+      const swing=nearAction;nearAction=null;
+      void send({...batch,strike:swing.cmd.target}).then(ok=>{
+       if(!ok&&lastError==='cooldown'&&!nearAction&&motion.through(swing.mark)&&!stopped&&!needsCheck)nearAction=swing;
+       pendingStrike(nearAction?.cmd.target??null);
+      });
+     }else void send(batch);
+    }}
     else{const a=nearAction;nearAction=null;void send(a.cmd,true);}
    }}
    if(!busy&&swingTarget){const action=swingTarget;swingTarget=null;if(swingScene===sceneKey()){void send(action);return;}}
@@ -162,7 +170,13 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCav
     if(queuedSwing&&!busy){queuedSwing=null;key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});}
     const next=route[0],pos=motion.end(),dir=thumb.x||thumb.y?thumb:held.read(),manual=!after&&(dir.x||dir.y)?dir:null;
     if(next&&groundBlocked(world(),next.x,next.y)){stopRoute();message('The path is blocked.');}
-    else if(next&&motion.predict(next.x-Math.round(pos.x),next.y-Math.round(pos.y),ms))route.shift();
+    else if(next&&motion.predict(next.x-Math.round(pos.x),next.y-Math.round(pos.y),ms)){
+     route.shift();
+     if(!route.length&&after?.kind==='attack'){
+      windup(world().objects.find(o=>o.id===after.target),'attack');
+      nearAction={cmd:after,mark:motion.mark()};pendingStrike(after.target);after=null;
+     }
+    }
     else if(!next&&manual)motion.steer(manual.x,manual.y,ms);
     if(!busy&&!nearAction){const batch=motion.next(ms,!route.length&&!manual||!!next&&motion.microPending()||!!manual&&motion.tilesPending());if(batch){void send(batch);return;}}
     if(!busy&&!motion.pending()&&!route.length&&after){const action=after;after=null;if(action.kind==='attack')windup(world().objects.find(o=>o.id===action.target),'attack');void send(action);return;}

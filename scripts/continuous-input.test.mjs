@@ -3,6 +3,26 @@ import test from 'node:test';
 import {heading,heldDirections,steerPoint} from '../outputs/sky-island-preview/rig/steering.mjs';
 import {actorFrames,createGroundMotion} from '../outputs/sky-island-preview/rig/groundMotion.mjs';
 import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/world-engine.mjs';
+test('continuous steering does not run out of predicted steps across repeated 1200ms replies',()=>{
+ const m=createGroundMotion({start:{x:7,y:9},blocked:()=>false,animate(){}});
+ let ack=null,confirmed=0;
+ for(let ms=0;ms<=10000;ms+=50){
+  if(ack&&ms>=ack.at){assert(m.ack(ack.end));confirmed++;ack=null;}
+  assert(m.steer(1,0,ms),'walk stopped at '+ms);
+  if(!ack){const batch=m.next(ms,false);if(batch)ack={at:ms+1200,end:{x:batch.fromX+batch.dirs.length*160/1024,y:9}};}
+ }
+ assert(confirmed>=7);
+});
+test('delayed steering batch remains bounded by elapsed time, collision and a single legal attack',()=>{
+ const s=freshServerWorld(0),base={kind:'steer_path',fromX:7,fromY:9,dirs:'26'.repeat(16)};
+ const bare=applyWorldIntent(s,base,4000);assert(bare.ok);
+ const miss=applyWorldIntent(s,{...base,strike:'missing'},4000);
+ assert.deepEqual(miss,bare);
+ assert.equal(applyWorldIntent(s,{...base,strike:'missing'},1499).reason,'cooldown');
+ assert.equal(applyWorldIntent(s,{...base,dirs:base.dirs+'2'},4000).reason,'invalid_command');
+ assert.equal(applyWorldIntent(s,{...base,strike:{damage:99}},4000).reason,'invalid_command');
+ assert.equal(applyWorldIntent(s,{...base,fromX:8,strike:'missing'},4000).reason,'blocked');
+});
 test('slow snapshots animate beyond 550ms but never overshoot the authoritative endpoint',()=>{
  const f=actorFrames(),a={id:'wolf',hp:3,x:1,y:1,walk:0},b={...a,x:2,walk:4};
  f.accept([a],0);f.accept([b],960);

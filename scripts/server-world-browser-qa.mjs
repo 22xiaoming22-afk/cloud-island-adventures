@@ -52,7 +52,8 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'){const row=await io(session).load();return row.error?reply(res,403,{error:row.error}):reply(res,200,{accountId:uid,revision:row.revision,snapshot:row.snapshot});}
   if(req.method!=='POST')return reply(res,405,{});let body='';for await(const b of req){body+=b;if(body.length>1024)return reply(res,413,{});}const cmd=JSON.parse(body);
   if(cmd.accountId!==uid)return reply(res,403,{});const result=await executeWorld(io(session),cmd);
-  log.push([n,cmd.command.kind,result.error||result.revision]);if(lose&&result.ok){lose=false;return reply(res,503,{error:'unavailable'});}
+  if(cmd.command.strike&&result.snapshot)writes.push({strikeReceipt:cmd});
+  log.push([n,cmd.command.kind,result.error||result.revision,!!cmd.command.strike]);if(lose&&result.ok){lose=false;return reply(res,503,{error:'unavailable'});}
   if(holdGround&&cmd.command.kind==='walk_path')await holdGround;
   if(holdAction&&cmd.command.kind===holdKind)await holdAction;
   return reply(res,result.error?result.error==='access_required'?403:422:200,result.error?result:{accountId:uid,...result});
@@ -104,6 +105,12 @@ try{
  }
  if(entryQA){await ctx.route('**/cloud-owl-flight.png',async r=>{lateRequested=true;await new Promise(done=>setTimeout(done,8000));lateFinished=true;await r.continue().catch(()=>{});});started=Date.now();}
  const p=await ctx.newPage();p.on('console',m=>{if(m.text().startsWith('Cloud scene preparation'))console.log(m.text());});p.on('pageerror',e=>errors.push(e.message));p.on('response',v=>{if(v.status()===404&&errors.length<4)errors.push('missing '+v.url().split('/').slice(-2).join('/'));if(v.status()>=400&&v.url().includes('.mjs'))errors.push('module '+v.url().split('/').pop());});
+ if(process.argv.includes('--moving-strike'))await p.addInitScript(()=>{window.motionSample={};window.addEventListener('keydown',e=>{
+     const start=performance.now(),from=window.groundProbe();
+     function paint(){const p=window.groundProbe(),seen=e.code==='Space'?p.swing>0:p.x!==from.x||p.y!==from.y;
+      if(seen)window.motionSample[e.code]=performance.now()-start;else if(performance.now()-start<400)requestAnimationFrame(paint);}
+     requestAnimationFrame(paint);
+    },true);});
  if(recoveryQA){
   await p.addInitScript(()=>{if(!sessionStorage.getItem('qa-stalled-frame')){sessionStorage.setItem('qa-stalled-frame','1');const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>cb.name==='tick'?0:raf(cb);}});
   await p.goto(origin+'/island/');
@@ -174,6 +181,29 @@ try{
  }else if(actionQA){actionChecks:{
   let release;const hold=k=>{holdKind=k;holdAction=new Promise(resolve=>{release=resolve;});},unhold=()=>{release();holdAction=null;};
   await a.locator('#world').focus();
+  if(process.argv.includes('--moving-strike')){
+   hold('steer_path');
+   try{
+    const first=a.waitForRequest(r=>r.method()==='POST'&&r.postDataJSON()?.command?.kind==='steer_path');
+    await a.keyboard.press('w');await first;
+    await a.waitForTimeout(60);
+    await a.keyboard.down('s');await a.waitForTimeout(100);
+    await a.keyboard.press('Space');await a.waitForTimeout(100);await a.keyboard.up('s');
+    const timing=await a.evaluate(()=>window.motionSample);
+    assert(timing.KeyS<100&&timing.Space<100,JSON.stringify(timing));console.log('First visible feedback (ms):',timing);
+    await a.waitForTimeout(900);assert.equal(await a.evaluate(()=>window.groundProbe().defeated),0);
+   }finally{unhold();}
+   await a.waitForFunction(()=>window.groundProbe().revision>=3,null,{timeout:8000});
+   assert.equal(log.filter(l=>l[3]&&typeof l[2]==='number').length,1);
+   assert.equal(log.filter(l=>l[1]==='attack').length,0);
+   const receipt=writes.find(v=>v.strikeReceipt).strikeReceipt,id=receipt.command.strike;
+   const hp=row=>row.snapshot.island.world.objects.find(o=>o.id===id)?.hp??0;
+   const before=g.objects.find(o=>o.id===id).hp;
+   assert.equal(hp(await io(sid[0]).load()),before-1);
+   const again=await executeWorld(io(sid[0]),receipt);assert(again.replayed);
+   assert.equal(hp(await io(sid[0]).load()),before-1);
+   assert.deepEqual(errors,[]);console.log('PASS delayed movement: combined path and hit, exactly one HP lost even after replay.');break actionChecks;
+  }
   if(process.argv.includes('--frame-sample')){
    const sample=a.evaluate(()=>new Promise(resolve=>{const frames=[];let start,prev;function measure(t){if(start==null)start=t;if(prev!=null)frames.push(t-prev);prev=t;if(t-start<2500)return requestAnimationFrame(measure);frames.sort((a,b)=>a-b);resolve({frames:frames.length,median:frames[frames.length>>1],p95:frames[Math.floor(frames.length*.95)],worst:frames.at(-1)});}requestAnimationFrame(measure);}));
    console.log('Interactive frame spacing (ms)',await sample);
