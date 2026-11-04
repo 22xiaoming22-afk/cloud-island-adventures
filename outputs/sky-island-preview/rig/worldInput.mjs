@@ -94,7 +94,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCav
   if(actor)void walk(actor,{kind:actor.type==='slime'?'attack':'gather',target:actor.id});else void walk(p);
  }
  function click(e){
-  if(stopped||e.target.closest('.touch-pilot,.world-command-bar,dialog[open],.workspace-tabs button,summary,.parent-settings-link'))return;
+  if(stopped||e.target.closest('.entry-screen,.touch-pilot,.world-command-bar,dialog[open],.workspace-tabs button,summary,.parent-settings-link'))return;
   const b=e.target.closest('button, a, input, summary');if(!b)return;
   e.preventDefault();e.stopImmediatePropagation();if(!ready()||needsCheck)return;
   if(cave()?.realm){

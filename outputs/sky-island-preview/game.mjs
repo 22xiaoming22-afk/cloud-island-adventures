@@ -176,7 +176,7 @@ const canvas=document.querySelector('#world'),$=id=>document.getElementById(id);
 const enemyHits=createSpritePicker();
 function setCanvasDiagnostic(name,value){if(canvas.dataset[name]!==value)canvas.dataset[name]=value;}
 canvas.addEventListener('pointerdown',e=>{if(!islandFlight.active||e.button!==0)return;e.preventDefault();e.stopImmediatePropagation();canvas.focus();const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const picked=enemyHits.hit(mx,my,o=>o.hp>0&&islandFlight.foes.includes(o));if(picked){islandFlight.target=picked.id;target=picked;islandFlight.goal=null;}else{const p=tileAt(mx,my);if(flightBounds(p,WORLD_WIDTH,WORLD_HEIGHT)){islandFlight.goal=p;islandFlight.target=null;target=null;}}},true);
-const entryGate=createEntryGate(performance.now()),sceneLoads=[];
+const entryGate=createEntryGate(performance.now()),sceneLoads=[],backgroundSceneJobs=[];
 const entryScreen=document.getElementById('island-opening')||document.createElement('div');entryScreen.className='entry-screen';entryScreen.setAttribute('role','status');if(!entryScreen.childElementCount)entryScreen.innerHTML='<strong>Opening island…</strong><span></span><button type="button" hidden>Try again</button>';
 document.body.append(entryScreen);entryScreen.querySelector('button').onclick=()=>location.reload();
 let returnPreparation=null,returnWork=null;
@@ -319,7 +319,18 @@ travel.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setMode('explore'
 const trailMenu=document.createElement('details');trailMenu.innerHTML='<summary>Explore a secret</summary>';for(const t of ISLAND_TASKS.filter(t=>t.art)){const b=document.createElement('button');b.textContent=t.name;b.onclick=()=>enterRealm(t.id);trailMenu.append(b);}travel.append(trailMenu);
 const artworkRetries=new Map();
 const entryEnemyArt=new Set(s.objects.filter(o=>o.type==='slime'&&o.hp>0&&Math.hypot(o.x-s.hero.x,o.y-s.hero.y)<14).flatMap(o=>['enemy-'+o.kind,'ground-motion-'+o.kind]));
-function load(name,url){const critical=['hero','creatureCombat','ground','props','fox','foxWalk','creatures','gate','skyCliff'].includes(name)||name.startsWith('ground-motion-')||entryEnemyArt.has(name),promise=adventureArtwork.load(url,critical?10:0).then(async image=>{await prepareCreatureFrames([image],layers=>enemyHits.prepare(layers));if(name.startsWith('enemy-'))await prepareEncounterArtwork(image,name.slice(6));if(name==='creatureCombat')await prepareCreatureCombatArt(image);art[name]=compactSceneArt(name,image);artworkRetries.delete(name);}).catch(()=>{const attempt=artworkRetries.get(name)||0;if(attempt<2){artworkRetries.set(name,attempt+1);setTimeout(()=>load(name,url),2500*(attempt+1));}else message('Some artwork did not load. Try refreshing.');});sceneLoads.push(promise);}
+function load(name,url){
+ const critical=['hero','creatureCombat','ground','props','fox','foxWalk','creatures','gate','skyCliff'].includes(name)||entryEnemyArt.has(name);
+ const fetchArt=()=>adventureArtwork.load(url,critical?10:0).then(async image=>{
+  await prepareCreatureFrames([image],layers=>enemyHits.prepare(layers));
+  if(name.startsWith('enemy-'))await prepareEncounterArtwork(image,name.slice(6));
+  if(name==='creatureCombat')await prepareCreatureCombatArt(image);
+  art[name]=compactSceneArt(name,image);
+  if(name.startsWith('ground-motion-'))prepareGroundGait(art[name],name.slice('ground-motion-'.length));
+  artworkRetries.delete(name);
+ }).catch(()=>{const attempt=artworkRetries.get(name)||0;if(attempt<2){artworkRetries.set(name,attempt+1);setTimeout(fetchArt,2500*(attempt+1));}else message('Some artwork did not load. Try refreshing.');});
+ if(critical)sceneLoads.push(fetchArt());else backgroundSceneJobs.push(fetchArt);
+}
 // The unified equipment rig supplies all attacks. Legacy standalone weapon
 // sheets remain in the art gallery, but must not delay entering the island.
 load('hero','/assets/room/avatars/cloud-robes-atlas-v1.png');load('fox','/assets/room/companions/cloud-fox-v2.png');load('foxWalk','/assets/room/companions/cloud-fox-walk-v3.png');
@@ -578,10 +589,20 @@ const hoveredObject=mode==='explore'&&!islandFlight.active&&pointerPosition&&!de
  const darkness=defense.phase==='night'?.26:defense.phase==='dusk'?.18*(1-defense.time/8):defense.phase==='dawn'?.2*defense.time/7:0;if(darkness){ctx.fillStyle=`rgba(23,35,77,${darkness})`;ctx.fillRect(0,0,W,H);}if(defense.paused){ctx.fillStyle='#17382a88';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff5d1';ctx.font='bold 32px Georgia';ctx.textAlign='center';ctx.fillText('Paused',W/2,H/2);ctx.textAlign='start';}
  if(perfEnabled)renderCPU=+(performance.now()-renderStart).toFixed(1);
 }
-sceneLoads.push(prepareIslandFlowers(),prepareLostPup(),prepareExplorationScenery());
-// A rejected optional pose/cache warm-up must not strand a restored world.
-// The online gate independently requires the live hero rig and rendered ground.
-let sceneLoaded=false;Promise.allSettled(sceneLoads).then(async()=>{const flying=await prepareFlyingCreatures();canvas.dataset.creaturePreparation=JSON.stringify(await prepareCreatureFrames([...Object.values(art),...flying],layers=>enemyHits.prepare(layers)));const prepared=await prepareRig(drawEquipment,rareArmorLoadout(s),s.weapon||'practice');canvas.dataset.equipmentPreparation=JSON.stringify(prepared);for(const kind of Object.keys(GROUND_GAIT_ART))if(art['ground-motion-'+kind])prepareGroundGait(art['ground-motion-'+kind],kind);enemyHits.prepare(Object.values(art));const sprites=await prepareSceneSprites(art,sprite);canvas.dataset.spritePreparation=JSON.stringify(sprites);if(art.props)canvas.dataset.treePreparation=JSON.stringify(prepareLocalOcclusion(ctx,sceneryCell(art.props,atlasRect(art.props.width,art.props.height,3,3,0),151)));canvas.dataset.companionPreparation=JSON.stringify(await spiritsUI?.prepare());sceneLoaded=prepared.ready||!!cloudWorld;}).catch(error=>{if(cloudWorld){sceneLoaded=true;console.warn('Cloud scene preparation:',error?.name,error?.message);return;}message('Some artwork could not get ready. Try refreshing.');});
+// A grounded arrival never waits for airborne enemies or off-screen map art.
+async function warmFlightArt(){const flying=await prepareFlyingCreatures();canvas.dataset.creaturePreparation=JSON.stringify(await prepareCreatureFrames(flying,layers=>enemyHits.prepare(layers)));}
+if(saved.flight?.active)sceneLoads.push(warmFlightArt());else backgroundSceneJobs.unshift(warmFlightArt);
+backgroundSceneJobs.push(prepareIslandFlowers,prepareLostPup,prepareExplorationScenery,async()=>{canvas.dataset.companionPreparation=JSON.stringify(await spiritsUI?.prepare());});
+let backgroundStarted=false;
+async function warmDistantScene(){
+ backgroundStarted=true;
+ const idle=()=>new Promise(resolve=>{if(typeof requestIdleCallback==='function')requestIdleCallback(resolve,{timeout:180});else setTimeout(resolve,16);});
+ async function worker(){while(backgroundSceneJobs.length){await idle();const job=backgroundSceneJobs.shift();if(job)try{await job();}catch(error){console.warn('Optional island art:',error?.name);}}}
+ await Promise.all([worker(),worker()]);await idle();
+ enemyHits.prepare(Object.values(art));canvas.dataset.spritePreparation=JSON.stringify(await prepareSceneSprites(art,sprite));
+ if(art.props)canvas.dataset.treePreparation=JSON.stringify(prepareLocalOcclusion(ctx,sceneryCell(art.props,atlasRect(art.props.width,art.props.height,3,3,0),151)));
+}
+let sceneLoaded=false;Promise.allSettled(sceneLoads).then(async()=>{const prepared=await prepareRig(drawEquipment,rareArmorLoadout(s),s.weapon||'practice');canvas.dataset.equipmentPreparation=JSON.stringify(prepared);sceneLoaded=prepared.ready||!!cloudWorld;}).catch(error=>{if(cloudWorld){sceneLoaded=true;console.warn('Cloud scene preparation:',error?.name,error?.message);return;}message('Some artwork could not get ready. Try refreshing.');});
 const outdoorHeartbeat=createRenderHeartbeat(render);
 let cloudView=null,cloudActions=null,cloudTween=null;
 let lastWindup=-Infinity;
@@ -626,6 +647,7 @@ function attachCloudScene(){
  document.documentElement.dataset.worldAuthority='server';acceptOnlineWorld(cloudWorld.current());document.querySelector('.note').textContent='Progress updates after the cloud confirms your action.';$('save-status').textContent='Server-confirmed island progress';$('reset').disabled=true;
 }
 function tick(ms){if(document.hidden||document.documentElement.dataset.parentSessionPaused==='true'||document.documentElement.dataset.cloudSyncPaused==='true'){last=ms;keys.clear();attackBuffer.clear();requestAnimationFrame(tick);return;}if(!frameReady(ms,last)){requestAnimationFrame(tick);return;}const cpuStart=performance.now(),frameMs=ms-last,dt=Math.min(frameMs/1000,.04)||.016;last=ms;
+ if(entryGate.ready&&!backgroundStarted)void warmDistantScene().catch(error=>console.warn('Optional island warm-up:',error?.name));
  if(cloudWorld){tickOnlineDisplay(dt,ms,frameMs);requestAnimationFrame(tick);return;}
  if(aimPreviewFrozen&&entryGate.ready){render();requestAnimationFrame(tick);return;}
  if(returnPreparation){

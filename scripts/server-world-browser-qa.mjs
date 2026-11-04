@@ -18,6 +18,9 @@ import {encounters} from '../outputs/sky-island-preview/cave/phraseRescue.mjs';
 import {atFlightEdge} from '../src/modules/ServerProgress/world-flight.mjs';
 import {blocked,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
 const {chromium}=await import(process.env.SKYSPRIG_QA_BROWSER_MODULE||'playwright');
+const recoveryQA=process.argv.includes('--entry-recovery');
+const entryQA=process.argv.includes('--fast-entry')||process.argv.includes('--measure-entry');
+let started=0,lateFinished=false,lateRequested=false;
 const touchQA=process.argv.includes('--touch');
 const latencyQA=process.argv.includes('--latency');
 const actionQA=process.argv.includes('--actions');let holdAction,holdKind;
@@ -83,14 +86,33 @@ try{
  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
- const open=async which=>{const ctx=await browser.newContext({viewport:touchQA?{width:844,height:390}:{width:1250,height:880},hasTouch:touchQA,permissions:[]});
+ const open=async which=>{const ctx=await browser.newContext({viewport:entryQA?{width:390,height:844}:touchQA?{width:844,height:390}:{width:1250,height:880},hasTouch:entryQA||touchQA,permissions:[]});
  await ctx.route('**/*',route=>{const u=route.request().url();if(!u.startsWith(origin+'/')&&!u.startsWith('data:')&&!u.startsWith('blob:')){net.push('external');return route.abort();}return route.continue();});
  await ctx.addCookies([{url:origin,name:'synthetic',value:which}]);await ctx.addInitScript(id=>{if(location.protocol!=='http:')return;localStorage.setItem('cloud-island-parent-device-owner-v1',id);navigator.mediaDevices.getUserMedia=()=>Promise.reject(Error('microphone forbidden'));},uid);
+ if(entryQA){await ctx.route('**/cloud-owl-flight.png',async r=>{lateRequested=true;await new Promise(done=>setTimeout(done,8000));lateFinished=true;await r.continue().catch(()=>{});});started=Date.now();}
  const p=await ctx.newPage();p.on('console',m=>{if(m.text().startsWith('Cloud scene preparation'))console.log(m.text());});p.on('pageerror',e=>errors.push(e.message));p.on('response',v=>{if(v.status()===404&&errors.length<4)errors.push('missing '+v.url().split('/').slice(-2).join('/'));if(v.status()>=400&&v.url().includes('.mjs'))errors.push('module '+v.url().split('/').pop());});
- await p.goto(origin+'/island/');await p.waitForFunction(()=>!!document.querySelector('#scene-load-error')||document.querySelector('#world')?.dataset.entryState==='ready',{},{timeout:16000}).catch(()=>{});if(await p.locator('#world').getAttribute('data-entry-state')!=='ready')console.log('entry diagnostics',await p.evaluate(()=>({gate:document.documentElement.dataset.parentSessionPaused,url:location.pathname,error:document.querySelector('#scene-load-error')?.textContent,entry:document.querySelector('.entry-screen')?.textContent,warmup:document.querySelector('#world')?.dataset.cloudWarmup,rig:document.querySelector('#world')?.dataset.rigReady,equipment:document.querySelector('#world')?.dataset.equipmentPreparation,sprites:document.querySelector('#world')?.dataset.spritePreparation,state:document.querySelector('#world')?.dataset.entryState,body:document.body.innerText.slice(-175)})));await p.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
+ if(recoveryQA){
+  await p.addInitScript(()=>{if(!sessionStorage.getItem('qa-stalled-frame')){sessionStorage.setItem('qa-stalled-frame','1');const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>cb.name==='tick'?0:raf(cb);}});
+  await p.goto(origin+'/island/');
+  const retry=p.locator('#island-opening button');
+  await retry.waitFor({state:'visible',timeout:20000});
+  assert.equal(await p.locator('#island-opening span').innerText(),'Preparing your island. You can wait or try again.');
+  assert.notEqual(await p.locator('#world').getAttribute('data-entry-state'),'ready');
+  const firstDocument=await p.evaluate(()=>performance.timeOrigin);
+  await retry.click();
+  await p.waitForFunction(first=>performance.timeOrigin!==first&&document.querySelector('#world')?.dataset.entryState==='ready',firstDocument,{timeout:45000});
+ }
+ if(!recoveryQA)await p.goto(origin+'/island/');await p.waitForFunction(()=>!!document.querySelector('#scene-load-error')||document.querySelector('#world')?.dataset.entryState==='ready',{},{timeout:16000}).catch(()=>{});if(await p.locator('#world').getAttribute('data-entry-state')!=='ready')console.log('entry diagnostics',await p.evaluate(()=>({gate:document.documentElement.dataset.parentSessionPaused,url:location.pathname,error:document.querySelector('#scene-load-error')?.textContent,entry:document.querySelector('.entry-screen')?.textContent,warmup:document.querySelector('#world')?.dataset.cloudWarmup,rig:document.querySelector('#world')?.dataset.rigReady,equipment:document.querySelector('#world')?.dataset.equipmentPreparation,sprites:document.querySelector('#world')?.dataset.spritePreparation,state:document.querySelector('#world')?.dataset.entryState,body:document.body.innerText.slice(-175)})));await p.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
  return p;};
  const a=await open('A');
- if(process.argv.includes('--auth-return')){
+ if(recoveryQA){assert.deepEqual(errors,[]);console.log('PASS: stalled render loop offers retry and reload enters the same test island');}else if(entryQA){
+  await a.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});const elapsed=Date.now()-started;
+  console.log('Phone viewport; ground entry ready in '+elapsed+' ms; slow flight request finished: '+lateFinished);
+  assert.equal(await a.locator('#world').getAttribute('data-rig-ready'),'true');
+  if(process.argv.includes('--fast-entry'))assert.equal(lateFinished,false,'a distant flying creature must not block ground entry');
+  await a.waitForFunction(()=>!!document.querySelector('#world')?.dataset.creaturePreparation,null,{timeout:30000});
+  assert.ok(lateRequested&&lateFinished,'optional flight art still loads');assert.deepEqual(errors,[]);
+ }else if(process.argv.includes('--auth-return')){
   const other=await a.context().newPage();
   await other.goto(origin+'/parents/session');
   const repeat=async id=>{await other.evaluate(token=>localStorage.setItem('cloud-island-parent-auth-change-v1',token),id);
