@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {heading,heldDirections,steerPoint} from '../outputs/sky-island-preview/rig/steering.mjs';
-import {createGroundMotion} from '../outputs/sky-island-preview/rig/groundMotion.mjs';
+import {actorFrames,createGroundMotion} from '../outputs/sky-island-preview/rig/groundMotion.mjs';
 import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/world-engine.mjs';
+test('render snapshots smoothly without mutating targets or dragging in a respawn',()=>{
+ const f=actorFrames(),a={id:'bat',hp:3,x:1,y:2,walk:1},b={...a,x:2,walk:5};
+ f.accept([a],0);f.accept([b],400);assert.equal(f.pose(b,600).x,1.5);assert.equal(f.pose(b,600).walk,3);
+ assert.equal(b.x,2);const c={...b,x:2.5};f.accept([c],600);assert.equal(f.pose(c,600).x,1.5);
+ assert.equal(f.pose(c,900).x,2.5);const warp={...c,x:18};f.accept([warp],900);assert.equal(f.pose(warp,901).x,18);
+ f.reset();assert.equal(f.pose(c,1000),c);
+});
 test('W, W+D, release D: immediate sub-tile change and continued W, independent of key repeat',()=>{
  const k=heldDirections(),start={x:7,y:9},points=[],m=createGroundMotion({start,animate:p=>points.push(p),blocked:()=>false});
  function step(ms){const d=k.read();assert(m.steer(d.x,d.y,ms));}

@@ -8,6 +8,7 @@ import {beginnerSpeechURL} from "./rig/beginnerSupport.mjs";
 import {drawTaskMarker,hitTaskMarker} from './rig/taskMarker.mjs';
 import {setHintText} from './rig/hintPresentation.mjs';
 import {renderRatio,frameReady} from './rig/playability.mjs';
+import {actorFrames} from './rig/groundMotion.mjs';
 import {previewGroundApproach} from './rig/groundGaitPreview.mjs';
 import {CAVES,normalizeCaveProgress} from './cave/caveContent.mjs';
 import {caveRescueFinished,settleRescuedCave} from './cave/caveCompletion.mjs';
@@ -138,10 +139,10 @@ function mountSingleCave({cave,getState,getWorldScale=()=>1,blocked,route,notify
  if(preview)canvas.dataset.caveView=JSON.stringify({hero:run.hero,hp:run.hp,maxHp:run.maxHp,lightRadius:radius,friend:caveRescueFinished(progress(),CAVE_ID)?null:{tile:CAVE_FRIEND,...point(CAVE_FRIEND.x,CAVE_FRIEND.y)},visibleEnemies:run.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-run.hero.x,e.y-run.hero.y)<5&&caveSight(run.hero,e)).map(e=>({id:e.id,hp:e.hp,...point(e.x,e.y)})),discovered:run.discovered.size,grade:progress().grade});
  }
  function enemyMotionSample(){if(preview)canvas.dataset.caveEnemyMotion=JSON.stringify(run.enemies.map(e=>({id:e.id,kind:e.kind,hp:e.hp,tile:{x:e.x,y:e.y},moving:!paused&&!talking&&!!e.moving,walk:e.walk||0,frame:!paused&&!talking&&e.moving?Math.floor(e.walk||0)%4:0,facing:e.facing,visible:e.hp>0&&caveSight(run.hero,e)&&Math.hypot(e.x-run.hero.x,e.y-run.hero.y)<5,...point(e.x,e.y)})));}
- let cloudSource=false;
+ const enemyFrames=actorFrames(),heroFrames=actorFrames();let cloudSource=false,cloudHero=null;
  function applyCloudView(c){
-  if(!c||c.id!==CAVE_ID){if(cloudSource){open=false;overlay.hidden=true;cloudSource=false;}return;}
-  const opening=!cloudSource;cloudSource=true;open=true;run={...c.run,layout,discovered:new Set(c.run.discovered)};
+  if(!c||c.id!==CAVE_ID){if(cloudSource){open=false;overlay.hidden=true;cloudSource=false;enemyFrames.reset();heroFrames.reset();}return;}
+  const opening=!cloudSource;cloudSource=true;open=true;run={...c.run,layout,discovered:new Set(c.run.discovered)};const stamp=performance.now();enemyFrames.accept(run.enemies,stamp);cloudHero={...run.hero,id:'hero',hp:1,walk:run.walk};heroFrames.accept([cloudHero],stamp);
   if(opening){overlay.hidden=false;resize();canvas.focus();preparing=true;const visit=++visitToken;void Promise.all([warmArtwork(),prepareRig(drawHero,rareArmorLoadout(getState()),getState().weapon||'practice')]).then(()=>{if(cloudSource&&visitToken===visit)preparing=false;}).catch(()=>hint('Pictures could not load. Leave the cave and try again.'));}
   hint(run.enemies.some(e=>e.boss&&e.hp<=0)?'Crystal King defeated! Your cloud progress is saved.':'Follow the lights. Move with the arrows and tap Attack.');overlay.querySelector('.cave-jump').disabled=true;overlay.querySelector('.cave-talk').disabled=true;
  }
@@ -165,8 +166,8 @@ function mountSingleCave({cave,getState,getWorldScale=()=>1,blocked,route,notify
  function interaction(mx,my,project,z){const p=project(entry().x,entry().y);return mx>=p.x-70*z&&mx<=p.x+70*z&&my>=p.y-130*z&&my<=p.y+52*z?{kind:'cave',label:cave.name,size:260,x:entry().x,y:entry().y}:null;}
  function drawSign(c,project,z){const p=project(entry().x,entry().y);c.save();c.font=`bold ${18*z}px Inter, Noto Sans TC, sans-serif`;const w=c.measureText(cave.name).width+32*z;c.fillStyle='#202226';c.strokeStyle=pending?'#e7be61':'#ad9860';c.lineWidth=2*z;c.beginPath();c.roundRect(p.x-w/2,p.y+19*z,w,36*z,12*z);c.fill();c.stroke();c.fillStyle='#f3eee3';c.textAlign='center';c.fillText(cave.name,p.x,p.y+43*z);c.restore();}
  let swingUntil=0,swingAim=null;
- function previewSwing(actor){if(!cloudSource||!run||!actor)return;swingAim=attackAim(run.hero,actor,run.facing,run.face);swingUntil=performance.now()+480;}
- function paintOnline(){if(!cloudSource)return;const left=swingUntil-performance.now();if(!swingAim||left<=0){render();return;}const previous=run;run={...run,moving:false,facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480};try{render();}finally{run=previous;}}
+ function previewSwing(actor){if(!cloudSource||!run)return;swingAim=attackAim(run.hero,actor,run.facing,run.face);swingUntil=performance.now()+480;}
+ function paintOnline(){if(!cloudSource)return;const now=performance.now(),left=swingUntil-now,previous=run,hero=heroFrames.pose(cloudHero,now);run={...previous,hero,walk:hero.walk,enemies:previous.enemies.map(e=>enemyFrames.pose(e,now)),...(swingAim&&left>0?{moving:false,facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480}:{})};try{render();}finally{run=previous;}}
  return{applyCloudView,cloudHit,previewSwing,paintCloudView:paintOnline,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),navigate,cancelNavigation:()=>{pending=false;},interaction,drawSign,isOpen:()=>open,simulationPaused:()=>paused||talking,outsideStatus(text){outside.hidden=!text;if(outside.textContent!==text)outside.textContent=text;},open:enter,update(){if(pending&&Math.hypot(getState().hero.x-entry().x,getState().hero.y-entry().y)<=1.8)enter();},entry,hit(t){if(Math.hypot(t.x-entry().x,t.y-entry().y)<1.3){navigate();return true;}return false;},drawEntrance(c,point,zoom){const p=point(entry().x,entry().y);if(pending){c.save();c.strokeStyle='#ffdd8e';c.lineWidth=3*zoom;c.fillStyle='#f5cc5733';c.beginPath();c.ellipse(p.x,p.y+5*zoom,63*zoom,24*zoom,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}if(drawCaveEntrance(c,images.entrance,p,zoom,run?.clock||0))return;c.save();c.fillStyle='#172b2b';c.beginPath();c.ellipse(p.x,p.y-24*zoom,35*zoom,42*zoom,0,0,Math.PI*2);c.fill();c.restore();}};
 }
 

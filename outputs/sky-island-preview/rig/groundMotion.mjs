@@ -1,3 +1,23 @@
+// Smooth the display between confirmed poses without inventing attacks, hits or paths.
+export function actorFrames(){
+ let previous=new Map(),at=null,duration=0;
+ const mix=(a,b,t)=>a+(b-a)*t;
+ function pose(actor,now){
+  const from=previous.get(actor.id);
+  if(!from||from.to!==actor||!duration)return actor;
+  const t=Math.max(0,Math.min(1,(now-at)/duration));if(t===1)return actor;
+  const v=from.view;v.x=mix(from.x,actor.x,t);v.y=mix(from.y,actor.y,t);v.walk=mix(from.walk,actor.walk??from.walk,t);return v;
+ }
+ function accept(actors,now){
+  const next=new Map();
+  for(const actor of actors){const last=previous.get(actor.id)?.to;const p=last&&pose(last,now);
+   const continuous=p&&p.hp>0&&actor.hp>0&&Math.hypot(actor.x-p.x,actor.y-p.y)<3;
+   next.set(actor.id,{to:actor,x:continuous?p.x:actor.x,y:continuous?p.y:actor.y,walk:continuous?p.walk||0:actor.walk||0,view:{...actor}});
+  }
+  duration=at===null?0:Math.min(550,Math.max(50,now-at));at=now;previous=next;
+ }
+ return {accept,pose,reset(){previous.clear();at=null;duration=0;}};
+}
 // Bounded visual prediction. The command journal, rewards and authoritative
 // position are separate. Unacknowledged tiles are never a source of rewards.
 import {heading,steerPoint,STEP_MS} from './steering.mjs';

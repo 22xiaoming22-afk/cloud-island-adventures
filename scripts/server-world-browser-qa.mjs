@@ -25,7 +25,7 @@ const entryQA=process.argv.includes('--fast-entry')||process.argv.includes('--me
 let started=0,lateFinished=false,lateRequested=false;
 const touchQA=process.argv.includes('--touch');
 const latencyQA=process.argv.includes('--latency');
-const actionQA=process.argv.includes('--actions');let holdAction,holdKind;
+const frameQA=process.argv.includes('--walking-frames');const actionQA=process.argv.includes('--actions')||frameQA;let holdAction,holdKind;
 let holdGround;
 const uid=randomUUID(),sid=[randomUUID(),randomUUID()],db=new PGlite(),log=[],errors=[],net=[],writes=[];
 const file=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -59,6 +59,7 @@ const server=http.createServer(async(req,res)=>{
  if(packedQA&&['/island-client/engine.js','/island-client/loader.js'].includes(path)){res.setHeader('Content-Type','text/javascript');return res.end(file('public'+path));}
  if((latencyQA||actionQA)&&path==='/island/game.mjs'){
   res.setHeader('Content-Type','text/javascript');return res.end(file('outputs/sky-island-preview/game.mjs')+`
+  window.emptyCombatArea=()=>{s.objects=s.objects.filter(o=>o.type!=='slime');};
   window.groundProbe=()=>({x:s.hero.x,y:s.hero.y,revision:Number(canvas.dataset.cloudRevision),swing:attackTime,pending:cloudActions.placements.length,built:s.built});
   window.groundPoint=(goal)=>{const pos=point(goal.x,goal.y),box=canvas.getBoundingClientRect();return{x:box.left+pos.x,y:box.top+pos.y};};
   window.groundGoal=()=>{for(let y=Math.round(s.hero.y)-4;y<=s.hero.y+4;y++)for(let x=Math.round(s.hero.x)-4;x<=s.hero.x+4;x++){
@@ -149,9 +150,17 @@ try{
   release();await a.waitForFunction(()=>document.documentElement.dataset.parentSessionPaused==='false');
   current=1;await a.evaluate(()=>{window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('focus'));});
   await modal.waitFor();assert.match(await modal.innerText(),/另一台裝置/);assert.deepEqual(errors,[]);console.log('PASS: ordinary focus recheck silent, input blocked until verified, real replacement remains visible.');
+ }else if(frameQA){
+  await a.locator('#world').focus();const measured=a.evaluate(()=>new Promise(resolve=>{const gaps=[];let first,prev,walkFrames=0;const start=window.groundProbe();function step(t){if(first===undefined)first=t;if(prev!==undefined)gaps.push(t-prev);prev=t;const p=window.groundProbe();if(Math.hypot(p.x-start.x,p.y-start.y)>.05)walkFrames++;if(t-first<4200)return requestAnimationFrame(step);gaps.sort((a,b)=>a-b);resolve({total:gaps.length,walkFrames,medianMs:gaps[gaps.length>>1],p95Ms:gaps[Math.floor(gaps.length*.95)],maxMs:gaps.at(-1)});}requestAnimationFrame(step);}));
+  for(const k of ['w','s','w','s']){await a.keyboard.down(k);await a.waitForTimeout(650);await a.keyboard.up(k);}const v=await measured;console.log('Walking frame sample',v);assert.ok(v.walkFrames>10);assert.ok(v.p95Ms<50,'walking p95 must be under 50ms');assert.deepEqual(errors,[]);
  }else if(actionQA){
   let release;const hold=k=>{holdKind=k;holdAction=new Promise(resolve=>{release=resolve;});},unhold=()=>{release();holdAction=null;};
-  await a.locator('#world').focus();hold('attack');
+  await a.locator('#world').focus();
+  if(process.argv.includes('--frame-sample')){
+   const sample=a.evaluate(()=>new Promise(resolve=>{const frames=[];let start,prev;function measure(t){if(start==null)start=t;if(prev!=null)frames.push(t-prev);prev=t;if(t-start<2500)return requestAnimationFrame(measure);frames.sort((a,b)=>a-b);resolve({frames:frames.length,median:frames[frames.length>>1],p95:frames[Math.floor(frames.length*.95)],worst:frames.at(-1)});}requestAnimationFrame(measure);}));
+   console.log('Interactive frame spacing (ms)',await sample);
+  }
+  hold('attack');
   try{await a.keyboard.press('Space');await a.waitForFunction(()=>window.groundProbe().swing>0&&window.groundProbe().revision===1);
    await a.keyboard.down('w');await a.waitForFunction(p=>Math.hypot(window.groundProbe().x-p.x,window.groundProbe().y-p.y)>.04,pickStart(),{timeout:1500});await a.keyboard.up('w');
   }finally{unhold();}
@@ -168,7 +177,10 @@ try{
    await a.waitForFunction(v=>window.groundProbe().pending===2&&window.groundProbe().built===0&&window.groundProbe().revision===v,ver);
   }finally{unhold();}
   await a.waitForFunction(()=>window.groundProbe().pending===0&&window.groundProbe().built===2);
-  assert.equal(log.filter(l=>l[1]==='build'&&typeof l[2]==='number').length,2);assert.deepEqual(errors,[]);console.log('PASS delayed combat and building: swing and moving while attack awaits confirmation; two queued previews, duplicate tile ignored, exactly two commits.');
+  assert.equal(log.filter(l=>l[1]==='build'&&typeof l[2]==='number').length,2);
+  await a.locator('#explore').click();await a.locator('#world').focus();await a.evaluate(()=>window.emptyCombatArea());const priorHits=log.filter(l=>l[1]==='attack').length;
+  await a.keyboard.press('Space');await a.waitForFunction(()=>window.groundProbe().swing>0);assert.equal(log.filter(l=>l[1]==='attack').length,priorHits,'an empty swing cannot deal damage');
+  assert.deepEqual(errors,[]);console.log('PASS delayed combat and building: swing and moving while attack awaits confirmation; two queued previews, duplicate tile ignored, exactly two commits.');
  }else if(latencyQA){
   const from=await a.evaluate(()=>window.groundProbe()),goal=await a.evaluate(()=>window.groundGoal());
   const point=await a.evaluate(g=>window.groundPoint(g),goal);
