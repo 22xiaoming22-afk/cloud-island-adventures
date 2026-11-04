@@ -3,6 +3,7 @@ import {requireParentDevice} from './parentDevice.mjs';
 const entrance=document.createElement('div');entrance.className='entry-screen';entrance.id='island-opening';entrance.setAttribute('role','status');
 entrance.innerHTML='<strong>Opening island…</strong><progress aria-label="Opening island"></progress><span></span><button type="button" hidden>Try again</button>';
 document.body.append(entrance);const retryEntrance=entrance.querySelector('button');
+document.documentElement.dataset.islandBoot='started';
 retryEntrance.onclick=()=>location.reload();
 // Module import can finish before the first playable frame. Do not rely on
 // the render loop itself to offer recovery if that loop is the part that stalls.

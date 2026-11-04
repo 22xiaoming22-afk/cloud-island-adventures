@@ -6,6 +6,7 @@ node_modules/
 
 # Generated build output and compiler/test caches
 .next/
+/public/island-client/engine.js
 .next-stale*/
 out/
 build/

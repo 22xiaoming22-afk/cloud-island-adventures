@@ -17,8 +17,10 @@ import {taskDefinition} from '../outputs/sky-island-preview/rig/islandTasks.mjs'
 import {encounters} from '../outputs/sky-island-preview/cave/phraseRescue.mjs';
 import {atFlightEdge} from '../src/modules/ServerProgress/world-flight.mjs';
 import {blocked,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
-const {chromium}=await import(process.env.SKYSPRIG_QA_BROWSER_MODULE||'playwright');
+const {chromium,webkit,devices}=await import(process.env.SKYSPRIG_QA_BROWSER_MODULE||'playwright');
+const phoneWebKit=process.argv.includes('--webkit');
 const recoveryQA=process.argv.includes('--entry-recovery');
+const packedQA=process.argv.includes('--packed-entry');
 const entryQA=process.argv.includes('--fast-entry')||process.argv.includes('--measure-entry');
 let started=0,lateFinished=false,lateRequested=false;
 const touchQA=process.argv.includes('--touch');
@@ -53,7 +55,8 @@ const server=http.createServer(async(req,res)=>{
   if(holdAction&&cmd.command.kind===holdKind)await holdAction;
   return reply(res,result.error?result.error==='access_required'?403:422:200,result.error?result:{accountId:uid,...result});
  }
- if(path==='/island/'){res.setHeader('Content-Type','text/html');return res.end(file('outputs/sky-island-preview/index.html').replace('<html ','<html data-network-mode="same-origin" data-parent-access="required" '));}
+ if(path==='/island/'){res.setHeader('Content-Type','text/html');let html=file('outputs/sky-island-preview/index.html').replace('<html ','<html data-network-mode="same-origin" data-parent-access="required" ');if(packedQA)html=html.replace('src="./rig/gameBootstrap.mjs"','src="/island-client/loader.js"');return res.end(html);}
+ if(packedQA&&['/island-client/engine.js','/island-client/loader.js'].includes(path)){res.setHeader('Content-Type','text/javascript');return res.end(file('public'+path));}
  if((latencyQA||actionQA)&&path==='/island/game.mjs'){
   res.setHeader('Content-Type','text/javascript');return res.end(file('outputs/sky-island-preview/game.mjs')+`
   window.groundProbe=()=>({x:s.hero.x,y:s.hero.y,revision:Number(canvas.dataset.cloudRevision),swing:attackTime,pending:cloudActions.placements.length,built:s.built});
@@ -85,9 +88,10 @@ try{
  assert.equal((await io(sid[0]).commit(randomUUID(),0,1,{kind:'enter_world'},packWorld(seed))).revision,1);
  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
- browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
- const open=async which=>{const ctx=await browser.newContext({viewport:entryQA?{width:390,height:844}:touchQA?{width:844,height:390}:{width:1250,height:880},hasTouch:entryQA||touchQA,permissions:[]});
+ browser=phoneWebKit?await webkit.launch({headless:true}):await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
+ const open=async which=>{const ctx=await browser.newContext(phoneWebKit?{...devices['iPhone 13'],permissions:[]}:{viewport:entryQA?{width:390,height:844}:touchQA?{width:844,height:390}:{width:1250,height:880},hasTouch:entryQA||touchQA,permissions:[]});
  await ctx.route('**/*',route=>{const u=route.request().url();if(!u.startsWith(origin+'/')&&!u.startsWith('data:')&&!u.startsWith('blob:')){net.push('external');return route.abort();}return route.continue();});
+ if(packedQA){await ctx.addInitScript(()=>performance.setResourceTimingBufferSize(1800));await ctx.route('**/island-client/engine.js',r=>r.abort('connectionreset'));await ctx.route('**/island/**/*.mjs',r=>r.abort());}
  await ctx.addCookies([{url:origin,name:'synthetic',value:which}]);await ctx.addInitScript(id=>{if(location.protocol!=='http:')return;localStorage.setItem('cloud-island-parent-device-owner-v1',id);navigator.mediaDevices.getUserMedia=()=>Promise.reject(Error('microphone forbidden'));},uid);
  if(entryQA){await ctx.route('**/cloud-owl-flight.png',async r=>{lateRequested=true;await new Promise(done=>setTimeout(done,8000));lateFinished=true;await r.continue().catch(()=>{});});started=Date.now();}
  const p=await ctx.newPage();p.on('console',m=>{if(m.text().startsWith('Cloud scene preparation'))console.log(m.text());});p.on('pageerror',e=>errors.push(e.message));p.on('response',v=>{if(v.status()===404&&errors.length<4)errors.push('missing '+v.url().split('/').slice(-2).join('/'));if(v.status()>=400&&v.url().includes('.mjs'))errors.push('module '+v.url().split('/').pop());});
@@ -105,6 +109,15 @@ try{
  if(!recoveryQA)await p.goto(origin+'/island/');await p.waitForFunction(()=>!!document.querySelector('#scene-load-error')||document.querySelector('#world')?.dataset.entryState==='ready',{},{timeout:16000}).catch(()=>{});if(await p.locator('#world').getAttribute('data-entry-state')!=='ready')console.log('entry diagnostics',await p.evaluate(()=>({gate:document.documentElement.dataset.parentSessionPaused,url:location.pathname,error:document.querySelector('#scene-load-error')?.textContent,entry:document.querySelector('.entry-screen')?.textContent,warmup:document.querySelector('#world')?.dataset.cloudWarmup,rig:document.querySelector('#world')?.dataset.rigReady,equipment:document.querySelector('#world')?.dataset.equipmentPreparation,sprites:document.querySelector('#world')?.dataset.spritePreparation,state:document.querySelector('#world')?.dataset.entryState,body:document.body.innerText.slice(-175)})));await p.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
  return p;};
  const a=await open('A');
+ if(packedQA){const attempts=await a.evaluate(()=>performance.getEntriesByType('resource').map(x=>new URL(x.name)).filter(u=>u.pathname==='/island-client/engine.js').map(u=>u.search));
+  assert.ok(attempts.includes('?retry=1'),'retried the interrupted bundle');console.log('PASS: interrupted island engine download recovered without reloading the document');}
+ if(process.argv.includes('--packed-offline')){
+  const isolated=await browser.newContext();let tries=0,gameRequests=0;
+  await isolated.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();if(u.pathname==='/island-client/engine.js'){tries++;return r.abort('connectionreset');}if(u.pathname==='/api/game-world')gameRequests++;return r.continue();});
+  const offline=await isolated.newPage();await offline.goto(origin+'/island/');await offline.getByText('The island download was interrupted.').waitFor();
+  assert.equal(tries,2);assert.equal(gameRequests,0);assert.ok(await offline.getByRole('button',{name:'Try again'}).isVisible());await isolated.close();
+  console.log('PASS: second failed download stops and shows retry without opening a save');
+ }else
  if(recoveryQA){assert.deepEqual(errors,[]);console.log('PASS: stalled render loop offers retry and reload enters the same test island');}else if(entryQA){
   await a.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});const elapsed=Date.now()-started;
   console.log('Phone viewport; ground entry ready in '+elapsed+' ms; slow flight request finished: '+lateFinished);

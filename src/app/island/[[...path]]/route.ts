@@ -20,8 +20,10 @@ async function proxy(request:Request,context:Context){
  if(authRequired(process.env)&&request.method!=='HEAD'&&response.status===200&&htmlDocument){
   // Independently check the real server session even if Proxy is bypassed.
   // The island then checks the local device owner BEFORE reading any save.
-  const html=(await response.text()).replace(/<html\b/i,'<html data-parent-access="required"');
-  return gate.finish(new Response(html,{status:response.status,headers:response.headers}));
+  let html=(await response.text()).replace(/<html\b/i,'<html data-parent-access="required"');
+  if(process.env.NODE_ENV==='production')html=html.replace('src="./rig/gameBootstrap.mjs"','src="/island-client/loader.js"');
+  const headers=new Headers(response.headers);headers.delete('content-length');
+  return gate.finish(new Response(html,{status:response.status,headers}));
  }
  return gate.finish(response);
 }
