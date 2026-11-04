@@ -67,7 +67,7 @@ export function mountParentIslandLifecycle({document:doc=globalThis.document,win
   const EventClass=win.CustomEvent??globalThis.CustomEvent;
   if(EventClass)doc.dispatchEvent(new EventClass('parent-session-state',{detail:{paused,status}}));
  };
- const lifecycle=createParentSessionLifecycle({userId,fetcher,window:win,document:doc,initiallyVerified:true,...(channelFactory?{channelFactory}:{}),onState(status){
+ const lifecycle=createParentSessionLifecycle({userId,fetcher,window:win,document:doc,initiallyVerified:true,recoverGame:true,...(channelFactory?{channelFactory}:{}),onState(status){
   if(status==='allowed'){
    let owner;try{owner=checkDeviceAccount(storage(),userId);}catch{owner={status:'storage-unavailable'};}
    if(owner.status!=='allowed'){note.textContent='無法確認這個家長的本機進度歸屬。請回家長中心確認；原有進度沒有被清除。';retry.hidden=false;center.hidden=false;setPaused(true,'device-blocked');return;}

@@ -89,6 +89,13 @@ function fixture(options={}){
  return{env,calls,load,request,post,cookieWrites};
 }
 const location=response=>new URL(response.headers.get('location'));
+test('only a completed same-origin form echoes an opaque transition receipt',async()=>{
+ const f=fixture(),route=f.load('src/app/parents/actions/route.ts'),id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+ const fields={action:'login',email:user.email,password,auth_transition:id};
+ const done=await route.POST(f.post(fields));assert.equal(done.status,303);assert.equal(done.cookies.get('skysprig_auth_done')?.value,id);
+ for(const value of ['bad-id',''])assert.equal((await route.POST(f.post({...fields,auth_transition:value}))).cookies.get('skysprig_auth_done'),undefined);
+ assert.equal((await route.POST(f.post(fields,{headers:{origin:'https://wrong.example'}}))).cookies.get('skysprig_auth_done'),undefined);
+});
 const callNames=f=>f.calls.map(item=>item[0]);
 function privateHeaders(response){assert.match(response.headers.get('cache-control'),/private.*no-store/);assert.equal(response.headers.get('referrer-policy'),'no-referrer');}
 

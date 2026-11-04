@@ -45,6 +45,14 @@ export class ParentRequestError extends Error{
   constructor(readonly status:number){super('Parent request rejected');}
 }
 
+/** Not an auth cookie: this opaque acknowledgement only schedules a fresh
+ * same-origin session check after the browser has received the form response. */
+export function markAuthCompletion(response:NextResponse,transition:string|null,secure:boolean){
+ if(transition&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(transition))
+  response.cookies.set('skysprig_auth_done',transition,{path:'/',sameSite:'strict',secure,httpOnly:false,maxAge:86400});
+ return response;
+}
+
 /** Enforce the limit while streaming; Content-Length alone is not trusted. */
 export async function readParentForm(request:Request,env:ParentEnvironment=process.env):Promise<URLSearchParams>{
   const config=parentConfig(env);

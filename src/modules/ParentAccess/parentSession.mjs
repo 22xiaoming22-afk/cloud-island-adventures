@@ -25,36 +25,63 @@ export async function readParentSession(fetcher=globalThis.fetch,expectedUserId,
 }
 
 /** Recheck before resumed interaction; an auth-change signal blocks until reload. */
-export function createParentSessionLifecycle({userId,fetcher=globalThis.fetch,window:win=globalThis.window,document:doc=globalThis.document,onState,initiallyVerified=false,timeoutMs=8000,channelFactory=name=>typeof BroadcastChannel==='function'?new BroadcastChannel(name):null}={}){
+export function createParentSessionLifecycle({userId,fetcher=globalThis.fetch,window:win=globalThis.window,document:doc=globalThis.document,onState,recoverGame=false,initiallyVerified=false,timeoutMs=8000,channelFactory=name=>typeof BroadcastChannel==='function'?new BroadcastChannel(name):null}={}){
  let live=true,generation=0,request=null,changed=false,suspended=!!doc?.hidden,channel;
  let last='';const publish=status=>{if(live){last=status;onState?.(status);}};
  const cancel=()=>{generation++;request?.abort();request=null;};
- const suspend=()=>{if(!live||changed)return;suspended=true;cancel();publish('suspended');};
+ let pending='',terminal=false,reloading=false,recoveryTimer=null,startedAt=0,nextCheck=0;
+ const stopTimer=()=>{win?.clearInterval?.(recoveryTimer);recoveryTimer=null;};
+ const matches=id=>{try{return uuid(id)&&win.localStorage.getItem(PARENT_AUTH_CHANGE_KEY)===id&&win.localStorage.getItem('cloud-island-parent-device-owner-v1')===userId&&doc.cookie.split(';').some(v=>v.trim()==='skysprig_auth_done='+id);}catch{return false;}};
+ async function recover(){
+  const id=pending;
+  if(!live||!recoverGame||terminal||reloading||doc?.hidden||request)return;
+  const now=Date.now();
+  if(!matches(id)){if(now-startedAt>8000&&last==='checking')publish('auth-change');if(now-startedAt>120000)stopTimer();return;}
+  if(now<nextCheck)return;
+  const version=generation;request=new AbortController();
+  const result=await readParentSession(fetcher,userId,{signal:request.signal,timeoutMs});
+  if(!live||generation!==version)return;
+  request=null;if(doc?.hidden||!matches(id))return;
+  if(result.status==='allowed'){reloading=true;stopTimer();win.location.reload();return;}
+  publish(result.status);
+  if(result.status!=='unavailable'){terminal=true;stopTimer();}else{nextCheck=Date.now()+15000;}
+ }
+ const suspend=()=>{if(!live)return;if(changed){cancel();return;}suspended=true;cancel();publish('suspended');};
  const verify=async(silent=false)=>{
   const heartbeat=silent===true;if(heartbeat&&(suspended||request||doc?.hidden))return;
-  if(!live||changed)return;
+  if(!live)return;if(changed){if(!heartbeat)void recover();return;}
   if(doc?.hidden){suspend();return;}
   suspended=false;cancel();const version=generation;
   request=new AbortController();if(!heartbeat)publish('checking');
   const result=await readParentSession(fetcher,userId,{signal:request.signal,timeoutMs});
   if(!live||changed||suspended||generation!==version)return;
-  request=null;if(result.status==='replaced')changed=true;if(!heartbeat||last!==result.status)publish(result.status);
+  request=null;if(result.status==='replaced'){changed=true;terminal=true;}if(!heartbeat||last!==result.status)publish(result.status);
  };
- const authChanged=()=>{if(!live)return;changed=true;cancel();publish('auth-change');};
+ const authChanged=id=>{if(!live||terminal||reloading)return;
+  if(changed&&id&&pending===id)return;
+  const overlap=changed&&pending&&pending!==id;
+  changed=true;cancel();stopTimer();startedAt=Date.now();nextCheck=0;
+  publish(recoverGame&&uuid(id)&&!overlap?'checking':'auth-change');
+  // Multiple overlapping submissions may finish out of order. Never auto-resume those.
+  if(overlap){terminal=true;return;}pending=uuid(id)?id:'';
+  if(recoverGame&&pending){recoveryTimer=win?.setInterval?.(recover,1500);void recover();}
+ };
  const visible=()=>doc?.hidden?suspend():void verify();
- const storage=event=>{if(event.key===PARENT_AUTH_CHANGE_KEY||event.key===null)authChanged();else if(event.key==='cloud-island-parent-device-owner-v1')void verify();};
- const signal=event=>{if(event.data?.type==='parent-auth-change')authChanged();};
+ const storage=event=>{if(event.key===PARENT_AUTH_CHANGE_KEY||event.key===null)authChanged(event.newValue);else if(event.key==='cloud-island-parent-device-owner-v1')void verify();};
+ const signal=event=>{if(event.data?.type==='parent-auth-change')authChanged(event.data.transition);};
  win?.addEventListener?.('blur',suspend);win?.addEventListener?.('pagehide',suspend);
  win?.addEventListener?.('focus',verify);win?.addEventListener?.('pageshow',verify);win?.addEventListener?.('storage',storage);
  doc?.addEventListener?.('visibilitychange',visible);
  try{channel=channelFactory(PARENT_AUTH_CHANNEL);if(channel)channel.onmessage=signal;}catch{/* Storage/focus still enforce the boundary. */}
  if(suspended)publish('suspended');else if(initiallyVerified)publish('allowed');else void verify();
  const timer=win?.setInterval?.(()=>void verify(true),15000);
- return {verify,suspend,destroy(){if(!live)return;live=false;win?.clearInterval?.(timer);cancel();channel?.close?.();win?.removeEventListener?.('blur',suspend);win?.removeEventListener?.('pagehide',suspend);win?.removeEventListener?.('focus',verify);win?.removeEventListener?.('pageshow',verify);win?.removeEventListener?.('storage',storage);doc?.removeEventListener?.('visibilitychange',visible);}};
+ return {verify,suspend,destroy(){if(!live)return;live=false;stopTimer();win?.clearInterval?.(timer);cancel();channel?.close?.();win?.removeEventListener?.('blur',suspend);win?.removeEventListener?.('pagehide',suspend);win?.removeEventListener?.('focus',verify);win?.removeEventListener?.('pageshow',verify);win?.removeEventListener?.('storage',storage);doc?.removeEventListener?.('visibilitychange',visible);}};
 }
 
 /** Signal only a generic auth transition, before submitting a parent form. */
 export function signalParentAuthChange({storage=()=>globalThis.localStorage,channelFactory=name=>typeof BroadcastChannel==='function'?new BroadcastChannel(name):null,nonce=()=>globalThis.crypto?.randomUUID?.()||String(Date.now())}={}){
- try{storage()?.setItem(PARENT_AUTH_CHANGE_KEY,nonce());}catch{/* BroadcastChannel is an independent fallback. */}
- try{const channel=channelFactory(PARENT_AUTH_CHANNEL);channel?.postMessage({type:'parent-auth-change'});channel?.close?.();}catch{/* Focus/visibility revalidation remains active. */}
+ const transition=nonce();
+ try{storage()?.setItem(PARENT_AUTH_CHANGE_KEY,transition);}catch{/* BroadcastChannel is an independent fallback. */}
+ try{const channel=channelFactory(PARENT_AUTH_CHANNEL);channel?.postMessage({type:'parent-auth-change',transition});channel?.close?.();}catch{/* Focus/visibility revalidation remains active. */}
+ return transition;
 }

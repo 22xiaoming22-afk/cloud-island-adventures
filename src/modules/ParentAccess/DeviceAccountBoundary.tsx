@@ -16,7 +16,7 @@ export function DeviceAccountBoundary({userId,children}:{userId:string;children:
  const status=result.userId===userId?result.status:'checking';
  useEffect(()=>{
   let live=true;
-  const lifecycle=createParentSessionLifecycle({userId,onState(next){
+  const lifecycle=createParentSessionLifecycle({userId,recoverGame:['/play','/room','/labs/cloudhaven-link'].includes(window.location.pathname.replace(/\/$/,'')),onState(next){
    if(!live)return;sessionAllowed.current=next==='allowed';
    if(next!=='allowed'){setResult({userId,status:next});return;}
    try{const device=checkDeviceAccount(window.localStorage,userId);setResult({userId,...device});if(device.status==='allowed')setStarted(userId);}catch{setResult({userId,status:'storage-unavailable'});}

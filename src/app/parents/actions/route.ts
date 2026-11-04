@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {getParentAccess} from '@/modules/ParentAccess/server';
-import {parentRequestContext,privateParentResponse,readParentForm,ParentRequestError} from '@/modules/ParentAccess/requests';
+import {parentRequestContext,privateParentResponse,markAuthCompletion,readParentForm,ParentRequestError} from '@/modules/ParentAccess/requests';
 import {parentConfig,safeReturnPath,normalizeInviteCode,PARENT_POLICY_VERSION} from '@/modules/ParentAccess/policy.mjs';
 
 export const runtime='nodejs';
@@ -12,10 +12,12 @@ const reasons=new Set(['ok','unauthenticated','email_unconfirmed','consent_requi
 
 export async function POST(request:NextRequest){
   const config=parentConfig(process.env);
-  const redirect=(path:string,field?:'status'|'error',code?:string)=>{const url=new URL(path,config.configured?config.siteUrl:request.url);if(field&&code)url.searchParams.set(field,code);return privateParentResponse(NextResponse.redirect(url,303));};
+  let transition:string|null=null;
+  const redirect=(path:string,field?:'status'|'error',code?:string)=>{const url=new URL(path,config.configured?config.siteUrl:request.url);if(field&&code)url.searchParams.set(field,code);return markAuthCompletion(privateParentResponse(NextResponse.redirect(url,303)),transition,url.protocol==='https:');};
   if(!config.configured)return redirect('/parents/setup');
   let form:URLSearchParams;
   try{form=await readParentForm(request);}catch(error){return privateParentResponse(NextResponse.json({error:'request_rejected'},{status:error instanceof ParentRequestError?error.status:400}));}
+  transition=form.get('auth_transition');
   const action=form.get('action')||'',next=safeReturnPath(form.get('next'));
   if(!actions.has(action))return redirect('/login','error','invalid_request');
   const email=(form.get('email')||'').trim(),password=form.get('password')||'';

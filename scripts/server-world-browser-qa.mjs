@@ -90,7 +90,19 @@ try{
  await p.goto(origin+'/island/');await p.waitForFunction(()=>!!document.querySelector('#scene-load-error')||document.querySelector('#world')?.dataset.entryState==='ready',{},{timeout:16000}).catch(()=>{});if(await p.locator('#world').getAttribute('data-entry-state')!=='ready')console.log('entry diagnostics',await p.evaluate(()=>({gate:document.documentElement.dataset.parentSessionPaused,url:location.pathname,error:document.querySelector('#scene-load-error')?.textContent,entry:document.querySelector('.entry-screen')?.textContent,warmup:document.querySelector('#world')?.dataset.cloudWarmup,rig:document.querySelector('#world')?.dataset.rigReady,equipment:document.querySelector('#world')?.dataset.equipmentPreparation,sprites:document.querySelector('#world')?.dataset.spritePreparation,state:document.querySelector('#world')?.dataset.entryState,body:document.body.innerText.slice(-175)})));await p.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
  return p;};
  const a=await open('A');
- if(process.argv.includes('--focus')){
+ if(process.argv.includes('--auth-return')){
+  const other=await a.context().newPage();
+  await other.goto(origin+'/parents/session');
+  const repeat=async id=>{await other.evaluate(token=>localStorage.setItem('cloud-island-parent-auth-change-v1',token),id);
+   await a.bringToFront();await a.waitForFunction(()=>document.documentElement.dataset.parentSessionPaused==='true');};
+  const ack=id=>a.context().addCookies([{url:origin,name:'skysprig_auth_done',value:id}]);
+  const id=randomUUID();await repeat(id);await a.waitForTimeout(1800);assert.equal(await a.locator('html').getAttribute('data-parent-session-paused'),'true');
+  const restarted=a.waitForNavigation({waitUntil:'domcontentloaded'});await ack(id);await restarted;
+  await a.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});assert.equal(await a.locator('html').getAttribute('data-parent-session-paused'),'false');
+  const denied=randomUUID();await repeat(denied);current=1;await ack(denied);
+  const curtain=a.getByRole('dialog',{name:'確認家長登入'});await curtain.waitFor();assert.match(await curtain.innerText(),/另一台裝置/);assert.deepEqual(errors,[]);
+  console.log('PASS two tabs: stays frozen during auth POST, same verified session resumes automatically, replaced session remains blocked.');
+ }else if(process.argv.includes('--focus')){
   let release;const gate=new Promise(res=>release=res);
   await a.route('**/parents/session',async r=>{await gate;await r.continue();});
   const modal=a.getByRole('dialog',{name:'確認家長登入'}),rev=await a.locator('#world').getAttribute('data-cloud-revision');

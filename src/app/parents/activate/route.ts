@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {getParentAccess} from '@/modules/ParentAccess/server';
-import {parentRequestContext,privateParentResponse,readParentForm,ParentRequestError} from '@/modules/ParentAccess/requests';
+import {parentRequestContext,privateParentResponse,markAuthCompletion,readParentForm,ParentRequestError} from '@/modules/ParentAccess/requests';
 import {GAME_ACTIVATION_POLICY} from '@/modules/CloudSave/constants';
 export async function POST(request:NextRequest){
  let finish=privateParentResponse<NextResponse>;
@@ -12,6 +12,6 @@ export async function POST(request:NextRequest){
   if(!context.client||!access.userId||['unverified','signed-out','unavailable'].includes(access.status))return finish(NextResponse.json({error:'verification_required'},{status:403}));
   const {data,error}=await context.client.rpc('game_admission',{accept:true,policy:GAME_ACTIVATION_POLICY});
   const next=!error&&data?.active===true?'/parents/cloud-save':'/parents/game-access?error=unavailable';
-  return finish(NextResponse.redirect(new URL(next,context.config.siteUrl),303));
+  return markAuthCompletion(finish(NextResponse.redirect(new URL(next,context.config.siteUrl),303)),form.get('auth_transition'),new URL(context.config.siteUrl).protocol==='https:');
  }catch(error){return finish(NextResponse.json({error:'request_rejected'},{status:error instanceof ParentRequestError?error.status:503}));}
 }

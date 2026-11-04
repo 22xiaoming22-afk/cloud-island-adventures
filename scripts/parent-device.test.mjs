@@ -87,6 +87,25 @@ test('island checks only the same-origin no-store session before local ownership
 });
 
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
+test('a matching form receipt triggers a fresh same-owner check; no stale game ever unlocks',async()=>{
+ const nonce='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+ for(const outcome of ['same','other','signed-out','replaced','owner-changed','generation-changed']){
+  const win=new EventTarget(),doc=new EventTarget(),states=[],requests=[];doc.hidden=false;doc.cookie='';
+  const markers=new Map([[DEVICE_OWNER_KEY,PARENT_A],[PARENT_AUTH_CHANGE_KEY,nonce]]);
+  win.localStorage={getItem:key=>markers.get(key)??null,setItem:(key,v)=>markers.set(key,v)};
+  let reloads=0;win.location={reload(){reloads++;}};
+  const life=createParentSessionLifecycle({userId:PARENT_A,window:win,document:doc,initiallyVerified:true,recoverGame:true,channelFactory:()=>null,onState:s=>states.push(s),
+   fetcher:()=>new Promise(r=>requests.push(access=>r({ok:true,json:async()=>access})))});
+  const ev=storageEvent(PARENT_AUTH_CHANGE_KEY);Object.defineProperty(ev,'newValue',{value:nonce});win.dispatchEvent(ev);
+  await life.verify();assert.equal(requests.length,0);assert.equal(states.at(-1),'checking');
+  doc.cookie='skysprig_auth_done='+nonce;win.dispatchEvent(new Event('focus'));assert.equal(requests.length,1);
+  if(outcome==='owner-changed')win.localStorage.setItem(DEVICE_OWNER_KEY,PARENT_B);
+  if(outcome==='generation-changed')win.localStorage.setItem(PARENT_AUTH_CHANGE_KEY,PARENT_B);
+  requests[0](outcome==='other'?{...active,userId:PARENT_B}:outcome==='replaced'?{status:'replaced'}:outcome==='signed-out'?{authenticated:false}:active);
+  await flush();assert.equal(reloads,outcome==='same'?1:0,outcome);assert.equal(states.filter(s=>s==='allowed').length,1);
+  life.destroy();
+ }
+});
 function lifecycleFixture({initiallyVerified=false,channelFactory=()=>null}={}){
  const win=new EventTarget(),doc=new EventTarget(),states=[],requests=[];doc.hidden=false;
  const fetcher=(url,options)=>new Promise(resolve=>requests.push({url,options,resolve:access=>resolve({ok:true,json:async()=>access})}));
@@ -136,7 +155,7 @@ test('session timeout, invalid JSON and non-OK replies fail closed without stora
 test('auth signaling contains only a generic transition and never reads form values or saves',()=>{
  const writes=[],messages=[],names=[];let closed=false;
  signalParentAuthChange({storage:()=>({setItem:(key,value)=>writes.push([key,value])}),nonce:()=> 'synthetic-opaque-transition',channelFactory:name=>{names.push(name);return {postMessage:value=>messages.push(value),close(){closed=true;}};}});
- assert.deepEqual(writes,[[PARENT_AUTH_CHANGE_KEY,'synthetic-opaque-transition']]);assert.deepEqual(names,[PARENT_AUTH_CHANNEL]);assert.deepEqual(messages,[{type:'parent-auth-change'}]);assert.equal(closed,true);
+ assert.deepEqual(writes,[[PARENT_AUTH_CHANGE_KEY,'synthetic-opaque-transition']]);assert.deepEqual(names,[PARENT_AUTH_CHANNEL]);assert.deepEqual(messages,[{type:'parent-auth-change',transition:'synthetic-opaque-transition'}]);assert.equal(closed,true);
  const form=fs.readFileSync(new URL('../src/modules/ParentAccess/ParentForm.tsx',import.meta.url),'utf8');assert.match(form,/<ParentAuthSignal\s*\/>/);
  const sender=fs.readFileSync(new URL('../src/modules/ParentAccess/ParentAuthSignal.tsx',import.meta.url),'utf8');assert.doesNotMatch(sender,/FormData|\.elements|\.value|localStorage|password|email/);
 });
@@ -198,7 +217,7 @@ test('all island combat frame entrances stop before simulation while parent sess
 
 test('React keeps an already-started game mounted but hidden and inert during session checks',()=>{
  const boundary=fs.readFileSync(new URL('../src/modules/ParentAccess/DeviceAccountBoundary.tsx',import.meta.url),'utf8');
- assert.match(boundary,/createParentSessionLifecycle\(\{userId,onState/);assert.match(boundary,/started===userId&&status!=='replaced'&&<div hidden=\{status!=='allowed'\} inert=\{status!=='allowed'\}/);
+ assert.match(boundary,/createParentSessionLifecycle\(\{userId,recoverGame:/);assert.match(boundary,/started===userId&&status!=='replaced'&&<div hidden=\{status!=='allowed'\} inert=\{status!=='allowed'\}/);
  assert.match(boundary,/if\(!confirmed\|\|!sessionAllowed\.current\)return/);
  assert.equal(fs.readFileSync(new URL('../outputs/sky-island-preview/rig/parentSession.mjs',import.meta.url),'utf8'),fs.readFileSync(new URL('../src/modules/ParentAccess/parentSession.mjs',import.meta.url),'utf8'));
 });
