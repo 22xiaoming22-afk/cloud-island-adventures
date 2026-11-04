@@ -9,7 +9,7 @@ import {besideRealmFriend} from './realmPhrases.mjs';
 import {nearbyRescue} from '../cave/phraseRescue.mjs';
 // Drive the original canvas via server-acknowledged commands. The legacy
 // simulation/input handlers must not also award a hit under the same pointer.
-export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCave,nearRealm,defense,planCave,pick,tile,arrival,apply,message,phase,routeTo,animateStep,windup=()=>{}}){
+export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCave,nearRealm,defense,planCave,pick,tile,arrival,apply,message,phase,routeTo,animateStep,windup=()=>{},pendingStrike=()=>{}}){
  let caveDir={x:0,y:0},pulseDue=0,lastCaveId=null;
  let thumb={x:0,y:0},alt=false,queuedSwing=null;
  const sceneKey=()=>cave()?.id??(air()?.active?'flight':'island');
@@ -39,7 +39,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCav
  async function send(cmd){
   const movement=cmd.kind==='walk_path'||cmd.kind==='steer_path',quiet=movement||['attack','build','cave_attack','sky_attack','cave_input','flight_input','outdoor_tick'].includes(cmd.kind);
   if(stopped||busy||needsCheck||!ready()||(!movement&&motion.pending()))return false;busy=true;activeKind=cmd.kind;lastError='';waitingSince=performance.now();if(!quiet)status.textContent='Saving…';
-  try{const e=await client.submit(cmd);if(!stopped){const p=e.snapshot.island.world.hero,keep=movement?motion.ack(p):motion.pending()&&p.x===motion.base().x&&p.y===motion.base().y;if((movement||motion.pending())&&!keep)stopRoute();show(e,keep);}return true;}
+  try{if(cmd.kind==='attack')pendingStrike(cmd.target);const e=await client.submit(cmd);if(!stopped){const p=e.snapshot.island.world.hero,keep=movement?motion.ack(p):motion.pending()&&p.x===motion.base().x&&p.y===motion.base().y;if((movement||motion.pending())&&!keep)stopRoute();show(e,keep);}return true;}
   catch(e){lastError=e.code;if(stopped)return false;
    const known=client.current();
    const hero=known?.snapshot?.island?.world?.hero,coord=v=>cmd.kind==='walk_path'?Math.round(v):v;
@@ -50,7 +50,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCav
    stopRoute();placements.length=0;swingTarget=null;nearAction=null;queuedSwing=null;thumb={x:0,y:0};if(known)show(known);
    if(friendly[e.code]&&e.code!=='conflict'&&known){message(friendly[e.code]);}
    else{needsCheck=true;retry.textContent='Check connection';retry.hidden=false;status.textContent='Progress not confirmed';message(friendly[e.code]||'Check your connection before playing.');}return false;
-  }finally{busy=false;activeKind='';}
+  }finally{if(cmd.kind==='attack')pendingStrike(null);busy=false;activeKind='';}
  }
  retry.onclick=async()=>{if(busy||stopped||(!needsCheck&&motion.pending()))return;stopRoute();busy=true;try{show(await client.refresh());}catch{status.textContent='Still unable to confirm progress';}finally{busy=false;}};
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -62,7 +62,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCav
    if(!busy&&!motion.pending()){const a=nearAction;nearAction=null;void send(a);}}
  }
  function key(e){
-  if(e.target.closest('dialog:not([hidden]),input,select,textarea')||e.target===retry||e.target===back)return;
+  if(e.target.closest('dialog:not([hidden]),input,select,textarea,.audio-drawer')||e.target===retry||e.target===back)return;
   if(!ready()||stopped||needsCheck)return;e.stopImmediatePropagation();
   const k=e.key.toLowerCase();
   if(held.has(k)&&!build){e.preventDefault();if(!e.repeat){held.down(k);caveDir=held.read();route=[];after=null;
@@ -95,7 +95,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,cave,nearCav
   if(actor)void walk(actor,{kind:actor.type==='slime'?'attack':'gather',target:actor.id});else void walk(p);
  }
  function click(e){
-  if(stopped||e.target.closest('.entry-screen,.touch-pilot,.world-command-bar,dialog[open],.workspace-tabs button,summary,.parent-settings-link'))return;
+  if(stopped||e.target.closest('.entry-screen,.touch-pilot,.world-command-bar,dialog[open],.workspace-tabs button,summary,.parent-settings-link,.audio-drawer #island-music-toggle,.audio-drawer #sound-toggle,.audio-drawer input[type=range]'))return;
   const b=e.target.closest('button, a, input, summary');if(!b)return;
   e.preventDefault();e.stopImmediatePropagation();if(!ready()||needsCheck)return;
   if(cave()?.realm){

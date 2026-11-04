@@ -224,6 +224,7 @@ body>header .audio-drawer{position:relative;margin-left:0;font-size:12px;flex-sh
 .audio-drawer summary{cursor:pointer;min-height:44px;padding:13px 16px;list-style:none;border:1px solid #cbd7c7;border-radius:12px;background:#fffdf4}
 .audio-options{position:absolute;right:0;top:52px;width:245px;z-index:50;display:grid;grid-template-columns:1fr 90px;align-items:center;gap:12px;padding:16px;border:1px solid #c9d6c5;border-radius:16px;background:#fffdf4;box-shadow:0 12px 32px #183c3829}
 .audio-options input[type=range]{width:90px!important}
+@media(max-width:760px){body>header .audio-drawer .audio-options{position:fixed;top:max(60px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:auto;width:min(260px,calc(100vw - 24px));box-sizing:border-box}}
 .audio-options button{min-height:44px}
 .audio-drawer summary:focus-visible,.travel-drawer summary:focus-visible,.optional-activity summary:focus-visible{outline:3px solid #bb7d32;outline-offset:2px}
 @media(max-width:760px){.game-sidebar .workspace-tabs button{min-height:78px}.game-sidebar .workspace-tabs button img{width:36px;height:36px}.travel-drawer{top:147px;left:14px}.audio-options{width:235px}.game-sidebar .sidebar-heading{padding-top:12px}.stage{min-height:460px}}

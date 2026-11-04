@@ -225,6 +225,7 @@ const saved=cloudWorld?displayCheckpoint(cloudWorld.current()):tourPoint?{status
 document.querySelector('.note').textContent='Private preview · Auto-saved on this browser. Export a backup before clearing browser data. Main-game saves are separate.';
 document.querySelector('.brand').setAttribute('aria-label','Reload your saved island');
 if(saved.state){s=saved.state;defense=saved.defense;}
+mountMusic(window,document,()=>sceneMusicPhase({snow:snowUI?.isOpen(),indoor:snowUI?.isIndoor(),cave:caveUI?.isOpen(),phase:defense.phase}));
 prepareOutdoorSites(s);
 addWildPacks(s,(x,y)=>blocked(s,x,y));
 if(defense.phase==='day')clearHomeVisitors(s,blocked,encounterFor);
@@ -465,7 +466,7 @@ function drawAnimatedSlime(o){const p=point(o.x,o.y),kind=encounterFor(o)||creat
  if(!drawEncounter(ctx,o,p,size*zoom,art['enemy-'+o.kind],sprite,zoom,clock,kind.tier!=='Wild'||isSelectedEnemy(o,target)||Math.hypot(o.x-s.hero.x,o.y-s.hero.y)<4)&&!drawCreatureCombat(ctx,art.creatureCombat,o,p,size*zoom)){if(art.creatures&&creatureKinds[o.kind]){const frame=o.moving?Math.floor(o.walk||0)%4:0;sprite(art.creatures,creatureKinds[o.kind].row*4+frame,4,3,p,size*zoom,(o.facing||1)<0);}else if(['stone','mountain-warden','ruin-tortoise','rockback-lizard'].includes(o.kind)){if(!drawCreatureCombat(ctx,art.creatureCombat,{...o,kind:'stone',rest:2},p,size*zoom))stoneGuardianFallback(p,size*zoom);}else slime(o);}ctx.restore();
  if(!encounterFor(o))drawSummonedTag(ctx,o,p,size*zoom,zoom);
  if(windup&&o.school===undefined&&!encounterFor(o)){const progress=1-Math.min(1,windup/(o.school!==undefined?enemyPreparation(.7):attackPreparation(o.kind)));ctx.fillStyle='#e6a65a22';ctx.strokeStyle='#f4bb70';ctx.lineWidth=2*zoom;ctx.beginPath();ctx.ellipse(p.x,p.y,82*zoom,42*zoom,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#fff0b7';ctx.lineWidth=3*zoom;ctx.beginPath();ctx.ellipse(p.x,p.y,82*zoom,42*zoom,0,-Math.PI/2,-Math.PI/2+Math.PI*2*progress);ctx.stroke();}
- if(!kind.bossHUD&&(Math.hypot(o.x-s.hero.x,o.y-s.hero.y)<4||o.isSummoned||o.hp<(o.maxHp||3)||o.id===islandFlight.target||isSelectedEnemy(o,target)))drawEnemyHealth(ctx,p,size*zoom,zoom,o.hp,o.maxHp||3);
+ if((pendingEnemyId===o.id||!kind.bossHUD)&&(pendingEnemyId===o.id||Math.hypot(o.x-s.hero.x,o.y-s.hero.y)<4||o.isSummoned||o.hp<(o.maxHp||3)||o.id===islandFlight.target||isSelectedEnemy(o,target)))drawEnemyHealth(ctx,p,size*zoom,zoom,o.hp,o.maxHp||3,pendingEnemyId===o.id);
  if(o.slow>0){ctx.strokeStyle='#aeefff99';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,25*zoom,10*zoom,0,0,Math.PI*2);ctx.stroke();}}
 function fox(){const p=point(s.fox.x,s.fox.y);shadow(p,19);if(spiritsUI){spiritsUI.drawFollower(ctx,p,76*zoom,s.fox.moving,foxFace,clock);return;}const moving=s.fox.moving;if(art.foxWalk){sprite(art.foxWalk,moving?Math.floor(foxWalk)%4:Math.sin(clock*.7)>.995?7:6,4,2,p,76*zoom,moving&&foxFace>0,.95);}else if(art.fox){sprite(art.fox,0,1,1,p,70*zoom,false,.92);}}
 // Organic banks, shallow shelves and broken reflections share the terrain plane.
@@ -615,6 +616,12 @@ if(groundArrival)backgroundSceneJobs.unshift(()=>prepareRig(entryRig,entryLoadou
 let sceneLoaded=false;Promise.all([Promise.allSettled(sceneLoads),rigJob]).then(([,prepared])=>{canvas.dataset.equipmentPreparation=JSON.stringify(prepared);sceneLoaded=prepared.ready||!!cloudWorld;}).catch(error=>{if(cloudWorld){sceneLoaded=true;console.warn('Cloud scene preparation:',error?.name,error?.message);return;}message('Some artwork could not get ready. Try refreshing.');});
 const outdoorHeartbeat=createRenderHeartbeat(render);
 let cloudView=null,cloudActions=null,cloudTween=null;
+let pendingEnemyId=null;
+function pendingStrike(id){
+ pendingEnemyId=null;if(!id)return;
+ const o=s.objects.find(v=>v.id===id&&v.type==='slime'&&v.hp>0);
+ if(o&&s.hp>0&&starterTools(s).fight&&!shielded(o)&&!retreatProtected(s,o,encounterFor(o))&&canAttackTarget(s.hero,o,currentWeapon(s).range,collisionSnapshot(s)))pendingEnemyId=id;
+}
 const enemyFrames=actorFrames();let lastWindup=-Infinity;
 function onlineWindup(actor,kind){
  const now=performance.now(),weapon=currentWeapon(s);
@@ -652,7 +659,7 @@ function attachCloudScene(){
   if(action?.kind==='attack')ends=attackPositions(goal,currentWeapon(s).range,clear);
   else if(action)ends=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:Math.round(goal.x)+x,y:Math.round(goal.y)+y}));
   else ends=[goal];const result=routeToAny(s,start,ends,clear);return result.found?result.path:null;};
- cloudActions=mountWorldInput({client:cloudWorld,canvas,ready:()=>entryGate.ready&&!document.hidden&&document.documentElement.dataset.parentSessionPaused!=='true',world:()=>s,air:()=>cloudView?.flight,edge:()=>nearIslandEdge(s.hero),cave:()=>cloudView?.cave,defense:()=>defense,nearCave:()=>onlineCaves.find(c=>Math.hypot(s.hero.x-c.x,s.hero.y-c.y)<=2.5),nearRealm:()=>ISLAND_TASKS.find(t=>['mist-trail','sky-seals','waterfall-garden'].includes(t.id)&&Math.hypot(t.x-s.hero.x,t.y-s.hero.y)<4),planCave:e=>cloudView?.cave?.realm?realmUI?.cloudHit(e):caveUI?.cloudHit(e),windup:onlineWindup,animateStep:animateGroundStep,apply:acceptOnlineWorld,message,routeTo:plan,
+ cloudActions=mountWorldInput({client:cloudWorld,canvas,ready:()=>entryGate.ready&&!document.hidden&&document.documentElement.dataset.parentSessionPaused!=='true',world:()=>s,air:()=>cloudView?.flight,edge:()=>nearIslandEdge(s.hero),cave:()=>cloudView?.cave,defense:()=>defense,nearCave:()=>onlineCaves.find(c=>Math.hypot(s.hero.x-c.x,s.hero.y-c.y)<=2.5),nearRealm:()=>ISLAND_TASKS.find(t=>['mist-trail','sky-seals','waterfall-garden'].includes(t.id)&&Math.hypot(t.x-s.hero.x,t.y-s.hero.y)<4),planCave:e=>cloudView?.cave?.realm?realmUI?.cloudHit(e):caveUI?.cloudHit(e),windup:onlineWindup,pendingStrike,animateStep:animateGroundStep,apply:acceptOnlineWorld,message,routeTo:plan,
  tile:e=>tileAt(...coord(e)),pick:e=>{const [x,y]=coord(e);return islandFlight.active?enemyHits.hit(x,y,o=>o.hp>0&&islandFlight.foes.includes(o)):pickInteraction(s,x,y,tileAt(x,y),point,zoom,null,enemyHits)?.object;},
  arrival:e=>{const found=caveUI?.interaction(...coord(e),point,zoom);return found&&onlineCaves.find(c=>c.name===found.label);},
  phase:next=>{mode=next;$('tools').hidden=mode!=='build';$('explore').setAttribute('aria-pressed',String(mode==='explore'));$('build').setAttribute('aria-pressed',String(mode==='build'));}});
@@ -892,5 +899,5 @@ if(cloudWorld)attachCloudScene();
   const active=scene();if(active)for(const key of next)if(!pressed.has(key)){pressed.set(key,active.canvas);keyEvent(active.canvas,'keydown',key);}
  },attack(){if(cloudActions){cloudActions.touchAttack();return;}const active=scene();if(active){keyEvent(active.canvas,'keydown',' ');keyEvent(active.canvas,'keyup',' ');}},cancel:()=>cloudActions?.cancelTouch()});
 }
-sounds.mount();creatureAudio(s);mountMusic(window,document,()=>sceneMusicPhase({snow:snowUI?.isOpen(),indoor:snowUI?.isIndoor(),cave:caveUI?.isOpen(),phase:defense.phase}));updateUI();updateExploration();if(tourPoint){for(const id of ['save-now','export-save','import-save','save-file','reset'])$(id).disabled=true;$('save-status').textContent='Scenery tour · saving and importing are disabled.';}resize();requestAnimationFrame(tick);
+sounds.mount();creatureAudio(s);updateUI();updateExploration();if(tourPoint){for(const id of ['save-now','export-save','import-save','save-file','reset'])$(id).disabled=true;$('save-status').textContent='Scenery tour · saving and importing are disabled.';}resize();requestAnimationFrame(tick);
 import {mountPracticeModes,speakingAllowed,verifySpeakingAccess} from './rig/speakingAccessUI.mjs';

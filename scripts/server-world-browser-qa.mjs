@@ -62,7 +62,7 @@ const server=http.createServer(async(req,res)=>{
  if((latencyQA||actionQA)&&path==='/island/game.mjs'){
   res.setHeader('Content-Type','text/javascript');return res.end(file('outputs/sky-island-preview/game.mjs')+`
   window.emptyCombatArea=()=>{s.objects=s.objects.filter(o=>o.type!=='slime');};
-  window.groundProbe=()=>({x:s.hero.x,y:s.hero.y,revision:Number(canvas.dataset.cloudRevision),swing:attackTime,pending:cloudActions.placements.length,built:s.built});
+  window.groundProbe=()=>({x:s.hero.x,y:s.hero.y,revision:Number(canvas.dataset.cloudRevision),swing:attackTime,hitPreview:pendingEnemyId,defeated:s.defeated,pending:cloudActions.placements.length,built:s.built});
   window.groundPoint=(goal)=>{const pos=point(goal.x,goal.y),box=canvas.getBoundingClientRect();return{x:box.left+pos.x,y:box.top+pos.y};};
   window.groundGoal=()=>{for(let y=Math.round(s.hero.y)-4;y<=s.hero.y+4;y++)for(let x=Math.round(s.hero.x)-4;x<=s.hero.x+4;x++){
    if(Math.hypot(x-s.hero.x,y-s.hero.y)<3)continue;
@@ -170,7 +170,7 @@ try{
  }else if(frameQA){
   await a.locator('#world').focus();const measured=a.evaluate(()=>new Promise(resolve=>{const gaps=[];let first,prev,walkFrames=0;const start=window.groundProbe();function step(t){if(first===undefined)first=t;if(prev!==undefined)gaps.push(t-prev);prev=t;const p=window.groundProbe();if(Math.hypot(p.x-start.x,p.y-start.y)>.05)walkFrames++;if(t-first<4200)return requestAnimationFrame(step);gaps.sort((a,b)=>a-b);resolve({total:gaps.length,walkFrames,medianMs:gaps[gaps.length>>1],p95Ms:gaps[Math.floor(gaps.length*.95)],maxMs:gaps.at(-1)});}requestAnimationFrame(step);}));
   for(const k of ['w','s','w','s']){await a.keyboard.down(k);await a.waitForTimeout(650);await a.keyboard.up(k);}const v=await measured;console.log('Walking frame sample',v);assert.ok(v.walkFrames>10);assert.ok(v.p95Ms<50,'walking p95 must be under 50ms');assert.deepEqual(errors,[]);
- }else if(actionQA){
+ }else if(actionQA){actionChecks:{
   let release;const hold=k=>{holdKind=k;holdAction=new Promise(resolve=>{release=resolve;});},unhold=()=>{release();holdAction=null;};
   await a.locator('#world').focus();
   if(process.argv.includes('--frame-sample')){
@@ -178,12 +178,18 @@ try{
    console.log('Interactive frame spacing (ms)',await sample);
   }
   hold('attack');
-  try{await a.keyboard.press('Space');await a.waitForFunction(()=>window.groundProbe().swing>0&&window.groundProbe().revision===1);
+  try{await a.keyboard.press('Space');await a.waitForFunction(()=>window.groundProbe().swing>0&&window.groundProbe().hitPreview&&window.groundProbe().revision===1&&window.groundProbe().defeated===0);
+   await a.waitForFunction(()=>Number(document.querySelector('#island-music-toggle')?.dataset.musicVolume)>0,null,{timeout:4000});
    await a.keyboard.down('w');await a.waitForFunction(p=>Math.hypot(window.groundProbe().x-p.x,window.groundProbe().y-p.y)>.04,pickStart(),{timeout:1500});await a.keyboard.up('w');
   }finally{unhold();}
   function pickStart(){return {x:spot.x,y:spot.y};}
   await a.waitForFunction(()=>window.groundProbe().revision>=3);await a.waitForTimeout(400);
   const loaded=await io(sid[0]).load();assert.equal(loaded.snapshot.island.world.defeated,1);
+  const music=a.locator('#island-music-toggle');await a.locator('.audio-drawer summary').click();await music.click();
+  await a.locator('#world').focus();await a.keyboard.press('Shift');assert.equal(await music.innerText(),'Music: off');assert.equal(await music.getAttribute('data-music-volume'),'0.0000');
+  await a.locator('.audio-drawer summary').click();
+  assert.deepEqual(errors,[]);assert.deepEqual(net,[]);console.log('PASS pending enemy health before receipt, confirmed kill, first combat gesture starts music, muted stays silent.');
+  if(process.argv.includes('--combat-audio-only'))break actionChecks;
   const w=unpackWorld(loaded.snapshot),good=[];
   for(let radius=1;radius<=8&&good.length<2;radius++)for(let y=spot.y-radius;y<=spot.y+radius;y++)for(let x=spot.x-radius;x<=spot.x+radius;x++){
    if(Math.max(Math.abs(x-spot.x),Math.abs(y-spot.y))!==radius||!applyWorldIntent(w,{kind:'build',piece:'floor',turn:0,x,y},loaded.nowMs).ok)continue;
@@ -198,7 +204,7 @@ try{
   await a.locator('#explore').click();await a.locator('#world').focus();await a.evaluate(()=>window.emptyCombatArea());const priorHits=log.filter(l=>l[1]==='attack').length;
   await a.keyboard.press('Space');await a.waitForFunction(()=>window.groundProbe().swing>0);assert.equal(log.filter(l=>l[1]==='attack').length,priorHits,'an empty swing cannot deal damage');
   assert.deepEqual(errors,[]);console.log('PASS delayed combat and building: swing and moving while attack awaits confirmation; two queued previews, duplicate tile ignored, exactly two commits.');
- }else if(latencyQA){
+ }}else if(latencyQA){
   const from=await a.evaluate(()=>window.groundProbe()),goal=await a.evaluate(()=>window.groundGoal());
   const point=await a.evaluate(g=>window.groundPoint(g),goal);
   let release;holdGround=new Promise(resolve=>{release=resolve;});

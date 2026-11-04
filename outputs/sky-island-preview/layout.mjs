@@ -20,7 +20,7 @@ export function organizeInterface(){
  const title=document.createElement('div');title.className='sidebar-heading';title.innerHTML='<span>☁ CLOUDHAVEN</span><strong>Let us play!</strong>';sidebar.prepend(title);
  function open(id){for(const[key,pane]of panes){pane.hidden=key!==id;buttons.get(key).setAttribute('aria-pressed',String(key===id));}sidebar.scrollTop=0;const drawer=id==='gear'?sidebar.querySelector('.gear-drawer'):id==='spirits'?sidebar.querySelector('.spirits-panel > details'):null;if(drawer)drawer.open=true;}
  const reset=document.querySelector('#reset');panes.get('settings').append(reset);reset.classList.add('danger-action');
- for(const button of [...header.querySelectorAll('button')]){const id=button.textContent==='Backpack'?'gear':button.textContent==='Spirits'?'spirits':'settings';button.onclick=()=>{open(id);buttons.get(id).focus();};button.classList.add('panel-shortcut');}
+ for(const button of header.querySelectorAll('button:not(#island-music-toggle)')){const id=button.textContent==='Backpack'?'gear':button.textContent==='Spirits'?'spirits':'settings';button.onclick=()=>{open(id);buttons.get(id).focus();};button.classList.add('panel-shortcut');}
  // A single navigation surface replaces duplicate header shortcuts.
  for(const button of header.querySelectorAll('.panel-shortcut'))button.hidden=true;
  document.querySelector('#build').addEventListener('click',()=>open('build'));document.querySelector('#explore').addEventListener('click',()=>open('adventure'));

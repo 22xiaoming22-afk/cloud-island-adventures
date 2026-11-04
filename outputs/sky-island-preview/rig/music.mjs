@@ -10,9 +10,11 @@ export function mountMusic(win=window,doc=document,getPhase=()=> 'day',voiceActi
  let enabled=true,volume=.22,armed=false,disposed=false,hasGesture=false,current=null,fading=null;
  try{const p=JSON.parse(win.localStorage.getItem('cloudhaven.music.v1')||'{}');if(typeof p.enabled==='boolean')enabled=p.enabled;if(Number.isFinite(p.volume))volume=Math.max(0,Math.min(.6,p.volume));}catch{}
  const button=doc.createElement('button'),slider=doc.createElement('input');slider.type='range';slider.min='0';slider.max='60';slider.value=String(volume*100);slider.style.width='65px';slider.setAttribute('aria-label','Music volume');
- const players=Object.fromEntries(Object.entries(musicTracks).map(([key,url])=>{const audio=new win.Audio(url);audio.loop=true;audio.preload='metadata';audio.volume=0;audio.playbackRate=1;audio.preservesPitch=true;return[key,audio];}));
+ const players=Object.fromEntries(Object.entries(musicTracks).map(([key,url])=>{const audio=new win.Audio(url);audio.loop=true;audio.preload='none';audio.volume=0;audio.playbackRate=1;audio.preservesPitch=true;return[key,audio];}));
+ button.id='island-music-toggle';
  const states=Object.fromEntries(Object.keys(players).map(key=>[key,{version:0,started:false,pending:false,request:null}]));
  const scene=()=>{const phase=getPhase();return phase==='snow'?'snow':phase==='cave'?'cave':['dusk','night'].includes(phase)?'night':'day';};
+ if(enabled&&!doc.hidden)players[scene()].preload='metadata';
  const allowed=key=>armed&&enabled&&!doc.hidden&&!disposed&&(key===current||key===fading?.key);
  const label=()=>{button.textContent=enabled?(armed?'Music: on':'Music: tap to start'):'Music: off';button.setAttribute('aria-pressed',String(enabled));};
  const save=()=>{try{win.localStorage.setItem('cloudhaven.music.v1',JSON.stringify({enabled,volume}));}catch{}};
@@ -20,7 +22,7 @@ export function mountMusic(win=window,doc=document,getPhase=()=> 'day',voiceActi
  function stop(){armed=false;current=null;fading=null;for(const key of Object.keys(players))pauseTrack(key);button.dataset.musicVolume='0.0000';label();}
  function requestTrack(key){
   const state=states[key];if(state.started||state.pending)return state.request;
-  const version=++state.version;state.pending=true;players[key].volume=0;
+  const version=++state.version;state.pending=true;players[key].volume=fading?0:volume*musicSceneGain[key]*(voiceActive()?.12:1);
   let playing;try{playing=Promise.resolve(players[key].play());}catch(error){playing=Promise.reject(error);}
   state.request=playing.then(()=>{
    if(version!==state.version||!allowed(key)||current!==key){if(!allowed(key))players[key].pause();return;}
@@ -50,7 +52,8 @@ export function mountMusic(win=window,doc=document,getPhase=()=> 'day',voiceActi
  slider.oninput=()=>{volume=Number(slider.value)/100;save();};
  // The music button handles its own gesture. Auto-starting on pointerdown
  // would change its state before click and accidentally toggle it off again.
- const gesture=event=>{if(event?.target===button)return;hasGesture=true;if(enabled&&!armed)void start();};doc.addEventListener('pointerdown',gesture,{passive:true});doc.addEventListener('keydown',gesture);
+ const gesture=event=>{if(event?.target===button||event?.isTrusted===false)return;hasGesture=true;if(enabled&&!armed)void start();};for(const type of ['keydown','pointerdown','pointerup','click'])win.addEventListener(type,gesture,{capture:true,passive:true});
+ if(win.navigator?.userActivation?.isActive)gesture();
  doc.addEventListener('visibilitychange',()=>{if(doc.hidden)stop();else if(hasGesture)void start();});win.addEventListener('pagehide',()=>{disposed=true;win.clearInterval(timer);stop();});
  label();doc.querySelector('header').append(button,slider);return{players};
 }
