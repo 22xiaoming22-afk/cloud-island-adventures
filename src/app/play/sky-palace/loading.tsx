@@ -1,1 +1,2 @@
-export {AdventureLoading as default} from '@/modules/UI/AdventureLoading';
+import {AdventureLoading} from '@/modules/UI/AdventureLoading';
+export default function Loading(){return <AdventureLoading step="palace"/>;}

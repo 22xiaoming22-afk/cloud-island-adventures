@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import {safeReturnPath} from '@/modules/ParentAccess/policy.mjs';
 import styles from './ParentForm.module.css';
 import {ParentAuthSignal} from './ParentAuthSignal';
+import {LoginWait} from './LoginWait';
 
 export type ParentSearchParams=Promise<Record<string,string|string[]|undefined>>;
 const messages:Record<string,string>={
@@ -51,7 +52,7 @@ export function ParentScreen({title,intro,message,children,audience='parent'}:{t
 }
 
 export function ParentForm({action,next='/play',children}:{action:'login'|'signup'|'recover'|'reset-password'|'redeem'|'logout';next?:string;children:ReactNode}){
- return <form action="/parents/actions" method="post" className={styles.form}><ParentAuthSignal/><input type="hidden" name="action" value={action}/><input type="hidden" name="next" value={safeReturnPath(next)}/>{children}</form>;
+ return <form action="/parents/actions" method="post" className={styles.form}><ParentAuthSignal/>{action==='login'&&<LoginWait/>}<input type="hidden" name="action" value={action}/><input type="hidden" name="next" value={safeReturnPath(next)}/>{children}</form>;
 }
 
 export function ParentEmail(){return <label className={styles.field}>家長電子郵件<input name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} required/></label>;}

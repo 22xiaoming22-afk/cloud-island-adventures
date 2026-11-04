@@ -19,7 +19,7 @@ type Screen='home'|'room'|'phrases'|'settings'|'dashboard'|'cultivation'|'hero';
 type Session=ReturnType<typeof useOnlineProgress>;
 const explanation:Record<string,string>={
  conflict:'Another device changed your progress. Review the latest cloud version before trying again.',
- connection:'We could not confirm the last action. Reconnect and check again. Your request will not be charged twice.',
+ connection:'伺服器尚未確認這次請求。請檢查網路後重試。',
  rate_limited:'Please wait a moment, then check again. Your request is still safe.',
  migration_review:'A grown-up needs to review your original cloud backup before this slot can move online.',
  deleted_source:'The reviewed backup is not available. Your old files have not been changed.',
@@ -43,19 +43,19 @@ export function OnlineGameView({session,initialScreen='home',speakingAllowed=fal
  const confirmed=session.status==='ready',pending=session.status==='saving';
  const submit=async(command:Record<string,unknown>)=>session.submit(command);
  const checking=session.status==='loading'||(session.status==='session'&&['checking','suspended'].includes(session.code));
- if(!state&&checking)return <AdventureLoading/>;
+ if(!state&&checking)return <AdventureLoading step={session.status==='session'?'device':'progress'}/>;
  if(!state||!state.initialized)return <main className={styles.setup}>
   {confirmed&&state&&!state.initialized&&<h1>Start your adventure</h1>}
   {confirmed&&state&&!state.initialized?<><p>Continue from your backup, or start a new adventure if this is your first visit.</p><button disabled={initialized} onClick={()=>{setInitialized(true);void submit({type:'initialize',policy:'server-progress-v1'}).catch(()=>{}).finally(()=>setInitialized(false));}}>Open my adventure</button></>:<Status session={session}/>}
  </main>;
- if(!model)return <main className={styles.setup}><h1>Progress needs a check</h1><p>The server response could not be safely displayed. We have not replaced it with an empty save.</p><button onClick={session.retry}>Check again</button></main>;
+ if(!model)return <main className={styles.setup}><h1>無法顯示冒險進度</h1><p>收到的進度格式無法讀取，沒有建立空白存檔。</p><button onClick={session.retry}>重試</button></main>;
  const blocked=!confirmed&&!pending;
  return <>
   <div className={styles.bar}><span role="status">{pending?'Saving…':confirmed||checking?'Cloud saved':'Cloud check needed'} · Version {model.revision}</span><button disabled={!confirmed} onClick={session.retry}>Check cloud</button><button disabled={!confirmed} onClick={()=>setScreen('settings')}>Settings</button></div>
   {blocked&&!checking&&<div className={styles.blocker}><Status session={session}/></div>}
   <div key={session.readEpoch} inert={blocked||pending} hidden={blocked&&!checking} aria-busy={pending}>
    {!model.player||screen==='hero'?<main className={styles.setup}><h1>Create your hero</h1><p>Choose a nickname. It is saved with this cloud slot, never sent to a voice service.</p><HeroSetupForm slot={slot} initial={model.player} blocked={!confirmed} onSave={async profile=>{await submit({type:'profile',name:profile.name,gender:profile.gender});setScreen(initialScreen);}}/>{model.player&&<button onClick={()=>setScreen('home')}>Back to adventure</button>}</main>
-   :screen==='cultivation'&&checkingPalace?<AdventureLoading/>
+   :screen==='cultivation'&&checkingPalace?<AdventureLoading step="access"/>
    :screen==='cultivation'&&!speakingAllowed&&initialScreen==='cultivation'?<main><p>This adventure is not available.</p><a href="/play">Main menu</a></main>
    :screen==='home'||(screen==='cultivation'&&!speakingAllowed)?<main className="game-shell adventure-home-screen"><AdventureHome directIsland={directIsland} playerName={model.player.name} onEditHero={()=>setScreen('hero')} onGo={setScreen} onSpiritRoom={()=>setScreen('room')} speakingAllowed={speakingAllowed}/></main>
    :screen==='cultivation'?<OnlinePalace completed={model.completed} onBack={()=>{if(initialScreen==='cultivation')window.location.assign('/play');else setScreen('home');}}/>
@@ -79,6 +79,6 @@ function Preference({label,enabled,change}:{label:string;enabled:boolean;change:
 function Status({session}:{session:Session}){
  if(session.status==='loading'||session.status==='saving')return <p role="status">{session.status==='saving'?'Waiting for confirmation…':'Loading your cloud progress…'}</p>;
  if(session.status==='session'&&session.code==='replaced')return <><h1>Your adventure is open on another device</h1><p>This game has stopped. Sign in again to play here.</p><a href="/login">Sign in</a></>;
- if(session.status==='session')return <><h1>Checking your sign-in</h1><p>The game is paused until this account is confirmed. Your old progress is safe.</p><button onClick={()=>location.reload()}>Reload and check</button><a href="/account">Account</a></>;
- return <><h1>Progress is not confirmed</h1><p role="alert">{explanation[session.code]||'We could not confirm your cloud progress. Do not clear browser data. Please check your connection and try again.'}</p><button onClick={session.retry}>Check again</button><a href="/account">Ask a grown-up</a></>;
+ if(session.status==='session')return <><h1>無法確認登入</h1><p>確認帳號前遊戲會暫停，原有進度保留。</p><button onClick={()=>location.reload()}>重試</button><a href="/account">Account</a></>;
+ return <><h1>尚未確認雲端進度</h1><p role="alert">{explanation[session.code]||'無法確認雲端進度。請檢查網路後重試，不需要清除瀏覽器資料。'}</p><button onClick={session.retry}>重試</button><a href="/account">Ask a grown-up</a></>;
 }

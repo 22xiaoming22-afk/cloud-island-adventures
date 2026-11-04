@@ -1,4 +1,22 @@
+'use client';
+import {useEffect,useState} from 'react';
 import styles from './AdventureLoading.module.css';
-export function AdventureLoading(){
- return <div className={styles.wait} role="status" aria-label="Loading adventure"><progress aria-label="Opening adventure"/></div>;
+const messages={
+ login:'正在確認登入…', device:'正在確認這台裝置的登入狀態…',
+ mode:'正在確認存檔方式…', progress:'正在讀取你的冒險進度…',
+ island:'正在開啟空島…', palace:'正在開啟天空宮殿…', access:'正在確認冒險資格…',
+} as const;
+
+// Consecutive checks share one deadline, but unrelated visits start fresh.
+let since:number|null=null, users=0, reset:number|undefined;
+export function AdventureLoading({step='progress',inline=false}:{step?:keyof typeof messages;inline?:boolean}){
+ const [visible,show]=useState(false);
+ useEffect(()=>{
+  window.clearTimeout(reset);
+  since??=performance.now();users++;
+  const timer=window.setTimeout(()=>show(true),Math.max(0,1000-(performance.now()-since)));
+  return ()=>{window.clearTimeout(timer);if(--users===0)reset=window.setTimeout(()=>{since=null;},0);};
+ },[]);
+ if(!visible)return null;
+ return <div lang="zh-Hant" className={inline?styles.inline:styles.wait} role="status">{messages[step]}</div>;
 }

@@ -87,7 +87,7 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
     });
   }}/>;
   if (screen === "cultivation") {
-    if(speakingAllowed===undefined)return <AdventureLoading/>;
+    if(speakingAllowed===undefined)return <AdventureLoading step="access"/>;
     if(!speakingAllowed)return <main className="game-shell"><section className="settings-card"><h1>This mode is not available.</h1><button onClick={goHome}>Back to your adventure</button></section></main>;
     return (
       <CultivationWorld

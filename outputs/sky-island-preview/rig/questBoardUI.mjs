@@ -12,6 +12,15 @@ export function mountQuestBoard({getState,choose,blockedReason=()=>'',onOpen=()=
  const guide=document.createElement('section');guide.className='quest-stage-guide';guide.hidden=true;guide.setAttribute('aria-label','One next step');
  guide.innerHTML='<span aria-hidden="true">!</span><div><small>YOUR NEXT STEP</small><strong></strong><p></p></div><button type="button">Show me</button>';
  document.querySelector('.stage')?.append(guide);
+ let featureVisible=!('IntersectionObserver' in window);
+ if(!featureVisible){
+  const observer=new IntersectionObserver(([entry])=>{
+   if(featureVisible===entry.isIntersecting)return;
+   featureVisible=entry.isIntersecting;
+   if(featureVisible){homeKey='';update();}
+  });
+  observer.observe(home);
+ }
  let guideEntry=null,guideKey='';
  const activeTaskCard=()=>{const node=document.querySelector('.island-task');return guideEntry?.kind==='task'&&node&&!node.hidden&&node.dataset.currentTask===guideEntry.id?node:null;};
  guide.querySelector('button').onclick=()=>{const task=activeTaskCard();if(task&&canOpen()&&!blockedReason()){task.querySelector('[data-primary]')?.click();return;}if(guideEntry)go(guideEntry);};
@@ -61,7 +70,7 @@ export function mountQuestBoard({getState,choose,blockedReason=()=>'',onOpen=()=
   const nextKey=JSON.stringify([recommended?.id,recommended?.kind,recommended?.status,instruction,action]);
   if(nextKey!==guideKey){guideKey=nextKey;guide.querySelector('strong').textContent=recommended?.name||'';guide.querySelector('p').textContent=instruction;guide.querySelector('span').textContent=recommended?.status==='reward'?'✓':recommended?.status==='doing'?'→':'!';guide.querySelector('button').textContent=action;}
   if(signature!==homeKey){homeKey=signature;feature.replaceChildren();feature.hidden=short||!!external||!recommended;
-   if(!feature.hidden){const small=document.createElement('small');small.className='quest-next-label';small.textContent=recommended.status==='doing'?'YOUR NEXT STEP':recommended.status==='reward'?'A GIFT FOR YOU':'START HERE';feature.append(small,card(recommended,true,values));if(reason){const hint=document.createElement('p');hint.className='quest-home-note';hint.textContent=reason;feature.append(hint);}}
+   if(!feature.hidden&&featureVisible){const small=document.createElement('small');small.className='quest-next-label';small.textContent=recommended.status==='doing'?'YOUR NEXT STEP':recommended.status==='reward'?'A GIFT FOR YOU':'START HERE';feature.append(small,card(recommended,true,values));if(reason){const hint=document.createElement('p');hint.className='quest-home-note';hint.textContent=reason;feature.append(hint);}}
   }refresh();
  }
  update();return{open,close,update,current:()=>currentEntry,isOpen:()=>dialog.open,clearTracking(){tracking=null;currentEntry=null;homeKey='';last='';}};

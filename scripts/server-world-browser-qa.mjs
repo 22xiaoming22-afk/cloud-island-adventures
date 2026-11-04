@@ -132,6 +132,7 @@ try{
   console.log('Phone viewport; ground entry ready in '+elapsed+' ms; slow flight request finished: '+lateFinished);
   assert.equal(await a.locator('#world').getAttribute('data-rig-ready'),'true');
   const entryMetrics=await a.evaluate(()=>({rig:JSON.parse(document.querySelector('#world').dataset.equipmentPreparation),paths:performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname)}));
+  for(const duplicate of ['8bb55c018f0bec28','1724c0d3163bad35','34fa3425db88ade9'])assert.ok(!entryMetrics.paths.includes('/assets/room/cloudhaven-optimized/'+duplicate+'.webp'),'outfit and companion must reuse their authored atlases');
   assert.equal(entryMetrics.rig.poses,3);assert.ok(entryMetrics.paths.includes('/assets/room/cloudhaven-optimized/d3933535e257a060.webp'));
   if(slowImages){const files=[...new Set(entryMetrics.paths.filter(p=>p.startsWith('/assets/')&&/\.(?:webp|png)$/.test(p)))].map(p=>[fs.statSync(fileURLToPath(new URL('../public'+p,import.meta.url))).size,p]);console.log('Largest images fetched by playable frame:',files.sort((a,b)=>b[0]-a[0]).slice(0,12));}
   assert.ok(!entryMetrics.paths.includes('/assets/room/decorations/cushion-v6.png'),'closed interior must not request furniture');
@@ -176,6 +177,22 @@ try{
   if(process.argv.includes('--frame-sample')){
    const sample=a.evaluate(()=>new Promise(resolve=>{const frames=[];let start,prev;function measure(t){if(start==null)start=t;if(prev!=null)frames.push(t-prev);prev=t;if(t-start<2500)return requestAnimationFrame(measure);frames.sort((a,b)=>a-b);resolve({frames:frames.length,median:frames[frames.length>>1],p95:frames[Math.floor(frames.length*.95)],worst:frames.at(-1)});}requestAnimationFrame(measure);}));
    console.log('Interactive frame spacing (ms)',await sample);
+  }
+  if(process.argv.includes('--queued-combat')){
+   hold('steer_path');
+   try{
+    const request=a.waitForRequest(r=>r.method()==='POST'&&r.postDataJSON()?.command?.kind==='steer_path');
+    await a.keyboard.down('w');await a.keyboard.up('w');await request;
+    await a.keyboard.press('Space');
+    await a.waitForFunction(()=>window.groundProbe().hitPreview&&window.groundProbe().swing>0&&window.groundProbe().defeated===0,null,{timeout:2000});
+    assert.equal(log.filter(l=>l[1]==='attack').length,0);
+    await a.keyboard.press('s');
+   }finally{unhold();}
+   await a.waitForFunction(()=>window.groundProbe().defeated===1);
+   const commits=log.filter(l=>typeof l[2]==='number').map(l=>l[1]);
+   assert.equal(commits.filter(k=>k==='attack').length,1);
+   assert.equal(commits.slice(commits.indexOf('steer_path')+1)[0],'attack');
+   assert.deepEqual(errors,[]);console.log('PASS: attack feedback before the movement reply; one confirmed attack before later steps.');break actionChecks;
   }
   hold('attack');
   try{await a.keyboard.press('Space');await a.waitForFunction(()=>window.groundProbe().swing>0&&window.groundProbe().hitPreview&&window.groundProbe().revision===1&&window.groundProbe().defeated===0);

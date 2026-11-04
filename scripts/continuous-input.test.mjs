@@ -3,6 +3,22 @@ import test from 'node:test';
 import {heading,heldDirections,steerPoint} from '../outputs/sky-island-preview/rig/steering.mjs';
 import {actorFrames,createGroundMotion} from '../outputs/sky-island-preview/rig/groundMotion.mjs';
 import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/world-engine.mjs';
+test('slow snapshots animate beyond 550ms but never overshoot the authoritative endpoint',()=>{
+ const f=actorFrames(),a={id:'wolf',hp:3,x:1,y:1,walk:0},b={...a,x:2,walk:4};
+ f.accept([a],0);f.accept([b],960);
+ const first=f.pose(b,1560).x;assert(first<f.pose(b,1800).x);
+ assert.equal(f.pose(b,2000).x,2);assert.equal(b.hp,3);
+});
+test('a swing splits movement at its input, even with another batch in flight',()=>{
+ const m=createGroundMotion({start:{x:7,y:9},animate(){},blocked:()=>false});
+ for(const ms of [0,50,100])m.steer(1,0,ms);
+ const before=m.end();assert.equal(m.next(100,false).dirs.length,3);
+ m.steer(1,0,150);const mark=m.mark(),hitAt=m.end();
+ m.steer(0,1,200);m.steer(0,1,250);assert.equal(m.next(250,true),null);
+ assert(m.ack(before));assert.equal(m.next(260,true,m.through(mark)).dirs.length,1);
+ assert(m.ack(hitAt));assert.equal(m.through(mark),0);assert.equal(m.pending(),2);
+ assert.deepEqual(m.base(),hitAt);assert.equal(m.next(280,true).dirs.length,2);
+});
 test('render snapshots smoothly without mutating targets or dragging in a respawn',()=>{
  const f=actorFrames(),a={id:'bat',hp:3,x:1,y:2,walk:1},b={...a,x:2,walk:5};
  f.accept([a],0);f.accept([b],400);assert.equal(f.pose(b,600).x,1.5);assert.equal(f.pose(b,600).walk,3);

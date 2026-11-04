@@ -14,7 +14,8 @@ export function actorFrames(){
    const continuous=p&&p.hp>0&&actor.hp>0&&Math.hypot(actor.x-p.x,actor.y-p.y)<3;
    next.set(actor.id,{to:actor,x:continuous?p.x:actor.x,y:continuous?p.y:actor.y,walk:continuous?p.walk||0:actor.walk||0,view:{...actor}});
   }
-  duration=at===null?0:Math.min(550,Math.max(50,now-at));at=now;previous=next;
+  // Match a delayed snapshot cadence without extrapolating past a wall, hit or death.
+  duration=at===null?0:Math.min(1250,Math.max(50,now-at));at=now;previous=next;
  }
  return {accept,pose,reset(){previous.clear();at=null;duration=0;}};
 }
@@ -22,12 +23,12 @@ export function actorFrames(){
 // position are separate. Unacknowledged tiles are never a source of rewards.
 import {heading,steerPoint,STEP_MS} from './steering.mjs';
 export function createGroundMotion({start,blocked,animate}){
- let base={x:start.x,y:start.y},queue=[],due=0,retryAt=0,flight=null;
+ let base={x:start.x,y:start.y},queue=[],due=0,retryAt=0,flight=null,lastSent=-Infinity;
  const end=()=>queue.at(-1)?.end||base;
  const pos=p=>({x:p.x,y:p.y});
  const same=(a,b)=>a.x===b.x&&a.y===b.y;
  function clear(p){queue=[];base=pos(p);flight=null;retryAt=0;}
- return {end,base:()=>base,pending:()=>queue.length,microPending:()=>!!queue[0]?.micro,tilesPending:()=>queue.length&&!queue[0].micro,active:()=>!!flight,
+ return {end,base:()=>base,pending:()=>queue.length,mark:()=>queue.at(-1),through:mark=>queue.indexOf(mark)+1,microPending:()=>!!queue[0]?.micro,tilesPending:()=>queue.length&&!queue[0].micro,active:()=>!!flight,
   steer(x,y,ms){
    if(!x&&!y||queue.length>=32||ms<due||queue.some(i=>!i.micro))return false;
    const code=heading(x,y),next=steerPoint(end(),code,blocked);if(!next)return false;
@@ -38,11 +39,12 @@ export function createGroundMotion({start,blocked,animate}){
    if(queue.some(i=>i.micro))return false;
    const p=end(),next={x:Math.round(p.x)+dx,y:Math.round(p.y)+dy};if(blocked(next.x,next.y))return false;
    queue.push({end:next,dir:dx===1?'E':dx===-1?'W':dy===1?'S':'N',ms});animate(next);due=ms+310;return true;
-  },next(ms,flush){
+  },next(ms,flush,limit=Infinity){
    const micro=queue[0]?.micro;
-   if(flight||!queue.length||ms<retryAt||(!flush&&queue.length<(micro?8:3)&&ms-queue[0].ms<(micro?400:650)))return null;
-   const n=Math.min(micro?16:4,queue.length);flight={n,end:queue[n-1].end};
-   return {kind:micro?'steer_path':'walk_path',fromX:micro?base.x:Math.round(base.x),fromY:micro?base.y:Math.round(base.y),dirs:queue.slice(0,n).map(i=>i.dir).join('')};
+   const firstBurst=micro&&ms-lastSent>1200;
+   if(flight||!queue.length||ms<retryAt||(!flush&&queue.length<(micro?8:3)&&ms-queue[0].ms<(firstBurst?100:micro?400:650)))return null;
+   const n=Math.min(micro?16:4,queue.length,limit);if(!n)return null;flight={n,end:queue[n-1].end};
+   lastSent=ms;return {kind:micro?'steer_path':'walk_path',fromX:micro?base.x:Math.round(base.x),fromY:micro?base.y:Math.round(base.y),dirs:queue.slice(0,n).map(i=>i.dir).join('')};
   },ack(p){
    if(!flight||!same(flight.end,p)){clear(p);return false;}
    queue.splice(0,flight.n);flight=null;base=pos(p);return true;

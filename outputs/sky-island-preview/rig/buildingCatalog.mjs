@@ -11,7 +11,7 @@ const rotateIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8
 const removeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 8-10 8 6-8 10H8zM11 20h10M8 10l8 6"/></svg>';
 
 function materialIcon(material){
- if(material==='stone'){const img=document.createElement('img');img.src='/assets/room/cloudhaven-story/warm-stone-v1.png';img.alt='';img.draggable=false;return img;}
+ if(material==='stone'){const img=document.createElement('img');img.loading='lazy';img.src='/assets/room/cloudhaven-story/warm-stone-v1.png';img.alt='';img.draggable=false;return img;}
  const canvas=document.createElement('canvas');canvas.width=canvas.height=48;canvas.setAttribute('aria-hidden','true');const c=canvas.getContext('2d');
  for(const[x,y,angle]of [[13,17,-.5],[20,27,.18],[29,17,.35]]){c.save();c.translate(x,y);c.rotate(angle);const g=c.createLinearGradient(0,-5,0,6);g.addColorStop(0,'#bd9364');g.addColorStop(.5,'#886142');g.addColorStop(1,'#59432f');c.fillStyle=g;c.beginPath();c.roundRect(-11,-6,22,12,4);c.fill();c.strokeStyle='#d5b78e';c.lineWidth=1;c.beginPath();c.moveTo(-9,-3);c.lineTo(8,-3);c.stroke();c.fillStyle='#e3c79e';c.beginPath();c.ellipse(9,0,3.5,5.5,0,0,Math.PI*2);c.fill();c.strokeStyle='#9d784f';c.beginPath();c.ellipse(9,0,1.9,3.5,0,0,Math.PI*2);c.stroke();c.restore();}
  return canvas;
