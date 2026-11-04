@@ -97,6 +97,18 @@ test('only a completed same-origin form echoes an opaque transition receipt',asy
  assert.equal((await route.POST(f.post(fields,{headers:{origin:'https://wrong.example'}}))).cookies.get('skysprig_auth_done'),undefined);
 });
 const callNames=f=>f.calls.map(item=>item[0]);
+test('island and palace keep the destination through login, retry and invite; a form receipt does not invalidate login',async()=>{
+ for(const next of ['/island/','/play/sky-palace']){
+  const f=fixture({active:true}),route=f.load('src/app/parents/actions/route.ts');
+  const fields={action:'login',email:user.email,password,next,auth_transition:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'};
+  assert.equal(location(await route.POST(f.post(fields))).pathname,next);
+  const retry=location(await route.POST(f.post({...fields,password:'bad'})));
+  assert.equal(retry.pathname,'/login');assert.equal(retry.searchParams.get('next'),next);
+  const uninvited=fixture(),invite=location(await uninvited.load('src/app/parents/actions/route.ts').POST(uninvited.post(fields)));
+  assert.equal(invite.pathname,'/parents/invite');assert.equal(invite.searchParams.get('next'),next);
+  assert.equal(f.load('src/modules/ParentAccess/requests.ts').protectedParentEntry(next),true);
+ }
+});
 function privateHeaders(response){assert.match(response.headers.get('cache-control'),/private.*no-store/);assert.equal(response.headers.get('referrer-policy'),'no-referrer');}
 
 test('unconfigured auth is fail-closed and never instantiates or contacts a provider',async()=>{

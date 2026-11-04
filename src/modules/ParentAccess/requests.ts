@@ -70,14 +70,14 @@ export async function readParentForm(request:Request,env:ParentEnvironment=proce
   const bytes=new Uint8Array(size);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.byteLength;}
   let text:string;try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{throw new ParentRequestError(400);}
   const form=new URLSearchParams(text);
-  for(const field of ['action','identifier','username','email','password','consent','next','invite_code'])if(form.getAll(field).length>1)throw new ParentRequestError(400);
+  for(const field of ['action','identifier','username','email','password','consent','next','invite_code','auth_transition'])if(form.getAll(field).length>1)throw new ParentRequestError(400);
   return form;
 }
 
 /** Only game document entrances are gated, never their static dependencies. */
 export function protectedParentEntry(pathname:string):boolean{
   let path:string;try{path=decodeURIComponent(pathname);}catch{return true;}
-  if(/^\/(?:play|room)\/?$/i.test(path))return true;
+  if(/^\/(?:play(?:\/sky-palace)?|room)\/?$/i.test(path))return true;
   if(/^\/(?:labs|island)(?:\/|$)/i.test(path))return !/\.(?:mjs|js|css|map|json|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf|mp3|wav|ogg|m4a|webm|mp4|bin|glb)\/?$/i.test(path);
   return false;
 }

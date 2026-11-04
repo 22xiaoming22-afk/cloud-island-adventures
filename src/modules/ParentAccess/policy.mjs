@@ -31,7 +31,7 @@ export function safeReturnPath(value){
  let decoded=value;
  try{for(let i=0;i<3;i++){const next=decodeURIComponent(decoded);if(next===decoded)break;decoded=next;}}catch{return fallback;}
  if(/[\\\u0000-\u0020\u007f]/.test(decoded)||decoded.startsWith('//'))return fallback;
- const allowed=path=>['/','/play','/room','/account','/parents/adult-speaking'].includes(path)||/^\/(?:labs|island)(?:\/|$)/.test(path);
+ const allowed=path=>['/','/play','/play/sky-palace','/room','/account','/parents/adult-speaking'].includes(path)||/^\/(?:labs|island)(?:\/|$)/.test(path);
  try{
   const original=new URL(value,'https://return.invalid'),expanded=new URL(decoded,'https://return.invalid');
   if(original.origin!=='https://return.invalid'||expanded.origin!==original.origin||!allowed(original.pathname)||!allowed(expanded.pathname))return fallback;

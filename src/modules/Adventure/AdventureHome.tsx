@@ -26,7 +26,7 @@ export function AdventureHome({ onGo, onSpiritRoom,playerName,onEditHero,directI
     <button className={`${styles.palace} ${styles.lanternTrail}`} onClick={()=>onGo('phrases')} aria-label="Lantern Trail · Phrase Adventure">
       <span className={styles.palaceCopy}><strong>Lantern Trail · 燈籠小徑</strong><span>Ten story chapters. Listen, tap a word, and choose. No microphone.</span></span>
     </button>
-    {speakingAllowed&&<button className={styles.palace} onClick={()=>{selectPracticeMode('speaking',true);onGo('cultivation');}} aria-label="Sky Palace · Speaking Adventure"><span className={styles.palaceCopy}><strong>Sky Palace · 口說冒險</strong><span>Enter the palace and meet a spirit.</span></span></button>}
+    {speakingAllowed&&<Link prefetch={false} className={styles.palace} href="/play/sky-palace" onClick={()=>selectPracticeMode('speaking',true)} aria-label="Sky Palace · Speaking Adventure"><span className={styles.palaceCopy}><strong>Sky Palace · 口說冒險</strong><span>Enter the palace and meet a spirit.</span></span></Link>}
     <button className={styles.roomPortal} onClick={onSpiritRoom} aria-label="My Room">
       <span className={styles.roomPicture} aria-hidden="true" />
       <span className={styles.portalCopy}><span><strong>My Room</strong><small>Dress up. Make it yours.</small></span><span className={styles.portalArrow} aria-hidden="true">→</span></span>

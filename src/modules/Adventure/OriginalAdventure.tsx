@@ -1,4 +1,5 @@
 "use client";
+import {AdventureLoading} from '@/modules/UI/AdventureLoading';
 import {useRouter} from 'next/navigation';
 import {UiText} from "@/modules/UI/GameIcon";
 import { AdventureHome } from "./AdventureHome";
@@ -28,18 +29,18 @@ import {useOnlineAccount} from '@/modules/ServerProgress/ProgressModeBoundary';
 import {OnlineAdventure} from '@/modules/ServerProgress/OnlineAdventure';
 type Screen = "home" | "room" | "settings" | "dashboard" | "cultivation" | "phrases";
 const subscribeReady=()=>()=>{};
-export function OriginalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'phrases'}={}) {
+export function OriginalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'phrases'|'cultivation'}={}) {
   const accountId=useOnlineAccount();
   // Branch before any legacy loadSave/useState initializers can run.
   return accountId?<OnlineAdventure key={accountId} accountId={accountId} initialScreen={initialScreen}/>:<LocalAdventure initialScreen={initialScreen}/>;
 }
-function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'phrases'}={}) {
+function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'phrases'|'cultivation'}={}) {
   const ready=useSyncExternalStore(subscribeReady,()=>true,()=>false);
   const router=useRouter();
-  const speakingAllowed=useSpeakingAccess();
+  const speakingAllowed=useSpeakingAccess(initialScreen==='cultivation');
   const [editingHero,setEditingHero]=useState(false);
   const [screen, setScreen] = useState<Screen>(initialScreen);
-  const goHome=()=>{if(initialScreen==='room'){router.push('/play');return;}setScreen('home');};
+  const goHome=()=>{if(initialScreen==='room'||initialScreen==='cultivation'){router.push('/play');return;}setScreen('home');};
   const goRoom=()=>router.push('/room');
   const [activeSlot, setActiveSlot] = useState<SaveSlot>(loadActiveSlot);
   const [save, setRawSave] = useState<SaveData>(() => refillParentTestCoins(loadSave(activeSlot), activeSlot, COIN_KEY));
@@ -86,6 +87,7 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
     });
   }}/>;
   if (screen === "cultivation") {
+    if(speakingAllowed===undefined)return <AdventureLoading/>;
     if(!speakingAllowed)return <main className="game-shell"><section className="settings-card"><h1>This mode is not available.</h1><button onClick={goHome}>Back to your adventure</button></section></main>;
     return (
       <CultivationWorld

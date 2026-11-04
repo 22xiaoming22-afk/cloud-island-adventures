@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 
 export function CloudSyncBoundary({ accountId, children }: { accountId: string; children: ReactNode }) {
   const pathname = usePathname(), query = useSearchParams();
-  const primary = pathname === '/play' || pathname === '/room' || (pathname === '/labs/cloudhaven-link' && query.get('launch') === '1');
+  const primary = pathname === '/play' || pathname === '/room' || pathname === '/play/sky-palace' || (pathname === '/labs/cloudhaven-link' && query.get('launch') === '1');
   const [readyFor, setReadyFor] = useState('');
   const [failed, setFailed] = useState(false);
   const key = `${accountId}:${pathname}:${primary}:${query.get('cloud-sync') || ''}`;

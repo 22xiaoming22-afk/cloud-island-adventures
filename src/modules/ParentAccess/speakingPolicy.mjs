@@ -29,7 +29,7 @@ export async function readSpeakingAccess(fetcher=globalThis.fetch,{signal,timeou
 
 // Presentation capability only. Server handlers/layouts independently enforce
 // the grant. Auth-change revocation stays closed until this page is reloaded.
-export function createSpeakingAccessLifecycle({fetcher=globalThis.fetch,window:win=globalThis.window,document:doc=globalThis.document,onAllowed,timeoutMs=8000,channelFactory=name=>typeof BroadcastChannel==='function'?new BroadcastChannel(name):null}={}){
+export function createSpeakingAccessLifecycle({fetcher=globalThis.fetch,window:win=globalThis.window,document:doc=globalThis.document,onAllowed,onPending,timeoutMs=8000,channelFactory=name=>typeof BroadcastChannel==='function'?new BroadcastChannel(name):null}={}){
  let live=true,generation=0,request=null,changed=false,suspended=!!doc?.hidden,channel;
  const publish=value=>{if(live)onAllowed?.(value===true);};
  const cancel=()=>{generation++;request?.abort();request=null;};
@@ -38,7 +38,7 @@ export function createSpeakingAccessLifecycle({fetcher=globalThis.fetch,window:w
   if(!live||changed)return;
   if(doc?.hidden){suspend();return;}
   suspended=false;cancel();const version=generation;
-  request=new AbortController();publish(false);
+  request=new AbortController();publish(false);onPending?.();
   const allowed=await readSpeakingAccess(fetcher,{signal:request.signal,timeoutMs});
   if(!live||changed||suspended||generation!==version)return;
   request=null;publish(allowed);

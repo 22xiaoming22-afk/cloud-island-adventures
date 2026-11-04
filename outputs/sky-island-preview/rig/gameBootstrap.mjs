@@ -1,7 +1,7 @@
 import {requireParentDevice} from './parentDevice.mjs';
 // Keep one island entrance visible while Auth, the cloud save and art prepare.
 const entrance=document.createElement('div');entrance.className='entry-screen';entrance.id='island-opening';entrance.setAttribute('role','status');
-entrance.innerHTML='<strong>Opening island…</strong><span></span><button type="button" hidden>Try again</button>';
+entrance.innerHTML='<strong>Opening island…</strong><progress aria-label="Opening island"></progress><span></span><button type="button" hidden>Try again</button>';
 document.body.append(entrance);const retryEntrance=entrance.querySelector('button');
 retryEntrance.onclick=()=>location.reload();
 const slowEntrance=setTimeout(()=>{retryEntrance.hidden=false;},20000);

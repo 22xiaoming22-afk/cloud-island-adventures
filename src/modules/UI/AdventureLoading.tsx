@@ -1,4 +1,4 @@
 import styles from './AdventureLoading.module.css';
 export function AdventureLoading(){
- return <div className={styles.wait} role="status" aria-label="Loading adventure"><span aria-hidden="true"/></div>;
+ return <div className={styles.wait} role="status" aria-label="Loading adventure"><progress aria-label="Opening adventure"/></div>;
 }

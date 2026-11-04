@@ -12,13 +12,14 @@ const reasons=new Set(['ok','unauthenticated','email_unconfirmed','consent_requi
 
 export async function POST(request:NextRequest){
   const config=parentConfig(process.env);
-  let transition:string|null=null;
-  const redirect=(path:string,field?:'status'|'error',code?:string)=>{const url=new URL(path,config.configured?config.siteUrl:request.url);if(field&&code)url.searchParams.set(field,code);return markAuthCompletion(privateParentResponse(NextResponse.redirect(url,303)),transition,url.protocol==='https:');};
+  let transition:string|null=null,destination='/play';
+  const redirect=(path:string,field?:'status'|'error',code?:string)=>{const url=new URL(path,config.configured?config.siteUrl:request.url);if(field&&code)url.searchParams.set(field,code);if(destination!=='/play'&&(path==='/parents/invite'||(path==='/login'&&field==='error')))url.searchParams.set('next',destination);return markAuthCompletion(privateParentResponse(NextResponse.redirect(url,303)),transition,url.protocol==='https:');};
   if(!config.configured)return redirect('/parents/setup');
   let form:URLSearchParams;
   try{form=await readParentForm(request);}catch(error){return privateParentResponse(NextResponse.json({error:'request_rejected'},{status:error instanceof ParentRequestError?error.status:400}));}
-  transition=form.get('auth_transition');
+  transition=form.get('auth_transition');form.delete('auth_transition');
   const action=form.get('action')||'',next=safeReturnPath(form.get('next'));
+  destination=next;
   if(!actions.has(action))return redirect('/login','error','invalid_request');
   const email=(form.get('email')||'').trim(),password=form.get('password')||'';
   if(['login','signup','recover'].includes(action)&&!emailOK(email))return redirect((action==='signup'?'/signup':action==='recover'?'/forgot-password':'/login'),'error','invalid_request');

@@ -22,3 +22,5 @@ html[data-game-theme="ink-jade"] .entry-screen button {
     color: #f1ede5;
     font-family: var(--game-font) !important
 }
+
+#island-opening progress{width:min(14rem,65vw);height:.65rem;accent-color:#a8d5bd}

@@ -92,6 +92,8 @@ test('cultivation controls keep readable labels, local shared branding and decor
 
 test('independent play/room server pages pass their own return path and room initial screen',async()=>{
  const f=uiFixture({allowGame:true});
+ const palace=await f.render('src/app/play/sky-palace/page.tsx');
+ assert.match(palace,/data-synthetic-boundary="\/play\/sky-palace"/);assert.match(palace,/data-synthetic-screen="cultivation"/);
  const play=await f.render('src/app/play/page.tsx'),room=await f.render('src/app/room/page.tsx');
  assert.match(play,/data-synthetic-boundary="\/play"/);assert.match(play,/data-synthetic-screen="home"/);
  assert.match(room,/data-synthetic-boundary="\/room"/);assert.match(room,/data-synthetic-screen="room"/);
@@ -145,6 +147,7 @@ function adventureFixture({profile=true,speaking=false,onlineAccount=null}={}){
  const unchanged=value=>value;
  const deps={
   react:hooks,
+  '@/modules/UI/AdventureLoading':{AdventureLoading:()=>null},
   'next/navigation':{useRouter:()=>({push:target=>calls.push(['navigate',target])})},
   '@/modules/UI/GameIcon':{UiText:marker('ui')},'./AdventureHome':{AdventureHome:Home},'./PlayerSetup':{PlayerSetup:Setup},
   '@/modules/Save/playerProfile':{normalizePlayerProfile:value=>value},'./roomCompanionMotion':{withRoomMotion:unchanged},'./parentTestCoins':{refillParentTestCoins:unchanged},
