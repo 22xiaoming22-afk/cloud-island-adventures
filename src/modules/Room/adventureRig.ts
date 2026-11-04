@@ -261,9 +261,10 @@ export function createAdventureRig({auditReadbacks=false}={}){
   // A complete painted strike is unchanged between key poses. Do not rebuild
   // the padded character at 60Hz merely because attackTime is counting down.
   // Moving cloth/auras still get continuous redraws and keep their own timing.
+  const woodSwing=pose.active&&!authoredAction&&weapon&&isBackCarriedSword(weapon.id);
   const discreteAttack=(authoredAction||outfitAction)&&!back&&!charm&&!movingAttack;
   const animated=(pose.active&&!discreteAttack)||pose.hurt||(!discreteAttack&&((frontLocomotion||rearGround)&&moving))||(!discreteAttack&&armorWorn&&armorMotion>.01)||!!charm||!!(back&&/cape|mantle|shawl|drape/.test(back.id));
-  const compositeKey=[avatar.id,atlas?.src,identity?.id,loadout.heroGender,armorWorn,armorCell,frame,face,weaponId,back?.id,charm?.id,hat?.id,shoes?.id,!!authoredFront,heldRearFlight,rearGround,authoredAction?authoredKey:'',authoredIndex,outfitAction,outfitIndex].join('|');
+  const compositeKey=[avatar.id,atlas?.src,identity?.id,loadout.heroGender,armorWorn,armorCell,frame,face,weaponId,back?.id,charm?.id,hat?.id,shoes?.id,!!authoredFront,heldRearFlight,rearGround,authoredAction?authoredKey:'',authoredIndex,outfitAction,outfitIndex,woodSwing?Math.round(pose.progress*16):0].join('|');
   if(!pending&&atlas&&(animated||!hasFrame||compositeKey!==lastCompositeKey)){
    let hand=HAND_ANCHORS[frame];
    const bodyHands=loadout.bodyHandAnchors||bodyFit?.hands;
@@ -331,7 +332,10 @@ export function createAdventureRig({auditReadbacks=false}={}){
      c.translate(0,-12);c.rotate((side?-.12:.12)+(pose.active?pose.arm*.95:0));c.scale(side?1:-1,1);
      const w=150,h=w*fanArt.height/fanArt.width;c.drawImage(fanArt,-.858*w,-.775*h,w,h);
     }
-    else{c.rotate(angle);const h=weaponRenderHeight(weapon.id,weapon.height,customWeapon?.height),crop=customWeapon?.crop,w=h*(crop?crop[2]/crop[3]:handArt.width/handArt.height),g=paintedCombat&&pose.gesture==='flute'?[.5,side?.08:.15]:customWeapon?.grip||fit?.grip||weapon.grip;if(crop){c.shadowColor='#244746aa';c.shadowBlur=7;c.shadowOffsetY=2;c.drawImage(handArt,...crop,-g[0]*w,-g[1]*h,w,h);}else c.drawImage(handArt,-g[0]*w,-g[1]*h,w,h);}c.restore();
+    else{const t=pose.progress, ease=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u);}, dir=rearGround||side&&!outfitAction?-1:1;
+                    // The source blade points up and slightly right. Start above the wrist,
+                    // sweep past horizontal, and finish below it, independent of carry angle.
+                    const chop=-.4+dir*(-.48+.48*ease(t/.23)+2.45*ease((t-.23)/.39)-.12*ease((t-.70)/.30));c.rotate(woodSwing?chop:angle);const h=weaponRenderHeight(weapon.id,weapon.height,customWeapon?.height),crop=customWeapon?.crop,w=h*(crop?crop[2]/crop[3]:handArt.width/handArt.height),g=paintedCombat&&pose.gesture==='flute'?[.5,side?.08:.15]:customWeapon?.grip||fit?.grip||weapon.grip;if(crop){c.shadowColor='#244746aa';c.shadowBlur=7;c.shadowOffsetY=2;c.drawImage(handArt,...crop,-g[0]*w,-g[1]*h,w,h);}else c.drawImage(handArt,-g[0]*w,-g[1]*h,w,h);}c.restore();
     // Reuse the ALREADY posed fist, not a separately rotated copy of the old
     // standing hand. This removes the double wrist on moving attacks.
     if(!fan){c.save();c.beginPath();clipHoldingHand(c,grip.x,grip.y);if(outfitPose)clipHoldingHand(c,outfitPose.support.x,outfitPose.support.y);c.clip();c.drawImage(posedBody,0,0);c.restore();}

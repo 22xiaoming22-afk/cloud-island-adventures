@@ -8,7 +8,7 @@ export function createEntryGate(now=0){
   stable=ready&&!hidden&&frame>0&&frame<40?stable+1:0;
   // Slower devices must not get stuck behind a performance requirement after
   // every asset is ready. Give them a bounded warm-up, then allow play.
-  if(stable>=6||(readySince!==null&&time-readySince>=2500&&frame>0)){opened=true;return 'ready';}
+  if(stable>=2||(readySince!==null&&time-readySince>=220&&frame>0)){opened=true;return 'ready';}
   return time-now>20000?'slow':'loading';
  },get ready(){return opened;}};
 }

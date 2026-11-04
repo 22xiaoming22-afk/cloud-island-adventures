@@ -32,10 +32,28 @@ export function createSound(win=window,doc=document){let audio=null,enabled=true
  let volume=.65,samples=null;try{const prefs=JSON.parse(win.localStorage?.getItem('cloudhaven.audio.v1')||'{}');if(typeof prefs.enabled==='boolean')enabled=prefs.enabled;if(Number.isFinite(prefs.volume)&&prefs.volume>=0&&prefs.volume<=1)volume=prefs.volume;}catch{}
  const save=()=>{try{win.localStorage?.setItem('cloudhaven.audio.v1',JSON.stringify({enabled,volume}));}catch{}};
  const label=()=>{if(button){button.textContent=enabled?'Sound: on':'Sound: off';button.setAttribute('aria-pressed',String(enabled));}};
- let waking=null;const pending=new Map();
+ let output=null,media=null,mediaBus=null,mediaPending=false;const pending=new Map();
  const cancelQueued=()=>{pending.clear();samples?.cancelPending();};
- async function unlock(){if(!enabled)return;try{const Audio=win.AudioContext||win.webkitAudioContext;if(!Audio)return;if(!audio){audio=new Audio();if(win.fetch&&audio.decodeAudioData){const bus=audio.createDynamicsCompressor();bus.threshold.value=-14;bus.knee.value=12;bus.ratio.value=4;bus.attack.value=.003;bus.release.value=.2;bus.connect(audio.destination);samples=createSamplePlayer(audio,win.fetch.bind(win),bus);void samples.preload();}}if(audio.state!=='running'){if(!waking)waking=Promise.resolve(audio.resume()).finally(()=>{waking=null;});await waking;}}catch{label();}}
- function play(name,options={},expiresAt){if(!enabled||volume<=0||doc.hidden||!audio||(!soundCues[name]&&!cueLayers(name)))return;
+ function prepare(){
+  if(audio||!enabled||doc.hidden)return;
+  const Audio=win.AudioContext||win.webkitAudioContext;if(!Audio)return;
+  try{audio=new Audio({sampleRate:48000});}catch{try{audio=new Audio();}catch{return;}}
+  output=audio.createGain();output.connect(audio.destination);
+  // Keep optional sample-bank failures out of island entry; synthesized cues still work.
+  try{if(win.fetch&&audio.decodeAudioData){const bus=audio.createDynamicsCompressor();bus.threshold.value=-14;bus.knee.value=12;bus.ratio.value=4;bus.attack.value=.003;bus.release.value=.2;bus.connect(output);samples=createSamplePlayer(audio,win.fetch.bind(win),bus);}}catch{}
+ }
+ let primed=false;
+ async function unlock(gesture=false){if(!enabled||doc.hidden)return;prepare();if(!audio)return;try{
+  // Touch start does not always grant playback. Retry resume synchronously on
+  // touch end, even when an earlier resume promise is still outstanding.
+  const resume=audio.state!=='running'?audio.resume():null;
+  if(gesture&&volume>0&&/iPhone|iPad|iPod|Macintosh/.test(win.navigator?.userAgent||'')&&win.navigator?.maxTouchPoints>0&&audio.createMediaStreamDestination){
+   // Use Safari's inline media output for effects as well as music. Keep the
+   // direct path until the media element actually starts, never mix both.
+   if(!media){mediaBus=audio.createMediaStreamDestination();media=doc.createElement('audio');media.playsInline=true;media.setAttribute('playsinline','');media.srcObject=mediaBus.stream;output.connect(mediaBus);}
+   if(media.paused&&!mediaPending){mediaPending=true;void Promise.resolve(media.play()).then(()=>{if(!media.paused&&enabled){try{output.disconnect(audio.destination);}catch{}}}).catch(()=>{}).finally(()=>{mediaPending=false;});}
+  }if(!primed){primed=true;try{if(volume>0&&win.navigator?.audioSession)win.navigator.audioSession.type="playback";}catch{}void samples?.preload();}if(resume)await resume;}catch{label();}}
+ function play(name,options={},expiresAt){if(!primed||!enabled||volume<=0||doc.hidden||!audio||(!soundCues[name]&&!cueLayers(name)))return;
   const original=name,parts=name.split(':'),instrument=parts[0]==='weapon'&&parts[1]==='sound'&&parts[2]==='release'&&instrumentVoice(parts[3]||''),reaction=parts[0]==='creature'&&['hurt','death'].includes(parts[2]),deadline=reaction?(expiresAt??Date.now()+400):0;
   if(reaction&&Date.now()>=deadline)return;
   if(audio.state!=='running'){if(name==='step'||pending.has(name)||pending.size>=12)return;const token={};pending.set(name,token);void unlock().then(()=>{if(pending.get(name)!==token)return;pending.delete(name);if(audio.state==='running')play(name,options,deadline);});return;}
@@ -47,7 +65,7 @@ export function createSound(win=window,doc=document){let audio=null,enabled=true
   if(name.startsWith('weapon:')){const[,style,event]=name.split(':');name=event==='hit'?'hit':style==='blade'||style==='earth'?'swing':style==='ice'?'ice':'magic';}
   if(!instrument&&!soundCues[name])return;
   const key=instrument?original:name;let buffer=buffers.get(key);if(!buffer){const pcm=instrument?renderInstrumentCue(original,audio.sampleRate):renderCue(name,audio.sampleRate);buffer=audio.createBuffer(1,pcm.length,audio.sampleRate);buffer.copyToChannel(pcm,0);buffers.set(key,buffer);}
-  const source=audio.createBufferSource(),gain=audio.createGain();source.buffer=buffer;gain.gain.value=volume*(options.gain??1)*(name==='step'?.32:name==='hurt'?.95:.65);source.connect(gain);gain.connect(audio.destination);source.onended=()=>{source.disconnect();gain.disconnect();};source.start();played.set(original,(played.get(original)||0)+1);
+  const source=audio.createBufferSource(),gain=audio.createGain();source.buffer=buffer;gain.gain.value=volume*(options.gain??1)*(name==='step'?.32:name==='hurt'?.95:.65);source.connect(gain);gain.connect(output);source.onended=()=>{source.disconnect();gain.disconnect();};source.start();played.set(original,(played.get(original)||0)+1);
  }
- return{play,status:()=>({...samples?.status(),played:Object.fromEntries(played)}),mount(){button=doc.createElement('button');button.id='sound-toggle';label();button.onclick=async()=>{enabled=!enabled;label();save();if(enabled){await unlock();play('gather');}else{cancelQueued();if(audio)await audio.suspend().catch(()=>{});}};const slider=doc.createElement('input');slider.type='range';slider.min='0';slider.max='100';slider.step='5';slider.value=String(Math.round(volume*100));slider.setAttribute('aria-label','Sound volume');slider.title='Sound volume';slider.style.width='72px';slider.oninput=()=>{volume=Number(slider.value)/100;cancelQueued();save();};doc.querySelector('header').append(button,slider);doc.addEventListener('pointerdown',unlock,{passive:true,capture:true});doc.addEventListener('keydown',unlock,{capture:true});doc.addEventListener('visibilitychange',()=>{if(doc.hidden)cancelQueued();},{capture:true});win.addEventListener?.('pagehide',cancelQueued);}};
+ return{unlock,play,status:()=>({...samples?.status(),played:Object.fromEntries(played)}),mount(){prepare();button=doc.createElement('button');button.id='sound-toggle';label();button.onclick=async()=>{enabled=!enabled;label();save();if(enabled){prepare();await unlock();play('gather');}else{cancelQueued();if(audio)await audio.suspend().catch(()=>{});}};const slider=doc.createElement('input');slider.type='range';slider.min='0';slider.max='100';slider.step='5';slider.value=String(Math.round(volume*100));slider.setAttribute('aria-label','Sound volume');slider.title='Sound volume';slider.style.width='72px';slider.oninput=()=>{volume=Number(slider.value)/100;cancelQueued();save();};doc.querySelector('header').append(button,slider);doc.addEventListener('pointerdown',unlock,{passive:true,capture:true});doc.addEventListener('keydown',unlock,{capture:true});doc.addEventListener('visibilitychange',()=>{if(doc.hidden)cancelQueued();else prepare();},{capture:true});win.addEventListener?.('pagehide',cancelQueued);}};
 }

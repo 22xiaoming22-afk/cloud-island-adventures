@@ -234,15 +234,17 @@ test('Next global headers share the source flag and cover static resources witho
  // A separate test below checks the intentionally restricted oral starter.
  const expected=[{source:'/:path*',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]}];
  const actual=await import(pathToFileURL(path.join(root,'next.config.mjs')).href);assert.equal(typeof actual.createNextConfig,'function');
- assert.deepEqual(normalize(await actual.createNextConfig().headers()),expected);
+ const {islandEntryImages}=await import('./island-entry-images.mjs');
+ const assetHeaders=Object.keys(islandEntryImages).map(source=>({source,headers:[{key:'Vary',value:'Accept'}]}));
+ assert.deepEqual(normalize(await actual.createNextConfig().headers()),[...assetHeaders,...expected]);
  const source=read('next.config.mjs'),ast=ts.createSourceFile('next.config.mjs',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
  assert.ok(ast.statements.some(statement=>ts.isImportDeclaration(statement)&&statement.moduleSpecifier.text.endsWith('/src/modules/Marketing/site-indexing.mjs')),'Next config must import the same shared flag');
  assert.ok(!ast.statements.filter(ts.isVariableStatement).some(statement=>statement.declarationList.declarations.some(declaration=>ts.isIdentifier(declaration.name)&&declaration.name.text==='SITE_INDEXING_ENABLED')),'Next config cannot duplicate the source flag');
  const compiled=ts.transpileModule(source,{fileName:'next-config-synthetic.ts',compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  for(const enabled of [false,true]){
   const module={exports:{}},namespace=enabled?Object.freeze({...indexing,SITE_INDEXING_ENABLED:true}):indexing;
-  vm.runInNewContext(compiled,{module,exports:module.exports,require:name=>{assert.ok(name.endsWith('/site-indexing.mjs'));return namespace;},process:{env:{SITE_INDEXING_ENABLED:'true',NEXT_PUBLIC_SITE_INDEXING_ENABLED:'true',ROBOTS_INDEX:'true'}},URL},{filename:'next-config-synthetic.ts'});
-  assert.deepEqual(normalize(await module.exports.createNextConfig().headers()),enabled?[]:expected,'only a deliberate source flag change may alter global noindex headers');
+  vm.runInNewContext(compiled,{module,exports:module.exports,require:name=>{if(name.endsWith('/island-entry-images.mjs'))return {islandEntryImages};assert.ok(name.endsWith('/site-indexing.mjs'));return namespace;},process:{env:{SITE_INDEXING_ENABLED:'true',NEXT_PUBLIC_SITE_INDEXING_ENABLED:'true',ROBOTS_INDEX:'true'}},URL},{filename:'next-config-synthetic.ts'});
+  assert.deepEqual(normalize(await module.exports.createNextConfig().headers()),enabled?assetHeaders:[...assetHeaders,...expected],'only a deliberate source flag change may alter global noindex headers');
  }
  const proxy=fixture({response:NextResponse.next()}).load('src/proxy.ts');assert.deepEqual(normalize(proxy.config.matcher),['/((?!_next/static|_next/webpack-hmr).*)']);
 });

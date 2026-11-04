@@ -3,6 +3,29 @@ import test from 'node:test';
 import {heading,heldDirections,steerPoint} from '../outputs/sky-island-preview/rig/steering.mjs';
 import {actorFrames,createGroundMotion} from '../outputs/sky-island-preview/rig/groundMotion.mjs';
 import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/world-engine.mjs';
+import {confirmedHurt} from '../outputs/sky-island-preview/rig/confirmedHurt.mjs';
+test('cave camera keeps its pace across clustered replies and a stalled frame',()=>{
+ const f=actorFrames({pace:()=>3.1});let actor={id:'hero',hp:5,x:0,y:0},x=0;f.accept([actor],0);
+ for(let ms=10;ms<=1800;ms+=10){
+  if([410,900,950,1360].includes(ms)){actor={...actor,x:actor.x+1};f.accept([actor],ms);}
+  const view=f.pose(actor,ms);assert.ok(view.x>=x&&view.x-x<=.031001);x=view.x;
+ }
+ assert.ok(x>3&&x<=4);assert.ok(f.pose(actor,2800).x-x<=.155001);
+ const reset={...actor,x:10};f.accept([reset],2810);assert.equal(f.pose(reset,2810).x,10);
+});
+test('hurt is confirmed once, survives a duplicate snapshot and ends without more packets',()=>{
+ const hits=[],fx=confirmedHurt(o=>hits.push(o.id)),frog={id:'frog',type:'slime',hp:3};
+ fx.accept(10,[frog],0);fx.accept(11,[{...frog,hp:2}],100);fx.accept(11,[{...frog,hp:2}],110);
+ fx.accept(9,[frog],120);assert(fx.remaining('frog',130)>0);assert.equal(fx.remaining('frog',175),0);
+ fx.accept(12,[frog],200);fx.accept(13,[{...frog,hp:0}],240);
+ assert.equal(fx.remaining('frog',241),0);assert.deepEqual(hits,['frog','frog']);
+});
+test('feet advance with displayed travel even when the destination pose is idle',()=>{
+ const f=actorFrames(),a={id:'wolf',hp:3,x:1,y:1,walk:0,moving:false},b={...a,x:2};
+ f.accept([a],0);f.accept([b],600);
+ assert.equal(f.pose(b,900).moving,true);assert.equal(f.pose(b,900).walk,2);
+ assert.equal(f.pose(b,1300).moving,false);assert.equal(b.walk,0);
+});
 test('continuous steering does not run out of predicted steps across repeated 1200ms replies',()=>{
  const m=createGroundMotion({start:{x:7,y:9},blocked:()=>false,animate(){}});
  let ack=null,confirmed=0;

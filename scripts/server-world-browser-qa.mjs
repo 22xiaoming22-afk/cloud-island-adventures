@@ -10,6 +10,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {createIslandRequestHandler} from '../outputs/sky-island-preview/server.mjs';
 import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/world-engine.mjs';
 import {packWorld,executeWorld,unpackWorld} from '../src/modules/ServerProgress/world-service.mjs';
+import {islandEntryImages} from './island-entry-images.mjs';
 import {CAVES} from '../outputs/sky-island-preview/cave/caveContent.mjs';
 import {REALMS} from '../outputs/sky-island-preview/rig/realmState.mjs';
 import {realmPhrase} from '../outputs/sky-island-preview/rig/realmPhrases.mjs';
@@ -37,6 +38,8 @@ const g=seed.state;const spot=[[-1,0],[1,0],[0,1],[0,-1]].map(([x,y])=>({x:cave.
 assert.ok(spot);g.hero={...spot};g.fox={...spot};const tree=g.objects.find(o=>o.type==='tree'),monster=g.objects.find(o=>o.id==='wild-slime0');
 const near=[[1,0],[0,-1],[-1,0],[0,1]].map(([x,y])=>({x:spot.x+x,y:spot.y+y})).filter(p=>!blocked(g,p.x,p.y));
 assert.ok(near.length>=2);Object.assign(tree,near[0]);Object.assign(monster,near[1],{home:{...near[1]},hp:1});
+if(process.argv.includes('--hurt-feedback'))monster.hp=2;
+if(process.argv.includes('--cave-pocket')){const def=CAVES.find(c=>c.id==='crystal-hollow');seed.state.hero={x:def.x,y:def.y};Object.assign(seed,applyWorldIntent(seed,{kind:'cave_enter',id:def.id},Date.now()).next);assert.equal(seed.cave.id,def.id);}
 const reply=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
 const io=id=>{const q=(sql,args)=>db.transaction(async tx=>{await tx.exec('set local role skysprig_world_worker');return(await tx.query('select '+sql+' v',args)).rows[0].v;});return{
  load:()=>q('private.world_load($1,$2)',[uid,id]),
@@ -63,6 +66,7 @@ const server=http.createServer(async(req,res)=>{
  if((latencyQA||actionQA)&&path==='/island/game.mjs'){
   res.setHeader('Content-Type','text/javascript');return res.end(file('outputs/sky-island-preview/game.mjs')+`
   window.emptyCombatArea=()=>{s.objects=s.objects.filter(o=>o.type!=='slime');};
+  window.confirmedSounds=()=>sounds.status().played;
   window.groundProbe=()=>({x:s.hero.x,y:s.hero.y,revision:Number(canvas.dataset.cloudRevision),swing:attackTime,hitPreview:pendingEnemyId,defeated:s.defeated,pending:cloudActions.placements.length,built:s.built});
   window.groundPoint=(goal)=>{const pos=point(goal.x,goal.y),box=canvas.getBoundingClientRect();return{x:box.left+pos.x,y:box.top+pos.y};};
   window.groundGoal=()=>{for(let y=Math.round(s.hero.y)-4;y<=s.hero.y+4;y++)for(let x=Math.round(s.hero.x)-4;x<=s.hero.x+4;x++){
@@ -75,7 +79,7 @@ const server=http.createServer(async(req,res)=>{
  if(path.startsWith('/island/')){req.url=req.url.slice(7)||'/';return island(req,res);}
  if(path==='/cloud-sync/authority.mjs'){res.setHeader('Content-Type','text/javascript');return res.end(file('public/cloud-sync/authority.mjs'));}
  if(path.startsWith('/assets/')||path.startsWith('/fonts/')||path.startsWith('/branding/')||path==='/jade-ui.css'){
-  const root=fileURLToPath(new URL('../public/',import.meta.url)),target=pathUtil.resolve(root,'.'+decodeURIComponent(path));if(!target.startsWith(root)||!fs.existsSync(target)||!fs.statSync(target).isFile())return reply(res,404,{error:'asset_missing'});
+  const root=fileURLToPath(new URL('../public/',import.meta.url)),target=pathUtil.resolve(root,'.'+(Object.hasOwn(islandEntryImages,path)&&/image\/webp/.test(req.headers.accept||'')?islandEntryImages[path]:decodeURIComponent(path)));if(!target.startsWith(root)||!fs.existsSync(target)||!fs.statSync(target).isFile())return reply(res,404,{error:'asset_missing'});
   const ext=pathUtil.extname(target);
   if(slowImages&&['.png','.webp'].includes(ext))await new Promise(done=>setTimeout(done,fs.statSync(target).size/2048));
   if(res.destroyed)return;
@@ -103,7 +107,7 @@ try{
  if(entryQA&&process.argv.includes('--entry-png')){
   for(const path of ['**/cloudhaven-optimized/79a554b5272e0bba.webp','**/sky-cliff-v2.webp'])await ctx.route(path,r=>r.abort('failed'));
  }
- if(entryQA){await ctx.route('**/cloud-owl-flight.png',async r=>{lateRequested=true;await new Promise(done=>setTimeout(done,8000));lateFinished=true;await r.continue().catch(()=>{});});started=Date.now();}
+ if(entryQA){await ctx.addInitScript(()=>performance.setResourceTimingBufferSize(4000));await ctx.route('**/cloud-owl-flight.png',async r=>{lateRequested=true;await new Promise(done=>setTimeout(done,8000));lateFinished=true;await r.continue().catch(()=>{});});started=Date.now();}
  const p=await ctx.newPage();p.on('console',m=>{if(m.text().startsWith('Cloud scene preparation'))console.log(m.text());});p.on('pageerror',e=>errors.push(e.message));p.on('response',v=>{if(v.status()===404&&errors.length<4)errors.push('missing '+v.url().split('/').slice(-2).join('/'));if(v.status()>=400&&v.url().includes('.mjs'))errors.push('module '+v.url().split('/').pop());});
  if(process.argv.includes('--moving-strike'))await p.addInitScript(()=>{window.motionSample={};window.addEventListener('keydown',e=>{
      const start=performance.now(),from=window.groundProbe();
@@ -122,7 +126,7 @@ try{
   await retry.click();
   await p.waitForFunction(first=>performance.timeOrigin!==first&&document.querySelector('#world')?.dataset.entryState==='ready',firstDocument,{timeout:45000});
  }
- if(!recoveryQA)await p.goto(origin+'/island/');await p.waitForFunction(()=>!!document.querySelector('#scene-load-error')||document.querySelector('#world')?.dataset.entryState==='ready',{},{timeout:16000}).catch(()=>{});if(await p.locator('#world').getAttribute('data-entry-state')!=='ready')console.log('entry diagnostics',await p.evaluate(()=>({gate:document.documentElement.dataset.parentSessionPaused,url:location.pathname,error:document.querySelector('#scene-load-error')?.textContent,entry:document.querySelector('.entry-screen')?.textContent,warmup:document.querySelector('#world')?.dataset.cloudWarmup,rig:document.querySelector('#world')?.dataset.rigReady,equipment:document.querySelector('#world')?.dataset.equipmentPreparation,sprites:document.querySelector('#world')?.dataset.spritePreparation,state:document.querySelector('#world')?.dataset.entryState,body:document.body.innerText.slice(-175)})));await p.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
+ if(!recoveryQA)await p.goto(origin+'/island/',entryQA?{waitUntil:'domcontentloaded'}:{});await p.waitForFunction(()=>!!document.querySelector('#scene-load-error')||document.querySelector('#world')?.dataset.entryState==='ready',{},{timeout:16000}).catch(()=>{});if(await p.locator('#world').getAttribute('data-entry-state')!=='ready')console.log('entry diagnostics',await p.evaluate(()=>({gate:document.documentElement.dataset.parentSessionPaused,url:location.pathname,error:document.querySelector('#scene-load-error')?.textContent,entry:document.querySelector('.entry-screen')?.textContent,warmup:document.querySelector('#world')?.dataset.cloudWarmup,rig:document.querySelector('#world')?.dataset.rigReady,equipment:document.querySelector('#world')?.dataset.equipmentPreparation,sprites:document.querySelector('#world')?.dataset.spritePreparation,state:document.querySelector('#world')?.dataset.entryState,body:document.body.innerText.slice(-175)})));await p.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
  return p;};
  const a=await open('A');
  if(packedQA){const attempts=await a.evaluate(()=>performance.getEntriesByType('resource').map(x=>new URL(x.name)).filter(u=>u.pathname==='/island-client/engine.js').map(u=>u.search));
@@ -134,10 +138,28 @@ try{
   assert.equal(tries,2);assert.equal(gameRequests,0);assert.ok(await offline.getByRole('button',{name:'Try again'}).isVisible());await isolated.close();
   console.log('PASS: second failed download stops and shows retry without opening a save');
  }else
- if(recoveryQA){assert.deepEqual(errors,[]);console.log('PASS: stalled render loop offers retry and reload enters the same test island');}else if(entryQA){
+ if(process.argv.includes('--cave-pocket')){
+  const caveView=a.locator('.cave-overlay:not([hidden])'),map=caveView.locator('canvas'),menu=caveView.getByRole('button',{name:'Menu',exact:true});
+  await menu.waitFor();await caveView.locator('.pilot-stick').waitFor();
+  const box=await map.boundingBox(),height=await a.evaluate(()=>innerHeight);
+  assert.ok(box.height>=height*.85,'map fills phone viewport: '+JSON.stringify(box));
+  assert.equal(await caveView.locator('footer').isVisible(),false);
+  assert.equal(await caveView.locator('.cave-routine-hint').isVisible(),false);
+  await menu.tap();await caveView.locator('.cave-leave').waitFor();
+  await caveView.getByText('Map signs',{exact:false}).first().click();
+  await caveView.locator('.world-command-bar output').evaluate(el=>el.textContent='Checking your connection. Please wait for confirmation.');
+  assert.deepEqual(await map.boundingBox(),box,'wrapped status or expanded menu must not move the camera');
+  await caveView.getByRole('button',{name:'Close',exact:true}).tap();
+  assert.deepEqual(await map.boundingBox(),box);await caveView.locator('.pilot-hit').tap();
+  await a.waitForFunction(()=>!document.querySelector('.cave-menu-open'));
+  await menu.tap();await caveView.locator('.cave-leave').tap();await caveView.waitFor({state:'hidden'});
+  assert.deepEqual(errors,[]);console.log('PASS Crystal Cave touch controls, map signs, cloud status, stable map box and exit:',box);
+ }else if(recoveryQA){assert.deepEqual(errors,[]);console.log('PASS: stalled render loop offers retry and reload enters the same test island');}else if(entryQA){
   await a.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});const elapsed=Date.now()-started;
   console.log('Phone viewport; ground entry ready in '+elapsed+' ms; slow flight request finished: '+lateFinished);
   assert.equal(await a.locator('#world').getAttribute('data-rig-ready'),'true');
+  const flightFinishedAtEntry=lateFinished;
+  await a.waitForFunction(()=>!!document.querySelector('#world')?.dataset.equipmentPreparation);
   const entryMetrics=await a.evaluate(()=>({rig:JSON.parse(document.querySelector('#world').dataset.equipmentPreparation),paths:performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname)}));
   for(const duplicate of ['8bb55c018f0bec28','1724c0d3163bad35','34fa3425db88ade9'])assert.ok(!entryMetrics.paths.includes('/assets/room/cloudhaven-optimized/'+duplicate+'.webp'),'outfit and companion must reuse their authored atlases');
   assert.equal(entryMetrics.rig.poses,3);assert.ok(entryMetrics.paths.includes('/assets/room/cloudhaven-optimized/d3933535e257a060.webp'));
@@ -148,7 +170,7 @@ try{
   await guide.evaluate(el=>{if(el.style.backgroundImage)throw Error('closed guide requested portraits');el.closest('details').open=true;});
   await a.waitForFunction(()=>!!document.querySelector('.field-cards .encounter-portrait')?.style.backgroundImage);
   if(process.argv.includes('--entry-png'))for(const url of ['/assets/room/cloudhaven-preview/ground-materials-v1.png','/assets/cultivation/sky-cliff-v2.png'])assert.ok(entryMetrics.paths.includes(url),'missing WebP recovered using '+url);
-  if(process.argv.includes('--fast-entry'))assert.equal(lateFinished,false,'a distant flying creature must not block ground entry');
+  if(process.argv.includes('--fast-entry'))assert.equal(flightFinishedAtEntry,false,'a distant flying creature must not block ground entry');
   await a.waitForFunction(()=>!!document.querySelector('#world')?.dataset.creaturePreparation,null,{timeout:30000});
   assert.ok(lateRequested&&lateFinished,'optional flight art still loads');assert.deepEqual(errors,[]);
  }else if(process.argv.includes('--auth-return')){
@@ -200,6 +222,12 @@ try{
    const hp=row=>row.snapshot.island.world.objects.find(o=>o.id===id)?.hp??0;
    const before=g.objects.find(o=>o.id===id).hp;
    assert.equal(hp(await io(sid[0]).load()),before-1);
+   if(process.argv.includes('--hurt-feedback')){
+    const kind=g.objects.find(o=>o.id===id).kind||'default';
+    await a.waitForFunction(cue=>window.confirmedSounds()[cue]===1,'creature:'+kind+':hurt',{timeout:5000});
+    assert.ok(Object.entries(await a.evaluate(()=>window.confirmedSounds())).some(([k,n])=>k.startsWith('weapon:')&&k.includes(':hit')&&n===1));
+    console.log('PASS confirmed weapon impact and species hurt sample started in the browser.');
+   }
    const again=await executeWorld(io(sid[0]),receipt);assert(again.replayed);
    assert.equal(hp(await io(sid[0]).load()),before-1);
    assert.deepEqual(errors,[]);console.log('PASS delayed movement: combined path and hit, exactly one HP lost even after replay.');break actionChecks;
@@ -288,18 +316,24 @@ async function coords(el,id,dx=0,dy=0){await el.waitFor({state:'visible'});const
   const steps=accepted('steer_path');assert(steps>0);await a.waitForTimeout(700);assert.equal(accepted('steer_path'),steps,'released stick must stop');
   await a.setViewportSize({width:390,height:844});await a.waitForTimeout(250);await coords(hit,2);
   const edge=await coords(stick,1,22,0);await touch('touchStart',[edge]);await touch('touchMove',[{...edge,x:edge.x+95}]);
-  await a.waitForTimeout(660);const outside=accepted('steer_path');await a.waitForTimeout(480);assert.equal(accepted('steer_path'),outside,'outside stick must stop');await touch('touchEnd',[]);
+  await a.waitForTimeout(240);assert.equal(await stick.evaluate(n=>n.hasPointerCapture(1)||n.firstElementChild.style.transform!==''),true,'keep steering beyond stick rim');
+  await touch('touchMove',[{...edge,x:edge.x-85,y:edge.y-55}]);await a.waitForTimeout(240);
+  assert.match(await stick.evaluate(n=>n.firstElementChild.style.transform),/translate\(-/,'turn without lifting');
+  await touch('touchEnd',[]);await a.waitForTimeout(200);assert.equal(await stick.evaluate(n=>n.firstElementChild.style.transform),'');
+  const pocket=a.getByRole('button',{name:'Menu',exact:true});await pocket.tap();await a.getByRole('button',{name:'Back to island',exact:true}).tap();
+  assert.equal(await a.locator('.quest-stage-guide').isVisible(),false);assert.equal(await a.locator('#attack').isVisible(),false);
   await a.setViewportSize({width:820,height:1180});
-  await checkpoint(w=>{w.state.hero={x:cave.x,y:cave.y};return applyWorldIntent(w,{kind:'cave_enter',id:cave.id},w.last+2000).next;});
+  await checkpoint(w=>{w.state.hero={x:cave.x,y:cave.y};return applyWorldIntent(w,{kind:'cave_enter',id:cave.id},Math.max(w.last,Date.now())).next;});
   await a.locator('.cave-overlay:not([hidden]) .pilot-stick').waitFor();
   const cp=await coords(stick,1,20,19),ap=await coords(hit,2);await touch('touchStart',[cp]);await a.waitForTimeout(600);
   await touch('touchStart',[cp,ap]);await touch('touchEnd',[cp]);await a.waitForTimeout(450);await touch('touchEnd',[]);await a.waitForTimeout(1250);
   assert(accepted('cave_input')>0);assert.equal(log.filter(e=>e[1]==='cave_attack').length,1,'one tap, one attack request');
-  await checkpoint(w=>{w.cave=null;for(let y=0;y<WORLD_HEIGHT;y++)for(let x=0;x<WORLD_WIDTH;x++)if(atFlightEdge({x,y})&&!blocked(w.state,x,y)){w.state.hero={x,y};return applyWorldIntent(w,{kind:'takeoff'},w.last+2000).next;}throw Error('no shore');});
+  await checkpoint(w=>{w.cave=null;for(let y=0;y<WORLD_HEIGHT;y++)for(let x=0;x<WORLD_WIDTH;x++)if(atFlightEdge({x,y})&&!blocked(w.state,x,y)){w.state.hero={x,y};return applyWorldIntent(w,{kind:'takeoff'},Math.max(w.last,Date.now())).next;}throw Error('no shore');});
   const fp=await coords(stick,1,22,-17);await touch('touchStart',[fp]);await a.waitForTimeout(700);await touch('touchCancel',[]);await a.waitForTimeout(800);
   assert(accepted('flight_input')>0);assert.deepEqual((await io(sid[0]).load()).snapshot.flight.input,{x:0,y:0});await hit.tap();await a.waitForTimeout(1100);assert.equal(log.filter(e=>e[1]==='sky_attack').length,1);
   assert.deepEqual(errors,[]);assert.deepEqual(net,[]);console.log('PASS touch: phone island attack and movement, tablet cave two fingers, flight movement and attack, release and cancel, no external requests.');
  }else{
+ assert.equal(await a.locator('.world-command-bar output').isVisible(),false);assert.equal(await a.getByRole('button',{name:'Check connection'}).isVisible(),false);
  const rev=(p,n)=>p.waitForFunction(v=>+document.querySelector('#world')?.dataset.cloudRevision>=v,n,{timeout:12000});
  const wood=p=>p.locator('#wood').innerText();assert.equal(await wood(a),'24');
  await a.locator('#world').focus();await a.keyboard.press('e');await rev(a,2);assert.equal(await wood(a),'26');await new Promise(r=>setTimeout(r,820));
@@ -307,7 +341,7 @@ async function coords(el,id,dx=0,dy=0){await el.waitFor({state:'visible'});const
  await a.locator('#build').click();const neighborhood=Array.from({length:49},(_,i)=>({x:spot.x+i%7-3,y:spot.y+Math.floor(i/7)-3}));const good=neighborhood.find(p=>applyWorldIntent(unpackWorld(killed.snapshot),{kind:'build',piece:'floor',turn:0,...p},killed.nowMs).ok);assert.ok(good);
  const box=await a.locator('#world').boundingBox(),zoom=box.width<600?.82:1;
  lose=true;await a.mouse.click(box.x+box.width*.5+((good.x-spot.x)-(good.y-spot.y))*35*zoom,box.y+box.height*.57+((good.x-spot.x)+(good.y-spot.y))*18*zoom);
- await a.getByRole('button',{name:'Check connection'}).click({timeout:9000});await rev(a,4);
+ await a.getByRole('button',{name:'Check connection'}).click({timeout:9000});await rev(a,4);assert.equal(await a.getByRole('button',{name:'Check connection'}).isVisible(),false);
  assert.equal(await wood(a),'28');assert.equal((await io(sid[0]).load()).snapshot.island.world.built,1);
  await db.query("insert into auth.sessions values($1,$2,now()+interval '2 seconds')",[sid[1],uid]);current=1;
  const b=await open('B');await rev(b,4);assert.equal(await wood(b),'28');
@@ -350,9 +384,9 @@ async function coords(el,id,dx=0,dy=0){await el.waitFor({state:'visible'});const
   await positionFixture(w=>{const p=taskDefinition(r.id);w.state.hero={x:p.x,y:p.y};w.cave=null;return w;});
   await b.locator('.world-command-bar').getByRole('button',{name:'Enter '+taskDefinition(r.id).name,exact:true}).click();
   await b.locator('.realm-overlay:not([hidden])').waitFor();assert.equal((await io(sid[1]).load()).snapshot.cave.id,r.id);
-  let positioned=false;const stand=async(p)=>{const change=w=>{Object.assign(w.cave.run.hero,p);w.cave.input=null;w.cave.run.path=[];w.cave.run.target=null;w.cave.run.enemies=[];return w;};if(!positioned){positioned=true;return positionFixture(change);}
-   const row=await io(sid[1]).load();await db.query('update private.world_checkpoint set snapshot=$2 where user_id=$1',[uid,JSON.stringify(packWorld(change(unpackWorld(row.snapshot))))]);
-   const check=b.locator('.world-command-bar').getByRole('button',{name:'Check cloud'});await check.click();await b.waitForFunction(p=>{const el=document.querySelector('.realm-overlay:not([hidden]) canvas');if(!el?.dataset.realmView)return false;const h=JSON.parse(el.dataset.realmView).hero;return h.x===p.x&&h.y===p.y;},p);};
+  const stand=async(p)=>{const change=w=>{Object.assign(w.cave.run.hero,p);w.cave.input=null;w.cave.run.path=[];w.cave.run.target=null;w.cave.run.enemies=[];return w;};return positionFixture(change);};
+
+
   await stand(r.goals[0]);const action=b.locator('.realm-overlay:not([hidden]) [data-action]');
   await action.click();const dialog=b.locator('dialog.realm-phrase-cards[open]');await dialog.waitFor();
   for(let i=0;i<2;i++){const snapshot=(await io(sid[1]).load()).snapshot,q=realmPhrase(snapshot.island.world,r.id);

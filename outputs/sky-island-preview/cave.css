@@ -149,3 +149,36 @@ html[data-game-theme="ink-jade"] .cave-overlay>footer>span {
     font-family: var(--game-font) !important;
     color: #faf5e9
 }
+.cave-pocket-toggle{display:none}
+@media(any-pointer:coarse) and (max-width:1000px){
+ html[data-world-authority=server] .cave-overlay:not([hidden]){
+  display:block;height:100%;height:100svh;bottom:auto;overflow:hidden;overscroll-behavior:none;
+  --cave-top:max(7px, env(safe-area-inset-top));
+ }
+ html[data-world-authority=server] .cave-overlay>canvas{position:absolute;inset:0;width:100%;height:100%}
+ html[data-world-authority=server] .cave-overlay>header{
+  position:absolute;inset:var(--cave-top) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left));z-index:32;
+  display:flex;align-items:center;justify-content:space-between;min-height:0;height:auto;gap:8px;padding:0;
+  border:0;background:transparent;pointer-events:none
+ }
+ html[data-world-authority=server] .cave-overlay>header>*{pointer-events:auto}
+ html[data-world-authority=server] .cave-overlay>header>div:first-child{flex:0 1 auto;padding:6px 12px;border-radius:12px;background:#181b1eef}
+ html[data-world-authority=server] .cave-overlay>header>div:first-child strong{font-size:18px}
+ html[data-world-authority=server] .cave-overlay .cave-pocket-toggle{display:block;order:1;min-height:44px;margin-left:auto}
+ html[data-world-authority=server] .cave-overlay>header>:is(.cave-health,.cave-pause),
+ html[data-world-authority=server] .cave-overlay>header>div:first-child small,
+ html[data-world-authority=server] .cave-overlay:not(.cave-menu-open)>header>.cave-leave,
+ html[data-world-authority=server] .cave-overlay>:is(footer,.child-symbol-key,.cave-routine-hint){display:none!important}
+ html[data-world-authority=server] .cave-overlay:not(.cave-menu-open) .world-command-bar{display:contents!important}
+ html[data-world-authority=server] .cave-overlay:not(.cave-menu-open) .world-command-bar>:not(.cave-rescue-action){display:none!important}
+ html[data-world-authority=server] .cave-overlay:not(.cave-menu-open) .world-command-bar.needs-connection>button:nth-child(2){display:block!important}
+ html[data-world-authority=server] .cave-overlay.cave-menu-open>header{
+  background:#181b1efa;border:1px solid #897650;border-radius:14px;padding:10px;max-height:calc(100% - var(--cave-top) - 20px);
+  overflow:auto;overscroll-behavior:contain;pointer-events:auto
+ }
+ html[data-world-authority=server] .cave-menu-open>header>:is(.cave-leave,.world-command-bar,.child-symbol-key){order:2}
+ html[data-world-authority=server] .cave-menu-open>header>.world-command-bar{flex:1 0 100%;min-width:0;box-sizing:border-box}
+ html[data-world-authority=server] .cave-menu-open>header>.child-symbol-key{position:static;max-width:none;flex-basis:100%}
+ html[data-world-authority=server] .cave-overlay>:is(.cave-boss-health,.cave-hint:not(.cave-routine-hint)){top:calc(var(--cave-top) + 52px)}
+ html[data-world-authority=server] .cave-overlay>.cave-wait:not([hidden]){z-index:34}
+}

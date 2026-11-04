@@ -1,18 +1,31 @@
 // Smooth the display between confirmed poses without inventing attacks, hits or paths.
-export function actorFrames(){
+export function actorFrames({pace}={}){
  let previous=new Map(),at=null,duration=0;
  const mix=(a,b,t)=>a+(b-a)*t;
  function pose(actor,now){
   const from=previous.get(actor.id);
   if(!from||from.to!==actor||!duration)return actor;
-  const t=Math.max(0,Math.min(1,(now-at)/duration));if(t===1)return actor;
-  const v=from.view;v.x=mix(from.x,actor.x,t);v.y=mix(from.y,actor.y,t);v.walk=mix(from.walk,actor.walk??from.walk,t);return v;
+  if(pace){
+   // The size of the last network interval isn't a movement speed. A quick
+   // attack receipt after a slow heartbeat must not fast-forward the camera.
+   const v=from.view,dx=actor.x-v.x,dy=actor.y-v.y,d=Math.hypot(dx,dy);
+   const elapsed=Math.min(50,Math.max(0,now-from.sample));from.sample=Math.max(now,from.sample);
+   const step=Math.min(d,elapsed*.001*pace(actor));
+   if(step>0){v.x+=dx/d*step;v.y+=dy/d*step;v.walk+=step*4;}
+   if(elapsed>0)v.moving=step>.00001;
+   return v;
+  }
+  const t=Math.max(0,Math.min(1,(now-at)/duration));
+  const v=from.view;v.x=mix(from.x,actor.x,t);v.y=mix(from.y,actor.y,t);
+  // Drive feet with displayed travel, including the final step into an idle pose.
+  v.walk=from.walk+t*from.travel*4;v.moving=t<1&&from.travel>.005;return v;
  }
  function accept(actors,now){
   const next=new Map();
   for(const actor of actors){const last=previous.get(actor.id)?.to;const p=last&&pose(last,now);
-   const continuous=p&&p.hp>0&&actor.hp>0&&Math.hypot(actor.x-p.x,actor.y-p.y)<3;
-   next.set(actor.id,{to:actor,x:continuous?p.x:actor.x,y:continuous?p.y:actor.y,walk:continuous?p.walk||0:actor.walk||0,view:{...actor}});
+   const origin=pace?last:p,continuous=p&&p.hp>0&&actor.hp>0&&Math.hypot(actor.x-origin.x,actor.y-origin.y)<3;
+   const x=continuous?p.x:actor.x,y=continuous?p.y:actor.y,walk=(continuous?p.walk:actor.walk)||0;
+   next.set(actor.id,{to:actor,x,y,walk,travel:continuous?Math.hypot(actor.x-x,actor.y-y):0,sample:now,view:{...actor,x,y,walk}});
   }
   // Match a delayed snapshot cadence without extrapolating past a wall, hit or death.
   duration=at===null?0:Math.min(1250,Math.max(50,now-at));at=now;previous=next;

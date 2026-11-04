@@ -94,8 +94,10 @@ export function createSamplePlayer(ctx,fetcher,destination,{now=Date.now,setTime
   request.timer=setTimer(()=>finish(request),Math.max(0,request.expires-now()));
   const playReady=()=>{if(waiting.get(name)!==request)return;if(now()>=request.expires||!allowed()){finish(request);return;}
    finish(request);if(start(layers,volume,options))options.onPlayed?.();};
-  if(layers.every(l=>buffers.has(l.key)))playReady();
-  else void Promise.all(layers.map(l=>load(l.file,l.reverse))).then(playReady,()=>finish(request));
+  // Play the species call on time even if an optional impact layer can't decode.
+  for(const l of layers.slice(1))if(!buffers.has(l.key))void load(l.file,l.reverse).catch(()=>{});
+  const voice=layers[0];if(buffers.has(voice.key))playReady();
+  else void load(voice.file,voice.reverse).then(playReady,()=>finish(request));
   return true;
  }
  const cancelPending=()=>{for(const request of waiting.values())clearTimer(request.timer);waiting.clear();};

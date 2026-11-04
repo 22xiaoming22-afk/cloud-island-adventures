@@ -67,7 +67,8 @@ test('ordinary builds retain a directory redirect without baking in an internal 
  assert.equal(config.experimental.webpackBuildWorker,false);
  assert.equal(config.skipTrailingSlashRedirect,true);
  assert.equal(config.redirects,undefined);
- assert.equal(config.rewrites,undefined);
+ const rewrite=await config.rewrites();assert.deepEqual(rewrite.afterFiles,[]);assert.deepEqual(rewrite.fallback,[]);
+ assert.ok(rewrite.beforeFiles.length>0);for(const rule of rewrite.beforeFiles){assert.match(rule.source,/^\/assets\/[\w/-]+\.png$/);assert.match(rule.destination,/^\/assets\/island-entry-v1\/[\w-]+\.webp$/);assert.deepEqual(rule.has,[{type:'header',key:'accept',value:'.*image/webp.*'}]);}
 });
 
 test('streaming proxy reads the port per request and never forwards credentials or third-party origins',async()=>{

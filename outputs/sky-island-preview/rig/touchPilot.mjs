@@ -10,6 +10,10 @@ export function groundStep(dir,alternate){return dir.x&&dir.y?(alternate?{x:0,y:
 // Only occupies the two thumb targets. The rest of the canvas stays tappable.
 export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  const media=matchMedia('(any-pointer: coarse)');
+ const root=document.documentElement,menu=document.createElement('button');
+ menu.className='island-pocket-menu';menu.type='button';menu.textContent='Menu';menu.setAttribute('aria-expanded','false');document.body.append(menu);
+ function setMenu(open){root.classList.toggle('pocket-open',open);menu.textContent=open?'Back to island':'Menu';menu.setAttribute('aria-expanded',String(open));suspend();window.scrollTo(0,0);layout();}
+ menu.onclick=()=>setMenu(!root.classList.contains('pocket-open'));
  const hud=document.createElement('div');hud.className='touch-pilot';hud.hidden=true;
  hud.innerHTML='<button type="button" class="pilot-stick" aria-label="Drag to move"><span aria-hidden="true">✥</span><b>Move</b></button><button type="button" class="pilot-hit" aria-label="Attack a creature">Attack</button>';
  const [stick,hit]=hud.children,knob=stick.firstElementChild;
@@ -17,7 +21,7 @@ export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  function steer(x,y){if(axes[0]!==x||axes[1]!==y){axes=[x,y];move(x,y);}}
  function stop(){const id=pointer;pointer=null;if(id!==null&&stick.hasPointerCapture(id))stick.releasePointerCapture(id);steer(0,0);knob.style.transform='';}
  function layout(){
-  const s=media.matches&&!document.hidden?scene():null;
+  const s=media.matches&&!document.hidden&&!root.classList.contains('pocket-open')?scene():null;
   if(!s||s.canvas!==owner||s.id!==sceneId){stop();cancel();}
   owner=s?.canvas;sceneId=s?.id;
   if(!s){hud.hidden=true;return;}
@@ -32,7 +36,7 @@ export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  function track(e){
   if(e.pointerId!==pointer)return;
   const b=stick.getBoundingClientRect(),r=b.width/2,x=e.clientX-b.left-r,y=e.clientY-b.top-b.height/2;
-  if(Math.abs(x)>r||Math.abs(y)>b.height/2){stop();return;}
+  // A captured thumb can slide beyond the artwork without releasing its direction.
   const factor=Math.min(1,18/(Math.hypot(x,y)||1));
   knob.style.transform='translate('+x*factor+'px,'+y*factor+'px)';steer(...stickAxes(x,y,r));
  }
@@ -45,8 +49,8 @@ export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  hit.onclick=e=>{if(e.detail===0&&scene())attack();};
  function suspend(){stop();cancel();}
  function reset(){suspend();layout();}
- function schedule(){clearInterval(timer);reset();if(media.matches)timer=setInterval(layout,140);}
+ function schedule(){clearInterval(timer);setMenu(false);if(media.matches)timer=setInterval(layout,140);}
  window.addEventListener('blur',suspend);window.addEventListener('pagehide',suspend);
  document.addEventListener('visibilitychange',reset);media.addEventListener('change',schedule);schedule();
- return ()=>{clearInterval(timer);suspend();media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);document.removeEventListener('visibilitychange',reset);hud.remove();};
+ return ()=>{clearInterval(timer);suspend();media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);document.removeEventListener('visibilitychange',reset);hud.remove();menu.remove();root.classList.remove('pocket-open');};
 }

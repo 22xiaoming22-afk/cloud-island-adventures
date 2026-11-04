@@ -1180,3 +1180,21 @@ html[data-game-theme="ink-jade"] .sky-guide-card strong{
 .touch-pilot:not([hidden]){z-index:30}
 @media(max-width:600px){.stage:has(>.touch-pilot:not([hidden])) #toast{bottom:224px;max-width:calc(100% - 32px)}}
 .stage:has(>.touch-pilot:not([hidden]))>.child-symbol-key,.cave-overlay:has(>.touch-pilot:not([hidden]))>.child-symbol-key,.realm-overlay:has(>.touch-pilot:not([hidden]))>.child-symbol-key{right:100px!important}
+.pocket-flight{display:none}
+@media(any-pointer:coarse) and (max-width:1000px){
+ html[data-world-authority=server]:not(.pocket-open) .pocket-flight:not([hidden]){display:block;position:absolute;top:max(64px,env(safe-area-inset-top));right:10px;z-index:12;min-width:64px;min-height:44px;background:#202426;color:#fff9ec;border:1px solid #b79b69;border-radius:14px;font-size:17px}
+}
+.island-pocket-menu,details.audio-drawer:not([open])>.audio-options{display:none!important}
+@media(any-pointer:coarse) and (max-width:1000px){
+ html[data-world-authority=server]:has(#world[data-entry-state=ready]) .island-pocket-menu{display:block!important;position:fixed;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:35;min-height:44px;padding:6px 16px;background:#202426;color:#fff9ec;border:1px solid #b79b69;border-radius:14px;font-size:17px}
+ html[data-world-authority=server]:not(.pocket-open) body>header,
+ html[data-world-authority=server]:not(.pocket-open) main>aside,
+ html[data-world-authority=server]:not(.pocket-open) .stage>:is(.scene-top,.travel-drawer,.map-label,.child-symbol-key,.quest-stage-guide),
+ html[data-world-authority=server]:not(.pocket-open) .stage>.bottom:not(:has(#build[aria-pressed=true])){display:none!important}
+ html[data-world-authority=server]:not(.pocket-open) body>main{display:block;padding:0!important;min-height:0!important;margin:0!important;width:100%}
+ html[data-world-authority=server]:not(.pocket-open) main>.stage{height:100dvh!important;min-height:0!important;width:100%;border-radius:0}
+ html[data-world-authority=server]:not(.pocket-open) .stage #toast{top:max(60px,env(safe-area-inset-top))!important;bottom:auto!important;max-width:calc(100% - 32px)!important;pointer-events:none}
+ html[data-world-authority=server].pocket-open body{padding-top:60px}
+ html[data-world-authority=server].pocket-open .stage #attack{display:none!important}
+ html[data-world-authority=server] .pilot-stick{width:100px;height:100px}
+}
