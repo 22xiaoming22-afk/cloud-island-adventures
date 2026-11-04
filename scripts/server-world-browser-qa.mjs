@@ -94,6 +94,7 @@ try{
  await ctx.route('**/*',route=>{const u=route.request().url();if(!u.startsWith(origin+'/')&&!u.startsWith('data:')&&!u.startsWith('blob:')){net.push('external');return route.abort();}return route.continue();});
  if(packedQA){await ctx.addInitScript(()=>performance.setResourceTimingBufferSize(1800));await ctx.route('**/island-client/engine.js',r=>r.abort('connectionreset'));await ctx.route('**/island/**/*.mjs',r=>r.abort());}
  await ctx.addCookies([{url:origin,name:'synthetic',value:which}]);await ctx.addInitScript(id=>{if(location.protocol!=='http:')return;localStorage.setItem('cloud-island-parent-device-owner-v1',id);navigator.mediaDevices.getUserMedia=()=>Promise.reject(Error('microphone forbidden'));},uid);
+ if(entryQA&&process.argv.includes('--entry-png'))await ctx.route('**/cloudhaven-optimized/79a554b5272e0bba.webp',r=>r.abort('failed'));
  if(entryQA){await ctx.route('**/cloud-owl-flight.png',async r=>{lateRequested=true;await new Promise(done=>setTimeout(done,8000));lateFinished=true;await r.continue().catch(()=>{});});started=Date.now();}
  const p=await ctx.newPage();p.on('console',m=>{if(m.text().startsWith('Cloud scene preparation'))console.log(m.text());});p.on('pageerror',e=>errors.push(e.message));p.on('response',v=>{if(v.status()===404&&errors.length<4)errors.push('missing '+v.url().split('/').slice(-2).join('/'));if(v.status()>=400&&v.url().includes('.mjs'))errors.push('module '+v.url().split('/').pop());});
  if(recoveryQA){
@@ -123,6 +124,9 @@ try{
   await a.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});const elapsed=Date.now()-started;
   console.log('Phone viewport; ground entry ready in '+elapsed+' ms; slow flight request finished: '+lateFinished);
   assert.equal(await a.locator('#world').getAttribute('data-rig-ready'),'true');
+  const entryMetrics=await a.evaluate(()=>({rig:JSON.parse(document.querySelector('#world').dataset.equipmentPreparation),paths:performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname)}));
+  assert.equal(entryMetrics.rig.poses,3);assert.ok(entryMetrics.paths.includes('/assets/room/cloudhaven-optimized/d3933535e257a060.webp'));
+  if(process.argv.includes('--entry-png'))assert.ok(entryMetrics.paths.includes('/assets/room/cloudhaven-preview/ground-materials-v1.png'),'missing WebP recovered using original terrain');
   if(process.argv.includes('--fast-entry'))assert.equal(lateFinished,false,'a distant flying creature must not block ground entry');
   await a.waitForFunction(()=>!!document.querySelector('#world')?.dataset.creaturePreparation,null,{timeout:30000});
   assert.ok(lateRequested&&lateFinished,'optional flight art still loads');assert.deepEqual(errors,[]);

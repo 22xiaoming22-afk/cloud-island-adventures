@@ -320,9 +320,12 @@ travel.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setMode('explore'
 const trailMenu=document.createElement('details');trailMenu.innerHTML='<summary>Explore a secret</summary>';for(const t of ISLAND_TASKS.filter(t=>t.art)){const b=document.createElement('button');b.textContent=t.name;b.onclick=()=>enterRealm(t.id);trailMenu.append(b);}travel.append(trailMenu);
 const artworkRetries=new Map();
 const entryEnemyArt=new Set(s.objects.filter(o=>o.type==='slime'&&o.hp>0&&Math.hypot(o.x-s.hero.x,o.y-s.hero.y)<14).flatMap(o=>['enemy-'+o.kind,'ground-motion-'+o.kind]));
+// Same dimensions and alpha as the original scene atlases; retain PNG fallback.
+const compactEntryArt={creatures:'/assets/room/cloudhaven-optimized/28925a9646d56608.webp',props:'/assets/room/cloudhaven-optimized/d3933535e257a060.webp',ground:'/assets/room/cloudhaven-optimized/79a554b5272e0bba.webp'};
 function load(name,url){
  const critical=['hero','creatureCombat','ground','props','fox','foxWalk','creatures','gate','skyCliff'].includes(name)||entryEnemyArt.has(name);
- const fetchArt=()=>adventureArtwork.load(url,critical?10:0).then(async image=>{
+ const readOriginal=()=>adventureArtwork.load(url,critical?10:0);
+ const fetchArt=()=>(cloudWorld&&Object.hasOwn(compactEntryArt,name)?adventureArtwork.load(compactEntryArt[name],10).catch(readOriginal):readOriginal()).then(async image=>{
   await prepareCreatureFrames([image],layers=>enemyHits.prepare(layers));
   if(name.startsWith('enemy-'))await prepareEncounterArtwork(image,name.slice(6));
   if(name==='creatureCombat')await prepareCreatureCombatArt(image);
@@ -605,7 +608,11 @@ async function warmDistantScene(){
  canvas.dataset.spritePreparation=JSON.stringify(await prepareSceneSprites(art,sprite,idle));
  if(art.props)canvas.dataset.treePreparation=JSON.stringify(prepareLocalOcclusion(ctx,sceneryCell(art.props,atlasRect(art.props.width,art.props.height,3,3,0),151)));
 }
-let sceneLoaded=false;Promise.allSettled(sceneLoads).then(async()=>{const prepared=await prepareRig(drawEquipment,rareArmorLoadout(s),s.weapon||'practice');canvas.dataset.equipmentPreparation=JSON.stringify(prepared);sceneLoaded=prepared.ready||!!cloudWorld;}).catch(error=>{if(cloudWorld){sceneLoaded=true;console.warn('Cloud scene preparation:',error?.name,error?.message);return;}message('Some artwork could not get ready. Try refreshing.');});
+const groundArrival=!!cloudWorld&&!saved.flight?.active&&!saved.cave;
+const entryRig=drawEquipment,entryLoadout=rareArmorLoadout(s),entryWeapon=s.weapon||'practice';
+const rigJob=prepareRig(entryRig,entryLoadout,entryWeapon,()=>false,groundArrival?'entry':'all');
+if(groundArrival)backgroundSceneJobs.unshift(()=>prepareRig(entryRig,entryLoadout,entryWeapon,()=>entryRig!==drawEquipment,'remaining'));
+let sceneLoaded=false;Promise.all([Promise.allSettled(sceneLoads),rigJob]).then(([,prepared])=>{canvas.dataset.equipmentPreparation=JSON.stringify(prepared);sceneLoaded=prepared.ready||!!cloudWorld;}).catch(error=>{if(cloudWorld){sceneLoaded=true;console.warn('Cloud scene preparation:',error?.name,error?.message);return;}message('Some artwork could not get ready. Try refreshing.');});
 const outdoorHeartbeat=createRenderHeartbeat(render);
 let cloudView=null,cloudActions=null,cloudTween=null;
 const enemyFrames=actorFrames();let lastWindup=-Infinity;
