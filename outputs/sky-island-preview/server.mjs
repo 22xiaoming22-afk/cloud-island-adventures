@@ -31,7 +31,7 @@ const allowed=new Set(['/assets/room/avatars/cloud-robes-atlas-v1.png','/assets/
 allowed.add('/assets/room/cloudhaven-audio/audio-v2.sources.json');
 for(const name of ['sunny-shore','shady-tree','sunny-court'])allowed.add(`/assets/cultivation/starter-choices/${name}-v1.png`);
 for(const outfit of ['cloud-robes','forest-explorer'])allowed.add(`/assets/room/avatars/motion-v2/${outfit}.png`);
-for(const name of ['adventure','build','gear','spirits'])allowed.add(`/assets/room/cloudhaven-ui/${name}-v1.png`);
+for(const name of ['adventure','build','gear','spirits'])for(const suffix of ['-v1.png','-288-v1.webp'])allowed.add(`/assets/room/cloudhaven-ui/${name}${suffix}`);
 for(const name of ['soft-leaves','warm-stone'])allowed.add(`/assets/room/cloudhaven-story/${name}-v1.png`);
 for(const name of ['hero-combat-v1','hero-fan-v1','hero-fan-v2','hero-ice-v1','creature-walk-v1','village-props-v1','ground-materials-v1'])allowed.add(`/assets/room/cloudhaven-preview/${name}.png`);
 const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.ogg':'audio/ogg','.wav':'audio/wav','.flac':'audio/flac','.mp3':'audio/mpeg'};

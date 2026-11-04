@@ -321,7 +321,7 @@ const trailMenu=document.createElement('details');trailMenu.innerHTML='<summary>
 const artworkRetries=new Map();
 const entryEnemyArt=new Set(s.objects.filter(o=>o.type==='slime'&&o.hp>0&&Math.hypot(o.x-s.hero.x,o.y-s.hero.y)<14).flatMap(o=>['enemy-'+o.kind,'ground-motion-'+o.kind]));
 // Same dimensions and alpha as the original scene atlases; retain PNG fallback.
-const compactEntryArt={creatures:'/assets/room/cloudhaven-optimized/28925a9646d56608.webp',props:'/assets/room/cloudhaven-optimized/d3933535e257a060.webp',ground:'/assets/room/cloudhaven-optimized/79a554b5272e0bba.webp'};
+import {compactEntryArt} from './rig/entryAtlas.mjs';
 function load(name,url){
  const critical=['hero','creatureCombat','ground','props','fox','foxWalk','creatures','gate','skyCliff'].includes(name)||entryEnemyArt.has(name);
  const readOriginal=()=>adventureArtwork.load(url,critical?10:0);

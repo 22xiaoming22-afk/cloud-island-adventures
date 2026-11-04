@@ -2,6 +2,8 @@ import {syncParty} from '../spirits.mjs';
 import {createWorldClient} from './worldCommands.mjs';
 import {DEVICE_OWNER_KEY} from './parentDevicePolicy.mjs';
 import {PARENT_AUTH_CHANGE_KEY} from './parentSession.mjs';
+import {compactEntryArt} from './entryAtlas.mjs';
+import {adventureArtwork} from './decodedArtwork.mjs';
 let active=null;
 export const activeOnlineWorld=()=>active;
 export async function connectOnlineWorld(accountId){
@@ -21,6 +23,9 @@ export async function connectOnlineWorld(accountId){
    });
   }}
  }
+ // Overlap two public terrain downloads with the server checkpoint. Shared
+ // decode promises prevent a second download; game.mjs retains PNG fallback.
+ if(typeof Image==='function')for(const url of [compactEntryArt.ground,compactEntryArt.skyCliff])void adventureArtwork.load(url,10).catch(()=>{});
  try{await confirmed(async()=>{const first=await client.refresh();if(!first.revision)await client.submit({kind:'enter_world'});guard();});}
  catch(e){client.close();throw e;}
  active=client;return client;
