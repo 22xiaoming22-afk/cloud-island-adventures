@@ -21,6 +21,7 @@ import {drawRareEquipment,drawFlyingSword,rareArmorLoadout} from './rareGearUI.m
 import {flightHeading} from './islandFlight.mjs';
 import {currentWeapon} from '../equipment.mjs';
 import {drawEnemyHealth} from './enemyHealth.mjs';
+import {combatDisplay} from './combatDisplay.mjs';
 import {sprintState} from './sprint.mjs';
 import {stepRealmMovement} from './realmSprint.mjs';
 import {createJumpMotion} from './jumpMotion.mjs';
@@ -194,10 +195,12 @@ export function mountRealms({getState,getScale,save,notify,sounds,onOpen,onClose
   if(!flight&&realm.id==='mist-trail'){const progress=normalizeRealmProgress(getState().realmProgress);forestFollower.step(run,progress.done.includes(realm.id)?'done':progress.runs[realm.id]?.phase||'talk',dt,{paused:paused||!!popup||questionOpen});}
   const renderStart=measuring?performance.now():0;render();enemyMotionSample();if(measuring&&!paused&&!popup&&!questionOpen){const sample=telemetry.add(ms,rawFrame,renderStart-cpuStart,performance.now()-renderStart);if(sample)canvas.dataset.realmPerformance=JSON.stringify({id:flight?'cloud-sea':realm.id,...sample});}else telemetry?.suspend(ms);
  }
+ const cloudCasts=combatDisplay({duration:.35});let castClock=null;
  function applyCloudView(view){
   if(!view?.realm){if(cloud){cloud=false;open=false;visitNonce++;overlay.hidden=true;}return;}
   const opening=!cloud||realm?.id!==view.id;
   cloud=true;open=true;flight=false;realm=REALMS.find(r=>r.id===view.id);
+  if(opening){cloudCasts.accept([],0,()=>false);castClock=null;}if(castClock!==view.run.clock){castClock=view.run.clock;cloudCasts.accept([],performance.now(),()=>false,null,view.run.enemies);}
   const layout=opening?realmLayout(realm.id):run.layout;
   run={...view.run,layout,discovered:new Set(view.run.discovered)};
   if(opening){overlay.hidden=false;paused=false;preparingVisit=true;questionOpen=false;question.hidden=true;held.clear();base=null;baseKey='';tablet.hidden=realm.id!=='sky-seals';overlay.querySelector('strong').textContent=realm.name;overlay.querySelector('footer').hidden=false;overlay.querySelector('.realm-speech').hidden=true;
@@ -208,6 +211,6 @@ export function mountRealms({getState,getScale,save,notify,sounds,onOpen,onClose
  function cloudHit(event){const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;const foe=enemyAt(x,y);return foe?{kind:'cave_attack',target:foe.id}:{kind:'realm_walk',...pick(x,y)};}
  let swingUntil=0,swingAim=null;
  function previewSwing(actor){if(!cloud||!run||!actor)return;swingAim=attackAim(run.hero,actor,run.facing,run.face);swingUntil=performance.now()+480;}
- function paintOnline(){if(!cloud)return;const left=swingUntil-performance.now();if(!swingAim||left<=0){render();return;}const previous=run;run={...run,moving:false,facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480};try{render();}finally{run=previous;}}
+ function paintOnline(){if(!cloud)return;const now=performance.now(),left=swingUntil-now,previous=run;run={...previous,enemies:previous.enemies.map(e=>cloudCasts.actor(e,now)),...(swingAim&&left>0?{moving:false,facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480}:{})};try{render();}finally{run=previous;}}
  return{applyCloudView,cloudHit,previewSwing,paintCloudView:paintOnline,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),enter,prepare,isOpen:()=>open,simulationPaused:()=>preparingVisit||paused||!!popup||questionOpen,flight:()=>flight};
 }

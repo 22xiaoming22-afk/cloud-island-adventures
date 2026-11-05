@@ -9,6 +9,7 @@ import {drawTaskMarker,hitTaskMarker} from './rig/taskMarker.mjs';
 import {setHintText} from './rig/hintPresentation.mjs';
 import {renderRatio,frameReady} from './rig/playability.mjs';
 import {caveDisplayMotion} from './rig/caveDisplayMotion.mjs';
+import {combatDisplay} from './rig/combatDisplay.mjs';
 import {actorFrames} from './rig/groundMotion.mjs';
 import {previewGroundApproach} from './rig/groundGaitPreview.mjs';
 import {CAVES,normalizeCaveProgress} from './cave/caveContent.mjs';
@@ -117,7 +118,7 @@ function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState
   ctx.save();ctx.translate(p.x,p.y);ctx.scale(e.facing<0?-1:1,1);
   ctx.fillStyle='#030b1199';ctx.beginPath();ctx.ellipse(0,2*scale,size*.29,size*.08,0,0,Math.PI*2);ctx.fill();
   if(e.boss)glow(ctx,{x:0,y:-size*.43},size*.65,'#9b82fa55');
-  ctx.translate(0,-Math.abs(gait)*2.3*scale);ctx.rotate(gait*.015+impact);
+  ctx.translate(0,-Math.abs(gait)*2.3*scale);ctx.rotate(gait*.015+impact);if(e.leap>0){const lunge=Math.sin(Math.PI*Math.min(1,e.leap/.35));ctx.translate(-size*.045*lunge,-size*.018*lunge);ctx.rotate(-.035*lunge);}
   const height=size*(e.boss?1:.82),width=size*(e.boss?1:.9);
   if(e.hitTime>0)ctx.filter='brightness(1.6)';
   ctx.drawImage(im,-width/2,-height*.94,width,height);
@@ -150,10 +151,11 @@ function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState
  if(preview)canvas.dataset.caveView=JSON.stringify({hero:run.hero,hp:run.hp,maxHp:run.maxHp,lightRadius:radius,friend:caveRescueFinished(progress(),CAVE_ID)?null:{tile:CAVE_FRIEND,...point(CAVE_FRIEND.x,CAVE_FRIEND.y)},visibleEnemies:run.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-run.hero.x,e.y-run.hero.y)<5&&caveSight(run.hero,e)).map(e=>({id:e.id,hp:e.hp,...point(e.x,e.y)})),discovered:run.discovered.size,grade:progress().grade});
  }
  function enemyMotionSample(){if(preview)canvas.dataset.caveEnemyMotion=JSON.stringify(run.enemies.map(e=>({id:e.id,kind:e.kind,hp:e.hp,tile:{x:e.x,y:e.y},moving:!paused&&!talking&&!!e.moving,walk:e.walk||0,frame:!paused&&!talking&&e.moving?Math.floor(e.walk||0)%4:0,facing:e.facing,visible:e.hp>0&&caveSight(run.hero,e)&&Math.hypot(e.x-run.hero.x,e.y-run.hero.y)<5,...point(e.x,e.y)})));}
+ const casts=combatDisplay({duration:.35});let poseClock=null;
  const enemyFrames=actorFrames({pace:e=>e.moveSpeed||(e.boss?1.05:1.4)}),heroFrames=caveDisplayMotion(caveWalkable);let cloudSource=false,cloudHero=null,acceptedDirection=null;
  function applyCloudView(c){
-  if(!c||c.id!==CAVE_ID){if(cloudSource){open=false;overlay.hidden=true;caveMenu(false);cloudSource=false;enemyFrames.reset();heroFrames.reset();}return;}
-  const opening=!cloudSource;cloudSource=true;open=true;run={...c.run,layout,discovered:new Set(c.run.discovered)};enemyFrames.accept(run.enemies,performance.now());acceptedDirection=c.input;
+  if(!c||c.id!==CAVE_ID){if(cloudSource){open=false;overlay.hidden=true;caveMenu(false);cloudSource=false;poseClock=null;casts.accept([],0,()=>false,null,[]);enemyFrames.reset();heroFrames.reset();}return;}
+  const opening=!cloudSource;cloudSource=true;open=true;run={...c.run,layout,discovered:new Set(c.run.discovered)};enemyFrames.accept(run.enemies,performance.now());if(poseClock!==run.clock){poseClock=run.clock;casts.accept([],performance.now(),()=>false,null,run.enemies);}acceptedDirection=c.input;
   cloudHero={...run.hero,id:'hero',hp:run.hp,moveSpeed:run.moveSpeed||3.1,walk:run.walk,face:run.face,facing:run.facing};
   if(opening){overlay.hidden=false;resize();canvas.focus();preparing=true;const visit=++visitToken;void Promise.all([warmArtwork(),sharedHero?Promise.resolve():prepareRig(drawHero,rareArmorLoadout(getState()),getState().weapon||'practice',()=>!open||visit!==visitToken,'entry')]).then(()=>{if(cloudSource&&visitToken===visit)preparing=false;}).catch(()=>hint('Pictures could not load. Leave the cave and try again.'));}
   hint(run.enemies.some(e=>e.boss&&e.hp<=0)?'Crystal King defeated! Your cloud progress is saved.':'Follow the lights. Move with the arrows and tap Attack.');overlay.querySelector('.cave-jump').disabled=true;overlay.querySelector('.cave-talk').disabled=true;
@@ -179,7 +181,7 @@ function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState
  function drawSign(c,project,z){const p=project(entry().x,entry().y);c.save();c.font=`bold ${18*z}px Inter, Noto Sans TC, sans-serif`;const w=c.measureText(cave.name).width+32*z;c.fillStyle='#202226';c.strokeStyle=pending?'#e7be61':'#ad9860';c.lineWidth=2*z;c.beginPath();c.roundRect(p.x-w/2,p.y+19*z,w,36*z,12*z);c.fill();c.stroke();c.fillStyle='#f3eee3';c.textAlign='center';c.fillText(cave.name,p.x,p.y+43*z);c.restore();}
  let swingUntil=0,swingAim=null;
  function previewSwing(actor){if(!cloudSource||!run)return;swingAim=attackAim(run.hero,actor,run.facing,run.face);swingUntil=performance.now()+480;}
- function paintOnline(){if(!cloudSource)return;const now=performance.now(),left=swingUntil-now,previous=run,hero=heroFrames.step(cloudHero,readDirection(),now,cloudHero.moveSpeed*caveEngine.caveTravelPace(run.strike),!preparing&&!paused&&!talking&&!victoryOpen,!!acceptedDirection);run={...previous,hero,walk:hero.walk,moving:hero.moving,face:hero.face,facing:hero.facing,enemies:previous.enemies.map(e=>enemyFrames.pose(e,now)),...(swingAim&&left>0?{moving:false,facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480}:{})};try{render();}finally{run=previous;}}
+ function paintOnline(){if(!cloudSource)return;const now=performance.now(),left=swingUntil-now,previous=run,hero=heroFrames.step(cloudHero,readDirection(),now,cloudHero.moveSpeed*caveEngine.caveTravelPace(run.strike),!preparing&&!paused&&!talking&&!victoryOpen,!!acceptedDirection);run={...previous,hero,walk:hero.walk,moving:hero.moving,face:hero.face,facing:hero.facing,enemies:previous.enemies.map(e=>casts.actor(enemyFrames.pose(e,now),now)),...(swingAim&&left>0?{moving:false,facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480}:{})};try{render();}finally{run=previous;}}
  return{cloudPrepared:()=>cloudSource&&!preparing,warmArtwork,applyCloudView,cloudHit,previewSwing,paintCloudView:paintOnline,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),navigate,cancelNavigation:()=>{pending=false;},interaction,drawSign,isOpen:()=>open,simulationPaused:()=>paused||talking,outsideStatus(text){outside.hidden=!text;if(outside.textContent!==text)outside.textContent=text;},open:enter,update(){if(pending&&Math.hypot(getState().hero.x-entry().x,getState().hero.y-entry().y)<=1.8)enter();},entry,hit(t){if(Math.hypot(t.x-entry().x,t.y-entry().y)<1.3){navigate();return true;}return false;},drawEntrance(c,point,zoom){void loadArt('entrance',1);const p=point(entry().x,entry().y);if(pending){c.save();c.strokeStyle='#ffdd8e';c.lineWidth=3*zoom;c.fillStyle='#f5cc5733';c.beginPath();c.ellipse(p.x,p.y+5*zoom,63*zoom,24*zoom,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}if(drawCaveEntrance(c,images.entrance,p,zoom,run?.clock||0))return;c.save();c.fillStyle='#172b2b';c.beginPath();c.ellipse(p.x,p.y-24*zoom,35*zoom,42*zoom,0,0,Math.PI*2);c.fill();c.restore();}};
 }
 

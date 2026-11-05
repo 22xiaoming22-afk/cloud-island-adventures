@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createRoomLinks} from './room-links.mjs';
+import {animationStems} from './rig/entryAtlas.mjs';
+const animationFiles=new Map(animationStems.map(stem=>['/assets/'+stem+'.png','/assets/island-entry-v1/'+stem.replaceAll('/','--')+'.webp']));
 import {randomUUID} from 'node:crypto';
 import {preferredAssetPath} from './server-assets.mjs';
 const defaultRoot=path.dirname(fileURLToPath(import.meta.url));
@@ -108,11 +110,12 @@ if(url.pathname==='/gender-fit.html'||url.pathname==='/speaking-friends.html'||u
   else {res.writeHead(404);res.end('Not found');return;}
   // Preview delivery can use lighter equivalents without changing catalog IDs,
   // original art or the main app. New local art needs no live-server overwrite.
-  const variant=delivery[url.pathname];
+  const verified=animationFiles.get(url.pathname),variant=delivery[url.pathname];
   if(url.pathname.startsWith('/assets/'))file=preferredAssetPath(localAssets,assets,url.pathname);
   // Keep original alpha edges for wearable artwork; some older optimized
   // accessories contain streaked/empty transparency despite decoding normally.
-  if(variant&&!url.pathname.startsWith('/assets/room/accessories/')&&/image\/webp/.test(req.headers.accept||'')){const optimized=preferredAssetPath(localAssets,assets,variant.file);if(fs.existsSync(optimized))file=optimized;}
+  if(verified&&/image\/webp/.test(req.headers.accept||'')){const optimized=preferredAssetPath(localAssets,assets,verified);if(fs.existsSync(optimized))file=optimized;}
+  else if(variant&&!url.pathname.startsWith('/assets/room/accessories/')&&/image\/webp/.test(req.headers.accept||'')){const optimized=preferredAssetPath(localAssets,assets,variant.file);if(fs.existsSync(optimized))file=optimized;}
   else if(url.pathname.startsWith('/assets/')&&!fs.existsSync(file)&&fs.existsSync(path.join(localAssets,url.pathname)))file=path.join(localAssets,url.pathname);
   fs.stat(file,(err,stat)=>{if(err){res.writeHead(404);res.end('Missing asset');return;}
    const isArt=url.pathname.startsWith('/assets/'),etag=`"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;

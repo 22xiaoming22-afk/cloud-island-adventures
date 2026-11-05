@@ -1,7 +1,7 @@
 import {skyProfile} from './coastalWildlife.mjs';
-export function drawSkyThreats(ctx,f,point,zoom){
+export function drawSkyThreats(ctx,f,point,zoom,display=null,now=0){
  ctx.save();
- for(const o of f.foes){
+ for(const raw of f.foes){const o=display?display.actor(raw,now):raw;
   if(o.hp<=0)continue;const p=point(o.x,o.y),intent=o.intent;
   if(intent&&o.windup>0){
    const progress=1-o.windup/intent.duration,color=skyProfile(o).color;
@@ -19,6 +19,6 @@ export function drawSkyThreats(ctx,f,point,zoom){
   }
   if(o.skyPulse>0){const progress=1-o.skyPulse/.36;ctx.globalAlpha=1-progress;ctx.strokeStyle=skyProfile(o).color;ctx.lineWidth=3*zoom;ctx.beginPath();ctx.ellipse(p.x,p.y,skyProfile(o).skyRadius*49.5*zoom*progress,skyProfile(o).skyRadius*25.45*zoom*progress,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
  }
- for(const shot of f.shots||[]){const p=point(shot.x,shot.y,40);ctx.fillStyle=shot.color;ctx.strokeStyle='#fff9e7';ctx.lineWidth=2*zoom;ctx.beginPath();ctx.ellipse(p.x,p.y,8*zoom,5*zoom,Math.atan2(shot.dx+shot.dy,(shot.dx-shot.dy)*2),0,Math.PI*2);ctx.fill();ctx.stroke();}
+ for(const shot of display?display.shots(now):f.shots||[]){const p=point(shot.x,shot.y,40);ctx.fillStyle=shot.color;ctx.strokeStyle='#fff9e7';ctx.lineWidth=2*zoom;ctx.beginPath();ctx.ellipse(p.x,p.y,8*zoom,5*zoom,Math.atan2(shot.dx+shot.dy,(shot.dx-shot.dy)*2),0,Math.PI*2);ctx.fill();ctx.stroke();}
  ctx.restore();
 }

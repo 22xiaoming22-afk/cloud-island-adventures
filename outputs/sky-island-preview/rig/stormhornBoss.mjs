@@ -90,7 +90,7 @@ export function stepStormhorn(s,o,dt,isBlocked,events,shots,difficulty={}){
  if(o.windup>0){
   o.windup=Math.max(0,o.windup-dt);if(o.windup>0)return;
   const intent=o.intent;o.intent=null;if(!intent)return;
-  o.leap=.45;
+  o.castSerial=(o.castSerial||0)+1;o.leap=.45;
   const phase2=o.hp<=((Number.isFinite(o.maxHp)&&o.maxHp>0?o.maxHp:STORMHORN_BOSS.hp)/2);
   o.rest=(phase2?2.2:STORMHORN_BOSS.rest)*scale(difficulty.rest);
   if(intent.move==='boss-stomp'){

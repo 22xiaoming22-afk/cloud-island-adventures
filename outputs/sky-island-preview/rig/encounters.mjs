@@ -144,7 +144,7 @@ export function stepEncounters(s,d,dt,isBlocked){
   if(homeDistance>6||outsideLeash){o.windup=0;o.intent=null;o.dash=null;if(Math.hypot(o.x-o.home.x,o.y-o.home.y)>.15)move(s,o,o.home.x,o.home.y,dt*1.4,isBlocked);continue;}
   if(o.spiritStun>0){o.windup=0;o.intent=null;o.dash=null;continue;}
   if(o.dash){const end=o.dash;move(s,o,end.x,end.y,dt*5*(o.slow>0?.65:1),isBlocked);if(Math.hypot(o.x-s.hero.x,o.y-s.hero.y)<.7&&!end.hit){events.push({kind:o.kind,text:def.clue});end.hit=true;}end.life-=dt;if(end.life<=0||Math.hypot(o.x-end.x,o.y-end.y)<.15)o.dash=null;continue;}
-  if(o.windup>0){o.windup=Math.max(0,o.windup-dt);if(o.windup>0)continue;const intent=o.intent;o.intent=null;if(!intent)continue;o.leap=.45;o.rest=def.rest*encounterDifficulty(o).rest;
+  if(o.windup>0){o.windup=Math.max(0,o.windup-dt);if(o.windup>0)continue;const intent=o.intent;o.intent=null;if(!intent)continue;o.castSerial=(o.castSerial||0)+1;o.leap=.45;o.rest=def.rest*encounterDifficulty(o).rest;
    if(intent.move==='bolt'){const dx=intent.x-o.x,dy=intent.y-o.y,len=Math.hypot(dx,dy)||1;rt.shots.push({x:o.x,y:o.y,dx:dx/len,dy:dy/len,life:1.6,color:def.color,kind:o.kind,ownerId:o.id,...(o.isSummoned?{isSummoned:true,summonedBy:o.summonedBy}:{} )});}
    else if(intent.move==='charge'||intent.move==='mirage')o.dash={x:intent.x,y:intent.y,life:.65,hit:false};
    else if(dist<(intent.move==='slam'?2.65:1.8))events.push({kind:o.kind,text:def.clue});

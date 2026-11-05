@@ -4,7 +4,7 @@ import {attackAim} from './combatAim';
 export type CavePoint={x:number;y:number};
 export type CaveWeapon={id:string;kind:string;range:number;cooldown:number;speed?:number;slow?:number;duration?:number};
 // Gait is transient presentation state; optional fields also accept older in-memory enemies.
-export type CaveEnemy=CavePoint&{id:string;kind:string;hp:number;maxHp:number;path:CavePoint[];think:number;memory:number;warn:number;rest:number;slow:number;facing:number;hitTime:number;leap?:number;moving?:boolean;walk?:number;boss?:boolean;vaultType?:string;attackReach?:number;attackWindup?:number;moveSpeed?:number;lastHitAt?:number;regen?:number};
+export type CaveEnemy=CavePoint&{id:string;kind:string;hp:number;maxHp:number;path:CavePoint[];think:number;memory:number;warn:number;rest:number;slow:number;facing:number;hitTime:number;leap?:number;castSerial?:number;moving?:boolean;walk?:number;boss?:boolean;vaultType?:string;attackReach?:number;attackWindup?:number;moveSpeed?:number;lastHitAt?:number;regen?:number};
 export const CAVE_START={x:3,y:17},CAVE_FRIEND={x:19,y:5};
 export const CAVE_LAMPS=[{x:6,y:14},{x:10,y:10},{x:13,y:7},{x:18,y:5}];
 export const CAVE_WATER=[{x:3,y:4},{x:4,y:4},{x:3,y:5},{x:4,y:5}];
@@ -51,7 +51,7 @@ export function caveStep(run:CaveRun,dt:number,weapon:CaveWeapon,input:CavePoint
   e.hitTime=Math.max(0,e.hitTime-dt);e.leap=Math.max(0,(e.leap||0)-dt);e.rest=Math.max(0,e.rest-dt);e.slow=Math.max(0,e.slow-dt);if(e.hp<=0)continue;
   const d=Math.hypot(e.x-run.hero.x,e.y-run.hero.y);e.memory=Math.max(0,e.memory-dt);if(d<7&&caveSight(e,run.hero))e.memory=5;e.think-=dt;
   recoverEnemy(e,dt,d>9&&e.memory<=0);
-  if(e.warn>0){e.warn-=dt;if(e.warn<=0){e.leap=.35;run.events.push({name:'attack:'+e.kind});if(d<(e.attackReach??(e.boss?1.7:1.15))&&caveSight(e,run.hero)&&run.immune<=0){const guarded=run.guard?.()===true;if(!guarded)run.hp=Math.max(0,run.hp-1);run.immune=1;run.events.push({name:guarded?'shield':'hurt'});}e.rest=e.boss?1.8:1.3;}continue;}
+  if(e.warn>0){e.warn-=dt;if(e.warn<=0){e.leap=.35;e.castSerial=(e.castSerial||0)+1;run.events.push({name:'attack:'+e.kind});if(d<(e.attackReach??(e.boss?1.7:1.15))&&caveSight(e,run.hero)&&run.immune<=0){const guarded=run.guard?.()===true;if(!guarded)run.hp=Math.max(0,run.hp-1);run.immune=1;run.events.push({name:guarded?'shield':'hurt'});}e.rest=e.boss?1.8:1.3;}continue;}
   if(e.rest>0)continue;if(d<(e.attackReach??(e.boss?1.55:1.05))&&caveSight(e,run.hero)){e.warn=enemyPreparation(e.attackWindup??(e.boss?1.05:.55));e.path=[];continue;}
   if(e.memory>0){if(e.think<=0){e.path=caveRoute(e,run.hero);e.think=.55;}const beforeX=e.x,beforeY=e.y;move(e,e.path,e.slow>0?.6:e.moveSpeed??(e.boss?1.05:1.4),dt);const dx=e.x-beforeX,dy=e.y-beforeY,distance=Math.hypot(dx,dy);e.moving=distance>.0001;if(e.moving)e.walk+=distance*(e.kind==='stone'?6:9);if(Math.abs(dx-dy)>.001)e.facing=dx-dy>0?1:-1;}
  }

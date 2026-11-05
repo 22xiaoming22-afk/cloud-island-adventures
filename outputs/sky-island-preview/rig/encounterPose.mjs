@@ -63,6 +63,12 @@ export function encounterCrop(kind,frame,width,height){
 export function encounterMotion(o,def){
  const face=(o.facing||1)>0?1:-1;
  if(o.hitTime>0){const t=Math.min(1,o.hitTime/.22);return {x:-face*5*Math.sin(t*Math.PI),y:0,angle:-face*.045*Math.sin(t*Math.PI)};}
+ if(o.kind==='stormhorn-guardian'&&o.windup>0&&o.intent){
+  const t=Math.max(0,Math.min(1,1-o.windup/o.intent.duration)),lift=Math.sin(Math.PI*t/2);
+  // Brace for the rush, lift the shoulders for the stomp, raise horns for thunder.
+  const charge=o.intent.move==='boss-charge',thunder=o.intent.move==='boss-thunder';
+  return {x:-face*(charge?3:1.5)*lift,y:(charge?1.6:thunder?-.8:-1.8)*lift,angle:-face*(charge?.06:.04)*lift};
+ }
  if(o.windup>0){const t=Math.max(0,Math.min(1,1-o.windup/(o.intent?.duration||encounterPreparation(o,def))));return {x:-face*4*t,y:Math.sin(t*Math.PI)*2,angle:-face*.035*t};}
  if(o.leap>0){const t=Math.max(0,Math.min(1,1-o.leap/.45)),pulse=Math.sin(t*Math.PI);return {x:face*(def.move==='charge'?7:4)*pulse,y:def.move==='slam'||def.move==='boss'?-5*pulse:0,angle:face*.055*pulse};}
  // Walking already has authored footfalls. Additional whole-body rocking

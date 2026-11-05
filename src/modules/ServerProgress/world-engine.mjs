@@ -53,7 +53,7 @@ export function advanceOutdoorCombat(s,d,combat,elapsed){
    if(o.hp<=0||o.raid||encounterFor(o))continue;
    if(!participants.has(o)){o.windup=0;continue;}
    const distance=Math.hypot(s.hero.x-o.x,s.hero.y-o.y);
-   if(o.windup>0){o.windup=Math.max(0,o.windup-dt);if(o.windup===0){contact=contact||distance<1.65;o.rest=1.5;}}
+   if(o.windup>0){o.windup=Math.max(0,o.windup-dt);if(o.windup===0){o.castSerial=(o.castSerial||0)+1;contact=contact||distance<1.65;o.rest=1.5;}}
    else if(!o.rest&&distance<1.3)o.windup=attackPreparation(o.kind);
   }
   let cache;const hits=stepEncounters(s,{...d,paused:!tools.fight},dt,(x,y)=>(cache??=collisionSnapshot(s))(x,y));

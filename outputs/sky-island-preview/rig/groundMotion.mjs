@@ -1,3 +1,4 @@
+import {transition} from './browserQuestTransition.mjs';
 // Smooth the display between confirmed poses without inventing attacks, hits or paths.
 export function actorFrames({pace}={}){
  let previous=new Map(),at=null,duration=0;
@@ -15,7 +16,7 @@ export function actorFrames({pace}={}){
    if(elapsed>0)v.moving=step>.00001;
    return v;
   }
-  const t=Math.max(0,Math.min(1,(now-at)/duration));
+  const t=transition(now,at,duration,0,1);
   const v=from.view;v.x=mix(from.x,actor.x,t);v.y=mix(from.y,actor.y,t);
   // Drive feet with displayed travel, including the final step into an idle pose.
   v.walk=from.walk+t*from.travel*4;v.moving=t<1&&from.travel>.005;return v;
@@ -43,7 +44,9 @@ export function createGroundMotion({start,blocked,animate}){
  function clear(p){queue=[];base=pos(p);flight=null;retryAt=0;}
  return {end,base:()=>base,pending:()=>queue.length,mark:()=>queue.at(-1),through:mark=>queue.indexOf(mark)+1,microPending:()=>!!queue[0]?.micro,tilesPending:()=>queue.length&&!queue[0].micro,active:()=>!!flight,
   steer(x,y,ms){
-   if(!x&&!y||queue.length>=56||ms<due||queue.some(i=>!i.micro))return false;
+   // A confirmed reply for the last tap-to-approach tile can arrive much later
+   // than its animation ends. Keep steering from that tile; never reorder it.
+   if(!x&&!y||queue.length>=56||ms<due)return false;
    const code=heading(x,y),next=steerPoint(end(),code,blocked);if(!next)return false;
    queue.push({end:next,dir:String(code),ms,micro:true});animate(next,STEP_MS);due=Math.max(ms-STEP_MS/2,due)+STEP_MS;return true;
   },
@@ -56,7 +59,8 @@ export function createGroundMotion({start,blocked,animate}){
    const micro=queue[0]?.micro;
    const firstBurst=micro&&ms-lastSent>1200;
    if(flight||!queue.length||ms<retryAt||(!flush&&queue.length<(micro?8:3)&&ms-queue[0].ms<(firstBurst?100:micro?400:650)))return null;
-   const n=Math.min(micro?32:4,queue.length,limit);if(!n)return null;flight={n,end:queue[n-1].end};
+   const split=queue.findIndex(i=>!!i.micro!==!!micro);
+   const n=Math.min(micro?32:4,split<0?queue.length:split,limit);if(!n)return null;flight={n,end:queue[n-1].end};
    lastSent=ms;return {kind:micro?'steer_path':'walk_path',fromX:micro?base.x:Math.round(base.x),fromY:micro?base.y:Math.round(base.y),dirs:queue.slice(0,n).map(i=>i.dir).join('')};
   },ack(p){
    if(!flight||!same(flight.end,p)){clear(p);return false;}

@@ -189,6 +189,7 @@ export function caveStep(run, dt, weapon, input = null) {
             e.warn -= dt;
             if (e.warn <= 0) {
                 e.leap = .35;
+                e.castSerial = (e.castSerial || 0) + 1;
                 run.events.push({ name: 'attack:' + e.kind });
                 if (d < (e.attackReach ?? (e.boss ? 1.7 : 1.15)) && caveSight(e, run.hero) && run.immune <= 0) {
                     const guarded = run.guard?.() === true;

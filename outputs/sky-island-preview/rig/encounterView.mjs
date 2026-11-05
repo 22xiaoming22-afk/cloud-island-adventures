@@ -15,9 +15,10 @@ export function drawEncounter(ctx,o,p,size,image,sprite,zoom,clock,showName=true
  if(showName&&o.hp>0&&!def.bossHUD){const labelHeight=def.labelHeight?def.labelHeight*zoom:size,u=Math.max(1,Math.min(1.5,zoom));ctx.save();ctx.font=`700 ${18*u}px Inter, Noto Sans TC, sans-serif`;ctx.textAlign='center';const text=(o.isSummoned?'Summoned · ':def.canSummon?'Summoner · ':def.tier==='Elite'?'Elite · ':'')+def.name,w=ctx.measureText(text).width+20*u;ctx.fillStyle='#191b20f5';ctx.beginPath();ctx.roundRect(p.x-w/2,p.y-labelHeight-48*u,w,30*u,8*u);ctx.fill();ctx.fillStyle=def.tier==='Wild'?'#ffffff':'#ffe4a2';ctx.fillText(text,p.x,p.y-labelHeight-27*u);ctx.restore();}
  return true;
 }
-export function drawEncounterWarnings(ctx,s,point,zoom){
+export function drawEncounterWarnings(ctx,s,point,zoom,display=null,now=0){
  ctx.save();
- for(const o of s.objects){const def=encounterFor(o);if(!def||o.hp<=0||!o.intent||o.windup<=0)continue;
+ for(const raw of s.objects){const def=encounterFor(raw);if(!def||raw.hp<=0||!raw.intent||raw.windup<=0)continue;
+  const o=display?display.actor(raw,now):raw;
   if(drawStormhornWarning(ctx,o,point,zoom))continue;
   if(drawSummonWarning(ctx,o,point,zoom))continue;
   const p=point(o.x,o.y),end=point(o.intent.x,o.intent.y),progress=Math.max(0,Math.min(1,1-o.windup/(o.intent.duration||encounterPreparation(o,def))));ctx.strokeStyle='#ffc577';ctx.fillStyle='#ef9c3c30';ctx.lineWidth=2*zoom;
@@ -27,8 +28,8 @@ export function drawEncounterWarnings(ctx,s,point,zoom){
   }else{ctx.lineWidth=14*zoom;ctx.strokeStyle='#ef9c3c38';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(end.x,end.y);ctx.stroke();ctx.lineWidth=2*zoom;ctx.strokeStyle='#ffe2a0';ctx.setLineDash([6*zoom,5*zoom]);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.ellipse(end.x,end.y,25*zoom,12*zoom,0,0,Math.PI*2);ctx.stroke();}
   ctx.font=`bold ${11*zoom}px Inter, Noto Sans TC, sans-serif`;ctx.textAlign='center';ctx.fillStyle='#fff8d6';ctx.strokeStyle='#453d28';ctx.lineWidth=3;ctx.strokeText(o.intent.move==='shield'?'SHIELD UP':o.intent.move==='slam'?'MOVE OUT!':'STEP ASIDE!',p.x,p.y+22*zoom);ctx.fillText(o.intent.move==='shield'?'SHIELD UP':o.intent.move==='slam'?'MOVE OUT!':'STEP ASIDE!',p.x,p.y+22*zoom);
  }
- for(const o of s.objects){if(o.hp>0&&o.leap>0&&encounterFor(o))drawEnemyRelease(ctx,point(o.x,o.y),zoom,o.kind,o.leap);}
- for(const shot of encounterShots(s))drawSpell(ctx,point(shot.x,shot.y,25),Math.atan2((shot.dx+shot.dy)*18,(shot.dx-shot.dy)*35),zoom,1.6-shot.life,enemySpellStyle(shot.kind));
+ for(const raw of s.objects){if(raw.hp>0&&(raw.leap>0||display&&raw.castSerial)&&encounterFor(raw)){const o=display?display.actor(raw,now):raw;if(o.leap>0)drawEnemyRelease(ctx,point(o.x,o.y),zoom,o.kind,o.leap);}}
+ for(const shot of display?display.shots(now):encounterShots(s))drawSpell(ctx,point(shot.x,shot.y,25),Math.atan2((shot.dx+shot.dy)*18,(shot.dx-shot.dy)*35),zoom,1.6-shot.life,enemySpellStyle(shot.kind));
  ctx.restore();
 }
 export function mountFieldGuide(getState,travel,getDefense,retry){

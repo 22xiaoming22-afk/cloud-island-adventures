@@ -79,6 +79,7 @@ import {openIslandStore} from './rig/asyncIslandStorage.mjs';
 import {prepareLocalOrigin} from './rig/localOrigin.mjs';
 import {activeOnlineWorld,displayCheckpoint} from './rig/onlineWorld.mjs';
 import {actorFrames} from './rig/groundMotion.mjs';
+import {combatDisplay} from './rig/combatDisplay.mjs';
 import {confirmedHurt} from './rig/confirmedHurt.mjs';
 import {mountWorldInput} from './rig/worldInput.mjs';
 import {CAVES as onlineCaves} from './cave/caveContent.mjs';
@@ -321,7 +322,17 @@ function resetTransient(){clearOutdoorThreats(s);summoningSuspended=false;questB
 const travel=document.createElement('div');travel.className='travel';travel.innerHTML='<span id="region-name">HOME MEADOW</span><div><button data-go="home">🏠 Home</button><button data-go="forest">🌳 Forest</button><button data-go="ruins">🏛 Ruins</button><button data-go="lake">💧 Lake</button><button data-go="highlands">⛰ Highlands</button><button data-go="wildwood">🌲 Wildwood</button><button data-go="south">🌼 Fields</button><button data-go="east">☀️ East</button><button data-go="valley">🌿 Valley</button></div><small id="map-position">Click a place to walk there</small>';document.querySelector('.stage').append(travel);
 travel.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setMode('explore');const p=destinations[b.dataset.go];path=route(s,s.hero,p);target=null;message(path.length?'Let’s explore! Click anywhere to change your path.':'You are here.');canvas.focus();});
 const trailMenu=document.createElement('details');trailMenu.innerHTML='<summary>Explore a secret</summary>';for(const t of ISLAND_TASKS.filter(t=>t.art)){const b=document.createElement('button');b.textContent=t.name;b.onclick=()=>enterRealm(t.id);trailMenu.append(b);}travel.append(trailMenu);
-const artworkRetries=new Map();
+const artworkRetries=new Map(),nearbyArtwork=new Map();let nextArtScan=0;
+function warmNearbyArtwork(ms){
+ if(ms<nextArtScan||!nearbyArtwork.size||cloudView?.cave)return;nextArtScan=ms+200;
+ const pos=islandFlight.active&&islandFlight.position||s.hero;
+ let best=null,bestD=Infinity;
+ for(const o of [...s.objects,...(islandFlight.foes||[])]){if(o.type!=='slime'||o.hp<=0)continue;
+  const d=Math.hypot(pos.x-o.x,pos.y-o.y);if(d>=bestD||d>18)continue;
+  const key=['enemy-'+o.kind,'ground-motion-'+o.kind].find(k=>nearbyArtwork.has(k));if(key){best=key;bestD=d;}
+ }
+ if(best){const job=nearbyArtwork.get(best);nearbyArtwork.delete(best);void job();}
+}
 const caveArrival=!!cloudWorld&&!!saved.cave&&!saved.cave.realm;
 const deferredGround=[];
 const groundArrival=!!cloudWorld&&!saved.flight?.active&&!saved.cave;
@@ -341,7 +352,7 @@ function load(name,url){
   if(name.startsWith('ground-motion-'))prepareGroundGait(art[name],name.slice('ground-motion-'.length));
   artworkRetries.delete(name);
  }).catch(()=>{const attempt=artworkRetries.get(name)||0;if(attempt<2){artworkRetries.set(name,attempt+1);setTimeout(fetchArt,2500*(attempt+1));}else message('Some artwork did not load. Try refreshing.');});
- if(critical&&caveArrival)deferredGround.push(fetchArt);else if(critical)sceneLoads.push(fetchArt());else backgroundSceneJobs.push(fetchArt);
+ if(critical&&caveArrival)deferredGround.push(fetchArt);else if(critical)sceneLoads.push(fetchArt());else if(cloudWorld&&/^(enemy-|ground-motion-)/.test(name))nearbyArtwork.set(name,fetchArt);else backgroundSceneJobs.push(fetchArt);
 }
 // The unified equipment rig supplies all attacks. Legacy standalone weapon
 // sheets remain in the art gallery, but must not delay entering the island.
@@ -469,7 +480,7 @@ function hero(moving){
 function drawBaseSpells(){for(const f of frostImpacts)drawIceBurst(ctx,point(f.x,f.y,38),zoom,f.life);for(const shot of spells){if(shot.weapon.effect==='ribbon'){drawRibbonFlight(ctx,point(shot.x,shot.y,44),Math.atan2((shot.dx+shot.dy)*18,(shot.dx-shot.dy)*35),zoom,shot.travel);continue;}if(shot.weapon.kind==='wind'){drawWindFlight(ctx,point(shot.x,shot.y,44),Math.atan2((shot.dx+shot.dy)*18,(shot.dx-shot.dy)*35),zoom,shot.travel);continue;}if(shot.weapon.kind==='ice'){drawIceFlight(ctx,point(shot.x,shot.y,44),Math.atan2((shot.dx+shot.dy)*18,(shot.dx-shot.dy)*35),zoom,shot.travel);continue;}drawSpell(ctx,point(shot.x,shot.y,44),Math.atan2((shot.dx+shot.dy)*18,(shot.dx-shot.dy)*35),zoom,shot.travel,spellStyle(shot.weapon),effectFor(shot.weapon).variant);}}
 function drawSpells(){drawBaseSpells();for(const effect of weaponImpacts)drawWeaponImpact(ctx,point(effect.x,effect.y,38),zoom,effect.weapon,effect.life);}
 function animatedSlime(o){enemyHits.record(o,ctx,brush=>{const original=ctx;ctx=brush;try{
- const now=performance.now(),pose=cloudWorld?enemyFrames.pose(o,now):o;
+ const now=performance.now(),pose=cloudWorld?(islandFlight.active&&o.school!==undefined?airSpells:cloudSpells).actor(enemyFrames.pose(o,now),now):o;
  const pulse=cloudWorld?cloudHurt.remaining(o.id,now):0;
  // On foot, the coastal school is scenery; in flight use confirmed combat positions.
  if(cloudWorld&&!islandFlight.active&&o.school!==undefined&&Number.isFinite(o.homeX)&&Number.isFinite(o.homeY)){const a=clock*.59+(o.phase||0)+(o.patrolPhase||0);drawAnimatedSlime({...pose,x:o.homeX+1.3*Math.sin(a),y:o.homeY+1.1*Math.cos(a),moving:true,walk:clock*6,facing:1.3*Math.cos(a)+1.1*Math.sin(a)>0?1:-1});return;}
@@ -596,7 +607,7 @@ const hoveredObject=mode==='explore'&&!islandFlight.active&&pointerPosition&&!de
  // player's silhouette or HP, nor stack over another landmark name.
  const heroLabelPoint=point(s.hero.x,s.hero.y),placedLandmarkLabels=[];
  for(const {p,text}of landmarkLabels){if(Math.hypot(p.x-heroLabelPoint.x,p.y-heroLabelPoint.y)>210*zoom)continue;ctx.font=`600 ${11*zoom}px Inter, Noto Sans TC, sans-serif`;const width=ctx.measureText(text).width+20*zoom,y=p.y+23*zoom,box={x:p.x-width/2,y,w:width,h:22*zoom};if(box.x<heroLabelPoint.x+44*zoom&&box.x+box.w>heroLabelPoint.x-44*zoom&&box.y<heroLabelPoint.y+15*zoom&&box.y+box.h>heroLabelPoint.y-165*zoom)continue;if(placedLandmarkLabels.some(b=>box.x<b.x+b.w+6&&box.x+box.w+6>b.x&&box.y<b.y+b.h+6&&box.y+box.h+6>b.y))continue;placedLandmarkLabels.push(box);ctx.fillStyle='#fffbeddd';ctx.beginPath();ctx.roundRect(box.x,y,width,box.h,8*zoom);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#254d43';ctx.fillText(text,p.x,y+15*zoom);ctx.textAlign='start';}
- drawSpells();drawEncounterWarnings(ctx,s,point,zoom);drawSkyThreats(ctx,islandFlight,point,zoom);drawHeroVitals(ctx,point(s.hero.x,s.hero.y),zoom,s.hp,s.creative,hurt,maxHeroHp(s),s.backpack?.heroName,{width:W,height:H});
+ drawSpells();drawEncounterWarnings(ctx,s,point,zoom,cloudWorld?cloudSpells:null,performance.now());drawSkyThreats(ctx,islandFlight,point,zoom,cloudWorld&&islandFlight.active?airSpells:null,performance.now());drawHeroVitals(ctx,point(s.hero.x,s.hero.y),zoom,s.hp,s.creative,hurt,maxHeroHp(s),s.backpack?.heroName,{width:W,height:H});
  for(const shot of defense.shots){const t=1-shot.life/shot.total,a=point(shot.x,shot.y,75),b=point(shot.target.x,shot.target.y,22),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;ctx.strokeStyle=shot.frost?'#d2fbff':'#ffde88';ctx.lineWidth=shot.frost?4:3;ctx.beginPath();ctx.moveTo(x-(b.x-a.x)*.09,y-(b.y-a.y)*.09);ctx.lineTo(x,y);ctx.stroke();ellipse(x,y,3,3,shot.frost?'#fff':'#ffebaa');}
  for(const r of rings){const p=point(r.x,r.y);ctx.globalAlpha=r.life*2;ctx.strokeStyle=r.color;ctx.lineWidth=4*zoom;ctx.beginPath();ctx.ellipse(p.x,p.y-22*zoom,(1-r.life)*55*zoom,(1-r.life)*35*zoom,0,0,Math.PI*2);ctx.stroke();}ctx.globalAlpha=1;
  for(const l of labels){const p=point(l.x,l.y,65+(1.5-l.life)*23);ctx.globalAlpha=Math.min(1,l.life*2);ctx.font=`bold ${14*zoom}px sans-serif`;ctx.textAlign='center';ctx.strokeStyle='#44665b';ctx.lineWidth=4;ctx.strokeText(l.text,p.x,p.y);ctx.fillStyle='#fff1c2';ctx.fillText(l.text,p.x,p.y);}ctx.globalAlpha=1;ctx.textAlign='start';
@@ -609,7 +620,7 @@ const hoveredObject=mode==='explore'&&!islandFlight.active&&pointerPosition&&!de
 }
 // A grounded arrival never waits for airborne enemies or off-screen map art.
 async function warmFlightArt(){const flying=await prepareFlyingCreatures();let frames=0;for(const image of new Set(flying)){frames+=(await prepareCreatureFrames([image],layers=>enemyHits.prepare(layers))).frames;await new Promise(done=>setTimeout(done,0));}canvas.dataset.creaturePreparation=JSON.stringify({frames});}
-if(saved.flight?.active)sceneLoads.push(warmFlightArt());else backgroundSceneJobs.unshift(warmFlightArt);
+if(saved.flight?.active)sceneLoads.push(warmFlightArt());else if(!cloudWorld)backgroundSceneJobs.unshift(warmFlightArt); // Online wings load on sight, never all seven while fighting inland.
 backgroundSceneJobs.push(prepareIslandFlowers,prepareLostPup,async()=>{canvas.dataset.companionPreparation=JSON.stringify(await spiritsUI?.prepare());});
 let backgroundStarted=false;
 async function warmDistantScene(){
@@ -633,9 +644,9 @@ let pendingEnemyId=null;
 function pendingStrike(id){
  pendingEnemyId=null;if(!id)return;
  const o=s.objects.find(v=>v.id===id&&v.type==='slime'&&v.hp>0);
- if(o&&s.hp>0&&starterTools(s).fight&&!shielded(o)&&!retreatProtected(s,o,encounterFor(o))&&canAttackTarget(s.hero,o,currentWeapon(s).range,collisionSnapshot(s)))pendingEnemyId=id;
+ if(o&&s.hp>0&&starterTools(s).fight&&!shielded(o)&&!retreatProtected(s,o,encounterFor(o))&&canAttackTarget(s.hero,o,currentWeapon(s).range,(x,y)=>blocked(s,x,y)))pendingEnemyId=id;
 }
-const followerDisplay=followerTrail(),enemyFrames=actorFrames();let lastWindup=-Infinity;
+const followerDisplay=followerTrail(),enemyFrames=actorFrames(),cloudSpells=combatDisplay(),airSpells=combatDisplay({speed:4,duration:.36,sky:true});let lastCombatRevision=null,lastWindup=-Infinity;
 const cloudHurt=confirmedHurt(o=>{
  if(o.id!==pendingEnemyId)return;
  const weapon=currentWeapon(s);sounds.play(weaponCue(weapon,'hit'),{gain:.8});
@@ -654,6 +665,10 @@ function acceptOnlineWorld(envelope,keepMotion=false){
  if(cloudHurt.accept(envelope.revision,s.objects,performance.now()))creatureAudio(s);
  const terrainKey=[...s.tiles.keys()].sort().join(';');if(terrainKey!==cloudTerrainKeys){cloudTerrainKeys=terrainKey;cloudGroundRevision++;}
  restoreEncounterShots(s,cloudView.combat?.shots||[]);if(cloudView.flight)Object.assign(islandFlight,cloudView.flight);
+ if(envelope.revision!==lastCombatRevision){lastCombatRevision=envelope.revision;const now=performance.now(),f=cloudView.flight;
+  cloudSpells.accept(encounterShots(s),now,(x,y)=>blocked(s,x,y),s.hero,s.objects);
+  airSpells.accept(f?.active?f.shots||[]:[],now,()=>false,f?.position,f?.active?f.foes:[]);
+ }
  canvas.dataset.cloudRevision=String(envelope.revision);
  for(const m of ['wood','stone','crystal'])$(m).textContent=String(s.materials[m]);
  for(const [id,n,total,label] of [['gather',s.gathered,5,'collected'],['build',s.built,4,'built'],['fight',s.defeated,3,'cleared']])$(id+'-progress').textContent=Math.min(n,total)+' / '+total+' '+label;
@@ -671,7 +686,7 @@ function tickOnlineDisplay(dt,ms,frameMs){
  clock+=dt;attackTime=Math.max(0,attackTime-dt);if(!attackTime)strike=null;if(cloudTween){const f=Math.max(0,Math.min(1,(ms-cloudTween.start)/(cloudTween.duration||180)));s.hero.x=cloudTween.before.x+(cloudTween.end.x-cloudTween.before.x)*f;s.hero.y=cloudTween.before.y+(cloudTween.end.y-cloudTween.before.y)*f;s.hero.moving=f<1;heroWalk+=dt*7;if(f===1)cloudTween=null;}
  if(!cloudView?.cave&&!islandFlight.active)followerDisplay.step(s.hero,s.fox,dt);else followerDisplay.reset();
  // Sample input before drawing so a held direction never flashes an idle frame between steps.
- if(entryGate.ready){cloudActions?.pump(ms);if(!cloudView?.cave&&!cloudView?.flight?.active)caveUI?.warmApproach(s.hero);}
+ if(entryGate.ready){cloudActions?.pump(ms);warmNearbyArtwork(ms);if(!cloudView?.cave&&!cloudView?.flight?.active)caveUI?.warmApproach(s.hero);}
  camera.x+=(s.hero.x-camera.x)*Math.min(1,dt*12);camera.y+=(s.hero.y-camera.y)*Math.min(1,dt*12);ox=W*.5-(camera.x-camera.y)*35*zoom;oy=H*.57-(camera.x+camera.y)*18*zoom;
  if(caveArrival&&cloudView?.cave&&!cloudView.cave.realm&&!entryGate.ready){caveUI?.paintCloudView();}else if(cloudView?.cave?.realm&&entryGate.ready)realmUI?.paintCloudView();else if(cloudView?.cave&&entryGate.ready)caveUI?.paintCloudView();else {render();for(const p of cloudActions?.placements||[]){poly([point(p.x-.48,p.y-.48),point(p.x+.48,p.y-.48),point(p.x+.48,p.y+.48),point(p.x-.48,p.y+.48)],'#ead8a566','#fff5c9');}}
  if(!entryGate.ready){canvas.dataset.cloudWarmup=JSON.stringify({sceneLoaded,groundReady,frameMs:Math.round(frameMs)});const check=entryGate.step({time:ms,frame:frameMs,ready:sceneLoaded&&(caveArrival&&cloudView?.cave&&!cloudView.cave.realm?caveUI?.cloudPrepared():groundReady&&canvas.dataset.rigReady==='true'),hidden:document.hidden});canvas.dataset.entryState=check;if(check==='ready'){entryScreen.remove();canvas.focus();}else if(check==='slow')entryScreen.querySelector('button').hidden=false;}
@@ -679,8 +694,9 @@ function tickOnlineDisplay(dt,ms,frameMs){
 }
 function attachCloudScene(){
  const coord=e=>{const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];};
- const plan=(goal,action,start=s.hero)=>{const clear=collisionSnapshot(s);let ends;
-  if(action?.kind==='attack'&&canAttackTarget(start,goal,currentWeapon(s).range,clear)||action?.kind==='gather'&&Math.hypot(start.x-goal.x,start.y-goal.y)<=1.85||action?.kind==='cave_enter'&&Math.hypot(start.x-goal.x,start.y-goal.y)<=2.5)return [];
+ const plan=(goal,action,start=s.hero)=>{let ends;
+  if(action?.kind==='attack'&&canAttackTarget(start,goal,currentWeapon(s).range,(x,y)=>blocked(s,x,y))||action?.kind==='gather'&&Math.hypot(start.x-goal.x,start.y-goal.y)<=1.85||action?.kind==='cave_enter'&&Math.hypot(start.x-goal.x,start.y-goal.y)<=2.5)return [];
+  const clear=collisionSnapshot(s);
   if(action?.kind==='attack')ends=attackPositions(goal,currentWeapon(s).range,clear);
   else if(action)ends=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:Math.round(goal.x)+x,y:Math.round(goal.y)+y}));
   else ends=[goal];const result=routeToAny(s,start,ends,clear);return result.found?result.path:null;};

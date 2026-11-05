@@ -5,19 +5,19 @@ export const SUMMONERS=Object.freeze({
  'mirage-fox':Object.freeze({kind:'mist-bat',name:'Mist Bat',hp:2,cooldown:14,recovery:2.5,color:'#c6b9ff'}),
  'thorn-knight':Object.freeze({kind:'moss',name:'Moss Imp',hp:2,cooldown:18,recovery:2.6,color:'#b7d78d'}),
 });
-const clocks=new WeakMap(),threats=new WeakMap();
+const threats=new WeakMap();
 let sequence=0;
 const point=o=>({x:o.x,y:o.y});
 const finite=o=>Number.isFinite(o?.x)&&Number.isFinite(o?.y);
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const isSummoner=o=>!!SUMMONERS[o?.kind]&&!o?.isSummoned&&!o?.raid;
-function clock(o){let state=clocks.get(o);if(!state){state={first:SUMMON_RULES.firstDelay,cooldown:0};clocks.set(o,state);}return state;}
-export function summonerState(o){const state=clocks.get(o);return {first:state?.first??SUMMON_RULES.firstDelay,cooldown:state?.cooldown||0,casting:o?.intent?.move==='summon'&&o.windup>0};}
+function clock(o){const v=o.summonClock;if(!v||!Number.isFinite(v.first)||!Number.isFinite(v.cooldown))o.summonClock={first:SUMMON_RULES.firstDelay,cooldown:0};return o.summonClock;}
+export function summonerState(o){const state=o.summonClock;return {first:state?.first??SUMMON_RULES.firstDelay,cooldown:state?.cooldown||0,casting:o?.intent?.move==='summon'&&o.windup>0};}
 // Store a live getter, not an array snapshot: encounter AI replaces its shot
 // list after filtering. Cleanup still removes the currently travelling bolts.
 export function bindSummonThreats(s,getShots){threats.set(s,getShots);}
 function clearShots(s,owners,parentId,all=false){const shots=threats.get(s)?.();if(!Array.isArray(shots))return;for(let i=shots.length-1;i>=0;i--){const p=shots[i];if(p.isSummoned&&(all||owners.has(p.ownerId)||p.summonedBy===parentId))shots.splice(i,1);}}
-function cancel(o){if(o?.intent?.move==='summon'){o.intent=null;o.windup=0;}clocks.delete(o);}
+function cancel(o){if(o?.intent?.move==='summon'){o.intent=null;o.windup=0;}delete o.summonClock;}
 function invalidate(o){o.hp=0;o.windup=0;o.intent=null;o.dash=null;o.moving=false;o.summonedWake=0;o.summonedLife=0;}
 export function clearSummons(s,parentId){
  if(!Array.isArray(s?.objects))return 0;
@@ -56,7 +56,7 @@ function chooseSpots(s,o,count,isBlocked){
 function countFor(s,o){return Math.max(0,Math.min(SUMMON_RULES.perParent-s.objects.filter(a=>a.isSummoned&&a.summonedBy===o.id&&a.hp>0).length,SUMMON_RULES.total-s.objects.filter(a=>a.isSummoned&&a.hp>0).length));}
 function spawn(s,o,targets){
  const def=SUMMONERS[o.kind];
- for(const p of targets)s.objects.push({id:`summoned-${o.id}-${++sequence}`,type:'slime',kind:def.kind,name:def.name,...p,home:{...o.home},hp:def.hp,maxHp:def.hp,facing:o.facing||-1,phase:sequence%4,windup:0,intent:null,dash:null,rest:SUMMON_RULES.wake,isSummoned:true,summonedBy:o.id,summonedWake:SUMMON_RULES.wake,summonedLife:SUMMON_RULES.lifetime,summonedAge:0,rewardClaimed:true,practiceOnly:true});
+ for(const p of targets){while(s.objects.some(a=>a.id===`summoned-${o.id}-${sequence+1}`))sequence++;s.objects.push({id:`summoned-${o.id}-${++sequence}`,type:'slime',kind:def.kind,name:def.name,...p,home:{...o.home},hp:def.hp,maxHp:def.hp,facing:o.facing||-1,phase:sequence%4,windup:0,intent:null,dash:null,rest:SUMMON_RULES.wake,isSummoned:true,summonedBy:o.id,summonedWake:SUMMON_RULES.wake,summonedLife:SUMMON_RULES.lifetime,summonedAge:0,rewardClaimed:true,practiceOnly:true});}
 }
 function prune(s,dt,paused){
  const parents=new Map(s.objects.filter(isSummoner).map(o=>[o.id,o])),remove=new Set(),counts=new Map();let total=0;

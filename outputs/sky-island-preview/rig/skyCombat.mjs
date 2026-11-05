@@ -7,7 +7,7 @@ export function beginSkyAttack(o,hero){
  o.intent={move,x:hero.x,y:hero.y,duration:p.skyWindup,radius:p.skyRadius};
 }
 export function releaseSkyAttack(f,o,hero){
- const intent=o.intent;o.intent=null;if(!intent)return false;
+ const intent=o.intent;o.intent=null;if(!intent)return false;o.castSerial=(o.castSerial||0)+1;o.lastSkyMove=intent.move;
  if(intent.move==='bolt'){
   const dx=intent.x-o.x,dy=intent.y-o.y,len=Math.hypot(dx,dy)||1;
   f.shots??=[];
