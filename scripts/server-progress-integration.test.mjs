@@ -51,6 +51,12 @@ function controllerFixture(){
  return {controller,states,writes,notify:s=>notify(s),offline:v=>{offline=v;},delay:v=>{delay=v;},get reads(){return reads;},get pending(){return pending;}};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
+test('ordinary focus return rechecks the server without remounting an unchanged room or question',async()=>{
+ const f=controllerFixture();f.notify('allowed');await tick();const epoch=f.states.at(-1).readEpoch;
+ f.notify('suspended');f.notify('checking');await assert.rejects(()=>f.controller.submit({type:'purchase'}));
+ f.notify('allowed');await tick();assert.equal(f.states.at(-1).status,'ready');assert.equal(f.states.at(-1).readEpoch,epoch);assert.equal(f.reads,2);
+ f.notify('different-user');f.notify('allowed');await tick();assert.equal(f.states.at(-1).readEpoch,epoch+1);f.controller.destroy();
+});
 test('online session blocks before verification and never announces a pending command as saved',async()=>{
  const f=controllerFixture();await assert.rejects(()=>f.controller.submit({type:'purchase'}));assert.equal(f.reads,0);
  f.notify('allowed');await tick();assert.equal(f.states.at(-1).status,'ready');assert.equal(f.states.at(-1).readEpoch,1);

@@ -128,10 +128,9 @@ test('hidden or superseded responses cannot reopen a suspended game',async()=>{
  f.doc.hidden=true;f.doc.dispatchEvent(new Event('visibilitychange'));assert.equal(f.states.at(-1),'suspended');assert.equal(f.requests[0].options.signal.aborted,true);
  f.requests[0].resolve(active);await flush();assert.equal(f.states.at(-1),'suspended');
  f.doc.hidden=false;f.doc.dispatchEvent(new Event('visibilitychange'));f.win.dispatchEvent(new Event('focus'));
- assert.equal(f.requests.length,3);assert.equal(f.requests[1].options.signal.aborted,true);
- f.requests[1].resolve(active);await flush();assert.equal(f.states.at(-1),'checking');
- f.requests[2].resolve({configured:true,authenticated:false,active:false});await flush();assert.equal(f.states.at(-1),'signed-out');
- f.lifecycle.destroy();f.win.dispatchEvent(new Event('focus'));assert.equal(f.requests.length,3);
+ assert.equal(f.requests.length,2);assert.equal(f.requests[1].options.signal.aborted,false);
+ f.requests[1].resolve({configured:true,authenticated:false,active:false});await flush();assert.equal(f.states.at(-1),'signed-out');
+ f.lifecycle.destroy();f.win.dispatchEvent(new Event('focus'));assert.equal(f.requests.length,2);
 });
 
 test('cross-tab auth changes lock immediately and cannot race the still-old cookie into resuming',async()=>{
@@ -215,9 +214,13 @@ test('all island combat frame entrances stop before simulation while parent sess
  assert.match(starter,/parent-session-state/);assert.match(starter,/function transact\(change\)\{if\(document\.documentElement\.dataset\.parentSessionPaused==='true'\)return Promise\.resolve\(false\)/);
 });
 
-test('React keeps an already-started game mounted but hidden and inert during session checks',()=>{
+test('React retains the visible game during routine rechecks, inert until verified, hidden on auth failure',()=>{
  const boundary=fs.readFileSync(new URL('../src/modules/ParentAccess/DeviceAccountBoundary.tsx',import.meta.url),'utf8');
- assert.match(boundary,/createParentSessionLifecycle\(\{userId,recoverGame:/);assert.match(boundary,/started===userId&&status!=='replaced'&&<div hidden=\{status!=='allowed'\} inert=\{status!=='allowed'\}/);
+ assert.match(boundary,/createParentSessionLifecycle\(\{userId,recoverGame:/);
+ assert.match(boundary,/showGame=started===userId&&\(status==='allowed'\|\|waiting\)/);
+ assert.match(boundary,/<div hidden=\{!showGame\} inert=\{status!=='allowed'\}/);
+ assert.match(boundary,/waiting&&started!==userId&&<AdventureLoading/);
+ assert.match(boundary,/status==='checking'&&started===userId/);
  assert.match(boundary,/if\(!confirmed\|\|!sessionAllowed\.current\)return/);
  assert.equal(fs.readFileSync(new URL('../outputs/sky-island-preview/rig/parentSession.mjs',import.meta.url),'utf8'),fs.readFileSync(new URL('../src/modules/ParentAccess/parentSession.mjs',import.meta.url),'utf8'));
 });

@@ -51,6 +51,9 @@ export function createParentSessionLifecycle({userId,fetcher=globalThis.fetch,wi
   const heartbeat=silent===true;if(heartbeat&&(suspended||request||doc?.hidden))return;
   if(!live)return;if(changed){if(!heartbeat)void recover();return;}
   if(doc?.hidden){suspend();return;}
+  // Returning to a tab can emit visibilitychange, focus and pageshow together.
+  // Keep the first bounded verification instead of repeatedly aborting it.
+  if(request&&!suspended)return;
   suspended=false;cancel();const version=generation;
   request=new AbortController();if(!heartbeat)publish('checking');
   const result=await readParentSession(fetcher,userId,{signal:request.signal,timeoutMs});

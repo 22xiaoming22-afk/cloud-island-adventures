@@ -7,7 +7,7 @@ export function sceneMusicPhase({snow=false,indoor=false,cave=false,phase='day'}
  return cave||snow&&indoor?'cave':snow?'snow':phase;
 }
 export function mountMusic(win=window,doc=document,getPhase=()=> 'day',voiceActive=()=>isHintNarrationActive()||isFixedSpeechActive()){
- let enabled=true,volume=.22,armed=false,disposed=false,hasGesture=false,current=null,fading=null;
+ let enabled=true,volume=.22,armed=false,disposed=false,hasGesture=false,current=null,fading=null,away=doc.hasFocus?!doc.hasFocus():false;
  try{const p=JSON.parse(win.localStorage.getItem('cloudhaven.music.v1')||'{}');if(typeof p.enabled==='boolean')enabled=p.enabled;if(Number.isFinite(p.volume))volume=Math.max(0,Math.min(.6,p.volume));}catch{}
  const button=doc.createElement('button'),slider=doc.createElement('input');slider.type='range';slider.min='0';slider.max='60';slider.value=String(volume*100);slider.style.width='65px';slider.setAttribute('aria-label','Music volume');
  const players=Object.fromEntries(Object.entries(musicTracks).map(([key,url])=>{const audio=new win.Audio(url);audio.loop=true;audio.preload='none';audio.volume=0;audio.playbackRate=1;audio.preservesPitch=true;return[key,audio];}));
@@ -15,7 +15,8 @@ export function mountMusic(win=window,doc=document,getPhase=()=> 'day',voiceActi
  const states=Object.fromEntries(Object.keys(players).map(key=>[key,{version:0,started:false,pending:false,request:null}]));
  const scene=()=>{const phase=getPhase();return phase==='snow'?'snow':phase==='cave'?'cave':['dusk','night'].includes(phase)?'night':'day';};
  if(enabled&&!doc.hidden)players[scene()].preload='metadata';
- const allowed=key=>armed&&enabled&&!doc.hidden&&!disposed&&(key===current||key===fading?.key);
+ const foreground=()=>!away&&!doc.hidden&&!disposed&&doc.documentElement?.dataset?.parentSessionPaused!=='true';
+ const allowed=key=>armed&&enabled&&foreground()&&(key===current||key===fading?.key);
  const label=()=>{button.textContent=enabled?(armed?'Music: on':'Music: tap to start'):'Music: off';button.setAttribute('aria-pressed',String(enabled));};
  const save=()=>{try{win.localStorage.setItem('cloudhaven.music.v1',JSON.stringify({enabled,volume}));}catch{}};
  function pauseTrack(key){const state=states[key];state.version++;state.started=false;state.pending=false;state.request=null;players[key].pause();players[key].volume=0;}
@@ -39,10 +40,10 @@ export function mountMusic(win=window,doc=document,getPhase=()=> 'day',voiceActi
   for(const key of Object.keys(players))if(key!==current&&key!==fading?.key)pauseTrack(key);
   void requestTrack(current);
  }
- function start(){if(!enabled||doc.hidden||disposed)return;armed=true;chooseScene(scene());label();return states[current]?.request;}
+ function start(){if(!enabled||!foreground())return;armed=true;chooseScene(scene());label();return states[current]?.request;}
  const timer=win.setInterval(()=>{
   const next=scene(),ducked=!!voiceActive();button.dataset.musicScene=next;button.dataset.musicTrack=musicTracks[next];button.dataset.musicDucked=String(ducked);
-  if(!armed||doc.hidden||!enabled||disposed)return;chooseScene(next);
+  if(!armed||!foreground()||!enabled)return;chooseScene(next);
   const audio=players[current],target=volume*musicSceneGain[current]*(ducked?.12:1);
   if(states[current].started)audio.volume=Math.max(0,Math.min(1,ducked&&audio.volume>target?target:audio.volume+(target-audio.volume)*.18));
   if(fading){const old=players[fading.key];fading.left--;const ceiling=ducked?volume*musicSceneGain[fading.key]*.12:1;old.volume=Math.max(0,Math.min(old.volume,fading.from*fading.left/12,ceiling));if(fading.left<=0||old.volume<=.001){pauseTrack(fading.key);fading=null;}}
@@ -54,6 +55,14 @@ export function mountMusic(win=window,doc=document,getPhase=()=> 'day',voiceActi
  // would change its state before click and accidentally toggle it off again.
  const gesture=event=>{if(event?.target===button||event?.isTrusted===false)return;hasGesture=true;if(enabled&&!armed)void start();};for(const type of ['keydown','pointerdown','pointerup','click'])win.addEventListener(type,gesture,{capture:true,passive:true});
  if(win.navigator?.userActivation?.isActive)gesture();
- doc.addEventListener('visibilitychange',()=>{if(doc.hidden)stop();else if(hasGesture)void start();});win.addEventListener('pagehide',()=>{disposed=true;win.clearInterval(timer);stop();});
- label();doc.querySelector('header').append(button,slider);return{players};
+ // pause() preserves currentTime. Never rewind, change the saved preference,
+ // or resume a late play() promise after the window loses focus.
+ const blur=()=>{away=true;stop();};
+ const resume=()=>{if(foreground()&&hasGesture)void start();else if(!foreground())stop();};
+ const focus=()=>{away=false;resume();};
+ const visibility=()=>{if(doc.hidden)blur();else{away=doc.hasFocus?!doc.hasFocus():false;resume();}};
+ const pagehide=event=>{blur();if(!event.persisted)destroy();};
+ function destroy(){disposed=true;win.clearInterval(timer);stop();for(const type of ['keydown','pointerdown','pointerup','click'])win.removeEventListener(type,gesture,{capture:true});win.removeEventListener('blur',blur);win.removeEventListener('focus',focus);win.removeEventListener('pagehide',pagehide);win.removeEventListener('pageshow',focus);doc.removeEventListener('visibilitychange',visibility);doc.removeEventListener('parent-session-state',resume);}
+ win.addEventListener('blur',blur);win.addEventListener('focus',focus);win.addEventListener('pagehide',pagehide);win.addEventListener('pageshow',focus);doc.addEventListener('visibilitychange',visibility);doc.addEventListener('parent-session-state',resume);
+ label();doc.querySelector('header').append(button,slider);return{players,destroy};
 }
