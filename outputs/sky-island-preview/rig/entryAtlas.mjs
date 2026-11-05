@@ -16,3 +16,12 @@ export const animationStems=Object.freeze([
  'cultivation/moon-bunny-motion-v1','cultivation/peach-panda-motion-v1',
  'room/cloudhaven-preview/creature-walk-v1','room/accessories/creature-combat-v2',
 ]);
+
+// Delivery-only replacements; source URLs, frame geometry and saved IDs stay put.
+// Wearable/reward artwork is lossless. Distant backgrounds keep full dimensions.
+export const roomSceneStems=Object.freeze([
+ 'room/avatars/jade-armor-front-walk-v1',
+ 'cultivation/realm-waterward-v1',
+ 'room/backgrounds/forest-distance-v4',
+ 'room/backgrounds/mountain-distance-v3',
+]);

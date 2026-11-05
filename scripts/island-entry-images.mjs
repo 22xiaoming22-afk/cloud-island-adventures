@@ -1,8 +1,8 @@
 // Exact source URLs remain the renderer's sprite identities (including hit masks).
 import {fieldArt} from './island-field-art.mjs';
-import {animationStems} from '../outputs/sky-island-preview/rig/entryAtlas.mjs';
+import {animationStems,roomSceneStems} from '../outputs/sky-island-preview/rig/entryAtlas.mjs';
 export const islandEntryImages = Object.freeze(Object.fromEntries([
-  ...fieldArt,
+  ...fieldArt,...roomSceneStems,
   'cultivation/cave-entrance-v2','cultivation/sky-island-v2',
   ...['cloud-owl','leaf-ray','sun-moth','sky-ray'].map(id=>'cultivation/coastal-wildlife-v1/'+id+'-flight'),
   'room/cloudhaven-story/warm-stone-v1','room/cloudhaven-story/soft-leaves-v1',

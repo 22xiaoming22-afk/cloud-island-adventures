@@ -1,5 +1,9 @@
 // Integer subtiles keep client and server endpoints identical across browsers.
 export const STEP_MS=50;
+// A request is still clock/collision checked on the server. Permit a delayed
+// batch to drain faster than new 50ms inputs arrive; never predict indefinitely.
+export const MAX_STEER_BATCH=128;
+export const MAX_STEER_PENDING=160;
 const dirs=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
 export function heading(x,y){return dirs.findIndex(d=>d[0]===x&&d[1]===y);}
 export function steerPoint(p,code,blocked){

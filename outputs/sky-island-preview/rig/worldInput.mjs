@@ -4,6 +4,8 @@ import {gridAxes} from './touchPilot.mjs';
 import {heldDirections} from './steering.mjs';
 import {createGroundMotion} from './groundMotion.mjs';
 import {blocked as groundBlocked} from '../world.mjs';
+import {canAttackTarget} from './targetApproach.mjs';
+import {currentWeapon} from '../equipment.mjs';
 import {realmGuidance} from './realmGuidance.mjs';
 import {REALMS,realmLayout} from './realmState.mjs';
 import {besideRealmFriend} from './realmPhrases.mjs';
@@ -56,8 +58,12 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
  }
  retry.onclick=async()=>{if(busy||stopped||(!needsCheck&&motion.pending()))return;stopRoute();busy=true;try{show(await client.refresh());}catch{status.textContent='Still unable to confirm progress';}finally{busy=false;}};
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- async function walk(goal,action,previewed=false){
+ async function walk(goal,action,previewed=false,keepSteering=false){
   const planned=routeTo(goal,action,motion.end());
+  // A swing while holding a direction must not replace manual movement with
+  // tap-to-approach steps waiting for cloud receipts. Out-of-range swings stay
+  // visual only; release the direction or click a target to approach it.
+  if(keepSteering&&planned?.length!==0)return;
   if(!planned){message('There is no clear path.');return;}
   route=planned.slice();after=action||null;
   if(after?.kind==='attack'&&!route.length){if(!previewed)windup(goal,'attack');nearAction={cmd:after,mark:motion.mark()};pendingStrike(after.target);after=null;
@@ -72,9 +78,11 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
   if(air()?.active||cave()){if(k===' '){e.preventDefault();if(!e.repeat)(air()?.active?skySwing:caveSwing)();}return;}
   if(k==='r'&&build){e.preventDefault();turn=(turn+1)%4;}
   if(k===' '||k==='e'){
-   e.preventDefault();if(e.repeat||build)return;const s=world(),target=s.objects.filter(o=>o.hp>0&&(k===' '?o.type==='slime':o.type!=='slime')).sort((a,b)=>Math.hypot(a.x-s.hero.x,a.y-s.hero.y)-Math.hypot(b.x-s.hero.x,b.y-s.hero.y))[0];
+   e.preventDefault();if(e.repeat||build)return;const s=world(),direction=held.read(),steering=thumb.x||thumb.y||direction.x||direction.y;
+   const targets=s.objects.filter(o=>o.hp>0&&(k===' '?o.type==='slime':o.type!=='slime')).sort((a,b)=>Math.hypot(a.x-s.hero.x,a.y-s.hero.y)-Math.hypot(b.x-s.hero.x,b.y-s.hero.y));
+   const target=k===' '&&steering?targets.find(o=>canAttackTarget(motion.end(),o,currentWeapon(s).range,(x,y)=>groundBlocked(s,x,y))):targets[0];
    if(k===' ')windup(target,'attack'); // Display only: no target means no damage command.
-   if(target)void walk(target,{kind:k===' '?'attack':'gather',target:target.id},k===' ');
+   if(target)void walk(target,{kind:k===' '?'attack':'gather',target:target.id},k===' ',k===' '&&!!steering);
   }
  }
  function keyup(e){const k=e.code==='Space'?' ':e.key.toLowerCase();if(held.has(k)){held.up(k);caveDir=held.read();if(cave()||air()?.active)e.stopImmediatePropagation();}}

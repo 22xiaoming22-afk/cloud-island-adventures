@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createRoomLinks} from './room-links.mjs';
-import {animationStems} from './rig/entryAtlas.mjs';
-const animationFiles=new Map(animationStems.map(stem=>['/assets/'+stem+'.png','/assets/island-entry-v1/'+stem.replaceAll('/','--')+'.webp']));
+import {animationStems,roomSceneStems} from './rig/entryAtlas.mjs';
+const animationFiles=new Map([...animationStems,...roomSceneStems].map(stem=>['/assets/'+stem+'.png','/assets/island-entry-v1/'+stem.replaceAll('/','--')+'.webp']));
 import {randomUUID} from 'node:crypto';
 import {preferredAssetPath} from './server-assets.mjs';
 const defaultRoot=path.dirname(fileURLToPath(import.meta.url));
@@ -52,6 +52,7 @@ return (req,res)=>{
   if(!legacyPath&&!['GET','HEAD'].includes(req.method)){res.writeHead(405,{'Allow':'GET, HEAD','Cache-Control':'no-store'});res.end('Method not allowed');req.resume();return;}
   // Dynamic allowlist matches belong to this request, not a growing global set.
   const requestAllowed=new Set(allowed);
+  if(animationFiles.has(url.pathname))requestAllowed.add(url.pathname);
   let file;
   if(url.pathname==='/companion-help.mjs'||url.pathname==='/cave-ui.mjs'||url.pathname==='/cave.css'||url.pathname==='/realm.css'||url.pathname==='/quest-board.css'||/^\/cave\/[A-Za-z]+\.mjs$/.test(url.pathname)){file=path.join(root,url.pathname);try{const content=fs.readFileSync(file);res.writeHead(200,{'Content-Type':types[path.extname(file)],'Cache-Control':'no-store'});res.end(content);}catch{res.writeHead(404);res.end('Not found');}return;}
   if(/^\/assets\/ui\/jade-v1\/[a-z-]+\.(webp|svg)$/.test(url.pathname))requestAllowed.add(url.pathname);

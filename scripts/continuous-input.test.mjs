@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {heading,heldDirections,steerPoint} from '../outputs/sky-island-preview/rig/steering.mjs';
+import {heading,heldDirections,steerPoint,MAX_STEER_BATCH} from '../outputs/sky-island-preview/rig/steering.mjs';
 import {actorFrames,createGroundMotion} from '../outputs/sky-island-preview/rig/groundMotion.mjs';
 import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/world-engine.mjs';
 import {confirmedHurt} from '../outputs/sky-island-preview/rig/confirmedHurt.mjs';
@@ -42,7 +42,7 @@ test('delayed steering batch remains bounded by elapsed time, collision and a si
  const miss=applyWorldIntent(s,{...base,strike:'missing'},4000);
  assert.deepEqual(miss,bare);
  assert.equal(applyWorldIntent(s,{...base,strike:'missing'},1499).reason,'cooldown');
- assert.equal(applyWorldIntent(s,{...base,dirs:base.dirs+'2'},4000).reason,'invalid_command');
+ assert.equal(applyWorldIntent(s,{...base,dirs:'2'.repeat(MAX_STEER_BATCH+1)},4000).reason,'invalid_command');
  assert.equal(applyWorldIntent(s,{...base,strike:{damage:99}},4000).reason,'invalid_command');
  assert.equal(applyWorldIntent(s,{...base,fromX:8,strike:'missing'},4000).reason,'blocked');
 });
@@ -66,7 +66,7 @@ test('render snapshots smoothly without mutating targets or dragging in a respaw
  const f=actorFrames(),a={id:'bat',hp:3,x:1,y:2,walk:1},b={...a,x:2,walk:5};
  f.accept([a],0);f.accept([b],400);assert.equal(f.pose(b,600).x,1.5);assert.equal(f.pose(b,600).walk,3);
  assert.equal(b.x,2);const c={...b,x:2.5};f.accept([c],600);assert.equal(f.pose(c,600).x,1.5);
- assert.equal(f.pose(c,900).x,2.5);const warp={...c,x:18};f.accept([warp],900);assert.equal(f.pose(warp,901).x,18);
+ assert.equal(f.pose(c,940).x,2.5);const warp={...c,x:18};f.accept([warp],940);assert.equal(f.pose(warp,941).x,18);
  f.reset();assert.equal(f.pose(c,1000),c);
 });
 test('W, W+D, release D: immediate sub-tile change and continued W, independent of key repeat',()=>{

@@ -94,7 +94,7 @@ export function applyWorldIntent(prior,c,now){
  bindings.steer_path=['fromX','fromY','dirs'];
  if(!c||!Object.hasOwn(bindings,c.kind)||!shape(c,['kind',...bindings[c.kind]]))return fail('invalid_command');
  if(c.kind==='steer_path'){
-  if(typeof c.dirs!=='string'||!c.dirs.length||c.dirs.length>32||/[^0-7]/.test(c.dirs))return fail('invalid_command');
+  if(typeof c.dirs!=='string'||!c.dirs.length||c.dirs.length>MAX_STEER_BATCH||/[^0-7]/.test(c.dirs))return fail('invalid_command');
   if(prior.cave||prior.flight?.active)return fail('wrong_scene');
   if(now-(c.dirs.length-1)*STEP_MS<prior.nextStep)return fail('cooldown');
  }
@@ -164,7 +164,11 @@ export function applyWorldIntent(prior,c,now){
   if(s.hero.x!==c.fromX||s.hero.y!==c.fromY)return fail('blocked');
   const clear=collisionSnapshot(s),old={...s.hero};
   for(const dir of c.dirs){const p=steerPoint(s.hero,Number(dir),clear);if(!p)return fail('blocked');Object.assign(s.hero,p);}
-  Object.assign(s.fox,{x:old.x,y:old.y});next.nextStep=now+STEP_MS;
+  // Consume server-clock credit instead of resetting it at packet arrival.
+  // Resetting to now discarded partial intervals and rejected legitimate next
+  // batches under response jitter. Credit stays bounded to one legal batch.
+  Object.assign(s.fox,{x:old.x,y:old.y});
+  next.nextStep=Math.max(prior.nextStep,now-(MAX_STEER_BATCH-1)*STEP_MS)+c.dirs.length*STEP_MS;
  }else if(c.kind==='step'){
   if(!vec(c.x,c.y)||Math.abs(c.x)+Math.abs(c.y)!==1)return fail('invalid_command');
   if(now<next.nextStep)return fail('cooldown');
@@ -220,4 +224,4 @@ export function applyWorldIntent(prior,c,now){
  }else return fail('wrong_scene');
  next.last=now;return {ok:true,next};
 }
-import {steerPoint,STEP_MS} from '../../../outputs/sky-island-preview/rig/steering.mjs';
+import {steerPoint,STEP_MS,MAX_STEER_BATCH} from '../../../outputs/sky-island-preview/rig/steering.mjs';

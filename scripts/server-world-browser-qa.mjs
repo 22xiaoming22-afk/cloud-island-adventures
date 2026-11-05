@@ -215,7 +215,13 @@ try{
     assert(timing.KeyS<100&&timing.Space<100,JSON.stringify(timing));console.log('First visible feedback (ms):',timing);
     await a.waitForTimeout(900);assert.equal(await a.evaluate(()=>window.groundProbe().defeated),0);
    }finally{unhold();}
-   await a.waitForFunction(()=>window.groundProbe().revision>=3,null,{timeout:8000});
+   // A movement receipt can arrive before the ordered swing receipt. Wait for
+   // the actual strike, not a revision that might belong to the first W step.
+   const strikeDeadline=Date.now()+8000;
+   while(!log.some(l=>l[3]&&typeof l[2]==='number')&&Date.now()<strikeDeadline)await a.waitForTimeout(25);
+   const strikeRevision=log.find(l=>l[3]&&typeof l[2]==='number')?.[2];
+   assert.ok(strikeRevision,'ordered strike must reach the server');
+   await a.waitForFunction(revision=>window.groundProbe().revision>=revision,strikeRevision,{timeout:8000});
    assert.equal(log.filter(l=>l[3]&&typeof l[2]==='number').length,1);
    assert.equal(log.filter(l=>l[1]==='attack').length,0);
    const receipt=writes.find(v=>v.strikeReceipt).strikeReceipt,id=receipt.command.strike;

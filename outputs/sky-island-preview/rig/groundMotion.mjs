@@ -29,13 +29,16 @@ export function actorFrames({pace}={}){
    next.set(actor.id,{to:actor,x,y,walk,travel:continuous?Math.hypot(actor.x-x,actor.y-y):0,sample:now,view:{...actor,x,y,walk}});
   }
   // Match a delayed snapshot cadence without extrapolating past a wall, hit or death.
-  duration=at===null?0:Math.min(1250,Math.max(50,now-at));at=now;previous=next;
+  // A slow reply must not leave an artificial 1.25s animation ceiling. Retain
+  // most of the previous cadence after clustered receipts, instead of racing
+  // to the next endpoint in 50ms then waiting for the next network packet.
+  duration=at===null?0:Math.min(5000,Math.max(50,now-at,duration*.85));at=now;previous=next;
  }
  return {accept,pose,reset(){previous.clear();at=null;duration=0;}};
 }
 // Bounded visual prediction. The command journal, rewards and authoritative
 // position are separate. Unacknowledged tiles are never a source of rewards.
-import {heading,steerPoint,STEP_MS} from './steering.mjs';
+import {heading,steerPoint,STEP_MS,MAX_STEER_BATCH,MAX_STEER_PENDING} from './steering.mjs';
 export function createGroundMotion({start,blocked,animate}){
  let base={x:start.x,y:start.y},queue=[],due=0,retryAt=0,flight=null,lastSent=-Infinity;
  const end=()=>queue.at(-1)?.end||base;
@@ -46,7 +49,7 @@ export function createGroundMotion({start,blocked,animate}){
   steer(x,y,ms){
    // A confirmed reply for the last tap-to-approach tile can arrive much later
    // than its animation ends. Keep steering from that tile; never reorder it.
-   if(!x&&!y||queue.length>=56||ms<due)return false;
+   if(!x&&!y||queue.length>=MAX_STEER_PENDING||ms<due)return false;
    const code=heading(x,y),next=steerPoint(end(),code,blocked);if(!next)return false;
    queue.push({end:next,dir:String(code),ms,micro:true});animate(next,STEP_MS);due=Math.max(ms-STEP_MS/2,due)+STEP_MS;return true;
   },
@@ -60,7 +63,7 @@ export function createGroundMotion({start,blocked,animate}){
    const firstBurst=micro&&ms-lastSent>1200;
    if(flight||!queue.length||ms<retryAt||(!flush&&queue.length<(micro?8:3)&&ms-queue[0].ms<(firstBurst?100:micro?400:650)))return null;
    const split=queue.findIndex(i=>!!i.micro!==!!micro);
-   const n=Math.min(micro?32:4,split<0?queue.length:split,limit);if(!n)return null;flight={n,end:queue[n-1].end};
+   const n=Math.min(micro?MAX_STEER_BATCH:4,split<0?queue.length:split,limit);if(!n)return null;flight={n,end:queue[n-1].end};
    lastSent=ms;return {kind:micro?'steer_path':'walk_path',fromX:micro?base.x:Math.round(base.x),fromY:micro?base.y:Math.round(base.y),dirs:queue.slice(0,n).map(i=>i.dir).join('')};
   },ack(p){
    if(!flight||!same(flight.end,p)){clear(p);return false;}
