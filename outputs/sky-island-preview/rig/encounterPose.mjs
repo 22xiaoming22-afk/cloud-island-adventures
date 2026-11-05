@@ -70,8 +70,8 @@ export function encounterMotion(o,def){
  return {x:0,y:0,angle:0};
 }
 export function drawEncounterBody(ctx,image,o,def,p,size,frame,time){
- if(drawGroundCreature(ctx,image,o,p,size))return;
  if(def.flying&&drawFlyingCreature(ctx,o,p,size,time,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+ if(!image||drawGroundCreature(ctx,image,o,p,size))return;
  if(typeof document!=='undefined'&&creatureFrameBank(image)){
   const bank=creatureFrameBank(image),sw=image.naturalWidth/bank.columns,sh=image.naturalHeight/bank.rows,anchor=encounterAnchor(o.kind,frame),motion=encounterMotion(o,def),unit=size/100;
   ctx.save();ctx.translate(p.x+motion.x*unit,p.y+motion.y*unit);ctx.rotate(motion.angle);if((o.facing||1)>0)ctx.scale(-1,1);

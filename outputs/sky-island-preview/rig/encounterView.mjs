@@ -7,7 +7,7 @@ import {COASTAL_CREATURES} from './coastalWildlife.mjs';
 import {HABITAT_THEMES} from './habitatIdentity.mjs';
 export function drawEncounter(ctx,o,p,size,image,sprite,zoom,clock,showName=true){
  const def=encounterFor(o);if(!def)return false;
- if(image){
+ if(image||def.flying){
   // One body per actor. Mirage is indicated by floor runes, not ghost copies.
   if(o.intent?.move==='mirage'){ctx.save();ctx.strokeStyle='#d8c6ff';ctx.lineWidth=2*zoom;for(const sign of [-1,1]){ctx.beginPath();ctx.ellipse(p.x+sign*size*.7,p.y,12*zoom,5*zoom,0,0,Math.PI*2);ctx.stroke();}ctx.restore();}
   drawEncounterBody(ctx,image,o,def,p,size,encounterFrame(o),clock);
