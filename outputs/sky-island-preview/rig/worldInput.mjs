@@ -37,14 +37,24 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
   const actor=source?.find(o=>o.id===id&&o.hp>0);if(!actor)return;
   if(kind==='attack'){void walk(actor,{kind,target:id});}else{swingScene=sceneKey();swingTarget={kind,target:id};windup(actor,kind);}}
  const confirmBuild=document.createElement('button'),cancelBuild=document.createElement('button');confirmBuild.type=cancelBuild.type='button';confirmBuild.textContent='Confirm building change';cancelBuild.textContent='Cancel';bar.append(confirmBuild,cancelBuild);
- function preview(cmd,label){pendingBuild=cmd?{cmd,revision:client.current()?.revision}:null;confirmBuild.hidden=cancelBuild.hidden=!cmd;if(cmd)message(label+' Tap Confirm or Cancel.');}
- confirmBuild.onclick=()=>{if(pendingBuild&&!busy&&ready()){const {cmd,revision}=pendingBuild;preview(null);if(revision===client.current()?.revision&&!needsCheck)void send(cmd);else message('Your island changed. Choose a spot again.');}};cancelBuild.onclick=()=>preview(null);preview(null);
+ const buildingVersion=()=>client.live?JSON.stringify([...world().tiles]):client.current()?.revision;
+ function preview(cmd,label){pendingBuild=cmd?{cmd,revision:buildingVersion()}:null;confirmBuild.hidden=cancelBuild.hidden=!cmd;if(cmd)message(label+' Tap Confirm or Cancel.');}
+ confirmBuild.onclick=()=>{if(pendingBuild&&!busy&&ready()){const {cmd,revision}=pendingBuild;preview(null);if(revision===buildingVersion()&&!needsCheck)void send(cmd);else message('Your island changed. Choose a spot again.');}};cancelBuild.onclick=()=>preview(null);preview(null);
  const friendly={wrong_answer:'Try another phrase.',not_alive:'Return to your friend and try again.',protected:'Walk into the wild to fight.',out_of_range:'Move closer first.',blocked:'That path is blocked.',unknown_target:'That target is gone.',cooldown:'Almost ready. Try again.',invalid_construction:'That piece cannot go here.',conflict:'Your cloud progress changed. Check your connection to reload it.'};
- function show(envelope,keep=false){if(pendingBuild&&envelope.revision!==pendingBuild.revision)preview(null);if(!keep)motion.clear(envelope.snapshot.island.world.hero);apply(envelope,keep);connection.clear();needsCheck=false;}
+ function show(envelope,keep=false){if(pendingBuild&&!client.live&&envelope.revision!==pendingBuild.revision)preview(null);if(!keep)motion.clear(envelope.snapshot.island.world.hero);apply(envelope,keep);if(pendingBuild&&client.live&&buildingVersion()!==pendingBuild.revision)preview(null);connection.clear();needsCheck=false;}
+ const unsubscribe=client.subscribe?.(envelope=>{if(stopped||busy||needsCheck)return;const hero=envelope.snapshot.island.world.hero;
+  const keep=!!motion.pending()&&hero.x===motion.base().x&&hero.y===motion.base().y;
+  show(envelope,keep);
+ });
+ const unwatch=client.onFailure?.(()=>{if(stopped)return;needsCheck=true;clearDirection();connection.show();});
  async function send(cmd,orderedStrike=false){
   const movement=cmd.kind==='walk_path'||cmd.kind==='steer_path';
   if(stopped||busy||needsCheck||!ready()||(!movement&&motion.pending()&&!(orderedStrike&&cmd.kind==='attack')))return false;busy=true;activeKind=cmd.kind;lastError='';
-  try{if(cmd.kind==='attack')pendingStrike(cmd.target);const e=await client.submit(cmd);if(!stopped){const p=e.snapshot.island.world.hero,keep=movement?motion.ack(p):motion.pending()&&p.x===motion.base().x&&p.y===motion.base().y;if((movement||motion.pending())&&!keep){stopRoute();nearAction=null;pendingStrike(null);}show(e,keep);if(movement||cmd.kind==='attack'){dayCombatUntil=performance.now()+12000;pulseDue=Math.max(pulseDue,performance.now()+520);}}return true;}
+  try{if(cmd.kind==='attack')pendingStrike(cmd.target);client.presence?.(true);let e=await client.submit(cmd);
+   // Reward/exit success must mean durable progress, not merely an accepted
+   // simulation action. Movement and combat keep their immediate live response.
+   if(client.confirm&&['cave_phrase_rescue','realm_claim','realm_answer','cave_leave'].includes(cmd.kind))e=await client.confirm(e.sequence);
+   if(!stopped){const p=e.snapshot.island.world.hero,keep=movement?motion.ack(p):motion.pending()&&p.x===motion.base().x&&p.y===motion.base().y;if((movement||motion.pending())&&!keep){stopRoute();nearAction=null;pendingStrike(null);}show(e,keep);if(movement||cmd.kind==='attack'){dayCombatUntil=performance.now()+12000;pulseDue=Math.max(pulseDue,performance.now()+520);}}return true;}
   catch(e){lastError=e.code;if(stopped)return false;
    const known=client.current();
    const hero=known?.snapshot?.island?.world?.hero,coord=v=>cmd.kind==='walk_path'?Math.round(v):v;
@@ -88,7 +98,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
   }
  }
  function keyup(e){const k=e.code==='Space'?' ':e.key.toLowerCase();if(held.has(k)){held.up(k);caveDir=held.read();if(cave()||air()?.active)e.stopImmediatePropagation();}}
- function clearDirection(){stopRoute();nearAction=null;pendingStrike(null);dayCombatUntil=0;swingTarget=null;caveDir={x:0,y:0};thumb={x:0,y:0};queuedSwing=null;sequence++;}
+ function clearDirection(){client.presence?.(false);stopRoute();nearAction=null;pendingStrike(null);dayCombatUntil=0;swingTarget=null;caveDir={x:0,y:0};thumb={x:0,y:0};queuedSwing=null;sequence++;}
  function skySwing(){const f=air();if(!f?.active)return;const o=f.foes.filter(o=>o.hp>0).sort((a,b)=>Math.hypot(a.x-f.position.x,a.y-f.position.y)-Math.hypot(b.x-f.position.x,b.y-f.position.y))[0];if(o)queueSwing('sky_attack',o.id);else windup(null,'sky_attack');}
  function caveSwing(){const r=cave()?.run;if(!r)return;const o=r.enemies.filter(a=>a.hp>0).sort((a,b)=>Math.hypot(a.x-r.hero.x,a.y-r.hero.y)-Math.hypot(b.x-r.hero.x,b.y-r.hero.y))[0];if(o)queueSwing('cave_attack',o.id);else windup(null,'cave_attack');}
  function pointer(e){
@@ -155,6 +165,10 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
   }dialog.showModal();
  };
  const realmCards=mountRealmCards({state:world,answer:async(id,question,choice)=>{if(cave()?.id!==id)return 'wrong_scene';return await send({kind:'realm_answer',question,choice})?null:lastError||'unavailable';}});
+ const livePulse=client.live?setInterval(()=>{
+  if(stopped){clearInterval(livePulse);unsubscribe?.();unwatch?.();return;}
+  client.presence(ready()&&!needsCheck&&!dialog.open&&!realmCards.active()&&!openingQuestion);
+ },200):null;
  const more=document.createElement('button');more.textContent='Practise more phrases';more.type='button';more.hidden=true;bar.append(more);
  async function openRealmCards(){if(openingQuestion||!ready()||needsCheck)return;openingQuestion=true;clearDirection();try{while(busy&&ready()&&!stopped)await wait(25);const v=cave();if(v?.realm&&await send({kind:'realm_begin'}))realmCards.open(v.id);}finally{openingQuestion=false;}}
  more.onclick=openRealmCards;const layouts=new Map(REALMS.map(r=>[r.id,realmLayout(r.id)]));
@@ -207,6 +221,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
    const dir=thumb.x||thumb.y?thumb:caveDir;
    if(flying){pulseDue=ms+410;void send({kind:'flight_input',...dir});}
    else if(current&&(dir.x||dir.y||current.input||current.run.path?.length||current.run.strike||current.run.enemies.some(e=>e.hp>0))){pulseDue=ms+410;void send({kind:'cave_input',...dir});}
+   else if(client.live)return; // The live worker, not client polling, advances monsters.
    else if(defense().phase!=='day'){pulseDue=ms+520;void send({kind:'outdoor_tick'});}
    else if(!build&&!current&&!flying){
     pulseDue=ms+600;const s=world();

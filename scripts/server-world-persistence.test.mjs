@@ -8,6 +8,9 @@ import {PGlite} from '@electric-sql/pglite';
 import {executeWorld,packWorld,unpackWorld} from '../src/modules/ServerProgress/world-service.mjs';
 import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/world-engine.mjs';
 import {worldDatabaseOptions,bindWorldIO} from '../src/modules/ServerProgress/world-worker.mjs';
+import {openLiveWorld} from '../src/modules/ServerProgress/world-live.mjs';
+import {CAVES} from '../outputs/sky-island-preview/cave/caveContent.mjs';
+import {encounters} from '../outputs/sky-island-preview/cave/phraseRescue.mjs';
 
 // Supply only an in-memory startup/auth handshake; the real game driver and
 // PGlite handle all subsequent Parse/Describe/Bind, queries and rollback.
@@ -111,6 +114,23 @@ test('private database boundary: gameplay action -> receipt -> reconnect, replay
   const wear=id=>db.transaction(async tx=>{await tx.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:uid,session_id:sid})]);await tx.exec('set local role authenticated');return(await tx.query('select public.command_online_progress(1::smallint,$1,$2,$3) v',[after.revision,randomUUID(),JSON.stringify({type:'companion',itemId:id})])).rows[0].v;});
   assert.equal((await wear('spirit:cultivation-cave-crystal-pip-g1')).reason,'not_owned');
   assert.equal((await wear('spirit:glowtail')).ok,true);
+  // Live checkpoints must retain the rescue receipt that triggers the room
+  // companion grant; a generic background checkpoint alone cannot do that.
+  const current=await io.load(),liveSeed=unpackWorld(current.snapshot),def=CAVES.find(c=>c.id==='crystal-hollow');
+  liveSeed.cave=null;liveSeed.state.hero={x:def.x,y:def.y};
+  const arrival=applyWorldIntent(liveSeed,{kind:'cave_enter',id:def.id},current.nowMs).next;
+  Object.assign(arrival.cave.run.hero,arrival.cave.run.layout.friend);
+  await db.query('update private.world_checkpoint set snapshot=$2 where user_id=$1',[uid,JSON.stringify(packWorld(arrival))]);
+  let liveTime=Date.now(),loseReply=true;const liveIO={load:io.load,commit:async(...args)=>{const result=await io.commit(...args);if(args[3].kind==='cave_phrase_rescue'&&loseReply){loseReply=false;throw Error('synthetic lost confirmation');}return result;}};
+  const live=await openLiveWorld({accountId:uid,sessionId:sid,io:liveIO,clock:()=>liveTime}),phrase=encounters[def.id];
+  const accepted=live.accept({intent:1,requestId:randomUUID(),command:{kind:'cave_phrase_rescue',question:phrase.id,answer:phrase.answer}});assert.equal(accepted.ok,true);assert.equal(accepted.durable,false);
+  assert.throws(()=>live.accept({intent:2,requestId:randomUUID(),command:{kind:'cave_leave'}}),{code:'save_pending'});
+  await live.flush();assert.equal(live.current().saved,false);
+  liveTime+=600;await live.flush();assert.equal(live.current().saved,true);
+  const collected=await room();assert.deepEqual(collected.state.caveFriends,['spirit:glowtail','spirit:cultivation-cave-crystal-pip-g1']);
+  live.presence(true);assert.equal(live.accept({intent:2,requestId:randomUUID(),command:{kind:'cave_leave'}}).ok,true);
+  assert.equal(await live.close(),true);assert.equal((await io.load()).snapshot.cave,null);
+  assert.deepEqual((await room()).state.caveFriends,collected.state.caveFriends);
   await assert.rejects(priv('select snapshot v from private.world_checkpoint'),{code:'42501'});
  }finally{await wire.end({timeout:1});await db.close();}
 });

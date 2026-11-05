@@ -1,6 +1,7 @@
 import {spawn} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {randomBytes} from 'node:crypto';
 
 const defaultRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 
@@ -24,6 +25,10 @@ export function networkSettings(env=process.env){
 export async function runNetwork({env=process.env,dev=false,projectRoot=defaultRoot,spawnChild=spawn,signals=process,log=console.log,stopTimeoutMs=3000}={}){
  const settings=networkSettings(env);
  const childEnv={...env,PORT:String(settings.port),HOSTNAME:settings.hostname,CLOUDHAVEN_PORT:String(settings.islandPort),CLOUDHAVEN_HOST:settings.islandHost,CLOUD_ISLAND_NETWORK_PREVIEW:'1'};
+ const live=env.SKYSPRIG_WORLD_LIVE==='1';
+ const nextPort=live?portValue(env.SKYSPRIG_NEXT_PORT??'3001','SKYSPRIG_NEXT_PORT'):settings.port;
+ if(live&&[settings.port,settings.islandPort].includes(nextPort))throw Error('SKYSPRIG_NEXT_PORT must be a separate loopback port');
+ if(live){childEnv.SKYSPRIG_LIVE_BRIDGE_SECRET=randomBytes(32).toString('hex');childEnv.SKYSPRIG_NEXT_PORT=String(nextPort);}
  const children=[];
  let stopping=false,finish;
  const ended=new Promise(resolve=>{finish=resolve;});
@@ -34,7 +39,7 @@ export async function runNetwork({env=process.env,dev=false,projectRoot=defaultR
  function start(label,args){
   let child;try{child=spawnChild(process.execPath,args,{cwd:projectRoot,env:childEnv,stdio:'inherit',shell:false});}
   catch{log(label+' could not start.');requestStop(1);return;}
-  const record={child,finished:false,done:null};
+  const record={child,label,finished:false,done:null};
   record.done=new Promise(resolve=>{
    child.once('error',()=>{record.finished=true;resolve();log(label+' could not start.');requestStop(1);});
    child.once('exit',(code)=>{record.finished=true;resolve();if(!stopping){log(label+' stopped; closing the network preview.');requestStop(Number.isInteger(code)&&code>0?code:1);}});
@@ -46,7 +51,7 @@ export async function runNetwork({env=process.env,dev=false,projectRoot=defaultR
   if(record.finished)return;
   try{record.child.kill('SIGTERM');}catch{}
   if(record.finished)return;
-  const timer=setTimeout(()=>{if(!record.finished){try{record.child.kill('SIGKILL');}catch{}}},stopTimeoutMs);
+  const timer=setTimeout(()=>{if(!record.finished){try{record.child.kill('SIGKILL');}catch{}}},record.label==='Live gateway'?25000:stopTimeoutMs);
   try{await record.done;}finally{clearTimeout(timer);}
  }
 
@@ -58,9 +63,12 @@ export async function runNetwork({env=process.env,dev=false,projectRoot=defaultR
   }
   log('Starting same-origin network preview. External access requires an HTTPS reverse proxy.');
   start('Island server',[path.join(projectRoot,'outputs/sky-island-preview/server.mjs')]);
-  if(!stopping)start('Next server',[path.join(projectRoot,'node_modules/next/dist/bin/next'),dev?'dev':'start',...(dev?['--webpack']:[]),'--hostname',settings.hostname,'--port',String(settings.port)]);
+  if(!stopping)start('Next server',[path.join(projectRoot,'node_modules/next/dist/bin/next'),dev?'dev':'start',...(dev?['--webpack']:[]),'--hostname',live?'127.0.0.1':settings.hostname,'--port',String(nextPort)]);
+  if(!stopping&&live)start('Live gateway',[path.join(projectRoot,'scripts/live-network-gateway.mjs')]);
   const code=await ended;
-  await Promise.all(children.map(stop));
+  // Drain accepted live actions before stopping its authenticated Next bridge.
+  await Promise.all(children.filter(c=>c.label==='Live gateway').map(stop));
+  await Promise.all(children.filter(c=>c.label!=='Live gateway').map(stop));
   return code;
  }finally{signals.removeListener('SIGINT',interrupt);signals.removeListener('SIGTERM',terminate);}
 }

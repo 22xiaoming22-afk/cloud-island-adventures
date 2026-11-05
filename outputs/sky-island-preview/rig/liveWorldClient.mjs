@@ -1,0 +1,86 @@
+// Same-origin, authenticated WebSocket. A live acknowledgement and a durable
+// checkpoint are distinct. Never retry an uncertain action in a new epoch.
+import {applyWorldDelta} from './worldDelta.mjs';
+const error=code=>Object.assign(Error(code),{code});
+const integer=n=>Number.isSafeInteger(n)&&n>=0;
+export function createLiveWorldClient({accountId,url,Socket=WebSocket,guard=()=>{},makeId=()=>crypto.randomUUID(),timeoutMs=12000}){
+ let socket=null,value=null,closed=false,intent=0,pending=null,opening=null,heartbeat=null,playing=false,lastPresence=-Infinity;
+ const listeners=new Set(),failures=new Set(),durability=new Set();
+ function rejectDurability(e){for(const wait of durability)wait.reject(e);durability.clear();}
+ function emit(){for(const fn of listeners)fn(structuredClone(value));}
+ function fail(code){const e=error(code);pending?.reject(e);pending=null;opening?.reject(e);opening=null;rejectDurability(e);clearInterval(heartbeat);heartbeat=null;
+  for(const fn of failures)fn(e);
+ }
+ function valid(frame){return frame?.accountId===accountId&&typeof frame.epoch==='string'&&integer(frame.sequence)&&integer(frame.revision)&&integer(frame.durableSequence)&&frame.durableSequence<=frame.sequence;}
+ function accept(frame,initial=false){
+  if(!valid(frame)||!initial&&(frame.epoch!==value?.epoch||frame.sequence<=value.sequence||frame.revision<value.revision))throw error('invalid_response');
+  const next={...frame};
+  if(frame.delta){if(initial||!value)throw error('invalid_response');next.snapshot=applyWorldDelta(value.snapshot,frame.delta,value.sequence);delete next.delta;}
+  if(next.snapshot?.version!==1||!next.snapshot.island?.world)throw error('invalid_response');value=next;emit();
+ }
+ function presence(active){const changed=playing!==!!active;playing=!!active;
+  if(socket?.readyState===1&&(changed||Date.now()-lastPresence>=800)){lastPresence=Date.now();socket.send(JSON.stringify({type:'presence',active:playing}));}
+ }
+ function connect(){
+  guard();if(closed)return Promise.reject(error('closed'));if(opening)return opening.promise;
+  if(socket?.readyState===1&&value)return Promise.resolve(structuredClone(value));
+  value=null;intent=0;playing=false;lastPresence=-Infinity;const ws=new Socket(url);socket=ws;
+  let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});
+  const timer=setTimeout(()=>{if(socket===ws){fail('unavailable');ws.close();}},timeoutMs);
+  opening={promise,resolve:v=>{clearTimeout(timer);resolve(v);},reject:e=>{clearTimeout(timer);reject(e);}};
+  ws.addEventListener('message',event=>{
+   if(socket!==ws||closed)return;
+   try{const message=JSON.parse(event.data);
+    if(message.type==='ready'){
+     if(!opening||value)throw error('invalid_response');guard();accept(message.value,true);
+     const done=opening;opening=null;done.resolve(structuredClone(value));
+     presence(false);heartbeat=setInterval(()=>{try{guard();presence(playing);}catch{presence(false);}},1000);return;
+    }
+    if(!value)throw error('invalid_response');
+    if(message.type==='state'){accept(message.value);return;}
+    if(message.type==='saved'){
+     if(!integer(message.revision)||message.revision<value.revision||!integer(message.durableSequence)||message.durableSequence<value.durableSequence||message.durableSequence>value.sequence)throw error('invalid_response');
+     value={...value,revision:message.revision,durableSequence:message.durableSequence,saved:message.durableSequence===value.sequence};
+     for(const wait of [...durability])if(wait.sequence<=value.durableSequence)wait.resolve(structuredClone(value));return;
+    }
+    if(message.type==='ack'){
+     if(!pending||message.intent!==pending.intent)throw error('invalid_response');
+     if(message.ok===true&&(!integer(message.sequence)||message.sequence>value.sequence))throw error('invalid_response');
+     const current=pending;pending=null;
+     if(message.ok===true){current.resolve(structuredClone(value));}
+     else current.reject(error(message.error||'invalid_command'));return;
+    }
+    if(message.type==='save_pending'){for(const fn of failures)fn(error('save_pending'));return;}
+    if(message.type==='error'||message.type==='stopped'){fail(message.error||'unavailable');ws.close();return;}
+    throw error('invalid_response');
+   }catch(e){fail(e.code||'invalid_response');ws.close();}
+  });
+  ws.addEventListener('close',()=>{if(socket===ws&&!closed)fail('unavailable');});
+  ws.addEventListener('error',()=>{if(socket===ws&&!closed){fail('unavailable');ws.close();}});
+  return promise;
+ }
+ return {live:true,current:()=>value?structuredClone(value):null,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);},onFailure(fn){failures.add(fn);return ()=>failures.delete(fn);},presence,
+  confirm(sequence){
+   if(closed||!value||socket?.readyState!==1)return Promise.reject(error('unavailable'));
+   if(!integer(sequence)||sequence>value.sequence)return Promise.reject(error('invalid_response'));
+   if(value.durableSequence>=sequence)return Promise.resolve(structuredClone(value));
+   return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>wait.reject(error('save_pending')),timeoutMs);
+    const wait={sequence,resolve:v=>{clearTimeout(timer);durability.delete(wait);resolve(v);},reject:e=>{clearTimeout(timer);durability.delete(wait);reject(e);}};
+    durability.add(wait);
+   });
+  },
+  refresh(){if(closed)return Promise.reject(error('closed'));if(opening)return opening.promise;
+   if(pending)return Promise.reject(error('busy'));rejectDurability(error('unavailable'));if(socket){const old=socket;socket=null;old.close();}clearInterval(heartbeat);return connect();
+  },
+  submit(command){try{guard();if(closed||socket?.readyState!==1||!value)throw error('unavailable');if(pending)throw error('busy');
+   const packet={intent:intent+1,requestId:makeId(),command};if(new TextEncoder().encode(JSON.stringify(packet)).length>1024)throw error('invalid_command');
+   intent++;return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{if(pending?.intent===packet.intent){fail('unavailable');socket?.close();}},timeoutMs);
+    pending={intent:packet.intent,resolve:v=>{clearTimeout(timer);resolve(v);},reject:e=>{clearTimeout(timer);reject(e);}};
+    try{socket.send(JSON.stringify({type:'command',value:packet}));}catch{fail('unavailable');socket.close();}
+   });
+  }catch(e){return Promise.reject(e);}},
+  close(){closed=true;clearInterval(heartbeat);rejectDurability(error('closed'));pending?.reject(error('closed'));pending=null;opening?.reject(error('closed'));opening=null;socket?.close();socket=null;value=null;listeners.clear();failures.clear();}
+ };
+}

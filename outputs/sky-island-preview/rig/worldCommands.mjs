@@ -5,7 +5,7 @@ const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}
 const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const rev=n=>Number.isSafeInteger(n)&&n>=0;
 const error=code=>Object.assign(Error(code),{code});
-const rejected=new Set(['wrong_answer','invalid_command','conflict','request_reused','already_initialized','not_initialized','wrong_scene','unknown_target','blocked','out_of_range','protected','cooldown','invalid_construction','world_paused','not_alive','migration_review']);
+const rejected=new Set(['wrong_answer','invalid_command','conflict','request_reused','already_initialized','not_initialized','wrong_scene','unknown_target','blocked','out_of_range','protected','cooldown','invalid_construction','world_paused','not_alive','migration_review','live_required']);
 export function createWorldClient({accountId,storage,locks,request,makeId,guard=()=>{}}){
  if(!uuid(accountId)||!locks?.request)throw error('invalid_scope');
  const key='skysprig-world-intent-v1:'+accountId;let value=null,closed=false,busy=false;

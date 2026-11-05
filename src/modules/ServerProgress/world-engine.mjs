@@ -67,13 +67,13 @@ export function freshServerWorld(now){
  if(!Number.isSafeInteger(now)||now<0)throw Error('invalid_clock');
  return {version:1,state:fresh(),defense:defenseState(),last:now,nextStep:now,nextHit:now,cave:null};
 }
-export function applyWorldIntent(prior,c,now){
+export function applyWorldIntent(prior,c,now,{liveClock=false}={}){
  if(!Number.isSafeInteger(now)||now<prior.last)return fail('invalid_clock');
  // A swing at the end of a predicted path uses ONE receipt and server clock.
  // Only legal movement survives a miss; the client can never supply damage.
  if((c?.kind==='steer_path'||c?.kind==='walk_path')&&Object.hasOwn(c,'strike')){
   if(!id(c.strike))return fail('invalid_command');
-  const {strike,...path}=c,moved=applyWorldIntent(prior,path,now);
+  const {strike,...path}=c,moved=applyWorldIntent(prior,path,now,{liveClock});
   if(!moved.ok)return moved;
   const hit=applyWorldIntent(moved.next,{kind:'attack',target:strike},now);
   return hit.ok?hit:['unknown_target','out_of_range','protected','cooldown'].includes(hit.reason)?moved:hit;
@@ -85,7 +85,17 @@ export function applyWorldIntent(prior,c,now){
   if(prior.cave||prior.flight?.active)return fail('wrong_scene');
   if(c.fromX!==Math.round(prior.state.hero.x)||c.fromY!==Math.round(prior.state.hero.y))return fail('blocked');
   const first=now-(c.dirs.length-1)*300;
-  if(first<Math.max(prior.last,prior.nextStep))return fail('cooldown');
+  if(first<Math.max(liveClock?0:prior.last,prior.nextStep))return fail('cooldown');
+  if(liveClock){
+   // Autonomous combat has already advanced the clock. Consume movement credit
+   // without rewinding it and without simulating combat a second time per step.
+   let result={ok:true,next:prior};
+   for(const dir of c.dirs){const [x,y]={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}[dir];
+    result=applyWorldIntent({...result.next,nextStep:0},{kind:'step',x,y},now);
+    if(!result.ok)return result;
+   }
+   result.next.nextStep=now+300;return result;
+  }
   let result={ok:true,next:prior},t=first;
   for(const d of c.dirs){const [x,y]={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}[d];result=applyWorldIntent(result.next,{kind:'step',x,y},t);if(!result.ok)return result;t+=300;}
   return result;

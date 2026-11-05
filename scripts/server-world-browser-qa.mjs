@@ -18,6 +18,8 @@ import {taskDefinition} from '../outputs/sky-island-preview/rig/islandTasks.mjs'
 import {encounters} from '../outputs/sky-island-preview/cave/phraseRescue.mjs';
 import {atFlightEdge} from '../src/modules/ServerProgress/world-flight.mjs';
 import {blocked,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
+import {attachWorldSocket} from '../src/modules/ServerProgress/world-socket.mjs';
+import {openLiveWorld} from '../src/modules/ServerProgress/world-live.mjs';
 const {chromium,webkit,devices}=await import(process.env.SKYSPRIG_QA_BROWSER_MODULE||'playwright');
 const phoneWebKit=process.argv.includes('--webkit');
 // Repeatable per-image transfer delay; not an estimate of any player's network.
@@ -28,7 +30,8 @@ const entryQA=process.argv.includes('--fast-entry')||process.argv.includes('--me
 let started=0,lateFinished=false,lateRequested=false;
 const touchQA=process.argv.includes('--touch');
 const latencyQA=process.argv.includes('--latency');
-const frameQA=process.argv.includes('--walking-frames');const actionQA=process.argv.includes('--actions')||frameQA;let holdAction,holdKind;
+const liveQA=process.argv.includes('--live');let liveSocket=null,liveActor=null;const liveCommands=[];
+const frameQA=process.argv.includes('--walking-frames');const actionQA=process.argv.includes('--actions')||frameQA||liveQA;let holdAction,holdKind;
 let holdGround;
 const uid=randomUUID(),sid=[randomUUID(),randomUUID()],db=new PGlite(),log=[],errors=[],net=[],writes=[];
 const file=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -43,7 +46,7 @@ if(process.argv.includes('--cave-pocket')){const def=CAVES.find(c=>c.id==='cryst
 const reply=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
 const io=id=>{const q=(sql,args)=>db.transaction(async tx=>{await tx.exec('set local role skysprig_world_worker');return(await tx.query('select '+sql+' v',args)).rows[0].v;});return{
  load:()=>q('private.world_load($1,$2)',[uid,id]),
- commit:(req,v,room,cmd,cp)=>q('private.world_commit($1,$2,$3,$4,$5,$6,$7)',[uid,id,req,v,room,JSON.stringify(cmd),cp===null?null:JSON.stringify(cp)])
+ commit:async(req,v,room,cmd,cp)=>{if(liveQA&&cmd.kind==='live_checkpoint')await new Promise(r=>setTimeout(r,1200));return q('private.world_commit($1,$2,$3,$4,$5,$6,$7)',[uid,id,req,v,room,JSON.stringify(cmd),cp===null?null:JSON.stringify(cp)]);}
 };};
 const server=http.createServer(async(req,res)=>{
  try{const path=new URL(req.url,'http://127.0.0.1').pathname;const n=req.headers.cookie?.includes('synthetic=B')?1:0;const session=sid[n];
@@ -52,7 +55,7 @@ const server=http.createServer(async(req,res)=>{
  if(path==='/parents/speaking-access')return reply(res,200,{allowed:false});
  if(path==='/api/game-progress')return reply(res,200,{accountId:uid,data:{enabled:true,worldPreview:true}});
  if(path==='/api/game-world'){
-  if(req.method==='GET'){const row=await io(session).load();return row.error?reply(res,403,{error:row.error}):reply(res,200,{accountId:uid,revision:row.revision,snapshot:row.snapshot});}
+  if(req.method==='GET'){const row=await io(session).load();return row.error?reply(res,403,{error:row.error}):reply(res,200,{accountId:uid,revision:row.revision,snapshot:row.snapshot,...(liveQA?{transport:'websocket-v1'}:{})});}
   if(req.method!=='POST')return reply(res,405,{});let body='';for await(const b of req){body+=b;if(body.length>1024)return reply(res,413,{});}const cmd=JSON.parse(body);
   if(cmd.accountId!==uid)return reply(res,403,{});const result=await executeWorld(io(session),cmd,{delta:process.argv.includes('--delta')&&req.headers['x-skysprig-world-delta']==='1'});
   if(cmd.command.strike&&(result.snapshot||result.delta))writes.push({strikeReceipt:cmd});
@@ -99,9 +102,19 @@ try{
  assert.equal((await io(sid[0]).commit(randomUUID(),0,1,{kind:'enter_world'},packWorld(seed))).revision,1);
  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
+ if(liveQA)liveSocket=attachWorldSocket(server,{origin,authorize:async req=>{
+  if(!req.headers.cookie?.includes('synthetic=A')||current!==0)throw Error('access_required');return {accountId:uid,sessionId:sid[0],expiresAt:Date.now()+60000};
+ },createActor:async(identity,onEvent)=>{liveActor=await openLiveWorld({...identity,io:io(identity.sessionId),onEvent});return {...liveActor,accept:packet=>{const result=liveActor.accept(packet);liveCommands.push({kind:packet.command.kind,ok:result.ok,error:result.error});return result;}};}});
  browser=phoneWebKit?await webkit.launch({headless:true}):await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
  const open=async which=>{const ctx=await browser.newContext(phoneWebKit?{...devices['iPhone 13'],permissions:[]}:{viewport:entryQA?{width:390,height:844}:touchQA?{width:844,height:390}:{width:1250,height:880},hasTouch:entryQA||touchQA,permissions:[]});
  await ctx.route('**/*',route=>{const u=route.request().url();if(!u.startsWith(origin+'/')&&!u.startsWith('data:')&&!u.startsWith('blob:')){net.push('external');return route.abort();}return route.continue();});
+ if(liveQA&&process.argv.includes('--live-latency'))await ctx.addInitScript(()=>{
+  const NativeSocket=window.WebSocket;
+  window.WebSocket=class extends NativeSocket{
+   send(data){setTimeout(()=>{if(this.readyState===1)super.send(data);},325);}
+   addEventListener(type,listener,options){if(type==='message')return super.addEventListener(type,event=>setTimeout(()=>listener.call(this,event),325),options);return super.addEventListener(type,listener,options);}
+  };
+ });
  if(packedQA){await ctx.addInitScript(()=>performance.setResourceTimingBufferSize(1800));await ctx.route('**/island-client/engine.js',r=>r.abort('connectionreset'));await ctx.route('**/island/**/*.mjs',r=>r.abort());}
  await ctx.addCookies([{url:origin,name:'synthetic',value:which}]);await ctx.addInitScript(id=>{if(location.protocol!=='http:')return;localStorage.setItem('cloud-island-parent-device-owner-v1',id);navigator.mediaDevices.getUserMedia=()=>Promise.reject(Error('microphone forbidden'));},uid);
  if(entryQA&&process.argv.includes('--entry-png')){
@@ -150,7 +163,28 @@ try{
  }else
  if(packedQA){const attempts=await a.evaluate(()=>performance.getEntriesByType('resource').map(x=>new URL(x.name)).filter(u=>u.pathname==='/island-client/engine.js').map(u=>u.search));
   assert.ok(attempts.includes('?retry=1'),'retried the interrupted bundle');console.log('PASS: interrupted island engine download recovered without reloading the document');}
- if(process.argv.includes('--retired-controls')){
+ if(liveQA){
+  assert.ok(liveActor);if(!seed.cave)await a.locator('#world').focus();
+  const first=liveActor.status().sequence;
+  await a.keyboard.press('Space');await a.waitForTimeout(500);
+  const frames=await a.evaluate(()=>new Promise(resolve=>{const gaps=[];let previous;const start=performance.now();
+   function frame(now){if(previous!==undefined)gaps.push(now-previous);previous=now;if(now-start<2000)return requestAnimationFrame(frame);gaps.sort((a,b)=>a-b);resolve({p95:gaps[Math.floor(gaps.length*.95)],frames:gaps.length});}requestAnimationFrame(frame);
+  }));
+  assert.ok(liveActor.status().sequence>first+3,'simulation advances while checkpoint replies take 1200ms');
+  assert.ok(frames.p95<65,'real renderer p95 stays below 65ms');
+  for(const key of ['w','s','a','d']){await a.keyboard.down(key);await a.waitForTimeout(600);await a.keyboard.up(key);}
+  if(process.argv.includes('--live-soak')){
+   const until=Date.now()+30000;let index=0;
+   while(Date.now()<until){const key=['w','s','a','d'][index++%4];await a.keyboard.down(key);await a.keyboard.press('Space');await a.waitForTimeout(600);await a.keyboard.up(key);assert.equal(liveActor.status().phase,'active');assert.equal(await a.locator('.world-connection-notice').isVisible(),false);}
+  }
+  assert.equal(liveActor.status().phase,'active');assert.equal(await a.locator('.world-connection-notice').isVisible(),false);
+  assert.ok(liveCommands.some(x=>x.ok&&['walk_path','steer_path','cave_input'].includes(x.kind)),'actual keyboard movement reaches the live actor');
+  assert.equal(log.filter(x=>x[1]!=='enter_world').length,0,'live input no longer goes through HTTP writes');
+  await a.evaluate(()=>window.dispatchEvent(new Event('blur')));await a.waitForTimeout(300);const paused=liveActor.status().sequence;
+  await a.waitForTimeout(700);assert.equal(liveActor.status().sequence,paused,'blur pauses unattended simulation');
+  assert.deepEqual(errors,[]);assert.deepEqual(net,[]);
+  console.log('PASS live rendered island, 1200ms delayed persistence, WASD, Space, background pause, no HTTP combat writes:',frames);
+ }else if(process.argv.includes('--retired-controls')){
   // Focused checks above; still use the shared browser/database cleanup below.
  }else if(process.argv.includes('--packed-offline')){
   const isolated=await browser.newContext();let tries=0,gameRequests=0;
@@ -447,4 +481,4 @@ async function coords(el,id,dx=0,dy=0){await el.waitFor({state:'visible'});const
  assert.deepEqual(errors,[]);assert.deepEqual(net,[]);console.log('PASS: real island renderer, gather, enemy drop, build, lost response/retry, clean second device, stale writer denied, cave entry, cave move, reload in cave, cave attack, three realm phrase missions and treasure claims, three phrase rescues, local voice samples, safe exit, flight, reload in flight, landing.');
  }
 }catch(e){console.error('World browser check failed:',e.stack,'page:',errors.slice(0,5),'commands:',log.slice(-8));process.exitCode=1;}
-finally{await browser?.close();server.closeAllConnections();await new Promise(r=>server.listening?server.close(r):r());await db.close();}
+finally{await browser?.close();await liveSocket?.close();server.closeAllConnections();await new Promise(r=>server.listening?server.close(r):r());await db.close();}

@@ -1,5 +1,6 @@
 import {syncParty} from '../spirits.mjs';
 import {createWorldClient} from './worldCommands.mjs';
+import {createLiveWorldClient} from './liveWorldClient.mjs';
 import {DEVICE_OWNER_KEY} from './parentDevicePolicy.mjs';
 import {PARENT_AUTH_CHANGE_KEY} from './parentSession.mjs';
 import {compactEntryArt} from './entryAtlas.mjs';
@@ -9,7 +10,9 @@ export const activeOnlineWorld=()=>active;
 export async function connectOnlineWorld(accountId){
  const generation=localStorage.getItem(PARENT_AUTH_CHANGE_KEY);
  function guard(){if(document.hidden||document.documentElement.dataset.parentSessionPaused==='true'||localStorage.getItem(DEVICE_OWNER_KEY)!==accountId||localStorage.getItem(PARENT_AUTH_CHANGE_KEY)!==generation)throw Error('session_blocked');}
- const client=createWorldClient({accountId,guard,storage:localStorage,locks:navigator.locks,request:fetch,makeId:()=>crypto.randomUUID()});
+ let liveOffered=false;
+ const request=async(...args)=>{const response=await fetch(...args);if(args[1]?.method==='GET'&&response.ok){const body=await response.clone().json();liveOffered=body.accountId===accountId&&body.transport==='websocket-v1';}return response;};
+ let client=createWorldClient({accountId,guard,storage:localStorage,locks:navigator.locks,request,makeId:()=>crypto.randomUUID()});
  // Safari may deliver pageshow/focus during module import. A temporary
  // "checking" pause is not a failed login. Never proceed on a timer alone.
  async function confirmed(operation){
@@ -26,7 +29,12 @@ export async function connectOnlineWorld(accountId){
  // Overlap two public terrain downloads with the server checkpoint. Shared
  // decode promises prevent a second download; game.mjs retains PNG fallback.
  if(typeof Image==='function')for(const url of [compactEntryArt.ground,compactEntryArt.skyCliff])void adventureArtwork.load(url,10).catch(()=>{});
- try{await confirmed(async()=>{const first=await client.refresh();if(!first.revision)await client.submit({kind:'enter_world'});guard();});}
+ try{await confirmed(async()=>{let first;
+   try{first=await client.refresh();}catch(e){if(e.code!=='live_required'||!liveOffered)throw e;first=await client.refresh();}
+   if(!first.revision)await client.submit({kind:'enter_world'});guard();});
+  if(liveOffered){client.close();const url=new URL('/api/game-world/live',location.href);url.protocol=url.protocol==='https:'?'wss:':'ws:';
+   client=createLiveWorldClient({accountId,url:url.href,guard});await confirmed(()=>client.refresh());}
+ }
  catch(e){client.close();throw e;}
  active=client;return client;
 }

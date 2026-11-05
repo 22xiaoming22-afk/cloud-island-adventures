@@ -647,6 +647,7 @@ function pendingStrike(id){
  if(o&&s.hp>0&&starterTools(s).fight&&!shielded(o)&&!retreatProtected(s,o,encounterFor(o))&&canAttackTarget(s.hero,o,currentWeapon(s).range,(x,y)=>blocked(s,x,y)))pendingEnemyId=id;
 }
 const followerDisplay=followerTrail(),enemyFrames=actorFrames(),cloudSpells=combatDisplay(),airSpells=combatDisplay({speed:4,duration:.36,sky:true});let lastCombatRevision=null,lastWindup=-Infinity;
+let presentationRevision=0,presentationKey=null;
 const cloudHurt=confirmedHurt(o=>{
  if(o.id!==pendingEnemyId)return;
  const weapon=currentWeapon(s);sounds.play(weaponCue(weapon,'hit'),{gain:.8});
@@ -662,10 +663,12 @@ function onlineWindup(actor,kind){
 function animateGroundStep(end,duration=310){const before={...s.hero};s.hero.moving=true;cloudTween={start:performance.now(),before,end,duration};heroLocomotion.facing=locomotionFacing(end.x-before.x,end.y-before.y,heroLocomotion.facing);face=stableFacing(end.x-before.x,end.y-before.y,face);}
 function acceptOnlineWorld(envelope,keepMotion=false){
  const next=displayCheckpoint(envelope),before={...s.hero};cloudView=next;s=next.state;registerNpcScene(s,cloudWorld);enemyFrames.accept([...s.objects.filter(o=>o.type==='slime'&&o.hp>0),...(next.flight?.active?next.flight.foes:[])],performance.now());defense=next.defense;bindDefense(s,defense);
- if(cloudHurt.accept(envelope.revision,s.objects,performance.now()))creatureAudio(s);
+ const frameKey=envelope.epoch?envelope.epoch+':'+envelope.sequence:envelope.revision;
+ if(frameKey!==presentationKey){presentationKey=frameKey;presentationRevision++;}
+ if(cloudHurt.accept(presentationRevision,s.objects,performance.now()))creatureAudio(s);
  const terrainKey=[...s.tiles.keys()].sort().join(';');if(terrainKey!==cloudTerrainKeys){cloudTerrainKeys=terrainKey;cloudGroundRevision++;}
  restoreEncounterShots(s,cloudView.combat?.shots||[]);if(cloudView.flight)Object.assign(islandFlight,cloudView.flight);
- if(envelope.revision!==lastCombatRevision){lastCombatRevision=envelope.revision;const now=performance.now(),f=cloudView.flight;
+ if(frameKey!==lastCombatRevision){lastCombatRevision=frameKey;const now=performance.now(),f=cloudView.flight;
   cloudSpells.accept(encounterShots(s),now,(x,y)=>blocked(s,x,y),s.hero,s.objects);
   airSpells.accept(f?.active?f.shots||[]:[],now,()=>false,f?.position,f?.active?f.foes:[]);
  }

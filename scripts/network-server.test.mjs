@@ -181,6 +181,17 @@ test('development mode uses the same launcher and child cleanup',async()=>{
  const run=fakeLauncher({dev:true});assert.equal(run.calls[1].args[1],'dev');assert.ok(run.calls[1].args.includes('--webpack'));
  run.signals.emit('SIGINT');assert.equal(await run.promise,130);
 });
+test('live launcher keeps Next on loopback and drains its gateway before closing dependencies',async()=>{
+ const run=fakeLauncher({env:{PORT:'4300',CLOUDHAVEN_PORT:'4302',SKYSPRIG_WORLD_LIVE:'1',SKYSPRIG_NEXT_PORT:'4301'}});
+ assert.equal(run.calls.length,3);assert.deepEqual(run.calls[1].args.slice(1),['start','--hostname','127.0.0.1','--port','4301']);
+ assert.match(run.calls[2].args[0],/live-network-gateway\.mjs$/);
+ const secret=run.calls[0].options.env.SKYSPRIG_LIVE_BRIDGE_SECRET;
+ assert.equal(secret.length,64);assert.ok(run.calls.every(c=>c.options.env.SKYSPRIG_LIVE_BRIDGE_SECRET===secret));
+ const order=[];for(const [index,child] of run.children.entries()){const kill=child.kill.bind(child);child.kill=signal=>{order.push(index);return kill(signal);};}
+ run.signals.emit('SIGTERM');
+ assert.equal(await run.promise,143);assert.deepEqual(order,[2,0,1]);assert.deepEqual(run.children[1].kills,['SIGTERM']);
+ await assert.rejects(runNetwork({env:{SKYSPRIG_WORLD_LIVE:'1',SKYSPRIG_NEXT_PORT:'3000'}}),/separate/);
+});
 
 test('child failure stops only the other owned child and does not log error contents',async()=>{
  const run=fakeLauncher();run.children[0].emit('error',new Error('synthetic-sensitive-error-must-not-be-logged'));

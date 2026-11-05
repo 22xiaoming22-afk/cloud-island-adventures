@@ -29,7 +29,7 @@ export function unpackWorld(snapshot){
  const defense={...d,cooldowns:new Map(d.cooldowns),damage:new Map(d.damage),shots:d.shots.map(p=>({...p,target:actors.get(p.target)})).filter(p=>p.target)};
  return {version,last,nextStep,nextHit,...(Array.isArray(snapshot.buildHistory)?{buildHistory:snapshot.buildHistory}:{}),...(snapshot.flight?{flight:snapshot.flight}:{}),combat:snapshot.combat??{immune:0,shots:[]},state,defense,cave:cave?{...cave,run:{...cave.run,layout:cave.realm?realmLayout(cave.id):caveLayout(cave.id),discovered:new Set(cave.run.discovered)}}:null};
 }
-function bindRoom(s,room){
+export function bindWorldRoom(s,room){
  const previous=s.backpack,accessories=(room.unlockedAccessoryIds||[]).filter(id=>gearCatalog.has(id)).map(id=>({...gearCatalog.get(id),id}));
  const avatars=(room.unlockedAvatarIds||[]).filter(id=>gearCatalog.has(id)).map(id=>({...gearCatalog.get(id),id}));
  const backpack=normalizeBackpack({...previous,format:'cloudhaven-room-link',version:1,slot:'1',coins:previous?.coins??0,accessories,avatars,equippedWeapon:room.accessories?.hand||null});
@@ -48,7 +48,7 @@ export async function executeWorld(io,{requestId,revision,command},{delta=false}
     const restored=decodeSave(JSON.stringify(row.seed));world.state=restored.state;world.defense=restored.defense;
    }
   }
-  bindRoom(world.state,row.room);
+  bindWorldRoom(world.state,row.room);
  }catch{return {error:'migration_review'};}
  if(command?.kind==='enter_world'&&Object.keys(command).length===1){
   if(row.revision!==0)return {error:'already_initialized'};

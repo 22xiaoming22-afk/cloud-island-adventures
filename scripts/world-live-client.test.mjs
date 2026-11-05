@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import WebSocket from 'ws';
+import {randomUUID} from 'node:crypto';
+import {attachWorldSocket} from '../src/modules/ServerProgress/world-socket.mjs';
+import {openLiveWorld} from '../src/modules/ServerProgress/world-live.mjs';
+import {freshServerWorld} from '../src/modules/ServerProgress/world-engine.mjs';
+import {packWorld} from '../src/modules/ServerProgress/world-service.mjs';
+import {createLiveWorldClient} from '../outputs/sky-island-preview/rig/liveWorldClient.mjs';
+const uid='11111111-1111-4111-8111-111111111111',sid='22222222-2222-4222-8222-222222222222';
+async function fixture(t){
+ const server=http.createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
+ let now=1000,actor;const row={revision:1,roomRevision:1,room:{},snapshot:packWorld(freshServerWorld(now)),nowMs:now};
+ const transport=attachWorldSocket(server,{origin,clock:()=>now,tickMs:100000,authorize:async()=>({accountId:uid,sessionId:sid,expiresAt:1000000}),createActor:async(identity,onEvent)=>{
+  actor=await openLiveWorld({...identity,onEvent,clock:()=>now,io:{load:async()=>structuredClone(row),commit:async(id,base,room,command,snapshot)=>{
+   if(row.revision!==base)return {error:'conflict'};row.revision++;row.snapshot=structuredClone(snapshot);return {ok:true,replayed:false,revision:row.revision};
+  }}});return actor;
+ }});
+ class Socket extends WebSocket{constructor(url){super(url,{headers:{origin}});}}
+ const clients=[];const client=(accountId=uid)=>{const c=createLiveWorldClient({accountId,url:origin.replace('http:','ws:')+'/api/game-world/live',Socket,makeId:randomUUID,timeoutMs:1500});clients.push(c);return c;};
+ t.after(async()=>{clients.forEach(c=>c.close());await transport.close();await new Promise(resolve=>server.close(resolve));});
+ return {client,actor:()=>actor,setTime:n=>{now=n;},row};
+}
+test('live browser client applies full and delta frames, keeping acceptance separate from durability',async t=>{
+ const f=await fixture(t),c=f.client();await c.refresh();c.presence(true);f.setTime(1400);
+ const first=await c.submit({kind:'step',x:1,y:0});assert.equal(first.saved,false);assert.equal(first.snapshot.island.world.hero.x,8);
+ f.setTime(1800);const second=await c.submit({kind:'step',x:1,y:0});assert.equal(second.snapshot.island.world.hero.x,9);assert.equal(second.sequence,2);
+ await f.actor().flush();await new Promise(r=>setTimeout(r,10));assert.equal(c.current().saved,true);assert.equal(c.current().durableSequence,2);
+});
+test('a client cannot accept a different account and cannot continue after close',async t=>{
+ const f=await fixture(t),c=f.client('33333333-3333-4333-8333-333333333333');await assert.rejects(c.refresh(),{code:'invalid_response'});c.close();
+ await assert.rejects(c.submit({kind:'step',x:1,y:0}));
+});
+test('a definitive cooldown rejection does not poison the next command or duplicate damage',async t=>{
+ const f=await fixture(t),c=f.client();await c.refresh();c.presence(true);f.setTime(1400);await c.submit({kind:'step',x:1,y:0});
+ await assert.rejects(c.submit({kind:'step',x:1,y:0}),{code:'cooldown'});
+ f.setTime(1800);assert.equal((await c.submit({kind:'step',x:1,y:0})).snapshot.island.world.hero.x,9);
+});
+test('refresh reconnects from the checkpoint without replaying an action in a new epoch',async t=>{
+ const f=await fixture(t),c=f.client();const old=await c.refresh();c.presence(true);f.setTime(1400);await c.submit({kind:'step',x:1,y:0});
+ const restored=await c.refresh();assert.notEqual(restored.epoch,old.epoch);assert.equal(restored.sequence,0);assert.equal(restored.snapshot.island.world.hero.x,8);
+});
+test('durable confirmation waits for the DB receipt, without delaying ordinary input acceptance',async t=>{
+ const f=await fixture(t),c=f.client();await c.refresh();c.presence(true);f.setTime(1400);
+ const accepted=await c.submit({kind:'step',x:1,y:0});let confirmed=false;
+ const confirmation=c.confirm(accepted.sequence).then(v=>{confirmed=true;return v;});
+ await new Promise(r=>setTimeout(r,10));assert.equal(confirmed,false);
+ await f.actor().flush();assert.equal((await confirmation).saved,true);
+});
+test('closing or replacing the transport cannot falsely confirm pending rewards',async t=>{
+ const f=await fixture(t),c=f.client();await c.refresh();c.presence(true);f.setTime(1400);
+ const accepted=await c.submit({kind:'step',x:1,y:0}),pending=assert.rejects(c.confirm(accepted.sequence),{code:'closed'});
+ c.close();await pending;
+});
