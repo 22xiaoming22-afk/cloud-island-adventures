@@ -54,8 +54,8 @@ const server=http.createServer(async(req,res)=>{
  if(path==='/api/game-world'){
   if(req.method==='GET'){const row=await io(session).load();return row.error?reply(res,403,{error:row.error}):reply(res,200,{accountId:uid,revision:row.revision,snapshot:row.snapshot});}
   if(req.method!=='POST')return reply(res,405,{});let body='';for await(const b of req){body+=b;if(body.length>1024)return reply(res,413,{});}const cmd=JSON.parse(body);
-  if(cmd.accountId!==uid)return reply(res,403,{});const result=await executeWorld(io(session),cmd);
-  if(cmd.command.strike&&result.snapshot)writes.push({strikeReceipt:cmd});
+  if(cmd.accountId!==uid)return reply(res,403,{});const result=await executeWorld(io(session),cmd,{delta:process.argv.includes('--delta')&&req.headers['x-skysprig-world-delta']==='1'});
+  if(cmd.command.strike&&(result.snapshot||result.delta))writes.push({strikeReceipt:cmd});
   log.push([n,cmd.command.kind,result.error||result.revision,!!cmd.command.strike]);if(lose&&result.ok){lose=false;return reply(res,503,{error:'unavailable'});}
   if(holdGround&&cmd.command.kind==='walk_path')await holdGround;
   if(holdAction&&cmd.command.kind===holdKind)await holdAction;
@@ -129,9 +129,30 @@ try{
  if(!recoveryQA)await p.goto(origin+'/island/',entryQA?{waitUntil:'domcontentloaded'}:{});await p.waitForFunction(()=>!!document.querySelector('#scene-load-error')||document.querySelector('#world')?.dataset.entryState==='ready',{},{timeout:16000}).catch(()=>{});if(await p.locator('#world').getAttribute('data-entry-state')!=='ready')console.log('entry diagnostics',await p.evaluate(()=>({gate:document.documentElement.dataset.parentSessionPaused,url:location.pathname,error:document.querySelector('#scene-load-error')?.textContent,entry:document.querySelector('.entry-screen')?.textContent,warmup:document.querySelector('#world')?.dataset.cloudWarmup,rig:document.querySelector('#world')?.dataset.rigReady,equipment:document.querySelector('#world')?.dataset.equipmentPreparation,sprites:document.querySelector('#world')?.dataset.spritePreparation,state:document.querySelector('#world')?.dataset.entryState,body:document.body.innerText.slice(-175)})));await p.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
  return p;};
  const a=await open('A');
+ if(process.argv.includes('--retired-controls')){
+  assert.equal(await a.locator('#jump,.cave-jump,[data-hop],[data-run],.sprint-control').count(),0);
+  assert.equal(await a.locator('.world-command-bar output').count(),0);
+  assert.equal(await a.locator('.world-connection-notice').isVisible(),false);
+  assert.equal(await a.getByRole('button',{name:/^(Run|Jump|Check cloud|Check connection)(\s|$)/}).count(),0);
+  await a.locator('#world').focus();await a.keyboard.press('j');await a.keyboard.press('Shift');
+  await a.waitForTimeout(350);
+  const motion=await a.locator('#world').getAttribute('data-hero-motion');
+  if(motion){assert.equal(JSON.parse(motion).jumpHeight,0);assert.equal(JSON.parse(motion).running,false);}
+  lose=true;await a.keyboard.press('e');
+  const notice=a.locator('.world-connection-notice');await notice.waitFor();
+  const box=await notice.boundingBox(),width=await a.evaluate(()=>innerWidth);
+  assert.ok(box.x>=0&&box.x+box.width<=width,'reconnect notice fits viewport');
+  await notice.getByRole('button',{name:'Reconnect',exact:true}).click();
+  await notice.waitFor({state:'hidden'});
+  assert.equal(await a.locator('#wood').innerText(),'26','retry does not duplicate the harvest');
+  assert.deepEqual(errors,[]);assert.deepEqual(net,[]);
+  console.log('PASS removed Run / Jump / cloud status, inert J and Shift, compact recovery and single harvest:',phoneWebKit?'iPhone WebKit':'desktop Chromium');
+ }else
  if(packedQA){const attempts=await a.evaluate(()=>performance.getEntriesByType('resource').map(x=>new URL(x.name)).filter(u=>u.pathname==='/island-client/engine.js').map(u=>u.search));
   assert.ok(attempts.includes('?retry=1'),'retried the interrupted bundle');console.log('PASS: interrupted island engine download recovered without reloading the document');}
- if(process.argv.includes('--packed-offline')){
+ if(process.argv.includes('--retired-controls')){
+  // Focused checks above; still use the shared browser/database cleanup below.
+ }else if(process.argv.includes('--packed-offline')){
   const isolated=await browser.newContext();let tries=0,gameRequests=0;
   await isolated.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();if(u.pathname==='/island-client/engine.js'){tries++;return r.abort('connectionreset');}if(u.pathname==='/api/game-world')gameRequests++;return r.continue();});
   const offline=await isolated.newPage();await offline.goto(origin+'/island/');await offline.getByText('The island download was interrupted.').waitFor();
@@ -147,7 +168,7 @@ try{
   assert.equal(await caveView.locator('.cave-routine-hint').isVisible(),false);
   await menu.tap();await caveView.locator('.cave-leave').waitFor();
   await caveView.getByText('Map signs',{exact:false}).first().click();
-  await caveView.locator('.world-command-bar output').evaluate(el=>el.textContent='Checking your connection. Please wait for confirmation.');
+  await a.locator('.world-connection-notice').evaluate(el=>{el.hidden=false;el.querySelector('p').textContent='Connection lost. Reconnect to continue.';});
   assert.deepEqual(await map.boundingBox(),box,'wrapped status or expanded menu must not move the camera');
   await caveView.getByRole('button',{name:'Close',exact:true}).tap();
   assert.deepEqual(await map.boundingBox(),box);await caveView.locator('.pilot-hit').tap();
@@ -259,7 +280,7 @@ try{
    assert.deepEqual(errors,[]);console.log('PASS: attack feedback before the movement reply; one confirmed attack before later steps.');break actionChecks;
   }
   hold('attack');
-  try{await a.keyboard.press('Space');await a.waitForFunction(()=>window.groundProbe().swing>0&&window.groundProbe().hitPreview&&window.groundProbe().revision===1&&window.groundProbe().defeated===0);
+  try{const pendingAttack=a.waitForRequest(r=>r.method()==='POST'&&r.postDataJSON()?.command?.kind==='attack');await a.keyboard.press('Space');const attackBase=(await pendingAttack).postDataJSON().revision;await a.waitForFunction(revision=>window.groundProbe().swing>0&&window.groundProbe().hitPreview&&window.groundProbe().revision===revision&&window.groundProbe().defeated===0,attackBase);
    await a.waitForFunction(()=>Number(document.querySelector('#island-music-toggle')?.dataset.musicVolume)>0,null,{timeout:4000});
    await a.keyboard.down('w');await a.waitForFunction(p=>Math.hypot(window.groundProbe().x-p.x,window.groundProbe().y-p.y)>.04,pickStart(),{timeout:1500});await a.keyboard.up('w');
   }finally{unhold();}
@@ -292,7 +313,7 @@ try{
   try{
    await a.mouse.click(point.x,point.y);
    await a.waitForFunction(p=>{const v=window.groundProbe();return Math.hypot(v.x-p.x,v.y-p.y)>1.05&&v.revision===p.revision;},from,{timeout:4500});
-   assert.doesNotMatch(await a.locator('.world-command-bar output').innerText(),/Saving/);
+   assert.equal(await a.locator('.world-command-bar output').count(),0);
   }finally{release();holdGround=null;}
   const arrived=g=>{const v=window.groundProbe();return Math.hypot(v.x-g.x,v.y-g.y)<.01;};
   await a.waitForFunction(arrived,goal,{timeout:10000});
@@ -300,8 +321,8 @@ try{
   const row=await io(sid[0]).load(),hero=row.snapshot.island.world.hero;
   assert.equal(hero.x,goal.x);assert.equal(hero.y,goal.y);assert(log.filter(l=>l[1]==='walk_path'&&typeof l[2]==='number').length<5);
   lose=true;const back=await a.evaluate(()=>window.groundPoint(window.groundGoal()));await a.mouse.click(back.x,back.y);
-  await a.getByRole('button',{name:'Check connection'}).waitFor();
-  const committed=await io(sid[0]).load();await a.getByRole('button',{name:'Check connection'}).click();
+  await a.getByRole('button',{name:'Reconnect',exact:true}).waitFor();
+  const committed=await io(sid[0]).load();await a.getByRole('button',{name:'Reconnect',exact:true}).click();
   await a.waitForFunction(v=>window.groundProbe().revision===v,committed.revision);
   assert.equal((await io(sid[0]).load()).revision,committed.revision,'lost reply must not replay movement twice');
   assert.deepEqual(errors,[]);console.log('PASS delayed reply: moved multiple tiles before acknowledgement; batched click path arrived; dropped reply recovered without a duplicate commit.');
@@ -339,7 +360,7 @@ async function coords(el,id,dx=0,dy=0){await el.waitFor({state:'visible'});const
   assert(accepted('flight_input')>0);assert.deepEqual((await io(sid[0]).load()).snapshot.flight.input,{x:0,y:0});await hit.tap();await a.waitForTimeout(1100);assert.equal(log.filter(e=>e[1]==='sky_attack').length,1);
   assert.deepEqual(errors,[]);assert.deepEqual(net,[]);console.log('PASS touch: phone island attack and movement, tablet cave two fingers, flight movement and attack, release and cancel, no external requests.');
  }else{
- assert.equal(await a.locator('.world-command-bar output').isVisible(),false);assert.equal(await a.getByRole('button',{name:'Check connection'}).isVisible(),false);
+ assert.equal(await a.locator('.world-command-bar output').count(),0);assert.equal(await a.getByRole('button',{name:'Reconnect',exact:true}).isVisible(),false);
  const rev=(p,n)=>p.waitForFunction(v=>+document.querySelector('#world')?.dataset.cloudRevision>=v,n,{timeout:12000});
  const wood=p=>p.locator('#wood').innerText();assert.equal(await wood(a),'24');
  await a.locator('#world').focus();await a.keyboard.press('e');await rev(a,2);assert.equal(await wood(a),'26');await new Promise(r=>setTimeout(r,820));
@@ -347,7 +368,7 @@ async function coords(el,id,dx=0,dy=0){await el.waitFor({state:'visible'});const
  await a.locator('#build').click();const neighborhood=Array.from({length:49},(_,i)=>({x:spot.x+i%7-3,y:spot.y+Math.floor(i/7)-3}));const good=neighborhood.find(p=>applyWorldIntent(unpackWorld(killed.snapshot),{kind:'build',piece:'floor',turn:0,...p},killed.nowMs).ok);assert.ok(good);
  const box=await a.locator('#world').boundingBox(),zoom=box.width<600?.82:1;
  lose=true;await a.mouse.click(box.x+box.width*.5+((good.x-spot.x)-(good.y-spot.y))*35*zoom,box.y+box.height*.57+((good.x-spot.x)+(good.y-spot.y))*18*zoom);
- await a.getByRole('button',{name:'Check connection'}).click({timeout:9000});await rev(a,4);assert.equal(await a.getByRole('button',{name:'Check connection'}).isVisible(),false);
+ await a.getByRole('button',{name:'Reconnect',exact:true}).click({timeout:9000});await rev(a,4);assert.equal(await a.getByRole('button',{name:'Reconnect',exact:true}).isVisible(),false);
  assert.equal(await wood(a),'28');assert.equal((await io(sid[0]).load()).snapshot.island.world.built,1);
  await db.query("insert into auth.sessions values($1,$2,now()+interval '2 seconds')",[sid[1],uid]);current=1;
  const b=await open('B');await rev(b,4);assert.equal(await wood(b),'28');

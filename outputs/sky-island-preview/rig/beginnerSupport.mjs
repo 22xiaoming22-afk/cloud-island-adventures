@@ -10,7 +10,7 @@ const fox='/assets/room/companions/cloud-fox-v2.png';
 const steps=[
  {title:'Tap to walk',caption:'Tap the glowing spot.',kind:'walk'},
  {title:'Help a friend',caption:'Look. Listen. Then talk.',kind:'talk'},
- {title:'Fight and jump',caption:'Try both buttons.',kind:'fight'},
+ {title:'Try an attack',caption:'Tap the attack button.',kind:'fight'},
 ];
 export function mountBeginnerSupport({getState,save,onOpen=()=>{},onClose=()=>{}}){
  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=islandURL('/beginner-support.css');document.head.append(sheet);
@@ -36,9 +36,8 @@ export function mountBeginnerSupport({getState,save,onOpen=()=>{},onClose=()=>{}
    stage.querySelector('[data-giver]').onclick=()=>{stage.querySelector('.beginner-listen-line').hidden=false;caption.textContent='Tap the speaker. Listen first.';};
    stage.querySelector('[data-example]').onclick=()=>{caption.textContent='Listen. Then try: Water.';void playHintNarration('Water.',state=>{if(dialog.open&&step===1)stage.dataset.audioState=state;});next.disabled=false;};
   }else{
-   stage.innerHTML=`<div class="beginner-meadow beginner-battle"><img class="beginner-jumper" src="${fox}" alt="Cloud Fox"><span class="beginner-demo-monster" role="img" aria-label="Practice monster">👾</span></div><div class="beginner-practice-buttons"><button type="button" data-hit>⚔ Attack <kbd>Space</kbd></button><button type="button" data-hop>↥ Jump <kbd>J</kbd></button></div>`;
-   let hit=false,hop=false;const show=kind=>{stage.dataset.action=kind;if(kind==='hit')hit=true;else hop=true;next.disabled=!(hit&&hop);caption.textContent=hit&&hop?'Ready! Let us play.':kind==='hit'?'Tap the sword.':'Tap the jump button.';};
-   stage.querySelector('[data-hit]').onclick=()=>show('hit');stage.querySelector('[data-hop]').onclick=()=>show('hop');
+   stage.innerHTML=`<div class="beginner-meadow beginner-battle"><img class="beginner-jumper" src="${fox}" alt="Cloud Fox"><span class="beginner-demo-monster" role="img" aria-label="Practice monster">👾</span></div><div class="beginner-practice-buttons"><button type="button" data-hit>Attack <kbd>Space</kbd></button></div>`;
+   stage.querySelector('[data-hit]').onclick=()=>{stage.dataset.action='hit';next.disabled=false;caption.textContent='Ready! Let us play.';};
   }
  }
  function open(){

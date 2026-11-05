@@ -30,7 +30,7 @@ async function handle(req:NextRequest,write:boolean){
   const body=await readCloudRequest(req,1024);
   if(body.accountId!==access.userId)return send({error:'account_changed'},409);
   if(Object.keys(body).length!==4||typeof body.requestId!=='string'||!uuid.test(body.requestId)||typeof body.revision!=='number'||!Number.isSafeInteger(body.revision)||body.revision<0||!body.command||typeof body.command!=='object'||Array.isArray(body.command))return send({error:'invalid_command'},400);
-  const result=await executeWorld(io,{requestId:body.requestId,revision:body.revision,command:body.command});
+  const result=await executeWorld(io,{requestId:body.requestId,revision:body.revision,command:body.command},{delta:req.headers.get('X-Skysprig-World-Delta')==='1'});
   if(result.error)return send({error:result.error},result.error==='access_required'?403:result.error==='rate_limited'?429:['conflict','request_reused'].includes(result.error)?409:422);
   return send({accountId:access.userId,...result});
  }catch(e){return send({error:'unavailable'},e instanceof CloudRequestError?e.status:503);}

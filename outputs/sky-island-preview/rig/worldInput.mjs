@@ -1,4 +1,5 @@
 import {nearHome} from './homeSafety.mjs';
+import {mountConnectionNotice} from './connectionNotice.mjs';
 import {mountRealmCards} from './realmCards.mjs';
 import {gridAxes} from './touchPilot.mjs';
 import {heldDirections} from './steering.mjs';
@@ -20,8 +21,9 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
  function touchAttack(){if(!ready()||needsCheck||stopped||build)return;if(air()?.active)skySwing();else if(cave())caveSwing();else key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});}
  let plan=null,edit=null,selected=null,pendingBuild=null;
  let busy=false,needsCheck=false,stopped=false,build=false,piece='floor',turn=0,sequence=0;
- const status=document.createElement('output'),retry=document.createElement('button'),back=document.createElement('a'),bar=document.createElement('div');
- bar.className='world-command-bar';status.setAttribute('role','status');retry.type='button';retry.textContent='Check connection';status.hidden=retry.hidden=true;back.href='/play';back.textContent='Main menu';bar.append(status,retry,back);
+ const back=document.createElement('a'),bar=document.createElement('div');
+ bar.className='world-command-bar';back.href='/play';back.textContent='Main menu';bar.append(back);
+ const connection=mountConnectionNotice({retry:retryConnection});
  document.querySelector('header').append(bar);bar.style.cssText='display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 12px;background:#202427;color:#fff;border:1px solid #776b4e;border-radius:12px;font:600 17px/1.3 inherit;position:relative;z-index:2';
  let lastError='',dayCombatUntil=0;
  const motion=createGroundMotion({start:client.current().snapshot.island.world.hero,blocked:(x,y)=>groundBlocked(world(),x,y),animate:animateStep});
@@ -38,7 +40,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
  function preview(cmd,label){pendingBuild=cmd?{cmd,revision:client.current()?.revision}:null;confirmBuild.hidden=cancelBuild.hidden=!cmd;if(cmd)message(label+' Tap Confirm or Cancel.');}
  confirmBuild.onclick=()=>{if(pendingBuild&&!busy&&ready()){const {cmd,revision}=pendingBuild;preview(null);if(revision===client.current()?.revision&&!needsCheck)void send(cmd);else message('Your island changed. Choose a spot again.');}};cancelBuild.onclick=()=>preview(null);preview(null);
  const friendly={wrong_answer:'Try another phrase.',not_alive:'Return to your friend and try again.',protected:'Walk into the wild to fight.',out_of_range:'Move closer first.',blocked:'That path is blocked.',unknown_target:'That target is gone.',cooldown:'Almost ready. Try again.',invalid_construction:'That piece cannot go here.',conflict:'Your cloud progress changed. Check your connection to reload it.'};
- function show(envelope,keep=false){if(pendingBuild&&envelope.revision!==pendingBuild.revision)preview(null);if(!keep)motion.clear(envelope.snapshot.island.world.hero);apply(envelope,keep);status.hidden=retry.hidden=true;if(status.textContent)status.textContent='';bar.classList.remove('needs-connection');needsCheck=false;}
+ function show(envelope,keep=false){if(pendingBuild&&envelope.revision!==pendingBuild.revision)preview(null);if(!keep)motion.clear(envelope.snapshot.island.world.hero);apply(envelope,keep);connection.clear();needsCheck=false;}
  async function send(cmd,orderedStrike=false){
   const movement=cmd.kind==='walk_path'||cmd.kind==='steer_path';
   if(stopped||busy||needsCheck||!ready()||(!movement&&motion.pending()&&!(orderedStrike&&cmd.kind==='attack')))return false;busy=true;activeKind=cmd.kind;lastError='';
@@ -53,10 +55,10 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
    }
    stopRoute();placements.length=0;swingTarget=null;nearAction=null;queuedSwing=null;thumb={x:0,y:0};pendingStrike(null);if(known)show(known);
    if(friendly[e.code]&&e.code!=='conflict'&&known){message(friendly[e.code]);}
-   else{needsCheck=true;bar.classList.add('needs-connection');status.hidden=retry.hidden=false;status.textContent='Progress not confirmed';message(friendly[e.code]||'Check your connection before playing.');}return false;
+   else{needsCheck=true;connection.show(e.code==='conflict');}return false;
   }finally{if(cmd.kind==='attack')pendingStrike(nearAction?.cmd.target??null);busy=false;activeKind='';}
  }
- retry.onclick=async()=>{if(busy||stopped||(!needsCheck&&motion.pending()))return;stopRoute();busy=true;try{show(await client.refresh());}catch{status.textContent='Still unable to confirm progress';}finally{busy=false;}};
+ async function retryConnection(){if(busy||stopped||(!needsCheck&&motion.pending()))return false;stopRoute();busy=true;try{const envelope=await client.refresh();if(stopped)return false;show(envelope);return true;}finally{busy=false;}}
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  async function walk(goal,action,previewed=false,keepSteering=false){
   const planned=routeTo(goal,action,motion.end());
@@ -70,7 +72,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
    if(!busy&&!motion.pending()){const a=nearAction;nearAction=null;void send(a.cmd,true);}}
  }
  function key(e){
-  if(e.target.closest('dialog:not([hidden]),input,select,textarea,.audio-drawer')||e.target===retry||e.target===back)return;
+  if(e.target.closest('dialog:not([hidden]),input,select,textarea,.audio-drawer,.world-connection-notice')||e.target===back)return;
   if(!ready()||stopped||needsCheck)return;e.stopImmediatePropagation();
   const k=e.key.toLowerCase();
   if(held.has(k)&&!build){e.preventDefault();if(!e.repeat){held.down(k);caveDir=held.read();route=[];after=null;
@@ -105,7 +107,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
   if(actor)void walk(actor,{kind:actor.type==='slime'?'attack':'gather',target:actor.id});else void walk(p);
  }
  function click(e){
-  if(stopped||e.target.closest('.entry-screen,.cave-pocket-toggle,.child-symbol-key,.island-pocket-menu,.touch-pilot,.world-command-bar,dialog[open],.workspace-tabs button,summary,.parent-settings-link,.audio-drawer #island-music-toggle,.audio-drawer #sound-toggle,.audio-drawer input[type=range]'))return;
+  if(stopped||e.target.closest('.entry-screen,.cave-pocket-toggle,.child-symbol-key,.island-pocket-menu,.touch-pilot,.world-command-bar,.world-connection-notice,dialog[open],.workspace-tabs button,summary,.parent-settings-link,.audio-drawer #island-music-toggle,.audio-drawer #sound-toggle,.audio-drawer input[type=range]'))return;
   const b=e.target.closest('button, a, input, summary');if(!b)return;
   e.preventDefault();e.stopImmediatePropagation();if(!ready()||needsCheck)return;
   if(cave()?.realm){
@@ -129,7 +131,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
    else{edit=action;message('Choose a clear spot.');}return;}
   if(b.dataset.tool){preview(null);edit=null;plan=null;piece=b.dataset.tool;return;}
   if(b.id==='attack'){key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});return;}
-  if(b.id==='save-now'){retry.click();return;}message('This action is not connected to cloud play yet.');
+  if(b.id==='save-now'){void retryConnection().catch(()=>connection.show());return;}message('This action is not connected to cloud play yet.');
  }
  window.addEventListener('keyup',keyup,true);window.addEventListener('blur',clearDirection);document.addEventListener('visibilitychange',clearDirection);window.addEventListener('keydown',key,true);window.addEventListener('pointerdown',pointer,true);window.addEventListener('click',click,true);
  const help=document.createElement('button'),dialog=document.createElement('dialog');
@@ -210,5 +212,5 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
     pulseDue=ms+600;const s=world();
     if(!s.creative&&!defense().paused&&!nearHome(s,s.hero.x,s.hero.y)&&s.objects.some(o=>o.type==='slime'&&o.hp>0&&Math.hypot(s.hero.x-o.x,s.hero.y-o.y)<=8&&(Math.hypot(s.hero.x-o.x,s.hero.y-o.y)<5||o.kind==='stormhorn-guardian'&&o.home&&Math.hypot(s.hero.x-o.home.x,s.hero.y-o.home.y)<=9||ms<dayCombatUntil||o.cloudChase?.aware||o.windup>0||o.intent?.move)))void send({kind:'outdoor_tick'});
    }
-},caveDirection(){return !stopped&&!needsCheck&&ready()&&!dialog.open&&!realmCards.active()?(thumb.x||thumb.y?thumb:held.read()):{x:0,y:0};},placements,touchMove,touchAttack,cancelTouch(){thumb={x:0,y:0};queuedSwing=null;},destroy(){window.removeEventListener('keyup',keyup,true);window.removeEventListener('blur',clearDirection);document.removeEventListener('visibilitychange',clearDirection);stopped=true;sequence++;window.removeEventListener('keydown',key,true);window.removeEventListener('pointerdown',pointer,true);window.removeEventListener('click',click,true);pocketFly.remove();dialog.remove();realmCards.destroy();bar.remove();client.close();}};
+},caveDirection(){return !stopped&&!needsCheck&&ready()&&!dialog.open&&!realmCards.active()?(thumb.x||thumb.y?thumb:held.read()):{x:0,y:0};},placements,touchMove,touchAttack,cancelTouch(){thumb={x:0,y:0};queuedSwing=null;},destroy(){window.removeEventListener('keyup',keyup,true);window.removeEventListener('blur',clearDirection);document.removeEventListener('visibilitychange',clearDirection);stopped=true;sequence++;window.removeEventListener('keydown',key,true);window.removeEventListener('pointerdown',pointer,true);window.removeEventListener('click',click,true);pocketFly.remove();dialog.remove();realmCards.destroy();connection.destroy();bar.remove();client.close();}};
 }

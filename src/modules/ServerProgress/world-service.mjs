@@ -5,6 +5,7 @@ import {decodeSave,encodeSave,validateSaveSnapshot} from '../../../outputs/sky-i
 import {realmLayout} from '../../../outputs/sky-island-preview/rig/realmState.mjs';
 import {caveLayout} from '../../../outputs/sky-island-preview/cave/caveEngine.mjs';
 import {gearCatalog,syncRoomWeapon,normalizeBackpack} from '../../../outputs/sky-island-preview/equipment.mjs';
+import {makeWorldDelta} from '../../../outputs/sky-island-preview/rig/worldDelta.mjs';
 
 export function packWorld(world){
  const {state,defense,cave,...meta}=world;
@@ -35,7 +36,7 @@ function bindRoom(s,room){
  s.backpack=backpack;syncRoomWeapon(s,previous,backpack);
 }
 // io.load and io.commit are bound to a verified user and session outside this function.
-export async function executeWorld(io,{requestId,revision,command}){
+export async function executeWorld(io,{requestId,revision,command},{delta=false}={}){
  const row=await io.load();if(row.error)return row;
  const commit=checkpoint=>io.commit(requestId,revision,row.roomRevision,command,checkpoint);
  if(revision!==row.revision)return commit(null); // ask DB about an earlier receipt before reporting conflict
@@ -59,6 +60,11 @@ export async function executeWorld(io,{requestId,revision,command}){
  if(receipt.ok&&receipt.replayed===false&&receipt.revision===revision+1){
   // This exact checkpoint committed. No extra authenticated HTTP round trip.
   const {buildHistory,...visible}=snapshot;void buildHistory;
+  if(delta&&row.snapshot){
+   const {buildHistory:history,...before}=row.snapshot;void history;
+   const patch=makeWorldDelta(before,visible,revision);
+   if(patch)return {...receipt,delta:patch};
+  }
   return {...receipt,snapshot:visible};
  }
  return receipt; // A replay must read the latest state, not a newly simulated one.

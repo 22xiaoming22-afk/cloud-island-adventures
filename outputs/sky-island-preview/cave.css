@@ -171,7 +171,6 @@ html[data-game-theme="ink-jade"] .cave-overlay>footer>span {
  html[data-world-authority=server] .cave-overlay>:is(footer,.child-symbol-key,.cave-routine-hint){display:none!important}
  html[data-world-authority=server] .cave-overlay:not(.cave-menu-open) .world-command-bar{display:contents!important}
  html[data-world-authority=server] .cave-overlay:not(.cave-menu-open) .world-command-bar>:not(.cave-rescue-action){display:none!important}
- html[data-world-authority=server] .cave-overlay:not(.cave-menu-open) .world-command-bar.needs-connection>button:nth-child(2){display:block!important}
  html[data-world-authority=server] .cave-overlay.cave-menu-open>header{
   background:#181b1efa;border:1px solid #897650;border-radius:14px;padding:10px;max-height:calc(100% - var(--cave-top) - 20px);
   overflow:auto;overscroll-behavior:contain;pointer-events:auto

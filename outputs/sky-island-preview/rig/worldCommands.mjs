@@ -1,5 +1,6 @@
 // Durable intent journal only. Never persist a world snapshot on the device or
 // optimistically credit rewards. All sessions reload the same server checkpoint.
+import {applyWorldDelta} from './worldDelta.mjs';
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(v);
 const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const rev=n=>Number.isSafeInteger(n)&&n>=0;
@@ -15,7 +16,7 @@ export function createWorldClient({accountId,storage,locks,request,makeId,guard=
   return p;
  }
  async function remote(body){
-  check();const r=await request('/api/game-world',{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000),headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
+  check();const r=await request('/api/game-world',{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000),headers:{Accept:'application/json',...(body?{'Content-Type':'application/json','X-Skysprig-World-Delta':'1'}:{})},...(body?{body:JSON.stringify(body)}:{})});
   const data=await r.json();check();if(!r.ok)throw error(typeof data.error==='string'?data.error:'unavailable');
   if(data.accountId!==accountId||!rev(data.revision))throw error('invalid_response');return data;
  }
@@ -27,6 +28,12 @@ export function createWorldClient({accountId,storage,locks,request,makeId,guard=
   let saved;
   try{const receipt=await remote(p);
    if(receipt.ok!==true||receipt.revision!==p.revision+1)throw error('invalid_response');
+   if(receipt.replayed===false&&receipt.delta){
+    try{
+     if(value?.revision!==p.revision)throw error('invalid_response');
+     receipt.snapshot=applyWorldDelta(value.snapshot,receipt.delta,p.revision);
+    }catch{receipt.snapshot=null;}
+   }
    if(receipt.replayed===false&&receipt.snapshot?.version===1&&obj(receipt.snapshot?.island?.world)){
     check();value={accountId,revision:receipt.revision,snapshot:receipt.snapshot};saved=structuredClone(value);
    }else saved=await read(receipt.revision);
