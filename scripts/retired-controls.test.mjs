@@ -38,3 +38,13 @@ test('reconnection deduplicates clicks and does not reopen a destroyed notice',a
  n.show();const button=n.element.children[1],pending=button.onclick();await button.onclick();assert.equal(calls,1);assert.equal(button.disabled,true);
  n.destroy();finish(true);await pending;assert.equal(n.element.removed,true);
 });
+
+test('online and verified-session events retry once without duplicate sockets or login bypass',async()=>{
+ const win=new EventTarget(),doc=Object.assign(new EventTarget(),fakeDocument());let finish,calls=0;
+ const n=mountConnectionNotice({window:win,document:doc,retry:()=>{calls++;return new Promise(resolve=>{finish=resolve;});}});
+ win.dispatchEvent(new Event('online'));await new Promise(resolve=>setImmediate(resolve));assert.equal(calls,0,'healthy connection is not restarted');
+ n.show();doc.dispatchEvent(new CustomEvent('parent-session-state',{detail:{status:'replaced'}}));assert.equal(calls,0);
+ win.dispatchEvent(new Event('online'));doc.dispatchEvent(new CustomEvent('parent-session-state',{detail:{status:'allowed'}}));await new Promise(resolve=>setImmediate(resolve));assert.equal(calls,1);
+ finish(true);await new Promise(resolve=>setImmediate(resolve));assert.equal(n.element.hidden,true);
+ n.show();n.destroy();win.dispatchEvent(new Event('online'));doc.dispatchEvent(new CustomEvent('parent-session-state',{detail:{status:'allowed'}}));assert.equal(calls,1);
+});

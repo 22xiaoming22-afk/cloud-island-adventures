@@ -13,6 +13,9 @@ export async function readParentSession(fetcher=globalThis.fetch,expectedUserId,
    const response=await fetcher('/parents/session',{method:'GET',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'application/json'},signal:controller.signal});
    if(!response.ok)return {status:'unavailable'};
    const access=await response.json();
+   // The session route may return a valid JSON envelope when Auth or the
+   // access lookup is temporarily unavailable. This is not a signed-out user.
+   if(access?.status==='unavailable')return {status:'unavailable'};
    if(access?.status==='replaced')return {status:'replaced'};
    if(access?.configured!==true||access?.authenticated!==true)return {status:'signed-out'};
    if(access.active!==true)return {status:'inactive'};
@@ -70,15 +73,33 @@ export function createParentSessionLifecycle({userId,fetcher=globalThis.fetch,wi
   if(recoverGame&&pending){recoveryTimer=win?.setInterval?.(recover,1500);void recover();}
  };
  const visible=()=>doc?.hidden?suspend():void verify();
+ const offline=()=>{if(!live||changed)return;cancel();publish('unavailable');};
+ const online=()=>{if(!live)return;if(!changed)cancel();void verify();};
+ const recheck=()=>void verify();
  const storage=event=>{if(event.key===PARENT_AUTH_CHANGE_KEY||event.key===null)authChanged(event.newValue);else if(event.key==='cloud-island-parent-device-owner-v1')void verify();};
  const signal=event=>{if(event.data?.type==='parent-auth-change')authChanged(event.data.transition);};
  win?.addEventListener?.('blur',suspend);win?.addEventListener?.('pagehide',suspend);
  win?.addEventListener?.('focus',verify);win?.addEventListener?.('pageshow',verify);win?.addEventListener?.('storage',storage);
  doc?.addEventListener?.('visibilitychange',visible);
+ win?.addEventListener?.('offline',offline);win?.addEventListener?.('online',online);
+ doc?.addEventListener?.('parent-session-recheck',recheck);
  try{channel=channelFactory(PARENT_AUTH_CHANNEL);if(channel)channel.onmessage=signal;}catch{/* Storage/focus still enforce the boundary. */}
  if(suspended)publish('suspended');else if(initiallyVerified)publish('allowed');else void verify();
  const timer=win?.setInterval?.(()=>void verify(true),15000);
- return {verify,suspend,destroy(){if(!live)return;live=false;stopTimer();win?.clearInterval?.(timer);cancel();channel?.close?.();win?.removeEventListener?.('blur',suspend);win?.removeEventListener?.('pagehide',suspend);win?.removeEventListener?.('focus',verify);win?.removeEventListener?.('pageshow',verify);win?.removeEventListener?.('storage',storage);doc?.removeEventListener?.('visibilitychange',visible);}};
+ return {verify,suspend,destroy(){if(!live)return;live=false;stopTimer();win?.clearInterval?.(timer);cancel();channel?.close?.();win?.removeEventListener?.('blur',suspend);win?.removeEventListener?.('pagehide',suspend);win?.removeEventListener?.('focus',verify);win?.removeEventListener?.('pageshow',verify);win?.removeEventListener?.('storage',storage);doc?.removeEventListener?.('visibilitychange',visible);win?.removeEventListener?.('offline',offline);win?.removeEventListener?.('online',online);doc?.removeEventListener?.('parent-session-recheck',recheck);}};
+}
+
+// Reconnect must first recheck the existing identity through the lifecycle.
+// Never clear the pause flag locally or trust navigator.onLine as authority.
+export function confirmParentSession({document:doc=globalThis.document,timeoutMs=10000}={}){
+ return new Promise((resolve,reject)=>{
+  const cleanup=()=>{clearTimeout(timer);doc.removeEventListener('parent-session-state',update);};
+  const update=event=>{const status=event.detail?.status;if(!status||status==='checking'||status==='suspended')return;
+   cleanup();if(status==='allowed')resolve();else reject(Object.assign(Error('session_blocked'),{code:'session_blocked',status}));};
+  const timer=setTimeout(()=>{cleanup();reject(Object.assign(Error('session_unavailable'),{code:'session_unavailable'}));},timeoutMs);
+  doc.addEventListener('parent-session-state',update);
+  doc.dispatchEvent(new Event('parent-session-recheck'));
+ });
 }
 
 /** Signal only a generic auth transition, before submitting a parent form. */

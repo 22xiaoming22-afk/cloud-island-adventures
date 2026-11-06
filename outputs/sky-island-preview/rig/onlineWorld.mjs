@@ -2,7 +2,7 @@ import {syncParty} from '../spirits.mjs';
 import {createWorldClient} from './worldCommands.mjs';
 import {createLiveWorldClient} from './liveWorldClient.mjs';
 import {DEVICE_OWNER_KEY} from './parentDevicePolicy.mjs';
-import {PARENT_AUTH_CHANGE_KEY} from './parentSession.mjs';
+import {PARENT_AUTH_CHANGE_KEY,confirmParentSession} from './parentSession.mjs';
 import {compactEntryArt} from './entryAtlas.mjs';
 import {adventureArtwork} from './decodedArtwork.mjs';
 let active=null;
@@ -36,6 +36,14 @@ export async function connectOnlineWorld(accountId){
    client=createLiveWorldClient({accountId,url:url.href,guard});await confirmed(()=>client.refresh());}
  }
  catch(e){client.close();throw e;}
+ // The retry button used to call refresh while the Auth lifecycle was still
+ // paused after an offline check. Verify first; never replay pending actions.
+ const refresh=client.refresh.bind(client);let reconnect=null;
+ client.refresh=()=>{
+  if(reconnect)return reconnect;
+  reconnect=(async()=>{await confirmParentSession();guard();return refresh();})().finally(()=>{reconnect=null;});
+  return reconnect;
+ };
  active=client;return client;
 }
 // Hydrate display-only data, not an import: legacy save migrations may relocate actors.

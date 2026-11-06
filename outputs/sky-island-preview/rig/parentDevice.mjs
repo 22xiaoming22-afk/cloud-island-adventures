@@ -46,7 +46,8 @@ export function mountParentIslandLifecycle({document:doc=globalThis.document,win
  const note=doc.createElement('p');note.setAttribute('role','status');
  const retry=doc.createElement('button');retry.type='button';retry.textContent='重新載入並確認';retry.style.cssText='font:inherit;padding:14px 22px;min-height:56px;border:1px solid #a99260;border-radius:14px;background:#30343a;color:#fff;cursor:pointer;';retry.onclick=()=>location.reload();
  const center=doc.createElement('a');center.href='/parents/device?next='+encodeURIComponent(ownIslandPath(location));center.textContent='回家長中心';center.style.cssText='display:block;color:#f4f0e7;margin-top:18px;';
- panel.append(heading,note,retry,center);curtain.append(panel);doc.body.append(curtain);let blocked=true;
+ panel.append(heading,note,retry,center);curtain.append(panel);doc.body.append(curtain);let blocked=true,currentStatus='checking';
+ retry.onclick=()=>{if(currentStatus==='unavailable')void lifecycle.verify();else location.reload();};
  const inputEvents=['keydown','keyup','keypress','pointerdown','pointerup','click','dblclick','wheel','touchstart','touchmove','submit'];
  const prevent=event=>{
   if(!blocked)return;
@@ -68,13 +69,19 @@ export function mountParentIslandLifecycle({document:doc=globalThis.document,win
   if(EventClass)doc.dispatchEvent(new EventClass('parent-session-state',{detail:{paused,status}}));
  };
  const lifecycle=createParentSessionLifecycle({userId,fetcher,window:win,document:doc,initiallyVerified:true,recoverGame:true,...(channelFactory?{channelFactory}:{}),onState(status){
+  currentStatus=status;
   if(status==='allowed'){
    let owner;try{owner=checkDeviceAccount(storage(),userId);}catch{owner={status:'storage-unavailable'};}
    if(owner.status!=='allowed'){note.textContent='無法確認這個家長的本機進度歸屬。請回家長中心確認；原有進度沒有被清除。';retry.hidden=false;center.hidden=false;setPaused(true,'device-blocked');return;}
   }
   const waiting=status==='checking'||status==='suspended';
+  const offline=status==='unavailable';
+  heading.textContent=offline?'網路連線中斷':'確認家長登入';
+  retry.textContent=offline?'重新連線':'重新載入並確認';
+  curtain.style.background=offline?'rgba(23,25,27,.35)':'#17191b';
   note.textContent=status==='replaced'?'帳號已在另一台裝置登入，此處遊戲已停止。請重新登入才能換回這台。':waiting?'正在確認原本的家長登入。確認完成前，遊戲已暫停，不能操作。':status==='auth-change'?'另一個頁面正在進行家長帳號操作。請完成後重新載入；原有進度沒有被清除。':'原本的家長登入或邀請資格已改變，或目前無法確認。請重新載入或回家長中心，原有進度沒有被清除。';
-  retry.hidden=waiting;center.hidden=waiting;setPaused(status!=='allowed',status);
+  if(offline)note.textContent='遊戲已暫停，進度沒有重設。網路恢復後會重新確認連線，也可以按「重新連線」。';
+  retry.hidden=waiting;center.hidden=waiting||offline;setPaused(status!=='allowed',status);
  }});
  return {verify:lifecycle.verify,destroy(){lifecycle.destroy();for(const type of inputEvents)win.removeEventListener(type,prevent,{capture:true});curtain.removeEventListener('cancel',cancel);curtain.remove();}};
 }

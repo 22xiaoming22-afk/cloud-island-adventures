@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {DEVICE_OWNER_KEY,isParentUserId,isLocalProgressKey,checkDeviceAccount,claimDeviceAccount} from '../src/modules/ParentAccess/devicePolicy.mjs';
 import {requireParentDevice,mountParentIslandLifecycle} from '../outputs/sky-island-preview/rig/parentDevice.mjs';
-import {PARENT_AUTH_CHANGE_KEY,PARENT_AUTH_CHANNEL,readParentSession,createParentSessionLifecycle,signalParentAuthChange} from '../src/modules/ParentAccess/parentSession.mjs';
+import {PARENT_AUTH_CHANGE_KEY,PARENT_AUTH_CHANNEL,readParentSession,createParentSessionLifecycle,signalParentAuthChange,confirmParentSession} from '../src/modules/ParentAccess/parentSession.mjs';
 
 const PARENT_A='11111111-1111-4111-8111-111111111111';
 const PARENT_B='22222222-2222-4222-8222-222222222222';
@@ -87,6 +87,41 @@ test('island checks only the same-origin no-store session before local ownership
 });
 
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
+test('temporary Auth and access lookup failures are not mistaken for logout or revoked access',async()=>{
+ for(const envelope of [{configured:true,authenticated:false,active:false,status:'unavailable'},{...active,active:false,status:'unavailable'}]){
+  assert.deepEqual(await readParentSession(async()=>({ok:true,json:async()=>envelope}),PARENT_A),{status:'unavailable'});
+ }
+});
+
+test('offline invalidates an old verification and online starts a fresh same-account check',async()=>{
+ const f=lifecycleFixture({initiallyVerified:true});
+ f.win.dispatchEvent(new Event('focus'));f.win.dispatchEvent(new Event('offline'));
+ assert.equal(f.requests[0].options.signal.aborted,true);assert.equal(f.states.at(-1),'unavailable');
+ f.requests[0].resolve(active);await flush();assert.equal(f.states.at(-1),'unavailable');
+ f.win.dispatchEvent(new Event('online'));assert.equal(f.requests.length,2);assert.equal(f.states.at(-1),'checking');
+ f.requests[1].resolve(active);await flush();assert.equal(f.states.at(-1),'allowed');
+ f.lifecycle.destroy();f.win.dispatchEvent(new Event('online'));f.doc.dispatchEvent(new Event('parent-session-recheck'));assert.equal(f.requests.length,2);
+});
+
+test('manual reconnect rechecks Auth, shares in-flight verification, and never bypasses takeover',async()=>{
+ for(const status of ['allowed','replaced','different-user','unavailable']){
+  const f=lifecycleFixture({initiallyVerified:true});
+  // Bridge the real lifecycle into the same DOM events used by the island.
+  const publish=()=>{const status=f.states.at(-1);f.doc.dispatchEvent(new CustomEvent('parent-session-state',{detail:{status}}));};
+  f.win.dispatchEvent(new Event('offline'));
+  const first=confirmParentSession({document:f.doc}),second=confirmParentSession({document:f.doc});
+  const settled=Promise.allSettled([first,second]);assert.equal(f.requests.length,1);
+  f.requests[0].resolve(status==='allowed'?active:status==='replaced'?{status:'replaced'}:status==='different-user'?{...active,userId:PARENT_B}:{status:'unavailable'});
+  await flush();publish();const results=await settled;
+  assert.ok(results.every(v=>v.status===(status==='allowed'?'fulfilled':'rejected')));
+  if(status==='replaced'){f.win.dispatchEvent(new Event('online'));assert.equal(f.requests.length,1);}
+  f.lifecycle.destroy();
+ }
+});
+
+test('reconnect verification is bounded if the lifecycle is missing',async()=>{
+ await assert.rejects(confirmParentSession({document:new EventTarget(),timeoutMs:3}),{code:'session_unavailable'});
+});
 test('a matching form receipt triggers a fresh same-owner check; no stale game ever unlocks',async()=>{
  const nonce='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
  for(const outcome of ['same','other','signed-out','replaced','owner-changed','generation-changed']){
@@ -194,6 +229,18 @@ test('curtain keyboard events cannot leak to global gameplay handlers; native co
  assert.equal(click.defaultPrevented,false);assert.equal(allowedClicks,1,'dialog controls remain clickable');
  const cancel=new Event('cancel',{cancelable:true});curtain.dispatchEvent(cancel);assert.equal(cancel.defaultPrevented,true,'Escape cannot dismiss the lock');
  assert.equal(curtain.open,true);guard.destroy();
+});
+
+test('an offline island retains its mounted game and its retry verifies without reloading',async()=>{
+ const win=new EventTarget(),doc=new EventTarget();win.CustomEvent=CustomEvent;doc.hidden=false;doc.documentElement={dataset:{}};doc.body=new SyntheticElement('body');doc.createElement=tag=>new SyntheticElement(tag);
+ const game=new SyntheticElement('canvas');doc.body.append(game);let reloads=0,requests=0,available=false;
+ const guard=mountParentIslandLifecycle({window:win,document:doc,location:{pathname:'/island/',reload(){reloads++;}},storage:()=>storageFixture([[DEVICE_OWNER_KEY,PARENT_A]]),userId:PARENT_A,channelFactory:()=>null,
+  fetcher:async()=>{requests++;return {ok:true,json:async()=>available?active:{configured:true,authenticated:false,active:false,status:'unavailable'}};}});
+ const curtain=doc.body.children[1],[heading,note,retry,center]=curtain.children[0].children;
+ win.dispatchEvent(new Event('offline'));assert.equal(heading.textContent,'網路連線中斷');assert.equal(center.hidden,true);assert.equal(doc.body.children[0],game);
+ assert.match(note.textContent,/進度沒有重設/);assert.equal(doc.documentElement.dataset.parentSessionPaused,'true');
+ retry.onclick();await flush();assert.equal(doc.documentElement.dataset.parentSessionPaused,'true');assert.equal(heading.textContent,'網路連線中斷');
+ available=true;retry.onclick();await flush();assert.equal(reloads,0);assert.equal(requests,2);assert.equal(curtain.hidden,true);assert.equal(doc.documentElement.dataset.parentSessionPaused,'false');assert.equal(doc.body.children[0],game);guard.destroy();
 });
 
 test('all island combat frame entrances stop before simulation while parent session is suspended',()=>{
