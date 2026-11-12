@@ -112,3 +112,35 @@ html[data-game-theme="ink-jade"] .realm-overlay>.realm-feedback {
     font-family: var(--game-font) !important;
     box-shadow: 0 7px 26px #00000066
 }
+.realm-overlay .realm-pocket-toggle{display:none}
+@media(any-pointer:coarse) and (max-width:1400px){
+ html[data-world-authority=server] .realm-overlay:not([hidden]){display:block;height:100svh;overflow:hidden;overscroll-behavior:none;--realm-top:max(7px,env(safe-area-inset-top))}
+ html[data-world-authority=server] .realm-overlay>canvas{position:absolute;inset:0;width:100%;height:100%}
+ html[data-world-authority=server] .realm-overlay>header{
+  position:absolute;inset:var(--realm-top) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left));z-index:32;
+  min-height:0;padding:0;gap:8px;background:transparent;border:0;pointer-events:none
+ }
+ html[data-world-authority=server] .realm-overlay>header>*{pointer-events:auto}
+ html[data-world-authority=server] .realm-overlay>header>div:first-child{flex:0 1 auto;padding:7px 12px;border-radius:12px;background:#181b1eef}
+ html[data-world-authority=server] .realm-overlay>header>div:first-child strong{font-size:18px}
+ html[data-world-authority=server] .realm-overlay .realm-pocket-toggle{display:block;min-height:44px;margin-left:auto;order:1}
+ html[data-world-authority=server] .realm-overlay>header :is(small,[data-health],[data-pause],.touch-realm-attack),
+ html[data-world-authority=server] .realm-overlay:not(.realm-menu-open)>header>:is([data-exit],.realm-tablet,.world-command-bar),
+ html[data-world-authority=server] .realm-overlay>.child-symbol-key,
+ html[data-world-authority=server] .realm-overlay>footer>:is([data-step-status],[data-attack]){display:none!important}
+ html[data-world-authority=server] .realm-overlay.realm-menu-open>header{
+  justify-content:flex-start;background:#181b1efa;border:1px solid #897650;border-radius:14px;
+  padding:10px;max-height:calc(100% - var(--realm-top) - 20px);overflow:auto;overscroll-behavior:contain;pointer-events:auto
+ }
+ html[data-world-authority=server] .realm-menu-open>header>:is([data-exit],.realm-tablet,.world-command-bar){order:2;min-height:44px}
+ html[data-world-authority=server] .realm-menu-open>header>.world-command-bar{flex:1 0 100%;box-sizing:border-box}
+ html[data-world-authority=server] .realm-menu-open>header>.child-symbol-key{position:static;order:3;flex-basis:100%;max-width:none}
+ html[data-world-authority=server] .realm-overlay>.realm-objective{top:calc(var(--realm-top) + 53px);max-width:min(530px,calc(100% - 28px));padding:6px 12px;font-size:16px;line-height:1.35}
+ html[data-world-authority=server] .realm-overlay>.realm-taskbar{
+  position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:min(330px,calc(100% - 204px));padding:0;border:0;background:transparent
+ }
+ html[data-world-authority=server] .realm-overlay .realm-taskbar [data-action]{width:100%;min-width:0;min-height:44px;padding:6px 8px;font-size:15px;white-space:normal}
+ html[data-world-authority=server] .realm-overlay.realm-menu-open>.realm-taskbar{display:none}
+ html[data-world-authority=server] .realm-overlay>.realm-feedback{bottom:105px}
+}

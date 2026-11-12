@@ -98,6 +98,8 @@ test('SEO constants describe the public brand and never depend on Auth, browser 
  const type=declaration.statements.filter(ts.isVariableStatement).flatMap(statement=>[...statement.declarationList.declarations]).find(value=>value.name.text==='SITE_INDEXING_ENABLED');assert.equal(type?.type?.kind,ts.SyntaxKind.BooleanKeyword);
  assert.doesNotMatch(read('src/modules/Marketing/site-indexing.mjs'),/process\.env|fetch\(|headers\(|cookies\(/);
  assert.equal(typeof module.SITE_DESCRIPTION,'string');assert.ok(module.SITE_DESCRIPTION.length>20);
+ assert.doesNotMatch(module.SITE_DESCRIPTION,/口說|speaking/i);
+ assert.doesNotMatch(read('src/modules/Marketing/LandingPage.tsx'),/口說|speaking/i);
  for(const name of ['rootMetadata','homeMetadata','siteJsonLd','serializeJsonLd','isPrivateSeoPath'])assert.equal(typeof module[name],'function',name);
  const source=ts.transpileModule(read('src/modules/Marketing/seo.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,removeComments:true}}).outputText;
  assert.doesNotMatch(source,/process\.env|headers\(|cookies\(|fetch\(|localStorage|indexedDB|SUPABASE|OPENAI_API_KEY/);

@@ -46,13 +46,21 @@ import {SEAL_CLUE,sealChoice,drawPictureSeal,drawSealTablet} from './sealPuzzle.
 import {frameTelemetry} from './frameTelemetry.mjs';
 import {hintDuration,setHintText} from './hintPresentation.mjs';
 import {drawContactShadow,drawFloorEdges} from './artPolish.mjs';
-import {createImpactLayer} from './impactLayer.mjs';
+import {drawTargetRing} from './ribbonCombat.mjs';
+import {createImpactLayer,playCombatContact} from './impactLayer.mjs';
 import {prepareCreatureFrames} from './creatureFrameIsolation.mjs';
 export function mountRealms({getState,getScale,save,notify,sounds,onOpen,onClose,drawCompanion,getSprintState,onSpoken=()=>{},onDefeat=()=>{},preview=false,getSpeakingAllowed=()=>true,verifySpeakingAllowed=getSpeakingAllowed}){
  const link=document.createElement('link');link.rel='stylesheet';link.href=islandURL('/realm.css');document.head.append(link);
  const overlay=document.createElement('section');overlay.className='realm-overlay';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.innerHTML='<header><div><small>A NEW PLACE</small><strong></strong></div><span data-health></span><button data-pause>Pause</button><button data-exit>Back to island</button></header><canvas tabindex="0" role="img" aria-label="Adventure map. Click a path to walk; click a creature to attack."></canvas><div class="realm-objective" role="status"></div><div class="realm-feedback" data-realm-feedback role="status" aria-live="polite" aria-atomic="true" hidden></div><footer class="realm-taskbar"><span data-step-status></span><button data-action></button><button data-attack hidden>Attack</button></footer><div class="realm-speech" hidden><strong>Your friend is listening.</strong><p>The adventure is paused while you talk.</p><button>Back to exploring</button></div>';document.body.append(overlay);
  const canvas=overlay.querySelector('canvas'),c=canvas.getContext('2d'),rig=createAdventureRig(),images={},held=new Set(),jump=createJumpMotion(),reduced=matchMedia('(prefers-reduced-motion: reduce)'),telemetry=preview&&new URLSearchParams(location.search).has('perf')?frameTelemetry():null;
  const feedback=overlay.querySelector('[data-realm-feedback]');let feedbackUntil=0;
+ const header=overlay.querySelector('header'),menu=document.createElement('button');menu.type='button';menu.className='realm-pocket-toggle';header.append(menu);
+ function setPocket(open){overlay.classList.toggle('realm-menu-open',open);menu.textContent=open?'Close':'Menu';menu.setAttribute('aria-expanded',String(open));if(open)held.clear();
+  const key=overlay.querySelector('.child-symbol-key');if(key){key.open=false;(open?header:overlay).append(key);}
+ }
+ setPocket(false);menu.onclick=()=>setPocket(!overlay.classList.contains('realm-menu-open'));
+ matchMedia('(any-pointer: coarse) and (max-width: 1400px)').addEventListener('change',()=>setPocket(false));
+ overlay.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('realm-menu-open')){setPocket(false);menu.focus();}});
  const forestFollower=createRealmFollower();
  const impactLayer=createImpactLayer();
  const enemyHits=createSpritePicker();
@@ -60,7 +68,7 @@ export function mountRealms({getState,getScale,save,notify,sounds,onOpen,onClose
  function forestPose(){if(flight||realm?.id!=='mist-trail')return null;const progress=normalizeRealmProgress(getState().realmProgress),phase=progress.done.includes(realm.id)?'done':progress.runs[realm.id]?.phase||'talk';return forestFollower.pose(run,phase);}
  function realmNotice(text){notify(text);setHintText(feedback,text);feedback.hidden=false;feedbackUntil=performance.now()+hintDuration(text)*1000;}
  if(telemetry)document.addEventListener('visibilitychange',()=>{if(document.hidden)telemetry.suspend(performance.now());});
- const tablet=document.createElement('button');tablet.textContent='Stone tablet · '+SEAL_CLUE;tablet.hidden=true;tablet.title='Read the picture order before touching the stones';tablet.onclick=()=>{realmNotice('The tablet shows '+SEAL_CLUE+'. Touch these pictures in order.');canvas.focus();};overlay.querySelector('header').append(tablet);
+ const tablet=document.createElement('button');tablet.className='realm-tablet';tablet.textContent='Stone tablet · '+SEAL_CLUE;tablet.hidden=true;tablet.title='Read the picture order before touching the stones';tablet.onclick=()=>{setPocket(false);realmNotice('The tablet shows '+SEAL_CLUE+'. Touch these pictures in order.');canvas.focus();};overlay.querySelector('header').append(tablet);
  const touchAttack=document.createElement('button');touchAttack.className='touch-realm-attack';touchAttack.textContent='Attack';touchAttack.onclick=()=>{if(open&&!preparingVisit&&!paused&&!popup&&!questionOpen){caveAttack(run,weapon());canvas.focus();}};overlay.querySelector('header').append(touchAttack);
  const question=document.createElement('section');question.className='realm-question';question.hidden=true;question.setAttribute('role','dialog');question.setAttribute('aria-label','Help a spirit');question.innerHTML='<small>HELP A FRIEND</small><h2></h2><p data-opening></p><strong data-prompt></strong><button data-answer>Answer with your voice</button><details><summary>Need a clue?</summary><p data-clue></p></details><button data-close>Not now</button>';overlay.append(question);
  function closeQuestion(){questionOpen=false;question.hidden=true;canvas.focus();}
@@ -156,24 +164,25 @@ export function mountRealms({getState,getScale,save,notify,sounds,onOpen,onClose
   if(flight){for(const[x,y,size]of [[4,20,470],[24,6,300],[18,24,160]])scene(SKY_ART.skyIsland,point(x,y,-120),size,.75);if(!reduced.matches){c.save();for(let i=0;i<4;i++){const x=(i*370+run.clock*8)%(W+350)-150,y=H*.65+i*28;c.save();c.translate(x,y);c.scale(1,.22);const mist=c.createRadialGradient(0,0,4,0,0,190);mist.addColorStop(0,'#e9f4eb66');mist.addColorStop(.5,'#e9f4eb28');mist.addColorStop(1,'#e9f4eb00');c.fillStyle=mist;c.beginPath();c.arc(0,0,190,0,Math.PI*2);c.fill();c.restore();}c.restore();}}
   else if(ground())c.drawImage(base,ox-baseOrigin.x*scale,oy-baseOrigin.y*scale,base.width*scale,base.height*scale);
   if(!flight){drawFloorEdges(c,run.layout.tiles,run.layout.floor,point,scale,W,H);if(!jump.active)drawContactShadow(c,point(run.hero.x,run.hero.y),24,scale);for(const foe of run.enemies)if(enemyVisible(foe))drawContactShadow(c,point(foe.x,foe.y),22,scale,encounterFor(foe)?.flying?24:0);}
-  impactLayer.observe(run.enemies,run.clock,weapon());
+  const fxTime=cloud?performance.now()/1000:run.clock;
+  if(!cloud)impactLayer.observe(run.enemies,fxTime,weapon());
   if(!flight&&realm.id==='waterfall-garden'){const source=realm.goals[0];drawLakeSurface(c,point(source.x+1,source.y-.5),scale,92,40,31,run.clock,reduced.matches);}if(!flight)drawRealmTrail(c,run,point,scale);const actors=[];if(!flight){for(const p of walls){if(Math.hypot(p.x-run.hero.x,p.y-run.hero.y)>7)continue;if(['mist-trail','waterfall-garden'].includes(realm.id)&&(p.x+p.y)%2!==0)continue;actors.push({depth:p.x+p.y,draw:()=>{const q=point(p.x,p.y);if(realm.id==='mist-trail'||realm.id==='waterfall-garden'&&(p.x+p.y)%4===0)tree(q,p.x+p.y,Math.hypot(p.x-run.hero.x,p.y-run.hero.y)<2);else drawCaveRock(c,image(CAVE_ART.rock),q,scale,p.x,p.y,Math.hypot(p.x-run.hero.x,p.y-run.hero.y)<1.7);}});}const lastGoal=realm.goals.at(-1),q=normalizeRealmProgress(s.realmProgress),finished=q.done.includes(realm.id)||q.runs[realm.id]?.phase==='ready';actors.push({depth:lastGoal.x+lastGoal.y-1,draw:()=>scene(realm.id==='sky-seals'&&finished?'/assets/cultivation/explore-ruins-open-v1.png':realm.scene,point(lastGoal.x,lastGoal.y),realm.id==='waterfall-garden'?340:280)});ring(point(3,17),'#b5dece');}
-  enemyHits.clear();for(const e of run.enemies)if(enemyVisible(e)){actors.push({depth:e.x+e.y,draw:()=>enemyHits.record(e,c,c=>{
+  enemyHits.clear();for(const e of [...run.enemies,...impactLayer.fading(fxTime)])if(enemyVisible(e)||e.deathAlpha>0&&enemyVisible({...e,hp:1})){const drawEnemy=c=>{
    const p=point(e.x,e.y),size=82*scale,def=encounterFor(e),im=image('/assets/cultivation/cloudhaven-'+e.kind+'-v1.png');
    // Ground actors share the island's authored poses and world-space feet.
    // A paused simulation holds still; elapsed render time cannot walk legs.
    const actor={...e,windup:e.warn,moving:!paused&&!popup&&!questionOpen&&!!e.moving};
-   if(e.id===run.target||e===hovered)ring(p,e.id===run.target?'#ffde84':'#aedacc');
+   if(e.hp>0&&(cloud?cloudTarget??run.target:run.target)===e.id)drawTargetRing(c,p,82,scale);else if(e.hp>0&&e===hovered)ring(p,'#aedacc');
    if(e.warn>0)ring(p,'#efa37e',33);
    if(def&&im.naturalWidth){c.save();if(e.hitTime)c.filter='brightness(1.2)';drawEncounterBody(c,im,actor,def,p,size,encounterFrame(actor),run.clock);c.restore();}
    drawEnemyHealth(c,{x:p.x,y:p.y-(def?.flying?22*scale:0)},size,scale,e.hp,e.maxHp);
-  })});}
+  };actors.push({depth:e.x+e.y,draw:()=>{if(e.hp>0)enemyHits.record(e,c,drawEnemy);else{c.save();c.globalAlpha=e.deathAlpha;drawEnemy(c);c.restore();}}});}
   let gardenReady=false;if(!flight){const q=normalizeRealmProgress(s.realmProgress),a=q.runs[realm.id];for(const [i,g]of realm.goals.entries()){const p=point(g.x,g.y);if(realm.id==='sky-seals'){actors.push({depth:g.x+g.y-.1,draw:()=>drawPictureSeal(c,p,scale,i,i<(a.step||0)||a.phase==='ready'||q.done.includes(realm.id))});if(i===0)actors.push({depth:g.x+g.y-.15,draw:()=>drawSealTablet(c,point(g.x-1,g.y),scale)});}else if(realm.id==='waterfall-garden'&&i===1){const bed=realmGardenPosition(realm),bloom=realmGardenBloom(q);actors.push({depth:bed.x+bed.y-.05,draw:()=>{gardenReady=drawRealmGarden(c,image(REALM_GARDEN_ART),point(bed.x,bed.y),scale,bloom);}});}}}
   if(!flight){const p=realmCompanionPosition(run,forestPose()?.position);actors.push({depth:p.x+p.y,draw:()=>drawCompanion?.(c,point(p.x,p.y),74*scale,run.moving,run.face,run.clock)});const q=normalizeRealmProgress(s.realmProgress),a=q.runs[realm.id],npc=REALM_FRIENDS[realm.id],following=forestPose(),at=realmFriendPosition(realm,q,run.hero,following?.position);actors.push({depth:at.x+at.y,draw:()=>{if(Math.hypot(at.x-run.hero.x,at.y-run.hero.y)>REALM_PATH_SIGHT_RADIUS||!caveSight(run.hero,at,run.layout))return;const im=image(npc.sheet),p=point(at.x,at.y);if(im.naturalWidth){const sw=im.naturalWidth/2,sh=im.naturalHeight/2,frame=following?.frame||0,h=70*scale,w=h*sw/sh;c.save();c.translate(p.x,p.y);if(following?.facing===1)c.scale(-1,1);c.drawImage(im,(frame%2)*sw,Math.floor(frame/2)*sh,sw,sh,-w/2,-h*.95,w,h);c.restore();}c.fillStyle='#fff0b2';c.font=`600 ${Math.max(18,Math.min(27,18*scale))}px Inter, Noto Sans TC, sans-serif`;c.textAlign='center';c.fillText((a.phase==='talk'&&!q.done.includes(realm.id)?'! ':'')+npc.name,p.x,p.y-80*scale);c.textAlign='start';}});}
   // Match the island renderer: never draw a second blade over the rig's grip.
   actors.push({depth:run.hero.x+run.hero.y,draw:()=>{const ground=point(run.hero.x,run.hero.y),p={x:ground.x,y:ground.y-(flight?0:jump.height*scale)},size=132*scale;if(jump.active&&!flight){c.save();c.fillStyle='rgba(17,35,33,.27)';c.beginPath();c.ellipse(ground.x,ground.y,25*scale,8*scale,0,0,Math.PI*2);c.fill();c.restore();}if(flight)drawFlyingSword(c,ground,size,run.clock,run.face,flightHeading(run.facing));const drawn=rig(c,p,size,rareArmorLoadout(s),flight?'flight-empty':s.weapon||'practice',flight?false:run.moving&&!jump.active,run.face,run.clock,run.attackTime,run.immune>.8?2:0,run.walk,run.facing==='left'||run.facing==='right',{facing:run.facing,running:flight?false:!!run.running,airborne:flight});if(!flight)drawRareEquipment(c,p,size,s,run.facing,run.clock,run.attackTime,run.moving&&!jump.active,run.walk,run.immune>.8?2:0,run.facing==='left'||run.facing==='right',run.face,null,!!drawn&&c.canvas.dataset.bodyAtlasSprite==='true',!!drawn&&c.canvas.dataset.rigHandAsset===s.weapon);}});actors.sort((a,b)=>a.depth-b.depth).forEach(a=>a.draw());for(const shot of run.shots)drawSpell(c,point(shot.x,shot.y,35),Math.atan2((shot.dx+shot.dy)*19,(shot.dx-shot.dy)*36),scale,run.clock,flight?'star':shot.weapon.effectStyle||'jade');
-  impactLayer.draw(c,point,scale,run.clock,p=>Math.hypot(p.x-run.hero.x,p.y-run.hero.y)<REALM_PATH_SIGHT_RADIUS&&caveSight(run.hero,p,run.layout));
   if(!flight)drawRealmFog(c,fogLayer,run,point,scale,W,H);
+  impactLayer.draw(c,point,scale,fxTime,p=>enemyVisible({...p,hp:1}));
   drawPlayerOverhead(c,point(run.hero.x,run.hero.y,143+(flight?0:jump.height)),{name:s.backpack?.heroName,hp:run.hp,maxHp:run.maxHp,viewport:{width:W,height:H}});
   // Interaction text belongs above scenery and fog, never behind the avatar.
   if(!flight&&Math.hypot(run.hero.x-3,run.hero.y-17)<3){const p=point(3,17);c.save();c.font=`700 ${13*scale}px Inter, Noto Sans TC, sans-serif`;c.textAlign='center';const text='← Back to island',w=c.measureText(text).width+24*scale;c.fillStyle='#fff6dc';c.strokeStyle='#bda56b';c.lineWidth=1.5*scale;c.beginPath();c.roundRect(p.x-w/2,p.y+28*scale,w,29*scale,10*scale);c.fill();c.stroke();c.fillStyle='#254e43';c.fillText(text,p.x,p.y+47*scale);c.restore();}
@@ -195,14 +204,17 @@ export function mountRealms({getState,getScale,save,notify,sounds,onOpen,onClose
   if(!flight&&realm.id==='mist-trail'){const progress=normalizeRealmProgress(getState().realmProgress);forestFollower.step(run,progress.done.includes(realm.id)?'done':progress.runs[realm.id]?.phase||'talk',dt,{paused:paused||!!popup||questionOpen});}
   const renderStart=measuring?performance.now():0;render();enemyMotionSample();if(measuring&&!paused&&!popup&&!questionOpen){const sample=telemetry.add(ms,rawFrame,renderStart-cpuStart,performance.now()-renderStart);if(sample)canvas.dataset.realmPerformance=JSON.stringify({id:flight?'cloud-sea':realm.id,...sample});}else telemetry?.suspend(ms);
  }
- const cloudCasts=combatDisplay({duration:.35});let castClock=null;
- function applyCloudView(view){
-  if(!view?.realm){if(cloud){cloud=false;open=false;visitNonce++;overlay.hidden=true;}return;}
+ const cloudCasts=combatDisplay({duration:.35});let castClock=null,cloudTarget=null;
+ function applyCloudView(view,resetCombat=false){
+  if(!view?.realm){if(cloud){cloud=false;open=false;setPocket(false);impactLayer.reset();cloudTarget=null;visitNonce++;overlay.hidden=true;}return;}
   const opening=!cloud||realm?.id!==view.id;
   cloud=true;open=true;flight=false;realm=REALMS.find(r=>r.id===view.id);
   if(opening){cloudCasts.accept([],0,()=>false);castClock=null;}if(castClock!==view.run.clock){castClock=view.run.clock;cloudCasts.accept([],performance.now(),()=>false,null,view.run.enemies);}
   const layout=opening?realmLayout(realm.id):run.layout;
   run={...view.run,layout,discovered:new Set(view.run.discovered)};
+  if(opening||resetCombat){impactLayer.reset();cloudTarget=null;swingUntil=0;}
+  impactLayer.observe(run.enemies,performance.now()/1000,weapon(),(e,w)=>{if(enemyVisible({...e,hp:1}))playCombatContact(sounds,e,w);});
+  if(cloudTarget&&!run.enemies.some(e=>e.id===cloudTarget&&e.hp>0))cloudTarget=null;
   if(opening){overlay.hidden=false;paused=false;preparingVisit=true;questionOpen=false;question.hidden=true;held.clear();base=null;baseKey='';tablet.hidden=realm.id!=='sky-seals';overlay.querySelector('strong').textContent=realm.name;overlay.querySelector('footer').hidden=false;overlay.querySelector('.realm-speech').hidden=true;
    const boundary=new Map();for(const p of layout.tiles)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=p.x+dx,y=p.y+dy;if(!layout.floor.has(x+','+y))boundary.set(x+','+y,{x,y});}walls=[...boundary.values()];forestFollower.reset();resize();canvas.focus();
    const token=++visitNonce;void prepare(realm.id).then(result=>{if(!cloud||visitNonce!==token)return;if(result){base=result.layer;baseOrigin=result.origin;baseKey=result.key;}preparingVisit=false;});
@@ -210,7 +222,7 @@ export function mountRealms({getState,getScale,save,notify,sounds,onOpen,onClose
  }
  function cloudHit(event){const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;const foe=enemyAt(x,y);return foe?{kind:'cave_attack',target:foe.id}:{kind:'realm_walk',...pick(x,y)};}
  let swingUntil=0,swingAim=null;
- function previewSwing(actor){if(!cloud||!run||!actor)return;swingAim=attackAim(run.hero,actor,run.facing,run.face);swingUntil=performance.now()+480;}
- function paintOnline(){if(!cloud)return;const now=performance.now(),left=swingUntil-now,previous=run;run={...previous,enemies:previous.enemies.map(e=>cloudCasts.actor(e,now)),...(swingAim&&left>0?{moving:false,facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480}:{})};try{render();}finally{run=previous;}}
+ function previewSwing(actor){if(!cloud||!run)return;cloudTarget=actor?.id??null;swingAim=attackAim(run.hero,actor,run.facing,run.face);swingUntil=performance.now()+480;}
+ function paintOnline(){if(!cloud)return;const now=performance.now(),left=swingUntil-now,previous=run;run={...previous,enemies:previous.enemies.map(e=>{const pose=cloudCasts.actor(e,now);return {...pose,hitTime:Math.max(pose.hitTime||0,impactLayer.hurt(e.id,now/1000))};}),...(swingAim&&left>0?{moving:false,facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480}:{})};try{render();}finally{run=previous;}}
  return{applyCloudView,cloudHit,previewSwing,paintCloudView:paintOnline,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),enter,prepare,isOpen:()=>open,simulationPaused:()=>preparingVisit||paused||!!popup||questionOpen,flight:()=>flight};
 }

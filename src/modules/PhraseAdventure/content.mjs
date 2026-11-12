@@ -72,13 +72,16 @@ export const PHRASE_LESSONS=[{
  ],
 }];
 import trailLevels from './trailLevels.json' with {type:'json'};
+import {storyLevels} from './storyTrail.mjs';
 const questions=new Map(PHRASE_LESSONS.flatMap(lesson=>lesson.phrases.flatMap(phrase=>phrase.questions.map(row=>[row.id,row]))));
 for(const level of trailLevels)for(const row of level.questions)questions.set(row.id,row);
+for(const level of storyLevels)for(const row of level.questions)questions.set(row.id,row);
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:null;
 export function normalizePhraseProgress(value){
  const raw=object(value),rows=object(raw?.questions),result={version:1,questions:{}};
- for(const id of questions.keys()){
-  const row=rows&&Object.hasOwn(rows,id)?object(rows[id]):null;if(!row)continue;
+ for(const [id,value] of Object.entries(rows??{})){
+  if(!questions.has(id))continue;
+  const row=object(value);if(!row)continue;
   const attempts=typeof row.attempts==='number'&&Number.isSafeInteger(row.attempts)&&row.attempts>=0?Math.min(1000,row.attempts):0,correct=row.correct===true;
   if(attempts||correct)result.questions[id]={attempts:Math.max(correct?1:0,attempts),correct};
  }

@@ -150,7 +150,7 @@ html[data-game-theme="ink-jade"] .cave-overlay>footer>span {
     color: #faf5e9
 }
 .cave-pocket-toggle{display:none}
-@media(any-pointer:coarse) and (max-width:1000px){
+@media(any-pointer:coarse) and (max-width:1400px){
  html[data-world-authority=server] .cave-overlay:not([hidden]){
   display:block;height:100%;height:100svh;bottom:auto;overflow:hidden;overscroll-behavior:none;
   --cave-top:max(7px, env(safe-area-inset-top));

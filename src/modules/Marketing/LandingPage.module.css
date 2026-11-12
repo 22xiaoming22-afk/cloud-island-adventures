@@ -3,10 +3,10 @@
   --landing-muted: #bbc6bd;
   --landing-jade: #b7dfbe;
   --landing-gold: #ceb783;
-  --landing-line: #c7d6c51f;
+  --landing-line: #cbb48333;
   min-height: 100svh;
   overflow: clip;
-  background: #0b1110;
+  background: radial-gradient(ellipse at 50% 0, #24221c 0, #101012 550px, #0b0b0d 1100px);
   color: var(--landing-ink);
   font-family: var(--game-font, "Inter", "Noto Sans TC", sans-serif);
   font-size: 18px;
@@ -15,6 +15,20 @@
 
 .page a { color: inherit; text-decoration: none; }
 .page img { display: block; max-width: 100%; }
+.page :is(.hero,.worldCard,.previewPanel,.lastCall) {
+  position: relative;
+  border-color: #ac92646e;
+  border-radius: 24px 7px;
+}
+.page :is(.hero,.worldCard,.previewPanel,.lastCall)::after {
+  content: ""; position: absolute; inset: 5px; z-index: 1; pointer-events: none; border-radius: 19px 4px;
+  background:
+    linear-gradient(#dbc18a,#dbc18a) left top/24px 1px,
+    linear-gradient(#dbc18a,#dbc18a) left top/1px 24px,
+    linear-gradient(#dbc18a,#dbc18a) right bottom/24px 1px,
+    linear-gradient(#dbc18a,#dbc18a) right bottom/1px 24px;
+  background-repeat: no-repeat;
+}
 .page :is(h1, h2, h3, p) { margin: 0; }
 .page :is(h1, h2, h3) { font-weight: 700; text-wrap: balance; }
 .page :is(a):focus-visible { outline: 3px solid var(--landing-gold); outline-offset: 6px; }
@@ -42,7 +56,7 @@
 
 .hero { position: relative; width: min(1392px, calc(100% - 48px)); min-height: 660px; margin: 0 auto; overflow: hidden; isolation: isolate; border: 1px solid #b4c1a933; border-radius: 30px; background: #13241f; }
 .heroArt { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; max-width: none !important; object-fit: cover; object-position: 66% 50%; }
-.heroShade { position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, #08130ff5, #0b1a11cc 32%, #0f1e0f40 64%, #07100b08), linear-gradient(0deg, #0b1713cc, #12281b00 35%, #101e0e10); }
+.heroShade { position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, #09090df7, #101014da 32%, #12101450 65%, #08080912), linear-gradient(0deg, #101013dd, transparent 40%); }
 .heroCopy { position: relative; width: min(1240px, calc(100% - 96px)); margin-inline: auto; padding: 64px 0 104px; }
 .eyebrow { display: flex; align-items: center; gap: 10px; color: #d1dabd; font-size: 12px; font-weight: 700; line-height: 1.4; letter-spacing: 2.4px; }
 .eyebrow > span { width: 7px; height: 7px; border-radius: 50%; background: #c8dfb0; box-shadow: 0 0 16px #8dca66; }
@@ -113,6 +127,8 @@
 .previewPanel dl > div:first-child { border-top: 0; }
 .previewPanel dt { margin-bottom: 7px; color: #e8ecdd; font-size: 18px; font-weight: 600; }
 .previewPanel dd { margin: 0; color: var(--landing-muted); font-size: 16px; line-height: 1.85; }
+.page :is(.worldCard,.previewPanel,.lastCall){background:linear-gradient(145deg,#1d1c1d,#111113)}
+.page :is(.sectionEyebrow,.worldCopy > p:first-child){color:#d8c295}
 
 .lastCall { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: 32px; margin-bottom: 80px; padding: 44px 48px; border: 1px solid #9ab5893b; border-radius: 22px; background: radial-gradient(ellipse at 100% 0, #35573855, #1c2c2055 70%); }
 .lastCall .sectionEyebrow { margin-bottom: 8px !important; }
@@ -137,7 +153,7 @@
   .loginLink { margin-left: 0; }
   .hero { width: calc(100% - 32px); }
   .heroCopy { width: calc(100% - 64px); padding-top: 56px; }
-  .heroShade { background: linear-gradient(90deg, #08130ff5, #0b1a11d1 35%, #0f1e0f55 75%, #07100b20), linear-gradient(0deg, #0b1713bb, transparent 30%); }
+  .heroShade { background: linear-gradient(90deg, #09090df7, #101014dc 35%, #12101455 75%, #08080920), linear-gradient(0deg, #101013bb, transparent 30%); }
   .heroCaption { right: 32px; }
   .promiseBar { gap: 24px; }
   .promiseBar p { gap: 8px; font-size: 15px; }
@@ -165,7 +181,7 @@
   .navButton { min-height: 50px; padding: 11px 17px !important; font-size: 16px; }
   .hero { width: calc(100% - 20px); min-height: 710px; border-radius: 23px; }
   .heroArt { object-position: 66% center; }
-  .heroShade { background: linear-gradient(180deg, #0a190b20 5%, #08150e70 26%, #08130ff0 55%, #08130f 100%), linear-gradient(90deg, #0b171365, transparent); }
+  .heroShade { background: linear-gradient(180deg, #14131520 5%, #10101470 26%, #101014f0 55%, #101014 100%), linear-gradient(90deg, #10101365, transparent); }
   .heroCopy { display: flex; width: calc(100% - 40px); min-height: 710px; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 160px 0 42px; }
   .eyebrow { font-size: 10px; letter-spacing: 1.5px; }
   .previewLabel { margin-top: 16px !important; font-size: 15px; }

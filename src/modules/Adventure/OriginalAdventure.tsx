@@ -10,7 +10,7 @@ import { refillParentTestCoins } from "./parentTestCoins";
 import { mergeAdventureCredit } from "@/modules/Save/adventureWallet";
 import {mergeSpeakingHealthSave} from '@/modules/Save/speakingHealth';
 import {mergePhraseProgressSave} from '@/modules/Save/phraseAdventureProgress';
-import {TrailAdventure as PhraseAdventure} from '@/modules/PhraseAdventure/TrailAdventure';
+import {StoryTrailAdventure as PhraseAdventure} from '@/modules/PhraseAdventure/StoryTrailAdventure';
 import {useSpeakingAccess} from '@/modules/ParentAccess/useSpeakingAccess';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { awardCoins, coins, COIN_KEY } from "@/modules/Save/coins";

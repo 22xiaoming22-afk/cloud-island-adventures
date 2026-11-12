@@ -50,7 +50,7 @@ export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  function suspend(){stop();cancel();}
  function reset(){suspend();layout();}
  function schedule(){clearInterval(timer);setMenu(false);if(media.matches)timer=setInterval(layout,140);}
- window.addEventListener('blur',suspend);window.addEventListener('pagehide',suspend);
+ window.addEventListener('blur',suspend);window.addEventListener('pagehide',suspend);window.addEventListener('resize',layout);
  document.addEventListener('visibilitychange',reset);media.addEventListener('change',schedule);schedule();
- return ()=>{clearInterval(timer);suspend();media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);document.removeEventListener('visibilitychange',reset);hud.remove();menu.remove();root.classList.remove('pocket-open');};
+ return ()=>{clearInterval(timer);suspend();media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);window.removeEventListener('resize',layout);document.removeEventListener('visibilitychange',reset);hud.remove();menu.remove();root.classList.remove('pocket-open');};
 }

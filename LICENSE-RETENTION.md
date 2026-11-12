@@ -12,6 +12,7 @@
 - `public/assets/room/cloudhaven-audio/impact/LICENSE.txt`
 - `public/assets/room/cloudhaven-audio/audio-v2.sources.json`（來源 metadata；不可因副檔名為 JSON 就刪除）
 - `public/assets/room/cloudhaven-audio/music/winter-wind.source.json`
+- `public/assets/cultivation/lantern-level1-voice-v1/CREDITS.txt`（car、cat、dog 美式發音）
 
 其他仍保留素材旁的 `LICENSE*`、`COPYING*`、`NOTICE*`、`CREDITS*`、`ATTRIBUTION*` 及來源記錄，也應逐項保留／審查。不要用忽略整個 `sources` 目錄或所有 JSON 的方式誤刪相關聲明。
 

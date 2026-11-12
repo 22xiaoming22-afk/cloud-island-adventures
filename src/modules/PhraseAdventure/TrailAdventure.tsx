@@ -8,11 +8,10 @@ import extraGloss from './trailExtraGloss.json';
 import extras from './trailExtraAudio.json';
 import recordings from './trailWordAudio.json';
 import wordArt from './wordArt.json';
-import {PhraseAdventure as Classic} from './PhraseAdventure';
 import {normalizePhraseProgress,recordPhraseAnswer,type PhraseProgress} from './content.mjs';
 import styles from './TrailAdventure.module.css';
 
-type Props={chinese?:boolean;onChineseChange?:(value:boolean)=>void;progress?:unknown;onProgress?:(p:PhraseProgress)=>void;onAnswer?:(q:string,a:string)=>Promise<boolean>;onBack:()=>void};
+export type TrailProps={chinese?:boolean;onChineseChange?:(value:boolean)=>void;progress?:unknown;onProgress?:(p:PhraseProgress)=>void;onAnswer?:(q:string,a:string)=>Promise<boolean>;onBack:()=>void};
 type WordCue={url:string;start:number;end:number};
 const cues:Record<string,WordCue>={...extras,...recordings}, gloss:Record<string,string[]>={...extraGloss,...glossary};
 const pattern=/([A-Za-z]+(?:['’][A-Za-z]+)*)/g, english=/^[A-Za-z]/;
@@ -24,14 +23,14 @@ function WordReader({text,focus,onHear}:{text:string;focus:string;onHear:(word:s
 const preferenceKey='skysprig.phrase.chinese';
 function subscribeLanguage(notify:()=>void){window.addEventListener('phrase-language',notify);return ()=>window.removeEventListener('phrase-language',notify);}
 function readLanguage(){try{return sessionStorage.getItem(preferenceKey)!=='off';}catch{return true;}}
-export function TrailAdventure(props:Props){
+export function LegacyTrailAdventure(props:TrailProps){
  const savedChinese=useSyncExternalStore(subscribeLanguage,readLanguage,()=>false);
  const [visitChinese,setVisitChinese]=useState<boolean|null>(null);
  const zh=props.chinese??visitChinese??savedChinese;
  function toggle(){if(props.onChineseChange)props.onChineseChange(!zh);else{try{sessionStorage.setItem(preferenceKey,zh?'off':'on');setVisitChinese(null);window.dispatchEvent(new Event('phrase-language'));}catch{setVisitChinese(!zh);}}}
  const languageButton=<button type="button" role="switch" aria-checked={zh} onClick={toggle}>{zh?'顯示中文 · On':'Show Chinese · Off'}</button>;
  const progress=normalizePhraseProgress(props.progress);
- const [page,setPage]=useState<'map'|'quest'|'end'|'classic'>('map'),[level,setLevel]=useState(0),[step,setStep]=useState(0);
+ const [page,setPage]=useState<'map'|'quest'|'end'>('map'),[level,setLevel]=useState(0),[step,setStep]=useState(0);
  const [picked,setPicked]=useState(''),[solved,setSolved]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[word,setWord]=useState('');
  const [audioNote,setAudioNote]=useState('');const lock=useRef(false),playId=useRef(0),ctx=useRef<AudioContext|null>(null),source=useRef<AudioBufferSourceNode|null>(null),whole=useRef<HTMLAudioElement|null>(null),cache=useRef(new Map<string,AudioBuffer>());
  const chapter=levels[level],q=chapter.questions[step],finished=(i:number)=>levels[i].questions.filter(v=>progress.questions[v.id]?.correct).length;
@@ -55,12 +54,11 @@ export function TrailAdventure(props:Props){
  function reader(text:string){return <WordReader text={text} focus={q.word} onHear={hear}/>;}
  async function choose(answer:string){if(lock.current||solved)return;lock.current=true;setBusy(true);stop();try{let ok=false;if(props.onAnswer)ok=await props.onAnswer(q.id,answer);else if(props.onProgress){props.onProgress(recordPhraseAnswer(progress,q.id,answer));ok=answer===q.answer;}else throw Error();setPicked(answer);setSolved(ok);setNotice(ok?'That fits the story.':q.clue);}catch{setNotice('Not saved yet. Check your connection and try again.');}finally{lock.current=false;setBusy(false);}}
  function next(){if(!solved)return;reset();if(step<4)setStep(step+1);else setPage('end');}
- if(page==='classic')return <div className={styles.classicWrap}>{languageButton}<Classic {...props} chinese={zh} listen={listen} onStop={stop} onBack={()=>{reset();setPage('map');}}/>{audioNote&&<p role="status">{audioNote}</p>}</div>;
  const currentWord=word||q.word.toLowerCase(),[meaning,icon]=gloss[currentWord]??[];
  const painting=paintedKinds[literalWordKinds[currentWord]||icon||''];
  return <main className={styles.shell} lang="en">
  <header className={styles.top}><div><small>SKYSPRIG　 /　 STORY ATLAS</small><h1>Lantern Trail {zh&&<span lang="zh-Hant">燈籠小徑</span>}</h1></div>{languageButton}<button disabled={busy} onClick={()=>{reset();if(page==='map')props.onBack();else setPage('map');}}>{page==='map'?'Back to adventure':'Story map'}</button></header>
- {page==='map'?<><p className={styles.lead} lang={zh?'zh-Hant':'en'}>{zh?'提起燈籠，跟著靈獸走過十段旅程。每關五題，從一句邀請，到用線索解開河岸的謎。':'Take your lantern and follow your friends through ten chapters. Each chapter has five story questions.'}</p><div className={styles.grid}>{levels.map((l,i)=><button className={styles.tile} key={l.level} onClick={()=>start(i)}><Image src={l.image} alt={l.alt} width={600} height={320} sizes="(max-width:650px) 95vw, 32vw"/><span className={styles.tileBody}><small>LEVEL {String(l.level).padStart(2,'0')}{zh?'　·　'+l.skill:''}</small><strong>{l.title}</strong>{zh&&<span lang="zh-Hant">{l.zh}</span>}<span className={styles.meter} aria-label={finished(i)+' of 5'}>{l.questions.map(z=><i key={z.id} data-done={!!progress.questions[z.id]?.correct}/>)}</span><b>{finished(i)} / 5</b></span></button>)}</div><button className={styles.classic} onClick={()=>setPage('classic')}>Glowtail’s original story · {zh?'原有 30 題':'30 questions'}</button></>:
+ {page==='map'?<><p className={styles.lead} lang={zh?'zh-Hant':'en'}>{zh?'重訪燈籠小徑的十段舊旅程；原本的答題紀錄都在。':'Revisit ten earlier chapters. Your previous answers are still here.'}</p><div className={styles.grid}>{levels.map((l,i)=><button className={styles.tile} key={l.level} onClick={()=>start(i)}><Image src={l.image} alt={l.alt} width={600} height={320} sizes="(max-width:650px) 95vw, 32vw"/><span className={styles.tileBody}><small>CHAPTER {String(l.level).padStart(2,'0')}{zh?'　·　'+l.skill:''}</small><strong>{l.title}</strong>{zh&&<span lang="zh-Hant">{l.zh}</span>}<span className={styles.meter} aria-label={finished(i)+' of 5'}>{l.questions.map(z=><i key={z.id} data-done={!!progress.questions[z.id]?.correct}/>)}</span><b>{finished(i)} / 5</b></span></button>)}</div></>:
  page==='end'?<section className={styles.end}><Image src={chapter.after||chapter.image} alt={chapter.afterAlt||chapter.alt} width={720} height={400}/><small>LEVEL {chapter.level}　·　5 / 5</small><h2>{zh?chapter.zh:chapter.title} · Chapter complete</h2><p>{chapter.questions[4].sentence} {listen(chapter.questions[4].sentence,chapter.questions[4].audio)}</p><button onClick={()=>start(level,true)}>Play again</button>{level<9?<button onClick={()=>start(level+1)}>Next chapter →</button>:<button onClick={()=>setPage('map')}>Return to the story map</button>}</section>:
  <><div className={styles.strip}><strong>Level {chapter.level} · {zh?chapter.zh:chapter.title}</strong><span>Story beat {step+1} / 5</span></div>
  <div className={styles.layout}><figure className={styles.scene}><Image src={step===4&&chapter.after?chapter.after:chapter.image} alt={step===4&&chapter.afterAlt?chapter.afterAlt:chapter.alt} width={900} height={700} sizes="(max-width:760px) 95vw, 44vw" priority/><figcaption><small>{chapter.title}</small><p>{lines(chapter.intro)}</p></figcaption></figure>

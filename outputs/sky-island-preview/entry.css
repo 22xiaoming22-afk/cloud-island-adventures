@@ -24,3 +24,11 @@ html[data-game-theme="ink-jade"] .entry-screen button {
 }
 
 #island-opening progress{width:min(14rem,65vw);height:.65rem;accent-color:#a8d5bd}
+.entry-screen:has(.entry-scroll){background:radial-gradient(ellipse at 50% 35%,#29231a,#0b0b0e 68%);backdrop-filter:none}
+html[data-game-theme="ink-jade"] .entry-screen:has(.entry-scroll){background:radial-gradient(ellipse at 50% 35%,#29231a,#0b0b0e 68%)}
+.entry-scroll{position:relative;display:grid;justify-items:center;gap:16px;width:min(100%,530px);box-sizing:border-box;padding:clamp(26px,6vw,50px) clamp(19px,5vw,36px);background:linear-gradient(145deg,#1e1b1b,#101013);border:1px solid #a78e60;border-radius:26px 8px;box-shadow:0 22px 70px #0008}
+.entry-scroll::before{content:"";position:absolute;inset:6px;border:1px solid #d4ba7f44;border-radius:20px 5px;pointer-events:none}
+.entry-scroll small{color:#d5be8b;letter-spacing:.19em;font-weight:700}
+.entry-scroll span:empty{display:none}
+.entry-scroll button{min-height:48px}
+#island-opening .entry-scroll progress{accent-color:#d5b979}

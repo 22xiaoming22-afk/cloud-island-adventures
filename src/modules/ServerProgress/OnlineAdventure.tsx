@@ -8,7 +8,7 @@ import {OnlinePalace} from './OnlinePalace';
 import {HeroSetupForm} from '@/modules/Adventure/PlayerSetup';
 import {roomFriends} from '@/modules/Adventure/roomFriends';
 import {SharedRoom} from '@/modules/Room/SharedRoom';
-import {TrailAdventure as PhraseAdventure} from '@/modules/PhraseAdventure/TrailAdventure';
+import {StoryTrailAdventure as PhraseAdventure} from '@/modules/PhraseAdventure/StoryTrailAdventure';
 import {allPhraseProgress} from '@/modules/PhraseAdventure/content.mjs';
 import {projectProgress,type OnlineView} from './projection';
 import {roomCommand} from './roomCommands';

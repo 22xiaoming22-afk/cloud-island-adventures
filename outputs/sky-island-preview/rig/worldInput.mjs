@@ -13,7 +13,7 @@ import {besideRealmFriend} from './realmPhrases.mjs';
 import {nearbyRescue} from '../cave/phraseRescue.mjs';
 // Drive the original canvas via server-acknowledged commands. The legacy
 // simulation/input handlers must not also award a hit under the same pointer.
-export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,canFly,cave,nearCave,nearRealm,defense,planCave,pick,tile,arrival,apply,message,phase,routeTo,animateStep,windup=()=>{},pendingStrike=()=>{}}){
+export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,canFly,cave,nearCave,nearRealm,defense,planCave,pick,tile,arrival,apply,message,phase,routeTo,animateStep,windup=()=>{},pendingStrike=()=>{},selectGroundTarget=()=>{}}){
  let caveDir={x:0,y:0},pulseDue=0,lastCaveId=null;
  let thumb={x:0,y:0},alt=false,queuedSwing=null;
  const sceneKey=()=>cave()?.id??(air()?.active?'flight':'island');
@@ -77,12 +77,13 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
   // visual only; release the direction or click a target to approach it.
   if(keepSteering&&planned?.length!==0)return;
   if(!planned){message('There is no clear path.');return;}
+  selectGroundTarget(action?.kind==='attack'?action.target:null);
   route=planned.slice();after=action||null;
   if(after?.kind==='attack'&&!route.length){if(!previewed)windup(goal,'attack');nearAction={cmd:after,mark:motion.mark()};pendingStrike(after.target);after=null;
    if(!busy&&!motion.pending()){const a=nearAction;nearAction=null;void send(a.cmd,true);}}
  }
  function key(e){
-  if(e.target.closest('dialog:not([hidden]),input,select,textarea,.audio-drawer,.world-connection-notice')||e.target===back)return;
+  if(e.target.closest('dialog:not([hidden]),input,select,textarea,.audio-drawer,.world-connection-notice,.cave-menu-open,.realm-menu-open,.practice-mode-switch,.realm-pocket-toggle,.cave-pocket-toggle,.island-pocket-menu')||e.target===back)return;
   if(!ready()||stopped||needsCheck)return;e.stopImmediatePropagation();
   const k=e.key.toLowerCase();
   if(held.has(k)&&!build){e.preventDefault();if(!e.repeat){held.down(k);caveDir=held.read();route=[];after=null;
@@ -98,10 +99,11 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
   }
  }
  function keyup(e){const k=e.code==='Space'?' ':e.key.toLowerCase();if(held.has(k)){held.up(k);caveDir=held.read();if(cave()||air()?.active)e.stopImmediatePropagation();}}
- function clearDirection(){client.presence?.(false);stopRoute();nearAction=null;pendingStrike(null);dayCombatUntil=0;swingTarget=null;caveDir={x:0,y:0};thumb={x:0,y:0};queuedSwing=null;sequence++;}
+ function clearDirection(){selectGroundTarget(null);client.presence?.(false);stopRoute();nearAction=null;pendingStrike(null);dayCombatUntil=0;swingTarget=null;caveDir={x:0,y:0};thumb={x:0,y:0};queuedSwing=null;sequence++;}
  function skySwing(){const f=air();if(!f?.active)return;const o=f.foes.filter(o=>o.hp>0).sort((a,b)=>Math.hypot(a.x-f.position.x,a.y-f.position.y)-Math.hypot(b.x-f.position.x,b.y-f.position.y))[0];if(o)queueSwing('sky_attack',o.id);else windup(null,'sky_attack');}
  function caveSwing(){const r=cave()?.run;if(!r)return;const o=r.enemies.filter(a=>a.hp>0).sort((a,b)=>Math.hypot(a.x-r.hero.x,a.y-r.hero.y)-Math.hypot(b.x-r.hero.x,b.y-r.hero.y))[0];if(o)queueSwing('cave_attack',o.id);else windup(null,'cave_attack');}
  function pointer(e){
+  if(e.target.closest('.cave-menu-open canvas,.realm-menu-open canvas')){e.preventDefault();e.stopImmediatePropagation();return;}
   if(cave()&&e.target.closest('.cave-overlay canvas,.realm-overlay canvas')){e.preventDefault();e.stopImmediatePropagation();const c=planCave(e);if(c?.kind==='cave_attack')queueSwing(c.kind,c.target);else if(c)void send(c);return;}
   if(e.target!==canvas||e.button!==0||stopped)return;e.preventDefault();e.stopImmediatePropagation();
   if(!ready()||needsCheck)return;canvas.focus();const p=tile(e),actor=pick(e);
@@ -117,7 +119,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,shorePath,ca
   if(actor)void walk(actor,{kind:actor.type==='slime'?'attack':'gather',target:actor.id});else void walk(p);
  }
  function click(e){
-  if(stopped||e.target.closest('.entry-screen,.cave-pocket-toggle,.child-symbol-key,.island-pocket-menu,.touch-pilot,.world-command-bar,.world-connection-notice,dialog[open],.workspace-tabs button,summary,.parent-settings-link,.audio-drawer #island-music-toggle,.audio-drawer #sound-toggle,.audio-drawer input[type=range]'))return;
+  if(stopped||e.target.closest('.entry-screen,.cave-pocket-toggle,.realm-pocket-toggle,.realm-tablet,.practice-mode-switch,.child-symbol-key,.child-readable-hint button,.island-pocket-menu,.touch-pilot,.world-command-bar,.world-connection-notice,dialog[open],.workspace-tabs button,summary,.parent-settings-link,.audio-drawer #island-music-toggle,.audio-drawer #sound-toggle,.audio-drawer input[type=range]'))return;
   const b=e.target.closest('button, a, input, summary');if(!b)return;
   e.preventDefault();e.stopImmediatePropagation();if(!ready()||needsCheck)return;
   if(cave()?.realm){

@@ -16,7 +16,7 @@ test('ten illustrated chapters, unique recorded lines, choices and server answer
  for (const [i,l] of levels.entries()){assert.equal(l.level,i+1);assert.equal(l.questions.length,5);for(const u of [l.image,l.after].filter(Boolean))assert.ok(fs.statSync(asset(u)).size>1000);
  for(const [j,q] of l.questions.entries()){assert.equal(q.id,'lantern-'+(i+1)+'-'+(j+1));ids.add(q.id);audio.add(q.audio);assert.ok(words(q.sentence).includes(q.word.toLowerCase()));assert.equal(new Set(q.choices.map(x=>x.label)).size,3);assert.equal(q.choices.filter(x=>x.id===q.answer).length,1);assert.ok(lines.some(x=>x.url===q.audio&&x.text===q.sentence),q.id);
  assert.ok(sql.includes("('"+q.id+"','"+q.answer+"','[\"1\",\"2\",\"3\"]'::jsonb,"+(j?"'"+l.questions[j-1].id+"'":"null")+")"));progress=recordPhraseAnswer(progress,q.id,q.answer);}}
- assert.equal(ids.size,50);assert.equal(audio.size,50);assert.deepEqual(allPhraseProgress(progress),{correct:50,total:80});
+ assert.equal(ids.size,50);assert.equal(audio.size,50);assert.deepEqual(allPhraseProgress(progress),{correct:50,total:880});
 });
 test('every English story, question, option and hint word has a definition and playable PCM segment',()=>{
  const dict={...definitions,...gloss},clips={...extra,...main},files=new Map(),seen=new Set();

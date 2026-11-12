@@ -1,5 +1,4 @@
 import {practiceMode,selectPracticeMode,subscribePracticeMode} from './practiceMode.mjs';
-import {appURL} from './siteRuntime.mjs';
 // Presentation only: server layouts and API independently verify Auth UUIDs.
 export function createSpeakingAccess({read=globalThis.fetch,origin=globalThis.location?.origin,paused=()=>false,changed=()=>{},timeout=2000,now=()=>Date.now()}={}){
  let allowed=false,checked=-Infinity,generation=0,pending=null,controller=null;
@@ -44,13 +43,11 @@ export const speakingAllowed=()=>practiceMode(access()?.current()===true)==='spe
 export const verifySpeakingAccess=async()=>practiceMode((await access()?.refresh())===true)==='speaking';
 export function mountPracticeModes(panel){
  if(!panel)return;
- const box=document.createElement('section'),toggle=document.createElement('button'),link=document.createElement('a');
- box.className='beginner-settings';toggle.type='button';toggle.hidden=true;toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','Speaking Adventure / 口說冒險');
+ const box=document.createElement('section'),toggle=document.createElement('button');
+ box.className='beginner-settings';toggle.type='button';toggle.className='practice-mode-switch';toggle.hidden=true;toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','Speaking Adventure / 口說冒險');
  toggle.style.cssText='font:inherit;font-weight:700;min-height:48px;margin:6px 12px 6px 0;padding:6px 14px;border:1px solid #978662;border-radius:12px;background:#24282a;color:#fff5df;cursor:pointer';
- link.textContent='Play Phrase Adventure · 情境片語';link.href=appURL('/play?practice=phrases');link.style.cssText='display:inline-flex;align-items:center;min-height:48px;color:#f0dfb8;text-decoration:underline';
- link.addEventListener('click',()=>selectPracticeMode('phrases',false));
- function render(){const eligible=access()?.current()===true,oral=practiceMode(eligible)==='speaking';toggle.hidden=!eligible;toggle.setAttribute('aria-checked',String(oral));toggle.textContent='選擇模式 · '+(oral?'口說冒險':'情境片語');}
+ function render(){const eligible=access()?.current()===true,oral=practiceMode(eligible)==='speaking';box.hidden=!eligible;toggle.hidden=!eligible;toggle.setAttribute('aria-checked',String(oral));toggle.textContent='選擇模式 · '+(oral?'口說冒險':'情境片語');}
  toggle.onclick=()=>{if(access()?.current()===true)selectPracticeMode(speakingAllowed()?'phrases':'speaking',true);render();};
- box.append(toggle,link);panel.prepend(box);document.addEventListener('speaking-access-state',render);render();
+ box.append(toggle);panel.prepend(box);document.addEventListener('speaking-access-state',render);render();
 }
 if(typeof document!=='undefined')access();

@@ -8,7 +8,7 @@ const worlds = [
     name: "Sky Palace",
     title: "在仙境，認識新朋友",
     description: "沿著雲間小徑，走進靈獸的故事。觀察線索，幫牠們解決眼前的小難題。",
-    image: "/assets/cultivation/sky-palace-hero.png",
+    image: "/assets/ink-jade-v1/palace-small.webp",
     alt: "A jade palace, bridges and waterfalls above the clouds",
     className: styles.palaceArt,
   },
@@ -17,7 +17,7 @@ const worlds = [
     name: "Cloudhaven",
     title: "讓空島，變成小天地",
     description: "探索島嶼、收集材料、搭建自己的家。每一個角落，都能留下你的想法。",
-    image: "/assets/cultivation/sky-island-v2.png",
+    image: "/assets/ink-jade-v1/island-card.webp",
     alt: "A floating island with green paths, trees and ancient stone ruins",
     className: styles.islandArt,
   },
@@ -26,7 +26,7 @@ const worlds = [
     name: "My Room",
     title: "回到家，做自己",
     description: "換上喜歡的裝備，佈置舒服的房間，和靈獸朋友一起歇一歇。",
-    image: "/assets/room/layout-studies/jade-furnished-v1.png",
+    image: "/assets/ink-jade-v1/room-card.webp",
     alt: "A cozy room with a round window looking over misty mountains",
     className: styles.roomArt,
   },
@@ -62,7 +62,9 @@ export function LandingPage() {
         <section className={styles.hero} aria-labelledby="hero-title">
           <img
             className={styles.heroArt}
-            src="/assets/cultivation/sky-palace-hero.png"
+            src="/assets/ink-jade-v1/palace.webp"
+            srcSet="/assets/ink-jade-v1/palace-small.webp 896w, /assets/ink-jade-v1/palace.webp 1672w"
+            sizes="(max-width: 760px) 100vw, min(1392px, calc(100vw - 48px))"
             alt=""
             width="1672"
             height="941"
@@ -79,7 +81,7 @@ export function LandingPage() {
               <Link prefetch={false} className={styles.primaryButton} href="/play" lang="en"><span className={styles.buttonContent}><PalaceGate /><span>Start playing</span></span><WayfindingArrow /></Link>
               <a className={styles.textLink} href="#worlds">先看看這個世界<WayfindingArrow down /></a>
             </div>
-            <p className={styles.heroNote}>目前採邀請制；線上即時口說尚未開放。</p>
+            <p className={styles.heroNote}>目前採邀請制。已有遊玩資格，就能踏上空島。</p>
           </div>
           <div className={styles.heroCaption} aria-hidden="true"><span>SKY PALACE</span><i />每一段故事，都從好奇開始。</div>
         </section>
@@ -116,7 +118,7 @@ export function LandingPage() {
 
         <section className={styles.friendSection} aria-labelledby="friend-title">
           <div className={styles.friendArt}>
-            <img src="/assets/cultivation/starter-guide-entry-v1.png" alt="A friendly white cloud fox waiting beside a garden path" width="2172" height="724" loading="lazy" decoding="async" />
+            <img src="/assets/ink-jade-v1/fox-garden.webp" alt="A friendly white cloud fox waiting beside a garden path" width="1440" height="480" loading="lazy" decoding="async" />
             <span className={styles.friendCaption} lang="en">A new friend is waiting.</span>
           </div>
           <div className={styles.friendCopy}>
@@ -138,8 +140,8 @@ export function LandingPage() {
             <p className={styles.panelLabel}>目前預覽範圍</p>
             <dl>
               <div><dt>邀請制預覽</dt><dd>遊戲仍在調整，進入需完成家長登入與邀請資格驗證；註冊不等於已取得遊玩資格。</dd></div>
-              <div><dt>線上即時口說未開放</dt><dd>目前尚不能完成需要即時口說判讀的任務；固定示範錄音仍可播放。</dd></div>
-              <div><dt>進度保存在這個瀏覽器</dt><dd>目前沒有雲端存檔或跨裝置同步。請勿清除網站資料，並由家長定期匯出備份。</dd></div>
+              <div><dt>探索與練習</dt><dd>走訪空島、幫助靈獸，也能沿著燈籠小徑聽故事、看圖與選答案。</dd></div>
+              <div><dt>保留冒險進度</dt><dd>請使用原本的帳號繼續遊玩。若仍有舊版瀏覽器進度，清除網站資料前請先備份。</dd></div>
             </dl>
           </div>
         </section>

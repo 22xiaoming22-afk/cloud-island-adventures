@@ -2,12 +2,12 @@
 // outfit layers and hit masks must keep their original identity.
 export const compactEntryArt=Object.freeze({
  // Walking and combat keep canonical URLs and exact alpha in both scenes.
- props:'/assets/room/cloudhaven-optimized/d3933535e257a060.webp',
- ground:'/assets/room/cloudhaven-optimized/79a554b5272e0bba.webp',
+ props:'/assets/ink-jade-v1/village.webp',
+ ground:'/assets/ink-jade-v1/ground.webp',
  // The equipment rig, friend card and companion animation also use these three
  // original PNGs. Use one authored URL and decoded image instead of two atlases.
  gate:'/assets/room/cloudhaven-optimized/4bb851f1d264821e.webp',
- skyCliff:'/assets/cultivation/sky-cliff-v2.webp',
+ skyCliff:'/assets/ink-jade-v1/cliff.webp',
 });
 
 // Keep frame registration and picking on the canonical URL. The first two

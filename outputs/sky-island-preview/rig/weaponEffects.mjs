@@ -24,7 +24,9 @@ export function drawWeaponImpact(ctx,p,zoom,weapon,life){
  // Material-specific contact marks: a cut, stone chips, ice splinters or a spell.
  // Never draw copies of the actor/weapon or a full-screen hit flash.
  ctx.strokeStyle=profile.tint;ctx.lineWidth=1.6;
- if(profile.style==='blade'||profile.style==='jade'||profile.style==='star'){
+ if(weapon.id==='cloud-trident'){
+  ctx.fillStyle=profile.light;for(let i=0;i<3;i++){const a=-.7+i*.7,r=5+t*15;ctx.beginPath();ctx.arc(Math.cos(a)*r-5,Math.sin(a)*r,2.8*(1-t),0,Math.PI*2);ctx.fill();}
+ }else if(profile.style==='blade'||profile.style==='jade'||profile.style==='star'){
   ctx.rotate(-.6+profile.variant*.18);ctx.lineCap='round';ctx.strokeStyle=profile.light;ctx.lineWidth=3*(1-t)+.6;ctx.beginPath();ctx.moveTo(-14-t*8,7+t*4);ctx.quadraticCurveTo(0,-6,15+t*10,-10-t*3);ctx.stroke();
  }else if(profile.style==='earth'||profile.style==='ice'){
   for(let i=0;i<5;i++){const angle=i*2.399+profile.variant*.3,r=5+t*22,x=Math.cos(angle)*r,y=Math.sin(angle)*r*.65-t*(1-t)*16;ctx.fillStyle=i%2?profile.light:profile.tint;ctx.beginPath();ctx.moveTo(x,y-4*(1-t));ctx.lineTo(x+3*(1-t),y+2);ctx.lineTo(x-2*(1-t),y+3);ctx.closePath();ctx.fill();}
