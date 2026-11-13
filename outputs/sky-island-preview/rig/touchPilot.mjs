@@ -47,10 +47,15 @@ export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  // and accept detail=0 clicks separately for keyboard / assistive activation.
  hit.onpointerdown=e=>{if(e.button===0&&scene()){e.preventDefault();attack();}};
  hit.onclick=e=>{if(e.detail===0&&scene())attack();};
+ // Some iOS versions still dispatch a context menu on a long press.
+ // Leave normal selection and menus alone outside the game controls.
+ function suppressTouchMenu(e){
+  if(media.matches&&e.pointerType!=='mouse'&&e.target.closest?.('.stage>#world,.cave-overlay canvas,.realm-overlay canvas,:is(.stage,.cave-overlay,.realm-overlay) :is(button,summary),.island-pocket-menu'))e.preventDefault();
+ }
  function suspend(){stop();cancel();}
  function reset(){suspend();layout();}
  function schedule(){clearInterval(timer);setMenu(false);if(media.matches)timer=setInterval(layout,140);}
  window.addEventListener('blur',suspend);window.addEventListener('pagehide',suspend);window.addEventListener('resize',layout);
- document.addEventListener('visibilitychange',reset);media.addEventListener('change',schedule);schedule();
- return ()=>{clearInterval(timer);suspend();media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);window.removeEventListener('resize',layout);document.removeEventListener('visibilitychange',reset);hud.remove();menu.remove();root.classList.remove('pocket-open');};
+ document.addEventListener('contextmenu',suppressTouchMenu);document.addEventListener('visibilitychange',reset);media.addEventListener('change',schedule);schedule();
+ return ()=>{clearInterval(timer);suspend();media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);window.removeEventListener('resize',layout);document.removeEventListener('contextmenu',suppressTouchMenu);document.removeEventListener('visibilitychange',reset);hud.remove();menu.remove();root.classList.remove('pocket-open');};
 }

@@ -5,6 +5,7 @@ import {openLiveWorld} from '../src/modules/ServerProgress/world-live.mjs';
 import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/world-engine.mjs';
 import {packWorld} from '../src/modules/ServerProgress/world-service.mjs';
 import {CAVES} from '../outputs/sky-island-preview/cave/caveContent.mjs';
+import {flightState} from '../outputs/sky-island-preview/rig/islandFlight.mjs';
 
 const accountId='11111111-1111-4111-8111-111111111111',sessionId='22222222-2222-4222-8222-222222222222';
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
@@ -27,6 +28,21 @@ function fixture(initial=freshServerWorld(1000)){
   open:()=>openLiveWorld({accountId,sessionId,io,clock:()=>now,onEvent:e=>events.push(e)})};
 }
 const packet=(intent,command)=>({intent,requestId:randomUUID(),command});
+test('flight keeps held direction through delayed refresh; landing clears it immediately',async()=>{
+ const initial=freshServerWorld(1000);
+ initial.flight={...flightState(),active:true,position:{x:-1,y:5},anchor:{x:3,y:6},input:{x:0,y:0}};
+ const f=fixture(initial),actor=await f.open();
+ assert.equal(actor.accept(packet(1,{kind:'flight_input',x:-1,y:0})).ok,true);
+ let previous=-1;
+ for(const time of [1200,1400,1600,1800,2000,2200]){
+  f.setTime(time);actor.presence(true);actor.tick();
+  const x=actor.current().snapshot.flight.position.x;
+  assert.ok(x<previous);previous=x;
+ }
+ assert.equal(actor.accept(packet(2,{kind:'land'})).ok,true);
+ const landed=actor.current().snapshot.flight;
+ assert.equal(landed.active,false);assert.equal(landed.position,null);assert.deepEqual(landed.input,{x:0,y:0});
+});
 test('live actor acknowledges legal input while DB is stalled, without claiming a durable save',async()=>{
  const f=fixture(),actor=await f.open();const starting=actor.current().snapshot.island.world.hero;
  f.setTime(1400);assert.equal(actor.accept(packet(1,{kind:'step',x:1,y:0})).ok,true);

@@ -5,8 +5,30 @@ import {beginSkyAttack,releaseSkyAttack,stepSkyDash,stepSkyShots,clearSkyAttack}
 export function flightState(){return {active:false,anchor:null,goal:null,target:null,foes:[],seeded:false,cooldown:0,invulnerable:0,age:0,patrolAge:0,angle:0,landing:0,attackers:[],patrolOrigin:null,skyWorld:null};}
 export function flightHeading(facing){return {right:0,left:Math.PI,front:Math.PI/2,back:-Math.PI/2}[facing]??0;}
 export function turnFlightSword(f,facing,dt){const wanted=flightHeading(facing),delta=Math.atan2(Math.sin(wanted-f.angle),Math.cos(wanted-f.angle));f.angle+=delta*Math.min(1,Math.max(0,dt)*12);return f.angle;}
-export function shouldAutoLand(f,hero,isLand,canLand){if(!f.active||f.age<.25||!hero.moving)return false;const x=Math.round(hero.x),y=Math.round(hero.y);if(!canLand(x,y))return false;for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)if(!isLand(x+dx,y+dy))return false;return true;}
+export function isFlightShore(p,isLand){
+ const x=Math.round(p.x),y=Math.round(p.y);
+ return isLand(x,y)&&(!isLand(x+1,y)||!isLand(x-1,y)||!isLand(x,y+1)||!isLand(x,y-1));
+}
+export function shouldAutoLand(f,hero,isLand){
+ if(!f.active)return false;
+ const x=Math.round(hero.x),y=Math.round(hero.y);
+ if(!isLand(x,y)){f.reachedOpenSky=true;return false;}
+ // Hovering at the launch tile is allowed until the player leaves it.
+ // After crossing open sky, even returning to that same tile lands.
+ return f.reachedOpenSky||!isFlightShore(hero,isLand)||Math.round(f.anchor?.x)!==x||Math.round(f.anchor?.y)!==y;
+}
 export function flightBounds(p,width,height){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-10&&p.y>=-10&&p.x<=width+10&&p.y<=height+10;}
+export const FLIGHT_SPEED=5.2;
+// Visual only: keep the same speed as the server, with a bounded lead.
+// Never predict landing or allow flight to continue while a landing is pending.
+export function predictFlightDisplay(position,anchor,input,dt,width,height){
+ const d=Math.hypot(input.x,input.y);
+ if(!d||!Number.isFinite(dt)||dt<=0)return anchor;
+ const x=position.x+input.x/d*FLIGHT_SPEED*Math.min(.05,dt),y=position.y+input.y/d*FLIGHT_SPEED*Math.min(.05,dt);
+ if(!flightBounds({x,y},width,height))return position;
+ const dx=x-anchor.x,dy=y-anchor.y,lead=Math.hypot(dx,dy),scale=lead>2.6?2.6/lead:1;
+ return {x:anchor.x+dx*scale,y:anchor.y+dy*scale};
+}
 export const SKY_PATROL_COUNT=24;
 export const SKY_RESPAWN_SECONDS=120;
 export const SKY_MAX_ATTACKERS=3;
@@ -29,7 +51,7 @@ export function requestSkyAttack(f,hero){
  if(!foe)foe=f.foes.filter(o=>o.hp>0&&Math.hypot(o.x-hero.x,o.y-hero.y)<=8).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))[0];
  f.target=foe?.id||null;f.goal=null;return foe||null;
 }
-export function startIslandFlight(f,hero){if(f.active)return false;createSkyCreatures(f,hero);f.active=true;f.anchor={x:hero.x,y:hero.y};f.goal=null;f.target=null;f.age=0;f.landing=0;f.cooldown=0;f.invulnerable=1;f.attackers=[];return true;}
+export function startIslandFlight(f,hero){if(f.active)return false;createSkyCreatures(f,hero);f.active=true;f.anchor={x:hero.x,y:hero.y};f.goal=null;f.target=null;f.age=0;f.landing=0;f.cooldown=0;f.invulnerable=1;f.attackers=[];f.reachedOpenSky=false;return true;}
 export function landIslandFlight(f,hero,canLand){if(!f.active)return false;const p=canLand(Math.round(hero.x),Math.round(hero.y))?hero:f.anchor;hero.x=p.x;hero.y=p.y;hero.moving=false;f.active=false;f.landing=.25;f.goal=null;f.target=null;return true;}
 export function safeFlightSave(s,f){return f.active?{...s,hero:{...s.hero,...f.anchor,moving:false},fox:{...s.fox,x:f.anchor.x-1,y:f.anchor.y}}:s;}
 export function ensureSkyPatrols(f,hero,isLand,width,height){
@@ -93,7 +115,7 @@ export function ensureSkyPatrols(f,hero,isLand,width,height){
 export function positionSkyCreatures(f,isLand,width,height){return ensureSkyPatrols(f,f.patrolOrigin||f.anchor||{x:0,y:0},isLand,width,height);}
 export function stepIslandFlight(f,hero,dt,input,width,height){if(!Number.isFinite(dt)||dt<=0)return{hurt:false,dx:0,dy:0,attack:null};dt=Math.min(.05,dt);if(input.x||input.y){f.goal=null;f.target=null;}let dx=input.x,dy=input.y;const selected=f.foes.find(o=>o.id===f.target&&o.hp>0);if(selected){const d=Math.hypot(selected.x-hero.x,selected.y-hero.y);if(d>2.7){dx=selected.x-hero.x;dy=selected.y-hero.y;}else{dx=dy=0;}}
  if((input.x||input.y)){f.goal=null;f.target=null;}else if(!selected&&f.goal){dx=f.goal.x-hero.x;dy=f.goal.y-hero.y;if(Math.hypot(dx,dy)<.12){f.goal=null;dx=dy=0;}}
- const d=Math.hypot(dx,dy),speed=5.2,step=Math.min(d,dt*speed),nx=hero.x+(d?dx/d*step:0),ny=hero.y+(d?dy/d*step:0);hero.moving=d>.01;if(flightBounds({x:nx,y:ny},width,height)){hero.x=nx;hero.y=ny;}else{f.goal=null;hero.moving=false;}
+ const d=Math.hypot(dx,dy),step=Math.min(d,dt*FLIGHT_SPEED),nx=hero.x+(d?dx/d*step:0),ny=hero.y+(d?dy/d*step:0);hero.moving=d>.01;if(flightBounds({x:nx,y:ny},width,height)){hero.x=nx;hero.y=ny;}else{f.goal=null;hero.moving=false;}
  const event=stepSkyCreatures(f,hero,dt,true);return {...event,dx:hero.moving?dx:0,dy:hero.moving?dy:0,attack:selected&&Math.hypot(selected.x-hero.x,selected.y-hero.y)<=3&&!f.cooldown?selected:null};}
 export function stepSkyCreatures(f,hero,dt,engage=false){
  if(!Number.isFinite(dt)||dt<=0)return {hurt:false};

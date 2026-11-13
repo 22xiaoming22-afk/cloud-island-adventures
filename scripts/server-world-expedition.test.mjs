@@ -3,8 +3,40 @@ import assert from 'node:assert/strict';
 import {applyWorldIntent,freshServerWorld} from '../src/modules/ServerProgress/world-engine.mjs';
 import {atFlightEdge} from '../src/modules/ServerProgress/world-flight.mjs';
 import {packWorld,unpackWorld} from '../src/modules/ServerProgress/world-service.mjs';
-import {blocked,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
+import {blocked,land,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
+import {flightState,startIslandFlight,shouldAutoLand,predictFlightDisplay} from '../outputs/sky-island-preview/rig/islandFlight.mjs';
+
+test('flight display moves every frame before replies, with a bounded visual lead',()=>{
+ const anchor={x:-2,y:5},dir={x:-1,y:0};let p=anchor;
+ for(let i=0;i<25;i++){const next=predictFlightDisplay(p,anchor,dir,.016,100,100);assert.ok(next.x<p.x);p=next;}
+ for(let i=0;i<120;i++)p=predictFlightDisplay(p,anchor,dir,.016,100,100);
+ assert.ok(Math.abs(p.x-anchor.x)<=2.600001);
+ assert.deepEqual(predictFlightDisplay(p,anchor,{x:0,y:0},.016,100,100),anchor);
+});
 const reload=s=>unpackWorld(JSON.parse(JSON.stringify(packWorld(s))));
+test('takeoff can hover on its shore tile, but inland or a return from open sky lands even at rest',()=>{
+ const f=flightState(),isLand=(x,y)=>x>=0&&y>=0,shore={x:0,y:2};
+ startIslandFlight(f,shore);
+ assert.equal(shouldAutoLand(f,shore,isLand),false);
+ assert.equal(shouldAutoLand(f,{x:1,y:2},isLand),true);
+ assert.equal(shouldAutoLand(f,{x:0,y:3},isLand),true);
+ assert.equal(shouldAutoLand(f,{x:-1,y:2},isLand),false);
+ assert.equal(shouldAutoLand(f,{...shore,moving:false},isLand),true);
+ f.active=false;startIslandFlight(f,shore);
+ assert.equal(shouldAutoLand(f,shore,isLand),false);
+});
+test('server lands on the first shore tile after flying out and stops flight movement',()=>{
+ let s=freshServerWorld(1000);const act=(cmd,dt=0)=>{const v=applyWorldIntent(s,cmd,s.last+dt);assert.equal(v.ok,true,v.reason);s=reload(v.next);};
+ let shore;for(let y=0;y<WORLD_HEIGHT&&!shore;y++)for(let x=0;x<WORLD_WIDTH;x++)if(atFlightEdge({x,y})&&!blocked(s.state,x,y)&&!land(x-1,y)){shore={x,y};break;}
+ assert.ok(shore);s.state.hero={...shore};act({kind:'takeoff'});
+ act({kind:'flight_input',x:0,y:0},100);assert.equal(s.flight.active,true);
+ act({kind:'flight_input',x:-1,y:0});act({kind:'flight_input',x:1,y:0},150);
+ assert.equal(s.flight.active,true);assert.equal(s.flight.reachedOpenSky,true);
+ act({kind:'flight_input',x:1,y:0},150);
+ assert.equal(s.flight.active,false);
+ assert.deepEqual({x:s.state.hero.x,y:s.state.hero.y},shore);
+ assert.deepEqual(s.flight.input,{x:0,y:0});
+});
 test('flight requires a shore, persists everyone in the sky, rejects forged damage, pays once, and lands on valid ground',()=>{
  let s=freshServerWorld(1000);const act=(cmd,dt=0)=>{const v=applyWorldIntent(s,cmd,s.last+dt);if(v.ok)s=reload(v.next);return v;};
  assert.equal(act({kind:'takeoff'}).reason,'protected');

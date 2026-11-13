@@ -1170,16 +1170,29 @@ html[data-game-theme="ink-jade"] .sky-guide-card{
 html[data-game-theme="ink-jade"] .sky-guide-card strong{
     color: var(--ink,#f1ede5)}
 /* Coarse-pointer island and expedition controls. */
+@media(any-pointer:coarse){
+ .stage>#world,.cave-overlay canvas,.realm-overlay canvas,
+ :is(.stage,.cave-overlay,.realm-overlay) :is(button,summary),.island-pocket-menu{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+ }
+}
 .touch-pilot{position:fixed;z-index:5;display:flex;align-items:end;justify-content:space-between;box-sizing:border-box;padding:4px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));pointer-events:none}
 .touch-pilot[hidden]{display:none}
 .touch-pilot button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:2px solid #d9bc83!important;border-radius:50%!important;background:#162523ec!important;color:#fff6df!important;font:bold 16px/1 system-ui!important;box-shadow:0 3px 8px #0009;padding:0!important;transform:none!important}
-.touch-pilot .pilot-stick{width:84px;height:84px;display:grid;align-content:center;justify-items:center;gap:2px}
+.touch-pilot .pilot-stick{width:88px;height:88px;display:grid;align-content:center;justify-items:center;gap:2px}
 .pilot-stick span{font-size:30px;color:#e4ce9f;pointer-events:none}
 .touch-pilot .pilot-hit{width:74px;height:74px}
 .touch-pilot .pilot-hit:active{background:#51452e!important}
 .touch-pilot:not([hidden]){z-index:30}
 @media(max-width:600px){.stage:has(>.touch-pilot:not([hidden])) #toast{bottom:224px;max-width:calc(100% - 32px)}}
 .stage:has(>.touch-pilot:not([hidden]))>.child-symbol-key,.cave-overlay:has(>.touch-pilot:not([hidden]))>.child-symbol-key,.realm-overlay:has(>.touch-pilot:not([hidden]))>.child-symbol-key{right:100px!important}
+@media(any-pointer:coarse) and (min-width:620px) and (min-height:450px){
+ .touch-pilot{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+ .touch-pilot button{border-radius:32px!important;font-size:20px!important}
+ .touch-pilot .pilot-stick{width:116px;height:116px}
+ .touch-pilot .pilot-hit{width:108px;height:108px}
+ .stage:has(>.touch-pilot:not([hidden]))>.child-symbol-key,.cave-overlay:has(>.touch-pilot:not([hidden]))>.child-symbol-key,.realm-overlay:has(>.touch-pilot:not([hidden]))>.child-symbol-key{right:132px!important}
+}
 .pocket-flight{display:none}
 /* Include the 13-inch iPad in landscape, not just phones and portrait tablets. */
 @media(any-pointer:coarse) and (max-width:1400px){
@@ -1197,7 +1210,6 @@ html[data-game-theme="ink-jade"] .sky-guide-card strong{
  html[data-world-authority=server]:not(.pocket-open) .stage #toast{top:max(60px,env(safe-area-inset-top))!important;bottom:auto!important;max-width:calc(100% - 32px)!important;pointer-events:none}
  html[data-world-authority=server].pocket-open body{padding-top:60px}
  html[data-world-authority=server].pocket-open .stage #attack{display:none!important}
- html[data-world-authority=server] .pilot-stick{width:88px;height:88px}
 }
 main>aside>.resources{position:static;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 main>aside>.resources>span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;font-size:16px}
