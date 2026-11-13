@@ -149,7 +149,7 @@ function adventureFixture({profile=true,speaking=false,onlineAccount=null}={}){
   react:hooks,
   '@/modules/UI/AdventureLoading':{AdventureLoading:()=>null},
   'next/navigation':{useRouter:()=>({push:target=>calls.push(['navigate',target])})},
-  '@/modules/UI/GameIcon':{UiText:marker('ui')},'./AdventureHome':{AdventureHome:Home},'./PlayerSetup':{PlayerSetup:Setup},
+  '@/modules/UI/GameIcon':{UiText:marker('ui')},'./AdventureHome':{AdventureHome:Home},'./PlayerSetup':{PlayerSetup:Setup},'./ChineseHints':{bilingual:(_enabled,en)=>en,ChineseHintsSwitch:marker('language')},
   '@/modules/Save/playerProfile':{normalizePlayerProfile:value=>value},'./roomCompanionMotion':{withRoomMotion:unchanged},'./parentTestCoins':{refillParentTestCoins:unchanged},
   './roomFriends':{roomFriends:()=>[]},
   '@/modules/ServerProgress/ProgressModeBoundary':{useOnlineAccount:()=>onlineAccount},

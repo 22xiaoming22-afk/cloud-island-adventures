@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {storyLevels} from '../src/modules/PhraseAdventure/storyTrail.mjs';
+import marin from '../src/modules/PhraseAdventure/storyTrailMarinAudio.json' with {type:'json'};
+import existing from '../src/modules/PhraseAdventure/storyTrailExistingAudio.json' with {type:'json'};
+import lines from '../src/modules/PhraseAdventure/phraseLineAudio.json' with {type:'json'};
+import wordCues from '../src/modules/PhraseAdventure/trailWordAudio.json' with {type:'json'};
+import extraCues from '../src/modules/PhraseAdventure/trailExtraAudio.json' with {type:'json'};
+
+const file=url=>new URL('../public'+url,import.meta.url);
+const read=url=>fs.readFileSync(file(url));
+const phrases=[...new Set(storyLevels.flatMap(l=>[l.opening,...l.beats.flatMap(b=>[b.text,b.prompt].filter(Boolean))]))];
+const words=[...new Set([...phrases.flatMap(l=>l.toLowerCase().match(/[a-z]+(?:['’][a-z]+)*/g)??[]).map(w=>w.replaceAll('’',"'")),...storyLevels.flatMap(l=>l.questions.flatMap(q=>q.choices.map(c=>c.word)))])];
+
+test('every story line and clickable word across 40 levels has local, fixed playback',()=>{
+ assert.equal(storyLevels.length,40);
+ assert.equal(words.length,309);
+ const direct={...existing,...lines};
+ const cues={...extraCues,...wordCues};
+ for(const text of phrases){
+  const url=marin.lines[text]??direct[text];
+  assert.ok(url?.startsWith('/assets/'),text);
+  assert.ok(fs.statSync(file(url)).size>1000,text);
+ }
+ for(const word of words){
+  const url=marin.words[word]??direct[word]??cues[word]?.url;
+  assert.ok(url?.startsWith('/assets/'),word);
+  assert.ok(fs.statSync(file(url)).size>1000,word);
+  if(!marin.words[word]&&!direct[word])assert.ok(cues[word].end>cues[word].start,word);
+ }
+ const source=fs.readFileSync(new URL('../src/modules/PhraseAdventure/StoryTrailAdventure.tsx',import.meta.url),'utf8');
+ assert.doesNotMatch(source,/speechSynthesis|SpeechSynthesisUtterance/);
+ assert.match(source,/marinWords\[key\]/);
+ assert.match(source,/marinLines\[text\]/);
+ assert.match(source,/speaker\(choice.word,true\)/);
+});
+
+test('all 349 newly recorded or reused Marin samples are separate valid local PCM clips',()=>{
+ assert.equal(Object.keys(marin.words).length,103);
+ assert.equal(Object.keys(marin.lines).length,246);
+ for(const word of ['banana','pencil'])assert.ok(marin.words[word]);
+ for(const line of ['Cloud Fox has a picnic.','What do we open next?'])assert.ok(marin.lines[line]);
+ const urls=[...Object.values(marin.words),...Object.values(marin.lines)];
+ assert.equal(new Set(urls).size,349);
+ for(const url of urls){
+  assert.match(url,/^\/assets\/cultivation\/story-trail-marin-v1\/[a-f0-9]{24}\.wav$/);
+  const wav=read(url);
+  assert.equal(wav.toString('ascii',0,4),'RIFF',url);
+  assert.equal(wav.toString('ascii',8,12),'WAVE',url);
+  assert.equal(wav.readUInt32LE(24),24000,url);
+  assert.equal(wav.readUInt32LE(40),wav.length-44,url);
+  assert.ok(wav.length>=9600,url);
+ }
+});

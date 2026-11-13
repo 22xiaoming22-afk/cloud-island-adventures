@@ -43,8 +43,40 @@ test('normal game home opens sentence practice for everyone and never advertises
  const ordinary=renderToStaticMarkup(React.createElement(Home,{onGo(){},onSpiritRoom(){}}));
  assert.match(ordinary,/Phrase Adventure/);assert.match(ordinary,/40 stories/);assert.doesNotMatch(ordinary,/No microphone|path=start|Speaking mode|口說模式|nicolas|\bGM\b/);
  assert.doesNotMatch(ordinary,/role="switch"|Speaking Adventure|口說冒險/);
+ assert.match(ordinary,/Lantern Trail[\s\S]*More places to explore[\s\S]*Cloudhaven[\s\S]*My Room[\s\S]*First time playing/);
  const entitled=renderToStaticMarkup(React.createElement(Home,{speakingAllowed:true,onGo(){},onSpiritRoom(){}}));
- assert.match(entitled,/role="switch" aria-checked="false"/);assert.match(entitled,/口說冒險/);assert.match(entitled,/情境片語/);assert.doesNotMatch(entitled,/path=start/);
+ assert.match(entitled,/role="switch" aria-checked="false"/);assert.match(entitled,/口說冒險/);assert.match(entitled,/Phrase mode/);assert.doesNotMatch(entitled,/path=start/);
+ assert.match(entitled,/First time playing[\s\S]*href="\/play\/sky-palace"[\s\S]*role="switch"/);
+});
+test('Chinese assistance adds traditional Chinese beside English without granting speaking access',()=>{
+ const Home=fixture().load('src/modules/Adventure/AdventureHome.tsx').AdventureHome;
+ const props={onGo(){},onSpiritRoom(){},onChineseChange(){}};
+ const off=renderToStaticMarkup(React.createElement(Home,props));
+ const on=renderToStaticMarkup(React.createElement(Home,{...props,chinese:true}));
+ assert.match(off,/Chinese hints: Off/);
+ assert.doesNotMatch(off,/我的房間|新手引導|家長專區/);
+ assert.match(on,/My Room[\s\S]*我的房間[\s\S]*First time playing[\s\S]*新手引導/);
+ assert.match(on,/Settings[\s\S]*設定[\s\S]*For parents[\s\S]*家長專區/);
+ assert.doesNotMatch(on,/href="\/play\/sky-palace"/);
+});
+test('menu keeps settings visible and groups account and learning progress behind a closed parent menu',()=>{
+ const Home=fixture().load('src/modules/Adventure/AdventureHome.tsx').AdventureHome;
+ const html=renderToStaticMarkup(React.createElement(Home,{onGo(){},onSpiritRoom(){}}));
+ assert.match(html,/<footer[^>]*><button[^>]*>Settings<\/button><details[^>]*><summary>For parents<\/summary>[\s\S]*href="\/account"[\s\S]*Parent Dashboard[\s\S]*<\/details><\/footer>/);
+ assert.doesNotMatch(html,/<details[^>]*\bopen\b|About Skysprig|Your hero/);
+ const online=fs.readFileSync(path.join(root,'src/modules/ServerProgress/OnlineAdventure.tsx'),'utf8');
+ assert.doesNotMatch(online,/Check cloud|Cloud saved|Version \{model\.revision\}/);
+ assert.match(online,/onClick=\{session\.retry\}>重試/);
+ assert.match(online,/Change your hero/);
+});
+test('the old manual save form is collapsed and no longer the destination after activation',()=>{
+ const read=pathName=>fs.readFileSync(path.join(root,pathName),'utf8');
+ const panel=read('src/modules/CloudSave/CloudSavePanel.tsx');
+ assert.match(panel,/<details className=\{styles\.legacyTools\}><summary>展開舊版備份工具<\/summary>[\s\S]*type="file"/);
+ assert.doesNotMatch(panel,/<details[^>]*\bopen\b/);
+ assert.match(read('src/app/parents/activate/route.ts'),/data\?\.active===true\?'\/play'/);
+ assert.match(read('src/app/parents/game-access/page.tsx'),/if\(access\.active\)redirect\('\/play'\)/);
+ assert.doesNotMatch(read('src/modules/ServerProgress/OnlineAdventure.tsx'),/href="\/parents\/cloud-save"/);
 });
 test('ordinary Parent Dashboard keeps backups and phrase progress but excludes oral controls, words and transcripts',()=>{
  const f=fixture(),api=f.load('src/modules/Save/storage.ts'),Dashboard=f.load('src/modules/Dashboard/OriginalParentDashboard.tsx').OriginalParentDashboard;

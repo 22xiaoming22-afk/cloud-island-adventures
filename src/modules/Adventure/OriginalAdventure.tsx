@@ -3,6 +3,7 @@ import {AdventureLoading} from '@/modules/UI/AdventureLoading';
 import {useRouter} from 'next/navigation';
 import {UiText} from "@/modules/UI/GameIcon";
 import { AdventureHome } from "./AdventureHome";
+import {bilingual,ChineseHintsSwitch} from './ChineseHints';
 import { PlayerSetup } from './PlayerSetup';
 import { normalizePlayerProfile } from '@/modules/Save/playerProfile';
 import {roomFriends} from './roomFriends';
@@ -78,7 +79,7 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
   if(!ready)return <main className="game-shell" aria-busy="true"><p>Getting your adventure ready…</p></main>;
   const player=normalizePlayerProfile(save.player);
   if((!player||editingHero)&&screen!=='settings'&&screen!=='dashboard')return <PlayerSetup slot={activeSlot} onBack={player?()=>setEditingHero(false):undefined} onHelp={()=>setScreen('settings')} onComplete={(slot,next)=>{selectSaveSlot(slot);loadedSlotRef.current=slot;setActiveSlot(slot);setRawSave(next);setEditingHero(false);setScreen(initialScreen);}}/>;
-  if (screen === "home") return <main className="game-shell adventure-home-screen"><ForestDecor /><AdventureHome speakingAllowed={speakingAllowed} playerName={player?.name} onEditHero={()=>setEditingHero(true)} onGo={setScreen} onSpiritRoom={goRoom} /></main>;
+  if (screen === "home") return <main className="game-shell adventure-home-screen"><ForestDecor /><AdventureHome chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} speakingAllowed={speakingAllowed} playerName={player?.name} onGo={setScreen} onSpiritRoom={goRoom} /></main>;
   if (screen === "dashboard") return <OriginalParentDashboard speakingAllowed={speakingAllowed} onSpeaking={()=>setScreen('cultivation')} onPhrases={()=>setScreen('phrases')} save={save} onBack={goHome} />;
   if (screen === "phrases") return <PhraseAdventure key={String(activeSlot)} chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} progress={save.phraseAdventure} onBack={goHome} onProgress={progress=>{
     setSave(current=>{
@@ -181,6 +182,7 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
       }}
       onChange={changeSettings}
       onBack={goHome}
+      onEditHero={player?()=>{setEditingHero(true);setScreen("home");}:undefined}
       onSelectSlot={(slot) => {
         setForestMusic(false);
         selectSaveSlot(slot);
@@ -193,8 +195,8 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
   );
 }
 
-function TopBar({ title, onBack }: { title: string; onBack: () => void }) {
-  return <header className="top-bar"><button onClick={onBack} aria-label="Back">‹</button><h1>{title}</h1></header>;
+function TopBar({ title, onBack, chinese=false }: { title: React.ReactNode; onBack: () => void;chinese?:boolean }) {
+  return <header className="top-bar"><button onClick={onBack} aria-label={chinese?'Back · 返回':'Back'}>‹</button><h1>{title}</h1></header>;
 }
 
 function ForestDecor() {
@@ -207,7 +209,7 @@ function ForestDecor() {
   );
 }
 
-function SettingsScreen({ settings, speakingAllowed=false, activeSlot, slots, coins, onRefillTestCoins, onChange, onBack, onSelectSlot, onReset }: {
+function SettingsScreen({ settings, speakingAllowed=false, activeSlot, slots, coins, onRefillTestCoins, onChange, onBack, onEditHero, onSelectSlot, onReset }: {
   settings: Settings;
   speakingAllowed?:boolean;
   activeSlot: SaveSlot;
@@ -216,17 +218,22 @@ function SettingsScreen({ settings, speakingAllowed=false, activeSlot, slots, co
   onRefillTestCoins: () => void;
   onChange: (settings: Settings) => void;
   onBack: () => void;
+  onEditHero?: () => void;
   onSelectSlot: (slot: SaveSlot) => void;
   onReset: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
+  const chinese=settings.chineseAssistance===true;
+  const t=(en:string,zh:string)=>bilingual(chinese,en,zh);
   const percentage = useMemo(() => Math.round(settings.microphoneVolume * 100), [settings.microphoneVolume]);
   return (
     <main className="game-shell settings-screen">
-      <TopBar title="Settings" onBack={onBack} />
+      <TopBar title={t('Settings','設定')} onBack={onBack} chinese={chinese} />
       <section className="settings-card">
+        <div className="setting-row"><ChineseHintsSwitch enabled={chinese} onChange={value=>onChange({...settings,chineseAssistance:value})}/></div>
+        {onEditHero&&<div className="setting-row"><strong>{t('Your hero','你的角色')}</strong><button type="button" onClick={onEditHero}>{t('Change your hero','修改角色')}</button></div>}
         {slots.length>1&&<div className="save-files">
-          <h2>Save Files</h2>
+          <h2>{t('Save Files','存檔')}</h2>
           <div className="save-slots">
             {slots.map((slot) => (
               <button
@@ -253,16 +260,16 @@ function SettingsScreen({ settings, speakingAllowed=false, activeSlot, slots, co
           <output>{percentage}%</output>
           <input id="mic-volume" type="range" min="0.4" max="1.6" step="0.1" value={settings.microphoneVolume} onChange={(event) => onChange({ ...settings, microphoneVolume: Number(event.target.value) })} />
         </div>}
-        <Toggle label="Music" icon="♫" checked={settings.music} onChange={(music) => { onChange({ ...settings, music }); setForestMusic(music); }} />
-        <Toggle label="Sound effects" icon="♪" checked={settings.soundEffects} onChange={(soundEffects) => onChange({ ...settings, soundEffects })} />
+        <Toggle label={chinese?'Music · 音樂':'Music'} icon="♫" checked={settings.music} onChange={(music) => { onChange({ ...settings, music }); setForestMusic(music); }} />
+        <Toggle label={chinese?'Sound effects · 音效':'Sound effects'} icon="♪" checked={settings.soundEffects} onChange={(soundEffects) => onChange({ ...settings, soundEffects })} />
         <div className="setting-row reset-row">
-          <div><span className="setting-icon">↻</span><span>Reset save</span></div>
+          <div><span className="setting-icon">↻</span><span>{t('Reset save','重設存檔')}</span></div>
           <button className={confirming ? "confirm-reset" : ""} onClick={() => {
             if (confirming) { onReset(); setConfirming(false); }
             else setConfirming(true);
-          }}>{confirming ? "Confirm reset" : "Reset"}</button>
+          }}>{confirming ? t('Confirm reset','確認重設') : t('Reset','重設')}</button>
         </div>
-        {confirming && <p className="reset-note">This resets this save. Export a backup first.</p>}
+        {confirming && <p className="reset-note">{t('This resets this save. Export a backup first.','這會重設目前的存檔。請先匯出備份。')}</p>}
       </section>
     </main>
   );

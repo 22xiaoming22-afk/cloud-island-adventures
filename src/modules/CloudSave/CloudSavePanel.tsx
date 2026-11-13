@@ -27,7 +27,11 @@ export function CloudSavePanel({accountId}:{accountId:string}){
  }
  const downloaded=(value:CloudBundle)=>{downloadBackup(value,`skysprig-slot-${value.slot}-backup.json`);};
  return <main className={styles.shell} lang="zh-Hant"><div className={styles.card}>
-  <p className={styles.brand}>SKYSPRIG · 家長管理</p><h1>帳號雲端存檔</h1><p>這裡保留手動備份與還原。啟用自動存檔後，遊戲會定期同步，換裝置進入時先比對版本。你的進度保留最近 3 個雲端版本。</p><p><a href="/play?cloud-sync=settings">設定自動雲端存檔</a></p>
+  <p className={styles.brand}>SKYSPRIG · 家長管理</p><h1>舊版備份與還原</h1>
+  <p>已使用新版線上存檔的帳號，遊戲進度會自動存到帳號，不用在這裡上傳或下載。這裡只處理舊版備份，不會還原或取代新版線上進度。</p>
+  <nav className={styles.toolbar}><a href="/play">前往遊戲</a><a href="/account">返回帳號設定</a></nav>
+  <details className={styles.legacyTools}><summary>展開舊版備份工具</summary>
+  <p>只有還在使用舊版存檔，或需要搬移舊裝置的進度時才用得到。舊版雲端保留最近 3 個版本。</p><p><a href="/play?cloud-sync=settings">舊版自動同步設定</a></p>
   <p className={styles.notice}>包含房間、裝備、背包、任務與空島進度及人物暱稱；不含錄音、口說逐字稿或完整口說歷程。請先關閉其他遊戲分頁。</p>
   <div className={styles.toolbar}><strong>我的冒險進度</strong><button disabled={busy} onClick={()=>run(refresh)}>查看／重新整理雲端版本</button></div>
   {slots&&<p>Slot {slot}：{remote&&!remote.empty?`雲端版本 ${remote.revision} · ${new Date(remote.savedAt).toLocaleString('zh-TW')}`:'尚無雲端進度'}</p>}
@@ -58,6 +62,6 @@ export function CloudSavePanel({accountId}:{accountId:string}){
   </section>
   {remote&&!remote.empty&&<details><summary>移除這個 Slot 的雲端副本</summary><p>只移除雲端所有版本；本機進度不受影響。請先下載備份。</p><button disabled={busy} onClick={()=>run(async()=>{if(!confirm(`永久刪除 Slot ${slot} 的所有雲端版本？本機進度不變。`))return;await call('/api/cloud-save',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({accountId,slot,revision:remote.revision,confirmDelete:true})});setLoaded(null);await refresh();setMessage('已移除這個 Slot 的雲端內容，本機進度未變動。');})}>刪除雲端副本</button></details>}
   <p role="status" aria-live="polite">{busy?'處理中，請勿關閉頁面。':message}</p>
-  <nav className={styles.toolbar}><a href="/play">前往遊戲</a><a href="/account">返回帳號設定</a></nav>
+  </details>
  </div></main>;
 }

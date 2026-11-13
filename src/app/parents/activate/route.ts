@@ -11,7 +11,7 @@ export async function POST(request:NextRequest){
   const access=await getParentAccess(context.client);
   if(!context.client||!access.userId||['unverified','signed-out','unavailable'].includes(access.status))return finish(NextResponse.json({error:'verification_required'},{status:403}));
   const {data,error}=await context.client.rpc('game_admission',{accept:true,policy:GAME_ACTIVATION_POLICY});
-  const next=!error&&data?.active===true?'/parents/cloud-save':'/parents/game-access?error=unavailable';
+  const next=!error&&data?.active===true?'/play':'/parents/game-access?error=unavailable';
   return markAuthCompletion(finish(NextResponse.redirect(new URL(next,context.config.siteUrl),303)),form.get('auth_transition'),new URL(context.config.siteUrl).protocol==='https:');
  }catch(error){return finish(NextResponse.json({error:'request_rejected'},{status:error instanceof ParentRequestError?error.status:503}));}
 }

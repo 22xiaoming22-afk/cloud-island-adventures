@@ -1,6 +1,7 @@
 'use client';
 import {useMemo,useState} from 'react';
 import {AdventureHome} from '@/modules/Adventure/AdventureHome';
+import {bilingual,ChineseHintsSwitch,useChineseHints} from '@/modules/Adventure/ChineseHints';
 import {useSpeakingAccess} from '@/modules/ParentAccess/useSpeakingAccess';
 import {AdventureLoading} from '@/modules/UI/AdventureLoading';
 import {useWorldAvailable} from './ProgressModeBoundary';
@@ -36,6 +37,8 @@ export function OnlineAdventure({accountId,initialScreen='home'}:{accountId:stri
 export function OnlineGameView({session,initialScreen='home',speakingAllowed=false,checkingPalace=false}:{session:Session;initialScreen?:'home'|'room'|'phrases'|'cultivation';speakingAllowed?:boolean;checkingPalace?:boolean}){
  const slot=1;
  const directIsland=useWorldAvailable();
+ const [chinese,setChinese]=useChineseHints();
+ const t=(en:string,zh:string)=>bilingual(chinese,en,zh);
  const [screen,setScreen]=useState<Screen>(initialScreen);
  const [initialized,setInitialized]=useState(false);
  const state=session.snapshot;
@@ -51,17 +54,17 @@ export function OnlineGameView({session,initialScreen='home',speakingAllowed=fal
  if(!model)return <main className={styles.setup}><h1>無法顯示冒險進度</h1><p>收到的進度格式無法讀取，沒有建立空白存檔。</p><button onClick={session.retry}>重試</button></main>;
  const blocked=!confirmed&&!pending;
  return <>
-  <div className={styles.bar}><span role="status">{pending?'Saving…':confirmed||checking?'Cloud saved':'Cloud check needed'} · Version {model.revision}</span><button disabled={!confirmed} onClick={session.retry}>Check cloud</button><button disabled={!confirmed} onClick={()=>setScreen('settings')}>Settings</button></div>
+  <span className="sr-only" role="status">{pending?'Saving your progress…':''}</span>
   {blocked&&!checking&&<div className={styles.blocker}><Status session={session}/></div>}
   <div key={session.readEpoch} inert={blocked||pending} hidden={blocked&&!checking} aria-busy={pending}>
    {!model.player||screen==='hero'?<main className={styles.setup}><h1>Create your hero</h1><p>Choose a nickname. It is saved with this cloud slot, never sent to a voice service.</p><HeroSetupForm slot={slot} initial={model.player} blocked={!confirmed} onSave={async profile=>{await submit({type:'profile',name:profile.name,gender:profile.gender});setScreen(initialScreen);}}/>{model.player&&<button onClick={()=>setScreen('home')}>Back to adventure</button>}</main>
    :screen==='cultivation'&&checkingPalace?<AdventureLoading step="access"/>
    :screen==='cultivation'&&!speakingAllowed&&initialScreen==='cultivation'?<main><p>This adventure is not available.</p><a href="/play">Main menu</a></main>
-   :screen==='home'||(screen==='cultivation'&&!speakingAllowed)?<main className="game-shell adventure-home-screen"><AdventureHome directIsland={directIsland} playerName={model.player.name} onEditHero={()=>setScreen('hero')} onGo={setScreen} onSpiritRoom={()=>setScreen('room')} speakingAllowed={speakingAllowed}/></main>
+   :screen==='home'||(screen==='cultivation'&&!speakingAllowed)?<main className="game-shell adventure-home-screen"><AdventureHome chinese={chinese} onChineseChange={setChinese} directIsland={directIsland} playerName={model.player.name} onGo={setScreen} onSpiritRoom={()=>setScreen('room')} speakingAllowed={speakingAllowed}/></main>
    :screen==='cultivation'?<OnlinePalace completed={model.completed} onBack={()=>{if(initialScreen==='cultivation')window.location.assign('/play');else setScreen('home');}}/>
    :screen==='room'?<OnlineRoom model={model} submit={submit} onBack={()=>setScreen('home')}/>
-   :screen==='phrases'?<PhraseAdventure progress={model.phraseAdventure} onBack={()=>setScreen('home')} onAnswer={async(questionId,answerId)=>{const reply=await submit({type:'phrase_answer',questionId,answerId});if(typeof reply.result?.correct!=='boolean')throw Error('invalid_response');return reply.result.correct;}}/>
-   :screen==='settings'?<main className={styles.setup}><h1>Cloud settings</h1><p>Purchases, outfit changes and story answers save when the server confirms them. No two-minute wait.</p><button onClick={()=>setScreen('hero')}>Change your hero</button><Preference label="Music" enabled={model.settings.music} change={()=>submit({type:'preferences',music:!model.settings.music,soundEffects:model.settings.soundEffects})}/><Preference label="Sound effects" enabled={model.settings.soundEffects} change={()=>submit({type:'preferences',music:model.settings.music,soundEffects:!model.settings.soundEffects})}/><p>Your original backups are kept separately.</p><a href="/parents/cloud-save">Original cloud backups</a><button onClick={()=>setScreen('home')}>Back to adventure</button></main>
+   :screen==='phrases'?<PhraseAdventure chinese={chinese} onChineseChange={setChinese} progress={model.phraseAdventure} onBack={()=>setScreen('home')} onAnswer={async(questionId,answerId)=>{const reply=await submit({type:'phrase_answer',questionId,answerId});if(typeof reply.result?.correct!=='boolean')throw Error('invalid_response');return reply.result.correct;}}/>
+   :screen==='settings'?<main className={styles.setup}><h1>{t('Settings','設定')}</h1><p>{t('Your progress saves automatically to your account.','遊戲進度會自動存到你的帳號。')}</p><ChineseHintsSwitch enabled={chinese} onChange={setChinese}/><button onClick={()=>setScreen('hero')}>{t('Change your hero','修改角色')}</button><Preference label="Music" zhLabel="音樂" chinese={chinese} enabled={model.settings.music} change={()=>submit({type:'preferences',music:!model.settings.music,soundEffects:model.settings.soundEffects})}/><Preference label="Sound effects" zhLabel="音效" chinese={chinese} enabled={model.settings.soundEffects} change={()=>submit({type:'preferences',music:model.settings.music,soundEffects:!model.settings.soundEffects})}/><button onClick={()=>setScreen('home')}>{t('Back to adventure','回冒險首頁')}</button></main>
    :screen==='dashboard'?<main className={styles.setup} lang="zh-Hant"><h1>學習進度</h1><p>此帳號已完成 {allPhraseProgress(model.phraseAdventure).correct} / {allPhraseProgress(model.phraseAdventure).total} 題情境片語練習。</p><p>這是遊戲練習紀錄，不是正式程度評量。沒有錄音、逐字稿或假造的口說成績。</p><button onClick={()=>setScreen('phrases')}>繼續情境練習</button><button onClick={()=>setScreen('home')}>回到冒險</button></main>
    :<main className={styles.setup}><h1>This area is being connected</h1><p>Its rewards are not server-verified yet. Your saved progress is unchanged.</p><button onClick={()=>setScreen('home')}>Back to adventure</button></main>}
   </div>
@@ -75,7 +78,7 @@ function OnlineRoom({model,submit,onBack}:{model:OnlineView;submit:(command:Reco
   onBuyAvatar={item=>buy('avatar',item.id)} onBuyAccessory={item=>buy('accessory',item.id)} onBuyBackground={item=>buy('background',item.id)} onBuyDecoration={(item,placement)=>buy('decoration',item.id,placement)}
   onChange={async next=>{const command=roomCommand(room,next);if(command)await submit(command);return true;}}/>;
 }
-function Preference({label,enabled,change}:{label:string;enabled:boolean;change:()=>Promise<unknown>}){return <button aria-pressed={enabled} onClick={()=>void change().catch(()=>{})}>{label}: {enabled?'On':'Off'}</button>;}
+function Preference({label,zhLabel,chinese,enabled,change}:{label:string;zhLabel:string;chinese:boolean;enabled:boolean;change:()=>Promise<unknown>}){return <button aria-pressed={enabled} onClick={()=>void change().catch(()=>{})}>{bilingual(chinese,label+': '+(enabled?'On':'Off'),zhLabel+'：'+(enabled?'開':'關'))}</button>;}
 function Status({session}:{session:Session}){
  if(session.status==='loading'||session.status==='saving')return <p role="status">{session.status==='saving'?'Waiting for confirmation…':'Loading your cloud progress…'}</p>;
  if(session.status==='session'&&session.code==='replaced')return <><h1>Your adventure is open on another device</h1><p>This game has stopped. Sign in again to play here.</p><a href="/login">Sign in</a></>;

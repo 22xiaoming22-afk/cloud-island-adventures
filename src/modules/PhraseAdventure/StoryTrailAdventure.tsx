@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import {bilingual,ChineseHintsSwitch,useChineseHints} from '../Adventure/ChineseHints';
 import {normalizePhraseProgress,phraseLessonProgress,recordPhraseAnswer} from './content.mjs';
 import {storyCheckpointAfter,storyLevels,storyQuestionMode,storyStages,storyWords} from './storyTrail.mjs';
 import {storyGloss} from './storyTrailGloss.mjs';
@@ -11,12 +12,14 @@ import recordings from './phraseLineAudio.json';
 import wordRecordings from './trailWordAudio.json';
 import extraRecordings from './trailExtraAudio.json';
 import existingAudio from './storyTrailExistingAudio.json';
+import marinAudio from './storyTrailMarinAudio.json';
 import styles from './TrailAdventure.module.css';
 
 type Cue={url:string;start:number;end:number};
 const cues:Record<string,Cue>={...extraRecordings,...wordRecordings};
 const clips:Record<string,string>={...existingAudio,...recordings};
-const languageKey='skysprig.phrase.chinese';
+const marinWords:Record<string,string>=marinAudio.words;
+const marinLines:Record<string,string>=marinAudio.lines;
 const levelsPerGroup=6;
 const ranges=[['First words','認識生活單字'],['Small sentences','讀懂短句'],['Everyday questions','生活問句'],['Help a friend','幫朋友解決問題'],['Around the island','探索雲島'],['Find the clues','聽懂線索'],['Lantern stories','情境故事']];
 const glowtailIndex=storyLevels.findIndex(l=>l.catalogLevel===27);
@@ -24,21 +27,18 @@ const labels=[['Listen. Pick a picture.','聽一聽，選圖片。'],['Look. Pic
 const messages={
  correct:['You found it!','答對了！'],retry:['Look at the picture or listen again.','再看看圖片，或聽一次。'],
  connection:['Not saved yet. Check your connection and try again.','這次作答尚未確認。請確認連線再試一次。'],
- voice:['No offline English voice is available. You can still read the words.','這台裝置沒有可用的離線英文語音。你可以先看文字。'],
- sound:['Sound did not play. Try again.','目前無法播放，請再試一次。'],
+ sound:['The recording did not play. Tap to try again.','音檔沒有播出，再點一次試試。'],
 } as const;
 const token=/([A-Za-z]+(?:['’][A-Za-z]+)*)/g;
-const readLanguage=()=>{try{return sessionStorage.getItem(languageKey)!=='off';}catch{return true;}};
-function subscribe(notify:()=>void){window.addEventListener('phrase-language',notify);return()=>window.removeEventListener('phrase-language',notify);}
-
+const wordKey=(value:string)=>value.toLowerCase().replaceAll('’',"'");
 export function StoryTrailAdventure(props:TrailProps){
- const preference=useSyncExternalStore(subscribe,readLanguage,()=>true);
- const [override,setOverride]=useState<boolean|null>(null);
- const zh=props.chinese??override??preference;
+ const [preference,setPreference]=useChineseHints();
+ const zh=props.chinese??preference;
+ const t=(en:string,cn:string)=>bilingual(zh,en,cn);
  const [group,setGroup]=useState(0),[level,setLevel]=useState(0),[step,setStep]=useState(0);
  const [page,setPage]=useState<'map'|'learn'|'quiz'|'break'|'finish'|'glowtail'|'earlier'>('map');
  const [lookup,setLookup]=useState(''),[answer,setAnswer]=useState('');
- const [notice,setNotice]=useState<''|'correct'|'retry'|'connection'>(''),[audioNote,setAudioNote]=useState<''|'voice'|'sound'>('');
+ const [notice,setNotice]=useState<''|'correct'|'retry'|'connection'>(''),[audioNote,setAudioNote]=useState<''|'sound'>('');
  const [correct,setCorrect]=useState(false),[busy,setBusy]=useState(false);
  const lock=useRef(false),playId=useRef(0),audio=useRef<HTMLAudioElement|null>(null);
  const ctx=useRef<AudioContext|null>(null),source=useRef<AudioBufferSourceNode|null>(null),buffers=useRef(new Map<string,AudioBuffer>());
@@ -49,26 +49,19 @@ export function StoryTrailAdventure(props:TrailProps){
  const finished=(index:number)=>storyLevels[index].questions.filter(row=>progress.questions[row.id]?.correct).length;
  function setChinese(value:boolean){
   if(props.onChineseChange)props.onChineseChange(value);
-  else {try{sessionStorage.setItem(languageKey,value?'on':'off');setOverride(null);window.dispatchEvent(new Event('phrase-language'));}catch{setOverride(value);}}
+  else setPreference(value);
  }
  function stop(){
   playId.current++;
   audio.current?.pause();audio.current=null;
   if(source.current){try{source.current.stop();}catch{}source.current=null;}
-  if(typeof window!=='undefined')window.speechSynthesis?.cancel();
  }
- useEffect(()=>{window.speechSynthesis?.getVoices();return()=>{stop();void ctx.current?.close().catch(()=>{});ctx.current=null;};},[]);
- function speak(text:string,id:number){
-  if(id!==playId.current)return;
-  const voice=window.speechSynthesis?.getVoices().find(v=>v.localService&&v.lang.toLowerCase()==='en-us')??window.speechSynthesis?.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith('en'));
-  if(!voice){setAudioNote('voice');return;}
-  const utterance=new SpeechSynthesisUtterance(text);utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.82;
-  utterance.onerror=()=>{if(id===playId.current)setAudioNote('sound');};
-  window.speechSynthesis.speak(utterance);
- }
+ useEffect(()=>()=>{stop();void ctx.current?.close().catch(()=>{});ctx.current=null;},[]);
  async function play(text:string,single=false){
   stop();setAudioNote('');const id=playId.current;
-  const clip=clips[text]||(single?clips[text.toLowerCase()]:undefined),cue=single?cues[text.toLowerCase()]:undefined;
+  const key=wordKey(text);
+  const clip=single?(marinWords[key]??clips[key]??clips[text]):(marinLines[text]??clips[text]);
+  const cue=single?cues[key]:undefined;
   if(clip){try{const player=new Audio(clip);audio.current=player;await player.play();return;}catch{if(id!==playId.current)return;}}
   if(cue){
    try{const ac=ctx.current??(ctx.current=new AudioContext());await ac.resume();let buffer=buffers.current.get(cue.url);
@@ -77,10 +70,10 @@ export function StoryTrailAdventure(props:TrailProps){
     const node=ac.createBufferSource();node.buffer=buffer;node.connect(ac.destination);source.current=node;node.start(0,cue.start,cue.end-cue.start);return;
    }catch{if(id!==playId.current)return;}
   }
-  speak(text,id);
+  if(id===playId.current)setAudioNote('sound');
  }
  function speaker(text:string,single=false,hideText=false){return <button type="button" className={styles.linePlay} aria-label={hideText?'Play the word':'Listen: '+text} onClick={()=>void play(text,single)}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg></button>;}
- function read(text:string,focus?:string){return text.split(token).map((part,i)=>/^[A-Za-z]/.test(part)?<button type="button" key={i} className={styles.word} data-focus={focus===part.toLowerCase()} aria-label={(focus===part.toLowerCase()?'Marked word: ':'Look up ')+part} onClick={()=>{setLookup(part.toLowerCase().replaceAll('’',"'"));void play(part,true);}}>{part}</button>:<span key={i}>{part}</span>);}
+ function read(text:string,focus?:string){return text.split(token).map((part,i)=>/^[A-Za-z]/.test(part)?<button type="button" key={i} className={styles.word} data-focus={focus===wordKey(part)} aria-label={(focus===wordKey(part)?'Marked word: ':'Look up ')+part} onClick={()=>{setLookup(wordKey(part));void play(part,true);}}>{part}</button>:<span key={i}>{part}</span>);}
  function reset(){stop();setLookup('');setAnswer('');setCorrect(false);setNotice('');setAudioNote('');}
  function open(index:number,replay=false){
   reset();const first=storyLevels[index].questions.findIndex(q=>!progress.questions[q.id]?.correct);
@@ -101,46 +94,47 @@ export function StoryTrailAdventure(props:TrailProps){
  }
  function next(){reset();if(step===19)setPage('finish');else{setStep(step+1);if(storyCheckpointAfter(chapter.catalogLevel,step+1))setPage('break');}}
  function picture(name:string,size=128,label=name){return <Image className={styles.lessonPicture} src={storyWords[name].image} alt={label} width={size} height={size} sizes={size+'px'}/>;}
- const audioStatus=audioNote&&<p className={styles.audioStatus} role="status">{messages[audioNote][zh?1:0]}</p>;
- const language=<button type="button" role="switch" aria-checked={zh} onClick={()=>setChinese(!zh)}>{zh?'中文提示：開':'Chinese hints: off'}</button>;
+ const audioStatus=audioNote&&<p className={styles.audioStatus} role="status">{t(...messages[audioNote])}</p>;
+ const language=<ChineseHintsSwitch enabled={zh} onChange={setChinese}/>;
  if(page==='earlier')return <LegacyTrailAdventure {...props} chinese={zh} onChineseChange={setChinese} onBack={map}/>;
  if(page==='glowtail')return <div className={styles.classicWrap}>{language}<PhraseAdventure {...props} chinese={zh} listen={speaker} onStop={stop} onBack={()=>open(glowtailIndex)}/>{audioStatus}</div>;
  const selectedDefinition=lookup&&word&&<aside className={styles.card} aria-live="polite" aria-label="Word meaning">
   <Image className={styles.wordPainting} src={contextImage} alt={word.image?lookup:'Example picture'} width={120} height={120} sizes="120px"/>
-  <div><small>{word.image?(zh?'單字圖解':'WORD PICTURE'):(zh?'例句配圖':'EXAMPLE PICTURE')}</small><strong>{lookup}</strong><span>{word.en}</span>{zh&&<span lang="zh-Hant">{word.zh}</span>}</div>{speaker(lookup,true)}
+  <div><small>{word.image?t('WORD PICTURE','單字圖解'):t('EXAMPLE PICTURE','例句配圖')}</small><strong>{lookup}</strong><span>{word.en}</span>{zh&&(page!=='quiz'||correct)&&<span lang="zh-Hant">{word.zh}</span>}</div>{speaker(lookup,true)}
  </aside>;
  return <main className={styles.shell} lang="en">
-  <header className={styles.top}><div><small>SKYSPRIG / STORY ATLAS</small><h1>Lantern Trail {zh&&<span lang="zh-Hant">燈籠小徑</span>}</h1></div>{language}<button type="button" disabled={busy} onClick={page==='map'?()=>{stop();props.onBack();}:map}>{page==='map'?(zh?'回冒險首頁':'Back to adventure'):(zh?'故事地圖':'Story map')}</button></header>
+  <header className={styles.top}><div><small>{t('SKYSPRIG / STORY ATLAS','故事地圖')}</small><h1>Lantern Trail {zh&&<span lang="zh-Hant">燈籠小徑</span>}</h1></div>{language}<button type="button" disabled={busy} onClick={page==='map'?()=>{stop();props.onBack();}:map}>{page==='map'?t('Back to adventure','回冒險首頁'):t('Story map','故事地圖')}</button></header>
   {page==='map'?<>
-   <p className={styles.lead}>{zh?'從第一個單字開始。每級一個故事，共 20 題。想休息時，可以先回地圖。':'Start with your first words. Each story has 20 questions. Take a break whenever you like.'}</p>
-   <nav className={styles.groupTabs} aria-label="Story level ranges">{ranges.map(([en,cn],i)=><button key={en} type="button" aria-pressed={i===group} onClick={()=>setGroup(i)}><small>{i*levelsPerGroup+1}–{Math.min((i+1)*levelsPerGroup,storyLevels.length)}</small>{zh?cn:en}</button>)}</nav>
-   <div className={styles.grid}>{storyLevels.slice(group*levelsPerGroup,(group+1)*levelsPerGroup).map(l=><button type="button" className={styles.tile} key={l.catalogLevel} onClick={()=>open(l.level-1)}><span className={styles.tilePictures}>{l.beats.slice(0,3).map(beat=><Image key={beat.word} src={storyWords[beat.word].image} alt="" width={96} height={96} sizes="96px"/>)}</span><span className={styles.tileBody}><small>LEVEL {String(l.level).padStart(2,'0')}{l.level===1&&(zh?' · 零基礎起點':' · START HERE')}{l.catalogLevel>30&&(zh?' · 銜接關':' · BRIDGE')}</small><strong>{zh?l.zh:l.title}</strong><b>{finished(l.level-1)} / 20</b>{l.catalogLevel===27&&<span>{zh?'延伸故事：幫 Glowtail 回家':'Side story: Help Glowtail Get Home'}</span>}</span></button>)}</div>
+   <p className={styles.lead}>{t('Start with your first words. Each story has 20 questions. Take a break whenever you like.','從第一個單字開始。每級一個故事，共 20 題。想休息時，可以先回地圖。')}</p>
+   <small className={styles.audioCredits}>{t('English recordings include AI-generated audio.','英文配音含 AI 生成音檔。')}</small>
+   <nav className={styles.groupTabs} aria-label={zh?'Story level ranges · 故事分級':'Story level ranges'}>{ranges.map(([en,cn],i)=><button key={en} type="button" aria-pressed={i===group} onClick={()=>setGroup(i)}><small>{i*levelsPerGroup+1}–{Math.min((i+1)*levelsPerGroup,storyLevels.length)}</small>{t(en,cn)}</button>)}</nav>
+   <div className={styles.grid}>{storyLevels.slice(group*levelsPerGroup,(group+1)*levelsPerGroup).map(l=><button type="button" className={styles.tile} key={l.catalogLevel} onClick={()=>open(l.level-1)}><span className={styles.tilePictures}>{l.beats.slice(0,3).map(beat=><Image key={beat.word} src={storyWords[beat.word].image} alt="" width={96} height={96} sizes="96px"/>)}</span><span className={styles.tileBody}><small>{t('LEVEL '+String(l.level).padStart(2,'0'),'第 '+l.level+' 級')}{l.level===1&&<> · {t('START HERE','零基礎起點')}</>}{l.catalogLevel>30&&<> · {t('BRIDGE','銜接關')}</>}</small><strong>{t(l.title,l.zh)}</strong><b>{finished(l.level-1)} / 20</b>{l.catalogLevel===27&&<span>{t('Side story: Help Glowtail Get Home','延伸故事：幫 Glowtail 回家')}</span>}</span></button>)}</div>
   </>:<>
-   <div className={styles.strip}><strong>Level {chapter.level} · {zh?chapter.zh:chapter.title}</strong><span>{finished(level)} / 20</span></div>
+   <div className={styles.strip}><strong>{t('Level '+chapter.level+' · '+chapter.title,'第 '+chapter.level+' 級 · '+chapter.zh)}</strong><span>{finished(level)} / 20</span></div>
    {page==='learn'?<section className={styles.panel}>
-    <h2>{bridge?(zh?'先複習五個熟悉的字':'Review five familiar words'):(zh?'故事開始前，先認識五個字':'Meet five words before the story')}</h2><p>{read(chapter.opening)} {speaker(chapter.opening)}</p>{zh&&<p lang="zh-Hant">{chapter.intro}</p>}{selectedDefinition}
+    <h2>{bridge?t('Review five familiar words','先複習五個熟悉的字'):t('Meet five words before the story','故事開始前，先認識五個字')}</h2><p>{read(chapter.opening)} {speaker(chapter.opening)}</p>{zh&&<p lang="zh-Hant">{chapter.intro}</p>}{selectedDefinition}
     <div className={styles.studyGrid}>{chapter.beats.map(beat=><article key={beat.word}>{picture(beat.word,112)}<strong>{beat.word}</strong><span>{storyWords[beat.word].en}</span>{zh&&<span lang="zh-Hant">{storyWords[beat.word].zh}</span>}{speaker(beat.word,true)}</article>)}</div>
-    <button type="button" className={styles.next} onClick={()=>{reset();setPage('quiz');}}>{step?(zh?'繼續答題':'Continue'):(zh?'開始故事':'Start the story')} →</button>
-    {starter&&<small className={styles.audioCredits}><a href="/assets/cultivation/lantern-level1-voice-v1/CREDITS.txt" target="_blank" rel="noreferrer">{zh?'發音來源':'Pronunciation credits'}</a></small>}
-    {chapter.catalogLevel===27&&<div className={styles.sideStory}><div><small>{zh?'延伸故事':'SIDE STORY'}</small><strong>{zh?'幫 Glowtail 回家':'Help Glowtail Get Home'}</strong><span>{phraseLessonProgress(progress).correct} / 30</span></div><button type="button" onClick={()=>{reset();setPage('glowtail');}}>{zh?'進入故事':'Open story'} →</button></div>}
-    {chapter.catalogLevel===30&&<div className={styles.sideStory}><div><small>{zh?'故事回顧':'STORY REVIEW'}</small><strong>{zh?'重訪早期的十段旅程':'Revisit the earlier chapters'}</strong></div><button type="button" onClick={()=>{reset();setPage('earlier');}}>{zh?'重訪':'Revisit'} →</button></div>}
+    <button type="button" className={styles.next} onClick={()=>{reset();setPage('quiz');}}>{step?t('Continue','繼續答題'):t('Start the story','開始故事')} →</button>
+    {starter&&<small className={styles.audioCredits}><a href="/assets/cultivation/lantern-level1-voice-v1/CREDITS.txt" target="_blank" rel="noreferrer">{t('Pronunciation credits','發音來源')}</a></small>}
+    {chapter.catalogLevel===27&&<div className={styles.sideStory}><div><small>{t('SIDE STORY','延伸故事')}</small><strong>{t('Help Glowtail Get Home','幫 Glowtail 回家')}</strong><span>{phraseLessonProgress(progress).correct} / 30</span></div><button type="button" onClick={()=>{reset();setPage('glowtail');}}>{t('Open story','進入故事')} →</button></div>}
+    {chapter.catalogLevel===30&&<div className={styles.sideStory}><div><small>{t('STORY REVIEW','故事回顧')}</small><strong>{t('Revisit the earlier chapters','重訪早期的十段旅程')}</strong></div><button type="button" onClick={()=>{reset();setPage('earlier');}}>{t('Revisit','重訪')} →</button></div>}
    </section>:page==='quiz'?<section className={styles.panel} aria-busy={busy}>
-    <small>{storyStages[mode][zh?1:0]} · {starter&&mode===0?`${step+1} / 10`:`${step%5+1} / 5`}</small>
-    <h2>{labels[mode][zh?1:0]}</h2>
-    {mode===0?<div className={styles.exercise}>{speaker(question.beat.word,true,true)}<details><summary>{zh?'需要文字提示？':'Need a word hint?'}</summary>{read(question.beat.word)}</details></div>:mode<3?<div className={styles.exercise}>{picture(question.beat.word,160,zh?'題目圖片':'Question picture')}{mode===2&&<p>{read(question.beat.gap)}</p>}</div>:<div className={styles.exercise}><p>{read(question.beat.text,mode===3?question.beat.word:undefined)} {speaker(question.beat.text)}</p>{mode===4&&question.beat.prompt&&<p><strong>{read(question.beat.prompt)}</strong> {speaker(question.beat.prompt)}</p>}</div>}
+    <small>{t(storyStages[mode][0],storyStages[mode][1])} · {starter&&mode===0?`${step+1} / 10`:`${step%5+1} / 5`}</small>
+    <h2>{t(labels[mode][0],labels[mode][1])}</h2>
+    {mode===0?<div className={styles.exercise}>{speaker(question.beat.word,true,true)}<details><summary>{t('Need a word hint?','需要文字提示？')}</summary>{read(question.beat.word)}</details></div>:mode<3?<div className={styles.exercise}>{picture(question.beat.word,160,zh?'Question picture · 題目圖片':'Question picture')}{mode===2&&<p>{read(question.beat.gap)}</p>}</div>:<div className={styles.exercise}><p>{read(question.beat.text,mode===3?question.beat.word:undefined)} {speaker(question.beat.text)}</p>{mode===4&&question.beat.prompt&&<p><strong>{read(question.beat.prompt)}</strong> {speaker(question.beat.prompt)}</p>}</div>}
     {selectedDefinition}
     <div className={pictureOptions?styles.pictureChoices:styles.textChoices} aria-label="Answer choices">{question.choices.map(choice=>{
      const select=<button type="button" key={choice.id} data-answer-choice disabled={busy||correct} data-result={answer===choice.id?(correct?'yes':'retry'):''} onClick={()=>void choose(choice.id)}>{pictureOptions?picture(choice.word):choice.word}</button>;
-     return starter||bridge?<div className={styles.listenChoice} key={choice.id}>{select}{speaker(choice.word,true)}</div>:select;
+     return <div className={styles.listenChoice} key={choice.id}>{select}{speaker(choice.word,true)}</div>;
     })}</div>
-    <p role="status" className={styles.quizFeedback}>{busy?(zh?'正在確認…':'Checking…'):notice?messages[notice][zh?1:0]:null}</p>
-    {correct&&<div className={styles.storyBeat}>{mode<3&&<p>{read(starter&&mode===0?question.beat.word:question.beat.text)} {speaker(starter&&mode===0?question.beat.word:question.beat.text,starter&&mode===0)}</p>}{zh&&<p lang="zh-Hant">{starter&&mode===0?storyWords[question.beat.word].zh:question.beat.zh}</p>}<button type="button" className={styles.next} onClick={next}>{step===19?(zh?'完成故事':'Finish the story'):(zh?'下一題':'Next')} →</button></div>}
-    {!correct&&<button type="button" className={styles.reviewButton} disabled={busy} onClick={()=>{reset();setPage('learn');}}>{zh?'複習五個字':'Review the five words'}</button>}
+    <p role="status" className={styles.quizFeedback}>{busy?t('Checking…','正在確認…'):notice?t(messages[notice][0],messages[notice][1]):null}</p>
+    {correct&&<div className={styles.storyBeat}>{mode<3&&<p>{read(starter&&mode===0?question.beat.word:question.beat.text)} {speaker(starter&&mode===0?question.beat.word:question.beat.text,starter&&mode===0)}</p>}{zh&&<p lang="zh-Hant">{starter&&mode===0?storyWords[question.beat.word].zh:question.beat.zh}</p>}<button type="button" className={styles.next} onClick={next}>{step===19?t('Finish the story','完成故事'):t('Next','下一題')} →</button></div>}
+    {!correct&&<button type="button" className={styles.reviewButton} disabled={busy} onClick={()=>{reset();setPage('learn');}}>{t('Review the five words','複習五個字')}</button>}
    </section>:<section className={styles.end}>
-    <h2>{page==='finish'?(zh?'故事完成！':'Story complete!'):halfway?(zh?'聽完 10 題了！':'You finished 10 listening questions!'):(zh?'完成一小段！':'Nice work!')}</h2>
-    <p>{page==='finish'?(zh?'你可以重玩，也可以去下一級。':'Play again or start the next story.'):halfway?(zh?'可以先回地圖休息。準備好了，再從第 11 題開始認單字。':'Take a break. Come back to question 11 to read the words.'):(zh?'你可以休息一下，也可以繼續。':'Take a break, or keep going.')}</p>
-    {page==='break'?<button type="button" className={styles.next} onClick={()=>setPage('quiz')}>{zh?'繼續故事':'Continue the story'} →</button>:<><button type="button" onClick={()=>open(level,true)}>{zh?'再玩一次':'Play again'}</button>{level<storyLevels.length-1&&<button type="button" className={styles.next} onClick={()=>open(level+1)}>{zh?'下一級':'Next level'} →</button>}</>}
-    <button type="button" onClick={map}>{zh?'回故事地圖':'Back to story map'}</button>
+    <h2>{page==='finish'?t('Story complete!','故事完成！'):halfway?t('You finished 10 listening questions!','聽完 10 題了！'):t('Nice work!','完成一小段！')}</h2>
+    <p>{page==='finish'?t('Play again or start the next story.','你可以重玩，也可以去下一級。'):halfway?t('Take a break. Come back to question 11 to read the words.','可以先回地圖休息。準備好了，再從第 11 題開始認單字。'):t('Take a break, or keep going.','你可以休息一下，也可以繼續。')}</p>
+    {page==='break'?<button type="button" className={styles.next} onClick={()=>setPage('quiz')}>{t('Continue the story','繼續故事')} →</button>:<><button type="button" onClick={()=>open(level,true)}>{t('Play again','再玩一次')}</button>{level<storyLevels.length-1&&<button type="button" className={styles.next} onClick={()=>open(level+1)}>{t('Next level','下一級')} →</button>}</>}
+    <button type="button" onClick={map}>{t('Back to story map','回故事地圖')}</button>
    </section>}
   </>}
   {audioStatus}

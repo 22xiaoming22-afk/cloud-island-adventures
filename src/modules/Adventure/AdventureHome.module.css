@@ -225,3 +225,95 @@
 .modeSwitch{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:0 0 20px;color:#c9ccc9;font-size:16px}
 .modeSwitch button{min-height:48px;display:inline-flex;align-items:center;gap:12px;padding:8px 16px;border:1px solid #9d8c68;border-radius:14px;background:#24272b;color:#fff8e6;font:inherit;font-weight:700;cursor:pointer}
 .modeTrack{display:inline-flex;align-items:center;width:42px;height:24px;padding:3px;box-sizing:border-box;border-radius:18px;background:#555c60}.modeTrack i{display:block;width:18px;height:18px;border-radius:50%;background:#fff9ed}.modeSwitch button[aria-checked=true] .modeTrack{background:#54725f}.modeSwitch button[aria-checked=true] .modeTrack i{transform:translateX(18px)}
+
+/* Main-menu cards keep the same ink, jade and brass palette at every width. */
+.menuPortal {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid #8f7a53;
+    border-radius: 18px 6px;
+    background: #1d2021;
+    color: #faf4e7;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+.card .menuPortal:hover { border-color: #d3b77e; background: #242828; }
+.card .menuPortal:focus-visible { outline: 3px solid #d8bd84; outline-offset: 4px; }
+.trailFeature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    min-height: 270px;
+    border-radius: 24px 8px;
+    border-color: #ad9363;
+    background: #1a2221;
+}
+.trailPicture {
+    grid-column: 2;
+    grid-row: 1;
+    background: linear-gradient(90deg, #1a2221, transparent 23%), url('/assets/cultivation/mission-scenes/turn-v2/lantern-lit-exit.webp') center 45% / cover no-repeat;
+}
+.trailCopy {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(20px, 4vw, 40px);
+}
+.trailEyebrow { color: #e2c78e; font-size: .75rem; font-weight: 800; letter-spacing: .14em; margin-bottom: 10px; }
+.trailCopy strong { font-size: clamp(30px, 5vw, 52px); line-height: 1.08; }
+.trailChinese { color: #e2c78e; font-size: clamp(17px, 2.1vw, 23px); margin-top: 5px; font-weight: 650; }
+.trailCopy small, .menuCopy small { color: #d2d3cd; font-size: 16px; line-height: 1.4; }
+.trailCopy small { margin-top: 12px; }
+.trailAction {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 42px;
+    margin-top: 18px;
+    padding: 5px 13px;
+    border: 1px solid #bfaa79;
+    border-radius: 9px;
+    background: #293a34;
+    color: #fff5d9;
+    font-weight: 700;
+}
+.otherAdventures { margin-top: 24px; }
+.otherAdventures h2 { margin: 0 0 10px; color: #e0c58c; font-size: 18px; font-weight: 700; }
+.placeGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.placePicture { display: block; flex-shrink: 0; width: 100%; aspect-ratio: 2.65; background-position: center; background-size: cover; background-repeat: no-repeat; }
+.cloudArt { background: url('/assets/ink-jade-v1/island-card.webp') center 35% / contain no-repeat, radial-gradient(ellipse at 50% 100%, #385746, #1d2e32); }
+.roomArt { background-image: url('/assets/ink-jade-v1/room-card.webp'); }
+.guideArt { background-image: url('/assets/ink-jade-v1/fox-garden.webp'); background-position: 60% 42%; }
+.palaceArt { background-image: url('/assets/ink-jade-v1/palace-small.webp'); background-position: 65% 45%; }
+.menuCopy { display: flex; align-items: center; justify-content: space-between; flex: 1; gap: 10px; padding: 13px 16px; }
+.menuCopy>span:first-child { display: grid; min-width: 0; gap: 4px; }
+.menuCopy strong { font-size: clamp(18px, 2.2vw, 23px); line-height: 1.2; }
+.menuArrow { color: #e2c78e; font-size: 22px; flex-shrink: 0; }
+.privateArea { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.privateArea .modeSwitch { margin: 0; }
+.palaceRow { flex: 1 1 290px; flex-direction: row; align-items: stretch; }
+.palaceRow .placePicture { width: 100px; aspect-ratio: auto; }
+.card .footer { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: start; gap: 8px 16px; }
+.parentMenu summary { min-height: 44px; padding: 10px 8px; font-size: 15px; cursor: pointer; }
+.parentMenu summary:focus-visible { outline: 3px solid #d8bd84; outline-offset: 3px; border-radius: 7px; }
+.parentMenu div { justify-content: flex-start; }
+@media (max-width: 680px) {
+    .trailFeature { grid-template-columns: minmax(0,1fr); min-height: 0; }
+    .trailPicture { grid-column: 1; aspect-ratio: 2.45; background-image: url('/assets/cultivation/mission-scenes/turn-v2/lantern-lit-exit.webp'); }
+    .trailCopy { grid-row: 2; padding: 17px; }
+    .trailAction { margin-top: 12px; }
+    .otherAdventures { margin-top: 18px; }
+    .placeGrid { grid-template-columns: 1fr; gap: 9px; }
+    .placeGrid .menuPortal { flex-direction: row; align-items: stretch; }
+    .placeGrid .placePicture, .palaceRow .placePicture { width: clamp(74px, 22vw, 115px); aspect-ratio: auto; }
+    .menuCopy { min-height: 72px; padding: 10px 12px; }
+    .menuCopy small { font-size: 15px; }
+    .parentMenu div { display: grid; justify-items: start; }
+}
