@@ -1,21 +1,64 @@
-// A connection failure is actionable, not a permanent cloud-status dashboard.
-// Saving stays enabled; retry uses the original idempotent command journal.
-export function mountConnectionNotice({document:doc=document,window:win=globalThis.window,retry}){
- const notice=doc.createElement('aside');notice.className='world-connection-notice';notice.hidden=true;
+const delays=[350,1200,2500,5000];
+const terminalStatus=new Set(['replaced','signed-out','inactive','different-user','auth-change','device-blocked']);
+const terminalError=e=>e?.code==='connection_replaced'?'replaced':
+ e?.code==='session_blocked'&&terminalStatus.has(e.status)?e.status:null;
+
+// Reconnect refreshes the authoritative state; this UI never resends an action.
+export function mountConnectionNotice({document:doc=globalThis.document,window:win=globalThis.window,retry,
+ schedule=setTimeout,cancel=clearTimeout}){
+ const notice=doc.createElement('div');notice.className='world-connection-notice';notice.hidden=true;
  notice.setAttribute('aria-label','Connection');
  const text=doc.createElement('p'),button=doc.createElement('button');
  text.setAttribute('role','status');button.type='button';button.textContent='Reconnect';
  notice.append(text,button);doc.body.append(notice);
- let busy=false,disposed=false;
- button.onclick=async()=>{if(busy||disposed)return;busy=true;button.disabled=true;text.textContent='Reconnecting…';
-  try{const ok=await retry();if(!disposed){if(ok!==false)notice.hidden=true;else text.textContent='Please try again in a moment.';}}
-  catch(e){if(!disposed)text.textContent=e.code==='session_blocked'&&e.status!=='unavailable'?'Please confirm your login to continue.':'Still offline. Please try again.';}
-  finally{busy=false;button.disabled=false;}
+ let busy=false,disposed=false,timer=null,attempts=0,generation=0,terminal=null,conflict=false;
+ const available=()=>!doc.hidden&&win?.navigator?.onLine!==false;
+ function stopTimer(){if(timer!==null)cancel(timer);timer=null;}
+ function clear(){generation++;stopTimer();notice.hidden=true;terminal=null;conflict=false;attempts=0;}
+ function block(status){generation++;stopTimer();terminal=status;
+  button.hidden=true;
+  text.textContent=status==='replaced'?'Your adventure is open somewhere else.':
+   status==='inactive'||status==='device-blocked'?'Ask a grown-up to check your game access.':'Ask a grown-up to sign in again.';
+ }
+ function queue(){
+  if(disposed||notice.hidden||terminal||busy||timer!==null)return;
+  button.hidden=attempts<delays.length;
+  if(!available()){
+   if(!doc.hidden)text.textContent='Waiting for your internet connection…';
+   return;
+  }
+  if(attempts>=delays.length){text.textContent='Could not reconnect. Try again.';return;}
+  text.textContent=conflict?'Syncing your adventure…':'Reconnecting…';
+  timer=schedule(()=>{timer=null;void run();},delays[attempts]);
+ }
+ async function run(){
+  if(disposed||notice.hidden||terminal||busy||!available())return;
+  const version=generation;attempts++;busy=true;button.disabled=true;button.hidden=true;
+  text.textContent=conflict?'Syncing your adventure…':'Reconnecting…';
+  try{if(await retry()!==false&&version===generation)clear();}
+  catch(e){const status=terminalError(e);if(status&&version===generation)block(status);}
+  finally{busy=false;button.disabled=false;queue();}
+ }
+ button.onclick=()=>{if(button.hidden||busy||!available())return;attempts=0;return run();};
+ function resume(recovered=false){
+  // Auth events during our own check must not create an extra socket.
+  queueMicrotask(()=>{if(disposed||notice.hidden||terminal||busy||!available())return;
+   if(recovered&&attempts>=delays.length)attempts=0;
+   queue();
+  });
+ }
+ const online=()=>resume(true);
+ const visibility=()=>{if(doc.hidden)stopTimer();else resume(true);};
+ const offline=()=>{stopTimer();queue();};
+ const session=event=>{if(disposed||notice.hidden)return;const status=event.detail?.status;
+  if(terminalStatus.has(status)){if(!terminal)block(status);}
+  else if(status==='allowed')resume();
  };
- // Defer until all Auth listeners have applied the new pause state. Starting
- // a fresh check inside an 'allowed' dispatch could otherwise race that event.
- const resume=event=>{if(!event.detail||event.detail.status==='allowed')queueMicrotask(()=>{if(!notice.hidden&&!disposed&&!doc.hidden)void button.onclick();});};
- win?.addEventListener?.('online',resume);doc.addEventListener?.('parent-session-state',resume);
- return {show(conflict=false){if(disposed)return;text.textContent=conflict?'Your adventure changed. Reconnect to continue.':'Connection lost. Reconnect to continue.';notice.hidden=false;},
-  clear(){notice.hidden=true;},destroy(){disposed=true;win?.removeEventListener?.('online',resume);doc.removeEventListener?.('parent-session-state',resume);notice.remove();},element:notice};
+ win?.addEventListener?.('online',online);win?.addEventListener?.('offline',offline);
+ doc.addEventListener?.('visibilitychange',visibility);doc.addEventListener?.('parent-session-state',session);
+ return {show(error){if(disposed)return;notice.hidden=false;
+  const status=terminalError(error);if(status){if(!terminal)block(status);return;}
+  conflict ||= error?.code==='conflict';queue();
+ },clear,destroy(){disposed=true;clear();win?.removeEventListener?.('online',online);win?.removeEventListener?.('offline',offline);
+  doc.removeEventListener?.('visibilitychange',visibility);doc.removeEventListener?.('parent-session-state',session);notice.remove();},element:notice};
 }

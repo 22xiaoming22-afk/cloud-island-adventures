@@ -37,9 +37,9 @@ export function cueLayers(name){
  }
  if(name.startsWith('creature:')){
   const[,kind,event]=name.split(':'),p=creatureVoices[kind]||creatureVoices.default;
-  if(event==='hurt'){const voice=creatureReactionProfile(kind);return voice.foley?[layer(voice.bank,.62,voice.rate)]:[{...layer(voice.bank,.72,voice.rate),stable:!!voice.recorded},layer(p.body,.24,p.rate,.015)];}
+  if(event==='hurt'){const voice=creatureReactionProfile(kind);return voice.foley?[layer(voice.bank,.83,voice.rate)]:[{...layer(voice.bank,.88,voice.rate),stable:!!voice.recorded},layer(p.body,.17,p.rate,.015)];}
   if(event==='attack')return [layer(p.attack,.72,p.rate),layer(p.body,.25,p.rate,.06)];
-  if(event==='death'){const voice=creatureReactionProfile(kind);return[{...layer(voice.bank,.62,voice.recorded?1:voice.rate*.86),stable:!!voice.recorded},layer('fall',.32,p.rate,.06)];}
+  if(event==='death'){const voice=creatureReactionProfile(kind);return[{...layer(voice.bank,.8,voice.recorded?1:voice.rate*.86),stable:!!voice.recorded},layer('fall',.24,p.rate,.06)];}
   return null;
  }
  return ({swing:[layer('swishLight',.68)],hit:[layer('soft',.5),layer('bladeContact',.18)],hurt:[layer('soft',.7,.86)],gather:[layer('wood',.5)],step:[layer('grass',.22)],
@@ -49,6 +49,7 @@ export function cueLayers(name){
 export function spatialSound(hero,source){const dx=source.x-hero.x,dy=source.y-hero.y,distance=Math.hypot(dx,dy);return{gain:Math.max(0,1-distance/12)**1.5,pan:Math.max(-.8,Math.min(.8,(dx-dy)/9))};}
 export function createSamplePlayer(ctx,fetcher,destination,{now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}={}){
  const buffers=new Map(),loading=new Map(),counts=new Map(),waiting=new Map(),jobs=[];let active=0,loadingCount=0,backgroundCount=0;
+ const reactionBanks=['foxCry','frogCry','stone','beastCry','smallCry','batCry','birdCry','boarCry','canineCry','shell','cloth','wood','soft','crystal'];
  // Background warm-up uses only two lanes. A third lane remains available
  // for a current hit, instead of decoding every bank on the first gesture.
  function pump(){
@@ -69,10 +70,11 @@ export function createSamplePlayer(ctx,fetcher,destination,{now=Date.now,setTime
   const existing=loading.get(key);if(existing){if(urgent&&!existing.started){existing.urgent=true;pump();}return existing.promise;}
   const job={key,file,reverse,urgent,started:false};job.promise=new Promise((resolve,reject)=>{job.resolve=resolve;job.reject=reject;});loading.set(key,job);jobs.push(job);pump();return job.promise;
  }
- const preload=()=>Promise.allSettled([...Object.values(audioBanks).flatMap(files=>files.map(file=>load(file,false,false))),...audioBanks.crystal.map(file=>load(file,true,false))]);
+ const preloadReactions=()=>Promise.allSettled(reactionBanks.map(bank=>load(audioBanks[bank][0],false,false)));
+ const preload=()=>Promise.allSettled([preloadReactions(),...Object.values(audioBanks).flatMap(files=>files.map(file=>load(file,false,false))),...audioBanks.crystal.map(file=>load(file,true,false))]);
  function plan(name){const layers=cueLayers(name);return layers?.map(l=>{const counter=counts.get(l.bank)||0,file=audioBanks[l.bank][counter%audioBanks[l.bank].length];return{...l,counter,file,key:file+(l.reverse?':reverse':'')};});}
  function start(layers,volume,options){
-  let started=0;for(const l of layers){if(active>=12)break;const buffer=buffers.get(l.key);if(!buffer)continue;
+  let started=0;for(const l of layers){if(active>=(options.priority?16:10))break;const buffer=buffers.get(l.key);if(!buffer)continue;
    const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.();let ended=false;
    source.buffer=buffer;source.playbackRate.value=l.stable?l.rate:l.rate*(1+((l.counter%3)-1)*.025);gain.gain.value=volume*l.gain*(options.gain??1)*.8;
    source.connect(gain);if(pan){pan.pan.value=options.pan||0;gain.connect(pan);pan.connect(destination);}else gain.connect(destination);
@@ -81,7 +83,7 @@ export function createSamplePlayer(ctx,fetcher,destination,{now=Date.now,setTime
   }return started>0;
  }
  function play(name,volume,options={}){
-  const layers=plan(name);if(!layers)return false;if(active>=12||options.gain===0||volume<=0)return true;
+  const layers=plan(name);if(!layers)return false;if(active>=10||options.gain===0||volume<=0)return true;
   let ready=true;for(const l of layers)if(!buffers.has(l.key)){ready=false;void load(l.file,l.reverse).catch(()=>{});}
   // Ordinary weapon/foley callers may retain their existing quiet fallback.
   return ready?start(layers,volume,options):false;
@@ -89,27 +91,29 @@ export function createSamplePlayer(ctx,fetcher,destination,{now=Date.now,setTime
  function finish(request){if(waiting.get(request.name)!==request)return false;waiting.delete(request.name);clearTimer(request.timer);return true;}
  function defer(name,volume,options={}){
   const layers=plan(name),allowed=()=>volume>0&&options.gain!==0&&(!ctx.state||ctx.state==='running')&&options.canPlay?.()!==false;
-  if(!layers||!allowed()||active>=12)return false;if(waiting.has(name))return true;if(waiting.size>=12)return false;
-  const request={name,expires:now()+Math.max(0,Math.min(400,options.ttl??400)),timer:null};waiting.set(name,request);
-  request.timer=setTimer(()=>finish(request),Math.max(0,request.expires-now()));
-  const playReady=()=>{if(waiting.get(name)!==request)return;if(now()>=request.expires||!allowed()){finish(request);return;}
-   finish(request);if(start(layers,volume,options))options.onPlayed?.();};
+  if(!layers||!allowed()||active>=16)return false;if(waiting.has(name))return true;if(waiting.size>=12)return false;
+  const request={name,expires:now()+Math.max(0,Math.min(220,options.ttl??220)),timer:null};waiting.set(name,request);
+  const fallback=()=>{if(finish(request)&&allowed())options.onFallback?.();};
+  request.timer=setTimer(fallback,Math.max(0,request.expires-now()));
+  const playReady=()=>{if(waiting.get(name)!==request)return;if(now()>=request.expires||!allowed()){fallback();return;}
+   finish(request);if(start(layers,volume,{...options,priority:true}))options.onPlayed?.();else if(allowed())options.onFallback?.();};
   // Play the species call on time even if an optional impact layer can't decode.
   for(const l of layers.slice(1))if(!buffers.has(l.key))void load(l.file,l.reverse).catch(()=>{});
   const voice=layers[0];if(buffers.has(voice.key))playReady();
-  else void load(voice.file,voice.reverse).then(playReady,()=>finish(request));
+  else void load(voice.file,voice.reverse).then(playReady,fallback);
   return true;
  }
  const cancelPending=()=>{for(const request of waiting.values())clearTimer(request.timer);waiting.clear();};
- return{preload,play,defer,cancelPending,status:()=>({loaded:buffers.size,active,pending:waiting.size,loading:loadingCount,queued:jobs.length})};
+ return{preloadReactions,preload,play,defer,cancelPending,status:()=>({loaded:buffers.size,active,pending:waiting.size,loading:loadingCount,queued:jobs.length})};
 }
 // Read actual animation/health edges, so misses, tower kills, raids and indoor
 // battles are audible too. Never change simulation or save fields for audio.
-export function createCreatureAudio(play){const previous=new Map();return function update(s){
+export function createCreatureAudio(play){const previous=new Map();function update(s){
  const live=new Set();for(const o of s.objects){if(o.type!=='slime')continue;live.add(o.id);const last=previous.get(o.id),options=spatialSound(s.hero,o);
-  if(last){if(last.hp>0&&o.hp<=0)play(`creature:${o.kind||'default'}:death`,options);
-   else if(o.hp>0&&o.hp<last.hp)play(`creature:${o.kind||'default'}:hurt`,options);
+  if(last){const reaction={...options,gain:options.gain===0?0:Math.max(.48,options.gain)};
+   if(last.hp>0&&o.hp<=0)play(`creature:${o.kind||'default'}:death`,reaction);
+   else if(o.hp>0&&o.hp<last.hp)play(`creature:${o.kind||'default'}:hurt`,reaction);
    if(o.hp>0&&(o.leap||0)>last.leap+.05)play(`creature:${o.kind||'default'}:attack`,options);}
   previous.set(o.id,{hp:o.hp,leap:o.leap||0});}
  for(const id of previous.keys())if(!live.has(id))previous.delete(id);
- };}
+ }update.reset=()=>previous.clear();return update;}

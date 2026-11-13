@@ -56,6 +56,21 @@ export function caveRoute(from, to, layout = originalLayout) { const caveWalkabl
     p = previous.get(key(p)) || null;
 } return path; }
 export function newCaveRun(hp = 5, id = 'glow-grotto', maximumHp = 5) { const layout = caveLayout(id), maxHp = Math.max(5, Math.min(10, Number.isInteger(maximumHp) ? maximumHp : 5)); return { moveSpeed: 3.1, damageRoll: null, guard: null, layout, hero: { ...layout.start }, hp: Math.max(1, Math.min(maxHp, hp)), maxHp, path: [], target: null, face: 1, facing: 'front', walk: 0, moving: false, clock: 0, cooldown: 0, immune: 0, attackTime: 0, strike: null, shots: [], events: [], discovered: new Set(), enemies: [['moss', 9, 11, 3], ['runner', 14, 8, 3], ['stone', 19, 13, 4]].map(([kind, , , hp], i) => ({ id: `cave-enemy-${i}`, kind: String(kind), x: layout.enemies[i].x, y: layout.enemies[i].y, hp: Number(hp), maxHp: Number(hp), path: [], think: 0, memory: 0, warn: 0, rest: 1, slow: 0, facing: -1, hitTime: 0, moving: false, walk: 0 })) }; }
+export const VAULT_BOSS_HOME={x:36,y:6};
+function stepCaveRespawn(run,enemy){
+ if(!Object.hasOwn(CAVE_LAYOUTS,run.layout.id))return;
+ const slot=/^cave-enemy-([0-2])$/.exec(enemy.id);
+ const home=enemy.id==='prismroot-vault-boss'&&run.layout.id==='stormhorn-vault'?VAULT_BOSS_HOME:slot?run.layout.enemies[Number(slot[1])]:null;
+ if(!home||!caveWalkable(home.x,home.y,run.layout))return;
+ const delay=enemy.boss?600:300;
+ const deadline=enemy.respawnAt;
+ if(typeof deadline!=='number'||!Number.isFinite(deadline)||deadline>run.clock+delay+1e-6){enemy.respawnAt=run.clock+delay;return;}
+ if(run.clock+1e-7<deadline||Math.hypot(run.hero.x-home.x,run.hero.y-home.y)<(enemy.boss?12:9)||
+  run.enemies.some(other=>other!==enemy&&other.hp>0&&Math.hypot(other.x-home.x,other.y-home.y)<1.5))return;
+ Object.assign(enemy,home,{hp:enemy.maxHp,path:[],think:0,memory:0,warn:0,rest:1.5,slow:0,hitTime:0,leap:0,moving:false,walk:0});
+ if(Object.hasOwn(enemy,'cloudRecovery'))enemy.cloudRecovery=null;
+ delete enemy.respawnAt;
+}
 const sightInLayout = caveSight, routeInLayout = caveRoute;
 function move(actor, path, speed, dt) { const before = { ...actor }; let budget = Math.max(0, speed * dt); while (path.length && budget > 0) {
     const p = path[0], dx = p.x - actor.x, dy = p.y - actor.y, d = Math.hypot(dx, dy);
@@ -177,8 +192,11 @@ export function caveStep(run, dt, weapon, input = null) {
         e.leap = Math.max(0, (e.leap || 0) - dt);
         e.rest = Math.max(0, e.rest - dt);
         e.slow = Math.max(0, e.slow - dt);
-        if (e.hp <= 0)
+        if (e.hp <= 0) {
+            recoverEnemy(e,dt,false);
+            stepCaveRespawn(run,e);
             continue;
+        }
         const d = Math.hypot(e.x - run.hero.x, e.y - run.hero.y);
         e.memory = Math.max(0, e.memory - dt);
         if (d < 7 && caveSight(e, run.hero))

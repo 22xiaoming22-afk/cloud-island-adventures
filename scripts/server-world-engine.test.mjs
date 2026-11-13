@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/world-engine.mjs';
+import {packWorld,unpackWorld} from '../src/modules/ServerProgress/world-service.mjs';
+import {BOSS_RESPAWN_SECONDS,ELITE_RESPAWN_SECONDS,encounterReward} from '../outputs/sky-island-preview/rig/encounters.mjs';
+import {stepEliteRespawns} from '../outputs/sky-island-preview/rig/eliteRespawn.mjs';
+import {recoverEnemy} from '../outputs/sky-island-preview/cave/enemyRecovery.mjs';
+import {newSnowRun,stepSnow,claimSnowVictory} from '../outputs/sky-island-preview/cave/snowIsland.mjs';
 import {CAVES} from '../outputs/sky-island-preview/cave/caveContent.mjs';
 import {encounters} from '../outputs/sky-island-preview/cave/phraseRescue.mjs';
 test('all three rescues require the right phrase at the living friend; practicing or visiting the boss earns nothing',()=>{
@@ -61,4 +66,61 @@ test('vault payout requires the server simulation to kill the boss and is never 
  const result=act(swing,{kind:'cave_input',x:0,y:0},1500).next;
  assert.equal(result.cave.run.enemies.find(e=>e.boss).hp,0);assert.equal(result.state.materials.crystal,12);
  const again=act(result,{kind:'cave_input',x:0,y:0},1600).next;assert.equal(again.state.materials.crystal,12);
+ const defeatedBoss=again.cave.run.enemies.find(e=>e.boss),deadline=defeatedBoss.respawnAt;
+ assert.ok(deadline>600);again.cave.run.clock=deadline;
+ const beside=act(again,{kind:'cave_input',x:0,y:0},1650).next;
+ assert.equal(beside.cave.run.enemies.find(e=>e.boss).hp,0,'boss cannot reappear beside the player');
+ beside.cave.run.hero={...beside.cave.run.layout.start};
+ const restored=unpackWorld(JSON.parse(JSON.stringify(packWorld(beside))));
+ const rematch=act(restored,{kind:'cave_input',x:0,y:0},1700).next;
+ const live=rematch.cave.run.enemies.find(e=>e.boss);
+ assert.equal(live.hp,live.maxHp);assert.equal(rematch.state.defeated,1);
+ live.hp=1;rematch.cave.run.hero={x:live.x-.5,y:live.y};rematch.cave.run.cooldown=0;
+ const second=act(rematch,{kind:'cave_attack',target:live.id},1700).next;
+ const won=act(second,{kind:'cave_input',x:0,y:0},2200).next;
+ assert.equal(won.cave.run.enemies.find(e=>e.boss).hp,0);
+ assert.equal(won.state.materials.crystal,12,'first-clear prize is not duplicated');
+});
+
+test('all permanent outdoor elite and boss residents respawn from a saved cooldown in a safe spot',()=>{
+ for(const [kind,key,delay] of [
+  ...['mountain-warden','mirage-fox','thorn-knight'].map(k=>[k,'eliteRespawnRemaining',ELITE_RESPAWN_SECONDS]),
+  ...['ruin-tortoise','stormhorn-guardian'].map(k=>[k,'bossRespawnRemaining',BOSS_RESPAWN_SECONDS])
+ ]){
+  const w=freshServerWorld(0);let o=w.state.objects.find(e=>e.id==='encounter-'+kind);
+  assert.ok(o,kind);w.state.objects=[o];o.hp=0;
+  encounterReward(w.state,o);assert.equal(o[key],delay);
+  const firstMaterials={...w.state.materials};o[key]=.2;
+  const saved=unpackWorld(JSON.parse(JSON.stringify(packWorld(w))));o=saved.state.objects[0];
+  assert.equal(o[key],.2);assert.equal(stepEliteRespawns(saved.state,{...saved.defense,paused:true},.1),null);assert.equal(o[key],.2);
+  const first=act(saved,{kind:'outdoor_tick'},200);
+  assert.equal(first.next.state.objects[0].hp,o.maxHp,kind);
+  o[key]=.3;
+  const waiting=act(saved,{kind:'outdoor_tick'},200).next.state.objects[0];
+  assert.equal(waiting.hp,0);assert.ok(Math.abs(waiting[key]-.1)<1e-7,'timer advances only once per step');
+  saved.state.hero={...o.home};o[key]=.1;
+  assert.equal(stepEliteRespawns(saved.state,saved.defense,.1),null);assert.equal(o.hp,0);
+  saved.state.hero={x:7,y:9};o[key]=0;
+  assert.equal(stepEliteRespawns(saved.state,saved.defense,.1),o,kind);
+  assert.equal(o.hp,o.maxHp);assert.equal(o.rematch,true);
+  o.hp=0;encounterReward(saved.state,o);
+  assert.deepEqual(saved.state.materials,firstMaterials,'first-clear materials only');
+ }
+});
+test('disengagement accelerates healing after a grace period, not during a continuous attack or after death',()=>{
+ const a={hp:2,maxHp:34,cloudRecovery:null},b={...a};
+ for(let i=0;i<70;i++){recoverEnemy(a,.1,true);recoverEnemy(b,.1,false);}
+ assert.ok(a.hp>2);assert.equal(b.hp,2);
+ for(let i=0;i<180;i++)recoverEnemy(a,.1,true);
+ assert.equal(a.hp,a.maxHp);
+ b.hp=0;for(let i=0;i<250;i++)recoverEnemy(b,.1,true);assert.equal(b.hp,0);
+});
+test('Snow King can return after victory without a duplicate first-time gift',()=>{
+ const world=freshServerWorld(0),run=newSnowRun(5),boss=run.enemies.find(e=>e.boss);
+ boss.hp=0;assert.equal(claimSnowVictory(world.state,run).first,true);
+ const weapon={id:'practice',kind:'blade',range:2,cooldown:.7};
+ stepSnow(run,.05,weapon);assert.ok(boss.respawnAt>600);run.clock=boss.respawnAt;
+ stepSnow(run,.05,weapon);assert.equal(boss.hp,boss.maxHp);assert.equal(run.victory,false);
+ boss.hp=0;assert.equal(claimSnowVictory(world.state,run).first,false);
+ assert.equal(world.state.materials.crystal,20);
 });

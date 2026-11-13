@@ -1,5 +1,6 @@
 import {createSamplePlayer,cueLayers} from './rig/audioLibrary.mjs';
 import {renderInstrumentCue,instrumentVoice} from './rig/instrumentAudio.mjs';
+import {renderCreatureReaction} from './rig/creatureReactionAudio.mjs';
 // Quiet, damped foley and crystal layers, rendered locally without recordings.
 export const soundCues={swing:{duration:.24,noise:.12,tone:0,cutoff:1100},magic:{duration:.42,noise:.055,tone:520,cutoff:1600},ice:{duration:.46,noise:.08,tone:760,cutoff:2100},iceHit:{duration:.32,noise:.13,tone:1050,cutoff:2600},hit:{duration:.17,noise:.14,tone:110,cutoff:720},gather:{duration:.21,noise:.09,tone:230,cutoff:950},step:{duration:.09,noise:.065,tone:0,cutoff:450},hurt:{duration:.22,noise:.07,tone:145,cutoff:620}};
 export function renderCue(name,sampleRate=44100){
@@ -32,7 +33,7 @@ export function createSound(win=window,doc=document){let audio=null,enabled=true
  let volume=.65,samples=null;try{const prefs=JSON.parse(win.localStorage?.getItem('cloudhaven.audio.v1')||'{}');if(typeof prefs.enabled==='boolean')enabled=prefs.enabled;if(Number.isFinite(prefs.volume)&&prefs.volume>=0&&prefs.volume<=1)volume=prefs.volume;}catch{}
  const save=()=>{try{win.localStorage?.setItem('cloudhaven.audio.v1',JSON.stringify({enabled,volume}));}catch{}};
  const label=()=>{if(button){button.textContent=enabled?'Sound: on':'Sound: off';button.setAttribute('aria-pressed',String(enabled));}};
- let output=null,media=null,mediaBus=null,mediaPending=false;const pending=new Map();
+ let output=null,media=null,mediaBus=null,mediaPending=false,reactionFallbacks=0;const pending=new Map();
  const cancelQueued=()=>{pending.clear();samples?.cancelPending();};
  function prepare(){
   if(audio||!enabled||doc.hidden)return;
@@ -53,19 +54,39 @@ export function createSound(win=window,doc=document){let audio=null,enabled=true
    if(!media){mediaBus=audio.createMediaStreamDestination();media=doc.createElement('audio');media.playsInline=true;media.setAttribute('playsinline','');media.srcObject=mediaBus.stream;output.connect(mediaBus);}
    if(media.paused&&!mediaPending){mediaPending=true;void Promise.resolve(media.play()).then(()=>{if(!media.paused&&enabled){try{output.disconnect(audio.destination);}catch{}}}).catch(()=>{}).finally(()=>{mediaPending=false;});}
   }if(!primed){primed=true;try{if(volume>0&&win.navigator?.audioSession)win.navigator.audioSession.type="playback";}catch{}void samples?.preload();}if(resume)await resume;}catch{label();}}
+ let warming=false;
+ function warm(){if(warming||!samples||!enabled||doc.hidden)return;warming=true;
+  const start=()=>{warming=false;if(enabled&&!doc.hidden){warming=true;void samples.preloadReactions();}};
+  if(win.requestIdleCallback)win.requestIdleCallback(start,{timeout:1200});else setTimeout(start,200);
+ }
+ function fallbackReaction(name,kind,event,options){
+  if(!enabled||volume<=0||doc.hidden||audio.state!=='running'||options.gain===0||reactionFallbacks>=6)return;
+  try{
+   let buffer=buffers.get(name);if(!buffer){const pcm=renderCreatureReaction(kind,event,audio.sampleRate);buffer=audio.createBuffer(1,pcm.length,audio.sampleRate);buffer.copyToChannel(pcm,0);buffers.set(name,buffer);}
+   const source=audio.createBufferSource(),gain=audio.createGain();
+   source.buffer=buffer;gain.gain.value=volume*(options.gain??1)*.78;source.connect(gain);gain.connect(output);
+   reactionFallbacks++;source.onended=()=>{reactionFallbacks--;source.disconnect();gain.disconnect();};
+   try{source.start();}catch{source.onended();return;}
+   played.set(name,(played.get(name)||0)+1);
+  }catch{/* A browser without an available audio output must not block combat. */}
+ }
  function play(name,options={},expiresAt){if(!primed||!enabled||volume<=0||doc.hidden||!audio||(!soundCues[name]&&!cueLayers(name)))return;
   const original=name,parts=name.split(':'),instrument=parts[0]==='weapon'&&parts[1]==='sound'&&parts[2]==='release'&&instrumentVoice(parts[3]||''),reaction=parts[0]==='creature'&&['hurt','death'].includes(parts[2]),deadline=reaction?(expiresAt??Date.now()+400):0;
   if(reaction&&Date.now()>=deadline)return;
   if(audio.state!=='running'){if(name==='step'||pending.has(name)||pending.size>=12)return;const token={};pending.set(name,token);void unlock().then(()=>{if(pending.get(name)!==token)return;pending.delete(name);if(audio.state==='running')play(name,options,deadline);});return;}
   const now=audio.currentTime;if(now-(recent.get(name)??-10)<(name==='step'?.34:.1))return;recent.set(name,now);
-  // A real animal reaction may wait briefly for its recording, never turn
-  // into a synthesized cry when first-use decode or a missing asset is slow.
-  if(reaction){samples?.defer(original,volume,{...options,ttl:deadline-Date.now(),canPlay:()=>enabled&&volume>0&&!doc.hidden&&audio.state==='running',onPlayed:()=>played.set(original,(played.get(original)||0)+1)});return;}
+  // The first layer is the creature, not the weapon impact. A missing/slow
+  // recording gets one species-specific local fallback, never a late replay.
+  if(reaction){
+   const onFallback=()=>fallbackReaction(original,parts[1],parts[2],options);
+   if(!samples?.defer(original,volume,{...options,ttl:deadline-Date.now(),canPlay:()=>enabled&&volume>0&&!doc.hidden&&audio.state==='running',onFallback,onPlayed:()=>played.set(original,(played.get(original)||0)+1)}))onFallback();
+   return;
+  }
   if(!instrument&&samples&&samples.play(name,volume,options)){played.set(original,(played.get(original)||0)+1);return;}
   if(name.startsWith('weapon:')){const[,style,event]=name.split(':');name=event==='hit'?'hit':style==='blade'||style==='earth'?'swing':style==='ice'?'ice':'magic';}
   if(!instrument&&!soundCues[name])return;
   const key=instrument?original:name;let buffer=buffers.get(key);if(!buffer){const pcm=instrument?renderInstrumentCue(original,audio.sampleRate):renderCue(name,audio.sampleRate);buffer=audio.createBuffer(1,pcm.length,audio.sampleRate);buffer.copyToChannel(pcm,0);buffers.set(key,buffer);}
   const source=audio.createBufferSource(),gain=audio.createGain();source.buffer=buffer;gain.gain.value=volume*(options.gain??1)*(name==='step'?.32:name==='hurt'?.95:.65);source.connect(gain);gain.connect(output);source.onended=()=>{source.disconnect();gain.disconnect();};source.start();played.set(original,(played.get(original)||0)+1);
  }
- return{unlock,play,status:()=>({...samples?.status(),played:Object.fromEntries(played)}),mount(){prepare();button=doc.createElement('button');button.id='sound-toggle';label();button.onclick=async()=>{enabled=!enabled;label();save();if(enabled){prepare();await unlock();play('gather');}else{cancelQueued();if(audio)await audio.suspend().catch(()=>{});}};const slider=doc.createElement('input');slider.type='range';slider.min='0';slider.max='100';slider.step='5';slider.value=String(Math.round(volume*100));slider.setAttribute('aria-label','Sound volume');slider.title='Sound volume';slider.style.width='72px';slider.oninput=()=>{volume=Number(slider.value)/100;cancelQueued();save();};doc.querySelector('header').append(button,slider);doc.addEventListener('pointerdown',unlock,{passive:true,capture:true});doc.addEventListener('keydown',unlock,{capture:true});doc.addEventListener('visibilitychange',()=>{if(doc.hidden)cancelQueued();else prepare();},{capture:true});win.addEventListener?.('pagehide',cancelQueued);}};
+ return{unlock,play,warm,status:()=>({...samples?.status(),played:Object.fromEntries(played)}),mount(){prepare();warm();button=doc.createElement('button');button.id='sound-toggle';label();button.onclick=async()=>{enabled=!enabled;label();save();if(enabled){prepare();warm();await unlock();play('gather');}else{cancelQueued();if(audio)await audio.suspend().catch(()=>{});}};const slider=doc.createElement('input');slider.type='range';slider.min='0';slider.max='100';slider.step='5';slider.value=String(Math.round(volume*100));slider.setAttribute('aria-label','Sound volume');slider.title='Sound volume';slider.style.width='72px';slider.oninput=()=>{volume=Number(slider.value)/100;cancelQueued();save();};doc.querySelector('header').append(button,slider);doc.addEventListener('pointerdown',unlock,{passive:true,capture:true});doc.addEventListener('keydown',unlock,{capture:true});doc.addEventListener('visibilitychange',()=>{if(doc.hidden)cancelQueued();else{prepare();warm();}},{capture:true});win.addEventListener?.('pagehide',cancelQueued);}};
 }

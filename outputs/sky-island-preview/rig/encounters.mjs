@@ -28,6 +28,7 @@ export const encounters={
 const stormhorn=o=>o?.kind==='stormhorn-guardian';
 export const encounterFor=o=>encounters[o?.kind];
 export const ELITE_RESPAWN_SECONDS=300;
+export const BOSS_RESPAWN_SECONDS=600;
 export const difficulties={gentle:{name:'Gentle',hp:.75,windup:1.35,rest:1.2},standard:{name:'Normal',hp:1,windup:1,rest:1},brave:{name:'Brave',hp:1.25,windup:.85,rest:.9}};
 export const encounterDifficulty=o=>difficulties[o?.difficulty]||difficulties.standard;
 export const encounterPreparation=(o,def=encounterFor(o))=>enemyPreparation((def?.windup||1)*encounterDifficulty(o).windup,.4,1.1);
@@ -51,6 +52,7 @@ export function rematch(s,d,kind,difficulty,isBlocked){
  if(!s.creative)s.challenges.lastDay[kind]=d.day;
  Object.assign(o,spot,{home:{...spot},difficulty,hp:Math.ceil(def.hp*difficulties[difficulty].hp),maxHp:Math.ceil(def.hp*difficulties[difficulty].hp),intent:null,dash:null,windup:0,rest:1,fade:0,hitTime:0,leap:0,slow:0,spiritStun:0,rematch:true,rewardClaimed:false,practiceOnly:s.creative});
  delete o.eliteRespawnRemaining;
+ delete o.bossRespawnRemaining;
  if(stormhorn(o)){resetStormhorn(o);o.turn=0;const rt=runtimes.get(s);if(rt)rt.shots=rt.shots.filter(p=>p.kind!==o.kind);}
  return `${def.name} is ready. ${difficulties[difficulty].name} challenge!`;
 }
@@ -100,6 +102,7 @@ export function encounterReward(s,o){
  // Mark new deaths immediately, including Creative defeats. Missing timers on
  // already-dead legacy residents can then be restored gently on their next visit.
  if(o.hp<=0&&def.tier==='Elite'&&o.id===`encounter-${o.kind}`&&!Object.hasOwn(o,'eliteRespawnRemaining'))o.eliteRespawnRemaining=ELITE_RESPAWN_SECONDS;
+ if(o.hp<=0&&def.tier==='Boss'&&o.id===`encounter-${o.kind}`&&!Object.hasOwn(o,'bossRespawnRemaining'))o.bossRespawnRemaining=BOSS_RESPAWN_SECONDS;
  s.fieldGuide=normalizeFieldGuide(s.fieldGuide);
  if(s.creative||o.practiceOnly)return 'Mist cleared! Creative: no rewards.';
  if(o.rewardClaimed)return 'Mist cleared!';

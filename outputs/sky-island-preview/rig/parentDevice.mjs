@@ -27,7 +27,7 @@ export async function requireParentDevice({document=globalThis.document,window=g
   const {readProgressMode}=await import('/cloud-sync/authority.mjs');
   const mode=await readProgressMode(access.userId,fetcher);
   if(mode==='world'&&['/island/','/island/index.html'].includes(location.pathname)&&!location.search&&!location.hash){
-   mountParentIslandLifecycle({document,window,location,fetcher,storage,userId:access.userId});
+   mountParentIslandLifecycle({document,window,location,fetcher,storage,userId:access.userId,worldMode:true});
    const {connectOnlineWorld}=await import('./onlineWorld.mjs');await connectOnlineWorld(access.userId);return true;
   }
   const {mountCloudSync}=await import('/cloud-sync/browser.mjs');
@@ -38,7 +38,7 @@ export async function requireParentDevice({document=globalThis.document,window=g
 }
 
 /** A top-layer curtain plus transient simulation flag; never writes a save. */
-export function mountParentIslandLifecycle({document:doc=globalThis.document,window:win=globalThis.window,location=globalThis.location,fetcher=globalThis.fetch,storage=()=>globalThis.localStorage,userId,channelFactory}={}){
+export function mountParentIslandLifecycle({document:doc=globalThis.document,window:win=globalThis.window,location=globalThis.location,fetcher=globalThis.fetch,storage=()=>globalThis.localStorage,userId,channelFactory,worldMode=false}={}){
  const curtain=doc.createElement('dialog');curtain.lang='zh-Hant';curtain.setAttribute('aria-label','確認家長登入');
  curtain.style.cssText='position:fixed;inset:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;box-sizing:border-box;border:0;padding:24px;background:#17191b;color:#f4f0e7;z-index:2147483647;place-items:center;font:500 20px/1.65 Inter,"Noto Sans TC",sans-serif;';
  const panel=doc.createElement('section');panel.style.cssText='max-width:36rem;padding:28px;border:1px solid #9a8759;border-radius:20px;background:#222528;';
@@ -51,6 +51,7 @@ export function mountParentIslandLifecycle({document:doc=globalThis.document,win
  const inputEvents=['keydown','keyup','keypress','pointerdown','pointerup','click','dblclick','wheel','touchstart','touchmove','submit'];
  const prevent=event=>{
   if(!blocked)return;
+  if(worldMode&&!curtain.open&&event.target?.closest?.('.world-connection-notice'))return;
   if(curtain.contains(event.target)){
    // Preserve native Tab/Enter/Space control defaults, but never let dialog
    // keystrokes reach the global cave/realm/snow gameplay handlers.
@@ -63,7 +64,7 @@ export function mountParentIslandLifecycle({document:doc=globalThis.document,win
  for(const type of inputEvents)win.addEventListener(type,prevent,{capture:true,passive:false});
  const setPaused=(paused,status)=>{
   blocked=paused;doc.documentElement.dataset.parentSessionPaused=String(paused);
-  if(paused&&status!=='checking'&&status!=='suspended'){curtain.hidden=false;curtain.style.display='grid';if(!curtain.open){try{curtain.showModal();}catch{curtain.setAttribute('open','');}}}
+  if(paused&&status!=='checking'&&status!=='suspended'&&!(worldMode&&status==='unavailable')){curtain.hidden=false;curtain.style.display='grid';if(!curtain.open){try{curtain.showModal();}catch{curtain.setAttribute('open','');}}}
   else{if(curtain.open)curtain.close();curtain.hidden=true;curtain.style.display='none';}
   const EventClass=win.CustomEvent??globalThis.CustomEvent;
   if(EventClass)doc.dispatchEvent(new EventClass('parent-session-state',{detail:{paused,status}}));

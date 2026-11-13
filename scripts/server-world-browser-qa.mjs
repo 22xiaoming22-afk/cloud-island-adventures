@@ -108,6 +108,10 @@ try{
  browser=phoneWebKit?await webkit.launch({headless:true}):await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
  const open=async which=>{const ctx=await browser.newContext(phoneWebKit?{...devices['iPhone 13'],permissions:[]}:{viewport:entryQA?{width:390,height:844}:touchQA?{width:844,height:390}:{width:1250,height:880},hasTouch:entryQA||touchQA,permissions:[]});
  await ctx.route('**/*',route=>{const u=route.request().url();if(!u.startsWith(origin+'/')&&!u.startsWith('data:')&&!u.startsWith('blob:')){net.push('external');return route.abort();}return route.continue();});
+ if(liveQA)await ctx.addInitScript(()=>{
+  const Socket=window.WebSocket;
+  window.WebSocket=class extends Socket{constructor(...args){super(...args);window.qaLiveSocket=this;}};
+ });
  if(liveQA&&process.argv.includes('--live-latency'))await ctx.addInitScript(()=>{
   const NativeSocket=window.WebSocket;
   window.WebSocket=class extends NativeSocket{
@@ -118,7 +122,7 @@ try{
  if(packedQA){await ctx.addInitScript(()=>performance.setResourceTimingBufferSize(1800));await ctx.route('**/island-client/engine.js',r=>r.abort('connectionreset'));await ctx.route('**/island/**/*.mjs',r=>r.abort());}
  await ctx.addCookies([{url:origin,name:'synthetic',value:which}]);await ctx.addInitScript(id=>{if(location.protocol!=='http:')return;localStorage.setItem('cloud-island-parent-device-owner-v1',id);navigator.mediaDevices.getUserMedia=()=>Promise.reject(Error('microphone forbidden'));},uid);
  if(entryQA&&process.argv.includes('--entry-png')){
-  for(const path of ['**/cloudhaven-optimized/79a554b5272e0bba.webp','**/sky-cliff-v2.webp'])await ctx.route(path,r=>r.abort('failed'));
+  for(const path of ['**/ink-jade-v1/ground.webp','**/ink-jade-v1/cliff.webp'])await ctx.route(path,r=>r.abort('failed'));
  }
  if(entryQA){await ctx.addInitScript(()=>performance.setResourceTimingBufferSize(4000));await ctx.route('**/cloud-owl-flight.png',async r=>{lateRequested=true;await new Promise(done=>setTimeout(done,8000));lateFinished=true;await r.continue().catch(()=>{});});started=Date.now();}
  const p=await ctx.newPage();p.on('console',m=>{if(m.text().startsWith('Cloud scene preparation'))console.log(m.text());});p.on('pageerror',e=>errors.push(e.message));p.on('response',v=>{if(v.status()===404&&errors.length<4)errors.push('missing '+v.url().split('/').slice(-2).join('/'));if(v.status()>=400&&v.url().includes('.mjs'))errors.push('module '+v.url().split('/').pop());});
@@ -154,8 +158,10 @@ try{
   lose=true;await a.keyboard.press('e');
   const notice=a.locator('.world-connection-notice');await notice.waitFor();
   const box=await notice.boundingBox(),width=await a.evaluate(()=>innerWidth);
-  assert.ok(box.x>=0&&box.x+box.width<=width,'reconnect notice fits viewport');
-  await notice.getByRole('button',{name:'Reconnect',exact:true}).click();
+  assert.ok(box.x>=0&&box.x+box.width<=width&&box.height<120,'reconnect notice fits without a tall overlay');
+  assert.equal(await a.locator('.stage .resources,.map-label').count(),0);
+  assert.equal(await a.locator('main>aside>.resources').count(),1);
+  assert.equal(await notice.getByRole('button',{name:'Reconnect',exact:true}).isVisible(),false);
   await notice.waitFor({state:'hidden'});
   assert.equal(await a.locator('#wood').innerText(),'26','retry does not duplicate the harvest');
   assert.deepEqual(errors,[]);assert.deepEqual(net,[]);
@@ -180,6 +186,14 @@ try{
   assert.equal(liveActor.status().phase,'active');assert.equal(await a.locator('.world-connection-notice').isVisible(),false);
   assert.ok(liveCommands.some(x=>x.ok&&['walk_path','steer_path','cave_input'].includes(x.kind)),'actual keyboard movement reaches the live actor');
   assert.equal(log.filter(x=>x[1]!=='enter_world').length,0,'live input no longer goes through HTTP writes');
+  const oldActor=liveActor,opened=await a.evaluate(()=>{
+   const time=performance.timeOrigin;window.qaLiveSocket.close(4000,'QA transient disconnect');return time;
+  });
+  const notice=a.locator('.world-connection-notice');await notice.waitFor();
+  assert.equal(await notice.locator('button').isVisible(),false);
+  await notice.waitFor({state:'hidden',timeout:12000});
+  assert.notEqual(liveActor,oldActor,'the browser opens a new authenticated WebSocket by itself');
+  assert.equal(await a.evaluate(()=>performance.timeOrigin),opened,'reconnect does not reload the map');
   await a.evaluate(()=>window.dispatchEvent(new Event('blur')));await a.waitForTimeout(300);const paused=liveActor.status().sequence;
   await a.waitForTimeout(700);assert.equal(liveActor.status().sequence,paused,'blur pauses unattended simulation');
   assert.deepEqual(errors,[]);assert.deepEqual(net,[]);
@@ -215,10 +229,11 @@ try{
   assert.equal(await a.locator('#world').getAttribute('data-rig-ready'),'true');
   const flightFinishedAtEntry=lateFinished;
   await a.waitForFunction(()=>!!document.querySelector('#world')?.dataset.equipmentPreparation);
-  const entryMetrics=await a.evaluate(()=>({rig:JSON.parse(document.querySelector('#world').dataset.equipmentPreparation),paths:performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname)}));
+  const entryMetrics=await a.evaluate(()=>{const entries=performance.getEntriesByType('resource'),ground=entries.find(r=>new URL(r.name).pathname==='/assets/ink-jade-v1/ground.webp'),session=entries.find(r=>new URL(r.name).pathname==='/parents/session');return{rig:JSON.parse(document.querySelector('#world').dataset.equipmentPreparation),paths:entries.map(r=>new URL(r.name).pathname),earlyGround:!!ground&&!!session&&ground.startTime<session.responseEnd,images:entries.filter(r=>r.initiatorType==='img'&&r.encodedBodySize>0).map(r=>[r.encodedBodySize,new URL(r.name).pathname])};});
   for(const duplicate of ['8bb55c018f0bec28','1724c0d3163bad35','34fa3425db88ade9'])assert.ok(!entryMetrics.paths.includes('/assets/room/cloudhaven-optimized/'+duplicate+'.webp'),'outfit and companion must reuse their authored atlases');
-  assert.equal(entryMetrics.rig.poses,3);assert.ok(entryMetrics.paths.includes('/assets/room/cloudhaven-optimized/d3933535e257a060.webp'));
-  if(slowImages){const files=[...new Set(entryMetrics.paths.filter(p=>p.startsWith('/assets/')&&/\.(?:webp|png)$/.test(p)))].map(p=>[fs.statSync(fileURLToPath(new URL('../public'+p,import.meta.url))).size,p]);console.log('Largest images fetched by playable frame:',files.sort((a,b)=>b[0]-a[0]).slice(0,12));}
+  assert.equal(entryMetrics.rig.poses,3);assert.ok(entryMetrics.paths.includes('/assets/ink-jade-v1/village.webp'));
+  if(!process.argv.includes('--entry-png'))assert.ok(entryMetrics.earlyGround,'ground artwork starts before device verification finishes');
+  if(slowImages)console.log('Largest delivered image bodies at entry:',entryMetrics.images.sort((a,b)=>b[0]-a[0]).slice(0,8));
   assert.ok(!entryMetrics.paths.includes('/assets/room/decorations/cushion-v6.png'),'closed interior must not request furniture');
   const icon=a.locator('.workspace-tabs img').first();assert.match(await icon.getAttribute('src'),/-288-v1\.webp$/);
   const guide=a.locator('.field-cards .encounter-portrait').first();
@@ -226,8 +241,7 @@ try{
   await a.waitForFunction(()=>!!document.querySelector('.field-cards .encounter-portrait')?.style.backgroundImage);
   if(process.argv.includes('--entry-png'))for(const url of ['/assets/room/cloudhaven-preview/ground-materials-v1.png','/assets/cultivation/sky-cliff-v2.png'])assert.ok(entryMetrics.paths.includes(url),'missing WebP recovered using '+url);
   if(process.argv.includes('--fast-entry'))assert.equal(flightFinishedAtEntry,false,'a distant flying creature must not block ground entry');
-  await a.waitForFunction(()=>!!document.querySelector('#world')?.dataset.creaturePreparation,null,{timeout:30000});
-  assert.ok(lateRequested&&lateFinished,'optional flight art still loads');assert.deepEqual(errors,[]);
+  assert.equal(lateRequested,false,'grounded online play should not load the distant owl atlas');assert.deepEqual(errors,[]);
  }else if(process.argv.includes('--auth-return')){
   const other=await a.context().newPage();
   await other.goto(origin+'/parents/session');
@@ -355,8 +369,8 @@ try{
   const row=await io(sid[0]).load(),hero=row.snapshot.island.world.hero;
   assert.equal(hero.x,goal.x);assert.equal(hero.y,goal.y);assert(log.filter(l=>l[1]==='walk_path'&&typeof l[2]==='number').length<5);
   lose=true;const back=await a.evaluate(()=>window.groundPoint(window.groundGoal()));await a.mouse.click(back.x,back.y);
-  await a.getByRole('button',{name:'Reconnect',exact:true}).waitFor();
-  const committed=await io(sid[0]).load();await a.getByRole('button',{name:'Reconnect',exact:true}).click();
+  const notice=a.locator('.world-connection-notice');await notice.waitFor();
+  const committed=await io(sid[0]).load();await notice.waitFor({state:'hidden'});
   await a.waitForFunction(v=>window.groundProbe().revision===v,committed.revision);
   assert.equal((await io(sid[0]).load()).revision,committed.revision,'lost reply must not replay movement twice');
   assert.deepEqual(errors,[]);console.log('PASS delayed reply: moved multiple tiles before acknowledgement; batched click path arrived; dropped reply recovered without a duplicate commit.');
@@ -370,7 +384,45 @@ async function coords(el,id,dx=0,dy=0){await el.waitFor({state:'visible'});const
    await a.goto(origin+'/island/');await a.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});await stick.waitFor();
   }
   const accepted=kind=>log.filter(e=>e[1]===kind&&typeof e[2]==='number').length;
-  await hit.tap();await a.waitForFunction(()=>Number(document.querySelector('#world').dataset.cloudRevision)>=2);assert.equal(accepted('attack'),1);
+  if(process.argv.includes('--ipad-pocket')){
+   await a.setViewportSize({width:1376,height:1032});
+   const islandMenu=a.locator('.island-pocket-menu');
+   await islandMenu.waitFor();
+   assert.ok((await a.locator('#world').boundingBox()).height>=1000);
+   assert.equal(await a.locator('.game-sidebar').isVisible(),false);
+   assert.equal(await a.locator('#attack').isVisible(),false);
+   assert.equal(await a.locator('a').filter({hasText:'Play Phrase Adventure · 情境片語'}).count(),0);
+   assert.equal(await a.locator('.practice-mode-switch').evaluate(el=>el.hidden),true);
+   await coords(stick,1);await coords(hit,2);
+   await islandMenu.tap();await a.locator('.game-sidebar').waitFor();await islandMenu.tap();await stick.waitFor();
+   await checkpoint(w=>{w.state.hero={x:cave.x,y:cave.y};return applyWorldIntent(w,{kind:'cave_enter',id:cave.id},Math.max(w.last,Date.now())).next;});
+   async function verifyPocket(overlay,exit){
+    const map=overlay.locator('canvas'),menu=overlay.getByRole('button',{name:'Menu',exact:true});
+    await menu.waitFor();await coords(stick,1);await coords(hit,2);
+    const rect=await map.boundingBox();
+    assert.ok(rect.height>=1000);assert.equal(await overlay.locator(exit).isVisible(),false);
+    await menu.tap();await overlay.locator(exit).waitFor();await stick.waitFor({state:'hidden'});
+    assert.deepEqual(await map.boundingBox(),rect,'opening Menu must not move the map');
+    await overlay.getByRole('button',{name:'Close',exact:true}).tap();await stick.waitFor();
+    assert.deepEqual(await map.boundingBox(),rect);
+   }
+   await verifyPocket(a.locator('.cave-overlay:not([hidden])'),'.cave-leave');
+   await checkpoint(w=>{w.cave=null;const task=taskDefinition('mist-trail');w.state.hero={x:task.x,y:task.y};const result=applyWorldIntent(w,{kind:'realm_enter',id:'mist-trail'},Math.max(w.last,Date.now()));assert.ok(result.ok,result.reason);return result.next;});
+   const realm=a.locator('.realm-overlay:not([hidden])');
+   await verifyPocket(realm,'[data-exit]');
+   assert.equal(await realm.locator('.touch-realm-attack').isVisible(),false);
+   assert.equal(await realm.locator('[data-action]').isVisible(),true);
+   await a.setViewportSize({width:1032,height:1376});
+   await a.waitForFunction(()=>{const b=document.querySelector('.pilot-hit')?.getBoundingClientRect();return b?.width>0&&b.right<=innerWidth;});
+   await coords(stick,1);await coords(hit,2);
+   assert.ok((await realm.locator('canvas').boundingBox()).height>=1300);
+   assert.deepEqual(errors,[]);assert.deepEqual(net,[]);
+   console.log('PASS 13-inch iPad portrait/landscape: clear island, cave and realm controls; task action stays available.');
+  }else{
+  await hit.tap();
+  // Idle world ticks also advance the revision; wait for the actual strike.
+  const strikeDeadline=Date.now()+5000;while(!accepted('attack')&&Date.now()<strikeDeadline)await a.waitForTimeout(25);
+  assert.equal(accepted('attack'),1);
   const dir=[[1,0],[0,-1],[-1,0],[0,1]].find(([x,y])=>!blocked(g,spot.x+x,spot.y+y));
   const pt=await coords(stick,1,(dir[0]-dir[1])*22,(dir[0]+dir[1])*22);
   await touch('touchStart',[pt]);await a.waitForTimeout(600);await touch('touchEnd',[]);await a.waitForTimeout(650);
@@ -393,6 +445,7 @@ async function coords(el,id,dx=0,dy=0){await el.waitFor({state:'visible'});const
   const fp=await coords(stick,1,22,-17);await touch('touchStart',[fp]);await a.waitForTimeout(700);await touch('touchCancel',[]);await a.waitForTimeout(800);
   assert(accepted('flight_input')>0);assert.deepEqual((await io(sid[0]).load()).snapshot.flight.input,{x:0,y:0});await hit.tap();await a.waitForTimeout(1100);assert.equal(log.filter(e=>e[1]==='sky_attack').length,1);
   assert.deepEqual(errors,[]);assert.deepEqual(net,[]);console.log('PASS touch: phone island attack and movement, tablet cave two fingers, flight movement and attack, release and cancel, no external requests.');
+  }
  }else{
  assert.equal(await a.locator('.world-command-bar output').count(),0);assert.equal(await a.getByRole('button',{name:'Reconnect',exact:true}).isVisible(),false);
  const rev=(p,n)=>p.waitForFunction(v=>+document.querySelector('#world')?.dataset.cloudRevision>=v,n,{timeout:12000});
@@ -402,7 +455,7 @@ async function coords(el,id,dx=0,dy=0){await el.waitFor({state:'visible'});const
  await a.locator('#build').click();const neighborhood=Array.from({length:49},(_,i)=>({x:spot.x+i%7-3,y:spot.y+Math.floor(i/7)-3}));const good=neighborhood.find(p=>applyWorldIntent(unpackWorld(killed.snapshot),{kind:'build',piece:'floor',turn:0,...p},killed.nowMs).ok);assert.ok(good);
  const box=await a.locator('#world').boundingBox(),zoom=box.width<600?.82:1;
  lose=true;await a.mouse.click(box.x+box.width*.5+((good.x-spot.x)-(good.y-spot.y))*35*zoom,box.y+box.height*.57+((good.x-spot.x)+(good.y-spot.y))*18*zoom);
- await a.getByRole('button',{name:'Reconnect',exact:true}).click({timeout:9000});await rev(a,4);assert.equal(await a.getByRole('button',{name:'Reconnect',exact:true}).isVisible(),false);
+ await rev(a,4);assert.equal(await a.locator('.world-connection-notice').isVisible(),false);
  assert.equal(await wood(a),'28');assert.equal((await io(sid[0]).load()).snapshot.island.world.built,1);
  await db.query("insert into auth.sessions values($1,$2,now()+interval '2 seconds')",[sid[1],uid]);current=1;
  const b=await open('B');await rev(b,4);assert.equal(await wood(b),'28');

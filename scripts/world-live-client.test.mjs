@@ -17,10 +17,10 @@ async function fixture(t){
    if(row.revision!==base)return {error:'conflict'};row.revision++;row.snapshot=structuredClone(snapshot);return {ok:true,replayed:false,revision:row.revision};
   }}});return actor;
  }});
- class Socket extends WebSocket{constructor(url){super(url,{headers:{origin}});}}
+ const sockets=[];class Socket extends WebSocket{constructor(url){super(url,{headers:{origin}});sockets.push(this);}}
  const clients=[];const client=(accountId=uid)=>{const c=createLiveWorldClient({accountId,url:origin.replace('http:','ws:')+'/api/game-world/live',Socket,makeId:randomUUID,timeoutMs:1500});clients.push(c);return c;};
  t.after(async()=>{clients.forEach(c=>c.close());await transport.close();await new Promise(resolve=>server.close(resolve));});
- return {client,actor:()=>actor,setTime:n=>{now=n;},row};
+ return {client,actor:()=>actor,setTime:n=>{now=n;},row,sockets};
 }
 test('live browser client applies full and delta frames, keeping acceptance separate from durability',async t=>{
  const f=await fixture(t),c=f.client();await c.refresh();c.presence(true);f.setTime(1400);
@@ -40,6 +40,21 @@ test('a definitive cooldown rejection does not poison the next command or duplic
 test('refresh reconnects from the checkpoint without replaying an action in a new epoch',async t=>{
  const f=await fixture(t),c=f.client();const old=await c.refresh();c.presence(true);f.setTime(1400);await c.submit({kind:'step',x:1,y:0});
  const restored=await c.refresh();assert.notEqual(restored.epoch,old.epoch);assert.equal(restored.sequence,0);assert.equal(restored.snapshot.island.world.hero.x,8);
+});
+test('an abrupt socket loss reports once and a fresh socket does not repeat the last action',async t=>{
+ const f=await fixture(t),c=f.client();const old=await c.refresh();
+ c.presence(true);f.setTime(1400);await c.submit({kind:'step',x:1,y:0});
+ let resolve;const lost=new Promise(r=>{resolve=r;}),failures=[];
+ c.onFailure(error=>{failures.push(error.code);resolve();});f.sockets[0].terminate();await lost;
+ const restored=await c.refresh();
+ assert.deepEqual(failures,['unavailable']);assert.notEqual(restored.epoch,old.epoch);
+ assert.equal(restored.sequence,0);assert.equal(restored.snapshot.island.world.hero.x,8);
+});
+test('a new same-account socket reports replacement, not a generic connection loss',async t=>{
+ const f=await fixture(t),first=f.client(),second=f.client();const old=await first.refresh();
+ const lost=new Promise(resolve=>first.onFailure(resolve));
+ const next=await second.refresh();assert.notEqual(next.epoch,old.epoch);
+ assert.equal((await lost).code,'connection_replaced');
 });
 test('durable confirmation waits for the DB receipt, without delaying ordinary input acceptance',async t=>{
  const f=await fixture(t),c=f.client();await c.refresh();c.presence(true);f.setTime(1400);

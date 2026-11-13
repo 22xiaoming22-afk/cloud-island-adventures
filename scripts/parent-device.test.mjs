@@ -243,6 +243,17 @@ test('an offline island retains its mounted game and its retry verifies without 
  available=true;retry.onclick();await flush();assert.equal(reloads,0);assert.equal(requests,2);assert.equal(curtain.hidden,true);assert.equal(doc.documentElement.dataset.parentSessionPaused,'false');assert.equal(doc.body.children[0],game);guard.destroy();
 });
 
+test('online-world offline leaves the map visible but blocks gameplay until verified',async()=>{
+ const win=new EventTarget(),doc=new EventTarget();win.CustomEvent=CustomEvent;doc.hidden=false;doc.documentElement={dataset:{}};doc.body=new SyntheticElement('body');doc.createElement=tag=>new SyntheticElement(tag);
+ const guard=mountParentIslandLifecycle({window:win,document:doc,location:{pathname:'/island/'},storage:()=>storageFixture([[DEVICE_OWNER_KEY,PARENT_A]]),userId:PARENT_A,channelFactory:()=>null,worldMode:true,fetcher:async()=>({ok:true,json:async()=>active})});
+ const curtain=doc.body.children[0];win.dispatchEvent(new Event('offline'));
+ assert.equal(curtain.hidden,true);assert.equal(doc.documentElement.dataset.parentSessionPaused,'true');
+ const tap=target=>{const event=new Event('click',{cancelable:true});Object.defineProperty(event,'target',{value:target});win.dispatchEvent(event);return event.defaultPrevented;};
+ assert.equal(tap({}),true);assert.equal(tap({closest:s=>s==='.world-connection-notice'}),false);
+ win.dispatchEvent(new Event('online'));await flush();assert.equal(doc.documentElement.dataset.parentSessionPaused,'false');
+ win.dispatchEvent(storageEvent(PARENT_AUTH_CHANGE_KEY));assert.equal(curtain.open,true);assert.equal(tap({closest:()=>true}),true);
+ guard.destroy();
+});
 test('all island combat frame entrances stop before simulation while parent session is suspended',()=>{
  for(const [relative,name,boundary]of [
   ['../outputs/sky-island-preview/game.mjs','tick','if(!frameReady'],

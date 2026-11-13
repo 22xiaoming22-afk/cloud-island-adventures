@@ -79,7 +79,16 @@ export function stepSnow(run:SnowRun,dt:number,weapon:CaveWeapon,input:CavePoint
  if(safe)run.guard=()=>true;caveStep(run,dt,weapon,input);run.guard=guard;
  for(const e of run.enemies){
   if(warnings.has(e.id)&&e.warn<=0&&e.leap) e.rest=snowCreature(e.kind).rest;
-  if(e.hp<=0){if(e.kind==='snow-king'||e.id.startsWith('snow-help'))continue;if(e.respawnAt===undefined)e.respawnAt=run.clock+(e.kind==='ice-wolf'?180:90);if(run.clock>=e.respawnAt&&Math.hypot(e.home.x-run.hero.x,e.home.y-run.hero.y)>9){Object.assign(e,{...e.home,hp:e.maxHp,path:[],memory:0,warn:0,rest:1.5,respawnAt:undefined});}continue;}
+  if(e.hp<=0){
+   if(e.id.startsWith('snow-help'))continue;
+   if(e.respawnAt===undefined)e.respawnAt=run.clock+(e.boss?600:e.kind==='ice-wolf'?180:90);
+   if(run.clock>=e.respawnAt&&Math.hypot(e.home.x-run.hero.x,e.home.y-run.hero.y)>(e.boss?12:9)&&
+    (!e.boss||!run.enemies.some(other=>other!==e&&other.hp>0&&Math.hypot(other.x-e.home.x,other.y-e.home.y)<1.5))){
+    Object.assign(e,{...e.home,hp:e.maxHp,path:[],think:0,memory:0,warn:0,rest:1.5,slow:0,hitTime:0,leap:0,moving:false,walk:0,respawnAt:undefined});
+    if(e.boss)run.victory=false;
+   }
+   continue;
+  }
   // Shared caveStep owns recovery; do not heal twice in snow scenes.
   // The camp remains safe. Pursuers return home rather than camping the exit.
   if(safe){e.memory=0;e.warn=0;e.rest=.2;if(Math.hypot(e.x-e.home.x,e.y-e.home.y)<.05){e.moving=false;e.path=[];continue;}if(e.think<=0||!e.path.length){e.path=caveRoute(e,e.home,run.layout);e.think=.6;}const next=e.path[0];if(next){const dx=next.x-e.x,dy=next.y-e.y,d=Math.hypot(dx,dy),step=Math.min(d,(e.moveSpeed||1)*dt);if(d){e.x+=dx/d*step;e.y+=dy/d*step;e.moving=true;e.walk=(e.walk||0)+step*8;e.facing=dx-dy>=0?1:-1;}if(step>=d)e.path.shift();}}

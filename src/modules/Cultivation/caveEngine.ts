@@ -4,7 +4,7 @@ import {attackAim} from './combatAim';
 export type CavePoint={x:number;y:number};
 export type CaveWeapon={id:string;kind:string;range:number;cooldown:number;speed?:number;slow?:number;duration?:number};
 // Gait is transient presentation state; optional fields also accept older in-memory enemies.
-export type CaveEnemy=CavePoint&{id:string;kind:string;hp:number;maxHp:number;path:CavePoint[];think:number;memory:number;warn:number;rest:number;slow:number;facing:number;hitTime:number;leap?:number;castSerial?:number;moving?:boolean;walk?:number;boss?:boolean;vaultType?:string;attackReach?:number;attackWindup?:number;moveSpeed?:number;lastHitAt?:number;regen?:number};
+export type CaveEnemy=CavePoint&{id:string;kind:string;hp:number;maxHp:number;path:CavePoint[];think:number;memory:number;warn:number;rest:number;slow:number;facing:number;hitTime:number;leap?:number;castSerial?:number;moving?:boolean;walk?:number;boss?:boolean;vaultType?:string;attackReach?:number;attackWindup?:number;moveSpeed?:number;lastHitAt?:number;regen?:number;respawnAt?:number;cloudRecovery?:Parameters<typeof recoverEnemy>[0]['cloudRecovery']};
 export const CAVE_START={x:3,y:17},CAVE_FRIEND={x:19,y:5};
 export const CAVE_LAMPS=[{x:6,y:14},{x:10,y:10},{x:13,y:7},{x:18,y:5}];
 export const CAVE_WATER=[{x:3,y:4},{x:4,y:4},{x:3,y:5},{x:4,y:5}];
@@ -31,6 +31,22 @@ export function caveSight(a:CavePoint,b:CavePoint,layout:CaveLayout=originalLayo
 export function caveRoute(from:CavePoint,to:CavePoint,layout:CaveLayout=originalLayout):CavePoint[]{const caveWalkable=(x:number,y:number)=>layout.floor.has(`${Math.round(x)},${Math.round(y)}`);const start={x:Math.round(from.x),y:Math.round(from.y)},end={x:Math.round(to.x),y:Math.round(to.y)},key=(p:CavePoint)=>`${p.x},${p.y}`;if(!caveWalkable(end.x,end.y))return[];const queue=[start],previous=new Map<string,CavePoint|null>([[key(start),null]]);for(let i=0;i<queue.length;i++){const p=queue[i];if(key(p)===key(end))break;for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const n={x:p.x+dx,y:p.y+dy};if(caveWalkable(n.x,n.y)&&!previous.has(key(n))){previous.set(key(n),p);queue.push(n);}}}if(!previous.has(key(end)))return[];const path:CavePoint[]=[];let p:CavePoint|null=end;while(p&&key(p)!==key(start)){path.unshift(p);p=previous.get(key(p))||null;}return path;}
 export function newCaveRun(hp=5,id='glow-grotto',maximumHp=5){const layout=caveLayout(id),maxHp=Math.max(5,Math.min(10,Number.isInteger(maximumHp)?maximumHp:5));return{moveSpeed:3.1,damageRoll:null as null|((id:string)=>number),guard:null as null|(()=>boolean),layout,hero:{...layout.start},hp:Math.max(1,Math.min(maxHp,hp)),maxHp,path:[] as CavePoint[],target:null as string|null,face:1,facing:'front' as 'front'|'back'|'left'|'right',walk:0,moving:false,clock:0,cooldown:0,immune:0,attackTime:0,strike:null as null|{weapon:CaveWeapon;target:string|null;time:number;resolved:boolean;aim:ReturnType<typeof attackAim>},shots:[] as {x:number;y:number;dx:number;dy:number;distance:number;weapon:CaveWeapon}[],events:[] as {name:string;weapon?:CaveWeapon}[],discovered:new Set<string>(),enemies:[['moss',9,11,3],['runner',14,8,3],['stone',19,13,4]].map(([kind,,,hp],i)=>({id:`cave-enemy-${i}`,kind:String(kind),x:layout.enemies[i].x,y:layout.enemies[i].y,hp:Number(hp),maxHp:Number(hp),path:[],think:0,memory:0,warn:0,rest:1,slow:0,facing:-1,hitTime:0,moving:false,walk:0} as CaveEnemy))};}
 export type CaveRun=ReturnType<typeof newCaveRun>;
+export const VAULT_BOSS_HOME={x:36,y:6};
+function stepCaveRespawn(run:CaveRun,enemy:CaveEnemy){
+ // Snow owns its own encounter and victory flow; realms are puzzle scenes.
+ if(!Object.hasOwn(CAVE_LAYOUTS,run.layout.id))return;
+ const slot=/^cave-enemy-([0-2])$/.exec(enemy.id);
+ const home=enemy.id==='prismroot-vault-boss'&&run.layout.id==='stormhorn-vault'?VAULT_BOSS_HOME:slot?run.layout.enemies[Number(slot[1])]:null;
+ if(!home||!caveWalkable(home.x,home.y,run.layout))return;
+ const delay=enemy.boss?600:300;
+ const deadline=enemy.respawnAt;
+ if(typeof deadline!=='number'||!Number.isFinite(deadline)||deadline>run.clock+delay+1e-6){enemy.respawnAt=run.clock+delay;return;}
+ if(run.clock+1e-7<deadline||Math.hypot(run.hero.x-home.x,run.hero.y-home.y)<(enemy.boss?12:9)||
+  run.enemies.some(other=>other!==enemy&&other.hp>0&&Math.hypot(other.x-home.x,other.y-home.y)<1.5))return;
+ Object.assign(enemy,home,{hp:enemy.maxHp,path:[],think:0,memory:0,warn:0,rest:1.5,slow:0,hitTime:0,leap:0,moving:false,walk:0});
+ if(Object.hasOwn(enemy,'cloudRecovery'))enemy.cloudRecovery=null;
+ delete enemy.respawnAt;
+}
 const sightInLayout=caveSight,routeInLayout=caveRoute;
 function move(actor:CavePoint,path:CavePoint[],speed:number,dt:number){const before={...actor};let budget=Math.max(0,speed*dt);while(path.length&&budget>0){const p=path[0],dx=p.x-actor.x,dy=p.y-actor.y,d=Math.hypot(dx,dy);if(d<.00001){path.shift();continue;}const step=Math.min(d,budget);actor.x+=dx/d*step;actor.y+=dy/d*step;budget-=step;if(step>=d)path.shift();}return Math.hypot(actor.x-before.x,actor.y-before.y)>.0001;}
 function moveInput(actor:CavePoint,input:CavePoint,speed:number,dt:number,layout:CaveLayout){const caveWalkable=(x:number,y:number)=>layout.floor.has(`${Math.round(x)},${Math.round(y)}`);const d=Math.hypot(input.x,input.y);if(!d||speed<=0)return false;const old={...actor},x=actor.x+input.x/d*speed*dt,y=actor.y+input.y/d*speed*dt;if(caveWalkable(x,y)&&caveWalkable(x,actor.y)&&caveWalkable(actor.x,y)){actor.x=x;actor.y=y;}else{if(caveWalkable(x,actor.y))actor.x=x;if(caveWalkable(actor.x,y))actor.y=y;}return Math.hypot(actor.x-old.x,actor.y-old.y)>.0001;}
@@ -48,7 +64,7 @@ export function caveStep(run:CaveRun,dt:number,weapon:CaveWeapon,input:CavePoint
  for(let i=run.shots.length-1;i>=0;i--){const shot=run.shots[i],step=(shot.weapon.speed||7)*dt,n=Math.max(1,Math.ceil(step/.1));let stopped=false;for(let j=0;j<n;j++){shot.x+=shot.dx*step/n;shot.y+=shot.dy*step/n;shot.distance+=step/n;if(!caveWalkable(shot.x,shot.y)||shot.distance>=shot.weapon.range){stopped=true;break;}const e=run.enemies.find(e=>e.hp>0&&Math.hypot(e.x-shot.x,e.y-shot.y)<.45);if(e){hit(run,e,shot.weapon);stopped=true;break;}}if(stopped)run.shots.splice(i,1);}
  for(const e of run.enemies){
   e.moving=false;e.walk=e.walk??0;
-  e.hitTime=Math.max(0,e.hitTime-dt);e.leap=Math.max(0,(e.leap||0)-dt);e.rest=Math.max(0,e.rest-dt);e.slow=Math.max(0,e.slow-dt);if(e.hp<=0)continue;
+  e.hitTime=Math.max(0,e.hitTime-dt);e.leap=Math.max(0,(e.leap||0)-dt);e.rest=Math.max(0,e.rest-dt);e.slow=Math.max(0,e.slow-dt);if(e.hp<=0){recoverEnemy(e,dt,false);stepCaveRespawn(run,e);continue;}
   const d=Math.hypot(e.x-run.hero.x,e.y-run.hero.y);e.memory=Math.max(0,e.memory-dt);if(d<7&&caveSight(e,run.hero))e.memory=5;e.think-=dt;
   recoverEnemy(e,dt,d>9&&e.memory<=0);
   if(e.warn>0){e.warn-=dt;if(e.warn<=0){e.leap=.35;e.castSerial=(e.castSerial||0)+1;run.events.push({name:'attack:'+e.kind});if(d<(e.attackReach??(e.boss?1.7:1.15))&&caveSight(e,run.hero)&&run.immune<=0){const guarded=run.guard?.()===true;if(!guarded)run.hp=Math.max(0,run.hp-1);run.immune=1;run.events.push({name:guarded?'shield':'hurt'});}e.rest=e.boss?1.8:1.3;}continue;}

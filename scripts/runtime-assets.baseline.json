@@ -54,13 +54,13 @@
     "/assets/ui/jade-v1/*.webp"
   ],
   "generators": {
-    "outputs/sky-island-preview/cave/snowIsland.mjs": "73b0df24f85d9571fbaa1fee6a213618c975e28ed68e83e515349f38155e8e35",
-    "outputs/sky-island-preview/game.mjs": "590fa12a4b5c654ea9ff4d78bc42780f60d2aa32041dda906ecc1d471f565634",
+    "outputs/sky-island-preview/cave/snowIsland.mjs": "251efd46cd3e271688ad2e7c6bc45761e25bac0d3620f6a6f2f2c46c3513c5cc",
+    "outputs/sky-island-preview/game.mjs": "eec19922fd524adefeec30375d0110d19f5461f36e3e54707e9bc48f1921fdce",
     "outputs/sky-island-preview/homestead-ui.mjs": "9bff2bf68cee9ee259a27a59759fdc776c3ca0f79706e4caa1daff430fc54ca8",
     "outputs/sky-island-preview/layout.mjs": "7e6b31a57099601d375b976a79fa1ab9e344dcba4d41cc3228a2f35ebc595ad8",
     "outputs/sky-island-preview/rig/adventureMotion.mjs": "fc3ff787f0a19f0a85b10128ff19469bfb9d8c3da23c88390145371eeba440f0",
     "outputs/sky-island-preview/rig/adventureRig.mjs": "bbe3a8545405645e2a6512dbd0cc2b9eee91b45d0905a18bb75e21f83a723c13",
-    "outputs/sky-island-preview/rig/audioLibrary.mjs": "6f94e62adb494c6dc89461a4bd0c3140ee7d1eab91394442077f39922a2493fc",
+    "outputs/sky-island-preview/rig/audioLibrary.mjs": "329feec8c7cc7ae6d4c58405a6185e5a39b9e2b3b5a92f018009c4edda9953cd",
     "outputs/sky-island-preview/rig/authoredCombat.mjs": "b535d78fbb0b742fc5404206f57b968bbe21c5fbc7c2d110d22ea99e8560bdc8",
     "outputs/sky-island-preview/rig/backProfiles.mjs": "53e86718df50bb864591f63885509e510669a7d7cbf58dfb0348b08eae369a80",
     "outputs/sky-island-preview/rig/catalog.mjs": "c525a7530dbb70de8dfd8a18e949679c02616e46557f9a73bf9d0571344f1be4",
