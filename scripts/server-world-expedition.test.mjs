@@ -4,7 +4,36 @@ import {applyWorldIntent,freshServerWorld} from '../src/modules/ServerProgress/w
 import {atFlightEdge} from '../src/modules/ServerProgress/world-flight.mjs';
 import {packWorld,unpackWorld} from '../src/modules/ServerProgress/world-service.mjs';
 import {blocked,land,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
-import {flightState,startIslandFlight,shouldAutoLand,predictFlightDisplay} from '../outputs/sky-island-preview/rig/islandFlight.mjs';
+import {flightState,startIslandFlight,shouldAutoLand,predictFlightDisplay,createFlightPresentation,FLIGHT_LIFT_MS,FLIGHT_TOUCHDOWN_MS} from '../outputs/sky-island-preview/rig/islandFlight.mjs';
+
+test('flight presentation eases up and down; the sword is gone on the touchdown frame',()=>{
+ const pose=createFlightPresentation();
+ const grounded={height:0,airborne:false,swordAlpha:0};
+ assert.deepEqual(pose.sample(false,0),grounded);
+ assert.equal(pose.sample(true,100).height,0);
+ assert.ok(pose.sample(true,100+FLIGHT_LIFT_MS/2).height>0);
+ const landing=100+FLIGHT_LIFT_MS;
+ assert.equal(pose.sample(true,landing).height,28);
+ assert.equal(pose.sample(false,landing).height,28);
+ const descent=pose.sample(false,landing+FLIGHT_TOUCHDOWN_MS/2);
+ assert.ok(descent.height>0&&descent.height<28&&descent.swordAlpha>0);
+ assert.deepEqual(pose.sample(false,landing+FLIGHT_TOUCHDOWN_MS),grounded);
+ assert.deepEqual(pose.sample(false,landing+2000),grounded);
+});
+
+test('quick landing reverses from the current height and reduced motion never waits',()=>{
+ const pose=createFlightPresentation();
+ pose.sample(false,0);
+ pose.sample(true,100);
+ const reversal=100+FLIGHT_LIFT_MS/2;
+ const partial=pose.sample(true,reversal).height;
+ assert.ok(partial>0&&partial<28);
+ assert.equal(pose.sample(false,reversal).height,partial);
+ assert.ok(pose.sample(false,reversal+80).height<partial);
+ assert.deepEqual(pose.sample(false,reversal+90,true),{height:0,airborne:false,swordAlpha:0});
+ pose.reset();
+ assert.deepEqual(pose.sample(true,reversal+100),{height:28,airborne:true,swordAlpha:1});
+});
 
 test('flight display moves every frame before replies, with a bounded visual lead',()=>{
  const anchor={x:-2,y:5},dir={x:-1,y:0};let p=anchor;

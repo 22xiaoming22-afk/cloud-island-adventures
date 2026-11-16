@@ -2,6 +2,7 @@
 import { CANONICAL_HEADS } from './characterIdentityFits.mjs';
 import { drawGirlHead } from './girlIdentity.mjs';
 const sheets = new WeakMap();
+export const GIRL_COLLAR_OVERLAP = 4;
 export function mappedIdentityRegion(region, left, top, scale) {
     const point = (p) => ({ x: left + p.x * scale, y: top + p.y * scale });
     return { ...region, x: left + region.x * scale, y: top + region.y * scale, w: region.w * scale, h: region.h * scale, neck: point(region.neck), hair: { ...region.hair, ...point(region.hair), w: region.hair.w * scale, h: region.hair.h * scale }, outline: region.outline?.map(point) };
@@ -37,13 +38,15 @@ export function drawCharacterIdentity(ctx, identity, target, mirror = false) {
         ctx.globalCompositeOperation = 'destination-out';
         ctx.fillRect(target.x - 1, target.y - 1, target.w + 2, Math.min(target.h + 2, target.neck.y - target.y + 2));
         ctx.restore();
+        // Overlap the collar by a few art pixels; the bottom of the hair image is
+        // antialiased and an exact edge-to-edge placement left a transparent line.
         ctx.save();
-        ctx.translate(target.neck.x, target.neck.y);
+        ctx.translate(target.neck.x, target.neck.y + GIRL_COLLAR_OVERLAP);
         if (mirror)
             ctx.scale(-1, 1);
         drawGirlHead(ctx, identity.headImage, identity.view, region.h, { x: 0, y: 0 });
         ctx.restore();
-        return { x: target.neck.x + (mirror ? -1 : 1) * (region.hair.x - region.neck.x), y: target.neck.y + region.hair.y - region.neck.y };
+        return { x: target.neck.x + (mirror ? -1 : 1) * (region.hair.x - region.neck.x), y: target.neck.y + region.hair.y - region.neck.y + GIRL_COLLAR_OVERLAP };
     }
     let frames = sheets.get(identity.image);
     if (!frames) {

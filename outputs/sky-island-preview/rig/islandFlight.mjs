@@ -19,6 +19,28 @@ export function shouldAutoLand(f,hero,isLand){
 }
 export function flightBounds(p,width,height){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-10&&p.y>=-10&&p.x<=width+10&&p.y<=height+10;}
 export const FLIGHT_SPEED=5.2;
+export const FLIGHT_LIFT_MS=520,FLIGHT_TOUCHDOWN_MS=660;
+// Presentation only: direction, collision and saving never wait for this pose.
+export function createFlightPresentation(){
+ let from=0,to=null,started=0,duration=0;
+ const liftAt=now=>{
+  const t=duration?Math.max(0,Math.min(1,(now-started)/duration)):1;
+  return from+((to??0)-from)*t*t*(3-2*t);
+ };
+ return {
+  reset(){to=null;},
+  sample(active,now,reduced=false){
+   const target=active?1:0;
+   if(to===null||reduced){from=to=target;duration=0;}
+   else if(target!==to){
+    from=liftAt(now);to=target;started=now;
+    duration=(active?FLIGHT_LIFT_MS:FLIGHT_TOUCHDOWN_MS)*Math.abs(to-from);
+   }
+   const lift=liftAt(now);
+   return {height:28*lift,airborne:active||lift>0,swordAlpha:Math.min(1,lift*6)};
+  },
+ };
+}
 // Visual only: keep the same speed as the server, with a bounded lead.
 // Never predict landing or allow flight to continue while a landing is pending.
 export function predictFlightDisplay(position,anchor,input,dt,width,height){

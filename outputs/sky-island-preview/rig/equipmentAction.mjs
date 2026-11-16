@@ -22,6 +22,57 @@ export function equipmentGesture(id) {
 }
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const ease = (n) => { const t = clamp(n); return t * t * (3 - 2 * t); };
+export const usesWoodenSwordChop = (id) => id === 'practice' || id === 'wooden-spirit-sword';
+const attackFrameStarts = [0, .09, .23, .37, .46, .57, .73, .88];
+const attackFramePoses = [0, .12, .28, .39, .46, .60, .76, .93];
+// The gameplay clock remains continuous; only the presentation is sampled.
+export function equipmentAttackFrame(progress) {
+    let index = 0;
+    while (index + 1 < attackFrameStarts.length && progress + 1e-8 >= attackFrameStarts[index + 1])
+        index++;
+    return { index, progress: attackFramePoses[index] };
+}
+// Wrist offset and blade direction are authored together. The body atlas faces
+// left in profile, so the compositor mirrors both exactly once for right.
+const chopKeys = [
+    // The sword is sheathed before input. Its first visible pose already
+    // points up; a low carry-to-high sweep reads as an upward attack.
+    [0, 0, 0, -.76], [.28, -32, -76, -.96], [.46, -46, -30, -2.47],
+    [.60, -49, -10, -3.18], [1, 0, 0, -3.18],
+];
+export function woodenSwordChop(progress, rear = false) {
+    const p = clamp(progress);
+    let i = 1;
+    while (i < chopKeys.length - 1 && p > chopKeys[i][0])
+        i++;
+    const [start, x, y, angle] = chopKeys[i - 1], [end, toX, toY, toAngle] = chopKeys[i];
+    const t = ease((p - start) / (end - start));
+    return { x: (x + (toX - x) * t) * (rear ? .84 : 1), y: (y + (toY - y) * t) * (rear ? .8 : 1), angle: angle + (toAngle - angle) * t };
+}
+// Only the separately composited forearm rotates. The wrist/grip is the very
+// same rigid transform as the painted cuff; no attack mesh can fold the robe.
+export function woodenForearm(progress, hand, shoulder) {
+    const p = clamp(progress), angle = p < .28 ? 1.27 * ease(p / .28) : p < .60 ? 1.27 - 1.09 * ease((p - .28) / .32) : .18 * (1 - ease((p - .60) / .40));
+    const vx = hand.x - shoulder.x, vy = hand.y - shoulder.y;
+    const pivot = { x: shoulder.x + vx * .48, y: shoulder.y + vy * .48 };
+    const dx = hand.x - pivot.x, dy = hand.y - pivot.y, length = Math.hypot(dx, dy) || 1;
+    const grip = { x: pivot.x + dx * Math.cos(angle) - dy * Math.sin(angle), y: pivot.y + dx * Math.sin(angle) + dy * Math.cos(angle) };
+    return { pivot, grip, angle, along: { x: dx / length, y: dy / length }, length };
+}
+// Anticipation and follow-through are shared across facings. The caller
+// projects this onto screen space without moving the character's ground point.
+export function woodenStrikeWeight(progress) {
+    const p = clamp(progress);
+    if (p < .28)
+        return -.18 * ease(p / .28);
+    if (p < .56)
+        return -.18 + 1.18 * ease((p - .28) / .28);
+    return 1 - ease((p - .56) / .44);
+}
+export function woodenUpperShift(progress, facing) {
+    const weight = woodenStrikeWeight(progress);
+    return { x: weight * (facing === 'left' ? -25 : facing === 'right' ? 25 : 0), y: weight * (facing === 'back' ? -13 : facing === 'front' ? 16 : 5) };
+}
 // Return to the exact carry pose. No accumulated rotation at the next strike.
 function curve(p, a, b, c) {
     const phase = p < .27 ? ease(p / .27) : p < .46 ? ease((p - .27) / .19) : ease((p - .46) / .54);
@@ -69,12 +120,21 @@ export function constrainSharedGrip(target, near, shoulder, side, angle) {
     return result;
 }
 export function articulatedHandTarget(pose, hand, shoulder) {
-    const offset = equipmentReach(pose.weapon || 'practice', pose.progress, pose.frame >= 2);
+    const wood = usesWoodenSwordChop(pose.weapon || 'practice');
+    const offset = wood ? woodenSwordChop(pose.progress, pose.rear) : equipmentReach(pose.weapon || 'practice', pose.progress, pose.frame >= 2);
     // The visible rear wrist sits left of the torso. A frontal cast offset drove
     // it inward and hid the whole held item behind the back. Extend outward.
-    if (pose.rear) {
-        offset.x = -Math.abs(offset.x) * .25;
-        offset.y *= .25;
+    if (pose.rear && !wood) {
+        const thrust = equipmentGesture(pose.weapon || 'practice') === 'thrust';
+        if (thrust) {
+            const axial = curve(clamp(pose.progress), { x: 0, y: 10 }, { x: 0, y: -57 }, { x: 0, y: 0 });
+            offset.x = 0;
+            offset.y = axial.y;
+        }
+        else {
+            offset.x = -Math.abs(offset.x) * .25;
+            offset.y *= .25;
+        }
     }
     // Rear artwork exposes one wrist. Frontal mouth/second-hand constraints
     // must not pull that wrist across the spine toward an invisible front grip.

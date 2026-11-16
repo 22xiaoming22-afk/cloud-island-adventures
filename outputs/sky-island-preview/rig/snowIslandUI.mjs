@@ -31,11 +31,11 @@ import {SNOW_REQUIRED_ART,prepareSnowVisit} from './snowPreparation.mjs';
 
 // Independent scene: world coordinates, actors and transient combat never
 // replace the home island's hero, objects, buildings or active save key.
-export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDefeat=()=>{},getWorldScale=()=>1,canEnter=()=>true,preview=false}){
+export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDefeat=()=>{},getWorldScale=()=>1,canEnter=()=>true,preview=false,sharedHero}){
  const css=document.createElement('link');css.rel='stylesheet';css.href=islandURL('/snow-island.css');document.head.append(css);
  const overlay=document.createElement('section');overlay.className='snow-island';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Snow Island');
  overlay.innerHTML='<header><div><small>A NEW BIG ISLAND</small><h2>Snow Island</h2></div><strong data-health></strong><button data-pause>Pause</button><button data-leave>Go home</button></header><div class="snow-boss" hidden><b>Snow King</b><progress max="30" value="30"></progress><span></span></div><canvas tabindex="0" role="img" aria-label="Snow Island map. Click to walk. Click a monster to attack."></canvas><div class="snow-hint" role="status" aria-live="polite"></div><footer><span data-region>Snow Camp</span><button data-gate hidden>Enter Ice Hall</button><button data-attack>Attack · Space</button></footer><div class="snow-result" hidden role="dialog" aria-modal="true" aria-label="Snow Island result"><article><div class="snow-boss-picture"></div><small>SNOW ISLAND</small><h2></h2><p></p><button data-again>Keep exploring</button><button data-home>Go home</button></article></div>';
- document.body.append(overlay);const canvas=overlay.querySelector('canvas'),c=canvas.getContext('2d'),rig=createAdventureRig(),keys=new Set(),jump=createJumpMotion(),art={},loadErrors=new Set();
+ document.body.append(overlay);const canvas=overlay.querySelector('canvas'),c=canvas.getContext('2d'),rig=sharedHero||createAdventureRig(),keys=new Set(),jump=createJumpMotion(),art={},loadErrors=new Set();
  const health=overlay.querySelector('[data-health]'),hint=overlay.querySelector('.snow-hint'),bossHud=overlay.querySelector('.snow-boss'),result=overlay.querySelector('.snow-result');
  const retry=document.createElement('button');retry.dataset.retry='';retry.textContent='Try loading again';retry.hidden=true;overlay.querySelector('footer').prepend(retry);
  retry.onclick=()=>{if(open&&!ready&&!retry.disabled){open=false;void enter();}};

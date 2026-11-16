@@ -69,6 +69,9 @@ test('trident removes the long swing line and keeps a compact contact burst',()=
  drawWeaponImpact(ctx,point,1,trident,.24);
  assert.ok(calls.some(([action])=>action==='arc'));
  assert.ok(!calls.some(([action])=>action==='quadraticCurveTo'));
+ const before=calls.length;
  drawMeleeTrace(ctx,point,1,1,.5,'sword',0,sword.id);
+ assert.equal(calls.length,before,'wooden sword draws its trail on the blade, not at the target');
+ drawMeleeTrace(ctx,point,1,1,.5,'sword',0,'moon-practice-sword');
  assert.ok(calls.some(([action])=>action==='bezierCurveTo'));
 });

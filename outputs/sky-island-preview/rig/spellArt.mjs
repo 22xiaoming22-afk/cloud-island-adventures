@@ -2,7 +2,8 @@
 // full-screen additive flashes. Direction always follows the actual projectile.
 export function spellStyle(weapon){return weapon.effectStyle||'spirit';}
 export function drawMeleeTrace(ctx,p,zoom,face,progress,family,angle,weaponId){
- if(weaponId==='cloud-trident')return;
+ // The wooden chop renders its trail from the actual blade in the shared rig.
+ if(weaponId==='cloud-trident'||weaponId==='practice'||weaponId==='wooden-spirit-sword')return;
  if(progress<.27||progress>.65)return;
  const t=(progress-.27)/.38;ctx.save();ctx.translate(p.x,p.y-48*zoom);if(Number.isFinite(angle)){ctx.rotate(angle);ctx.scale(zoom,zoom);}else ctx.scale(face*zoom,zoom);ctx.globalAlpha=Math.sin(t*Math.PI)*.48;
  ctx.lineCap='round';ctx.strokeStyle='#f5e7bf';ctx.lineWidth=family==='heavy'?3:1.8;ctx.beginPath();
