@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import inventory from '@/modules/Cultivation/questionReview.generated.json';
+import inventory from '@/modules/Cultivation/questionReview';
 import {MissionPictureClue} from '@/modules/Cultivation/MissionPictureClue';
 import {hasMissionStoryArt} from '@/modules/Cultivation/missionStoryArt';
 import {QuestionReplay} from '@/modules/Speaking/QuestionReplay';

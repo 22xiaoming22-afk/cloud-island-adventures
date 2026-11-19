@@ -2,12 +2,12 @@
 export const levelRealmQuestions={
   "mist-trail": [
     {
-      "opening": "I am lost in the mist. Blue flowers mark the path to the safe grove.",
+      "opening": "I am lost. Follow the blue flowers.",
       "prompt": "What color are our flower marks?",
       "clue": "Blue."
     },
     {
-      "opening": "I am lost in the mist. Blue flowers mark the path to the safe grove.",
+      "opening": "I am lost. Follow the blue flowers.",
       "prompt": "What color are our flower marks? Red or Blue?",
       "clue": "Blue."
     },
@@ -54,12 +54,12 @@ export const levelRealmQuestions={
   ],
   "waterfall-garden": [
     {
-      "opening": "Behind the waterfall, a tiny garden is dry. Can we help it bloom?",
+      "opening": "The little garden is dry.",
       "prompt": "What do the flowers need?",
       "clue": "Water."
     },
     {
-      "opening": "Behind the waterfall, a tiny garden is dry. Can we help it bloom?",
+      "opening": "The little garden is dry.",
       "prompt": "What do the flowers need? Fire or Water?",
       "clue": "Water."
     },
@@ -106,12 +106,12 @@ export const levelRealmQuestions={
   ],
   "sky-seals": [
     {
-      "opening": "The stone tablet shows: Sun, Moon, Star. Touch these picture stones in that order to open the chest.",
+      "opening": "Look: Sun, Moon, Star.",
       "prompt": "Which picture goes first?",
       "clue": "Sun."
     },
     {
-      "opening": "The stone tablet shows: Sun, Moon, Star. Touch these picture stones in that order to open the chest.",
+      "opening": "Look: Sun, Moon, Star.",
       "prompt": "Which picture goes first? Sun or Star?",
       "clue": "Sun."
     },

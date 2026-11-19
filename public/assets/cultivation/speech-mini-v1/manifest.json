@@ -3,6 +3,160 @@
   "model": "gpt-realtime-2.1-mini",
   "voice": "marin",
   "entries": {
+    "lets": {"url":"/assets/cultivation/speech-mini-v1/02d806e2081cedc869fda7ae.wav","text":"let's","seconds":0.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "im thirsty here is some water": {"url":"/assets/cultivation/speech-mini-v1/dccd9b93d90ec06b69e0f93c.wav","text":"I'm thirsty. Here is some water.","seconds":2.072,"voice":"samantha-en-US"},
+    "i am lost follow the blue flowers": {"url":"/assets/cultivation/speech-mini-v1/5c95929f5b9dfb41820277d0.wav","text":"I am lost. Follow the blue flowers.","seconds":2.665,"voice":"samantha-en-US"},
+    "the little garden is dry": {"url":"/assets/cultivation/speech-mini-v1/93744e1e21bac803e0b36df0.wav","text":"The little garden is dry.","seconds":1.553,"voice":"samantha-en-US"},
+    "look sun moon star": {"url":"/assets/cultivation/speech-mini-v1/79fe3e661895087f186082a7.wav","text":"Look: Sun, Moon, Star.","seconds":2.555,"voice":"samantha-en-US"},
+    "a little pup is lost lets take it home": {"url":"/assets/cultivation/speech-mini-v1/e5a300f762afdbb037de062d.wav","text":"A little pup is lost. Let's take it home.","seconds":2.828,"voice":"samantha-en-US"},
+    "the flowers are dry": {"url":"/assets/cultivation/speech-mini-v1/e6223676f00762960fe8058d.wav","text":"The flowers are dry.","seconds":1.321,"voice":"samantha-en-US"},
+    "i am tired i want to rest": {"url":"/assets/cultivation/speech-mini-v1/f0dc6ec2d7a3be6eab0c8897.wav","text":"I am tired. I want to rest.","seconds":2.293,"voice":"samantha-en-US"},
+    "i need a house to sleep in": {"url":"/assets/cultivation/speech-mini-v1/c184c17b11fffbf7301e6ada.wav","text":"I need a house to sleep in.","seconds":1.655,"voice":"samantha-en-US"},
+    "my map is upside down": {"url":"/assets/cultivation/speech-mini-v1/1f22fd78900e852c9f1250c5.wav","text":"My map is upside down.","seconds":1.651,"voice":"samantha-en-US"},
+    "i have one mitten the other is in my bag": {"url":"/assets/cultivation/speech-mini-v1/4ed2bc885dfaf22b25bde721.wav","text":"I have one mitten. The other is in my bag.","seconds":2.676,"voice":"samantha-en-US"},
+    "this box is for moon bunny her door is blue": {"url":"/assets/cultivation/speech-mini-v1/2007cfe7325f998398c2e81c.wav","text":"This box is for Moon Bunny. Her door is blue.","seconds":2.945,"voice":"samantha-en-US"},
+    "my scarf is caught on a twig": {"url":"/assets/cultivation/speech-mini-v1/facc81ba336d22fb66b8fc1d.wav","text":"My scarf is caught on a twig.","seconds":1.767,"voice":"samantha-en-US"},
+    "my boots are muddy the mat is by the door": {"url":"/assets/cultivation/speech-mini-v1/f57f07acc93b73c8fafe22b9.wav","text":"My boots are muddy. The mat is by the door.","seconds":2.568,"voice":"samantha-en-US"},
+    "lets paint a yellow sun": {"url":"/assets/cultivation/speech-mini-v1/c044f8ba99f587450c05acbd.wav","text":"Let's paint a yellow sun.","seconds":1.663,"voice":"samantha-en-US"},
+    "oh no our flag fell down": {"url":"/assets/cultivation/speech-mini-v1/633b8e93dc745466078ea4b2.wav","text":"Oh no! Our flag fell down.","seconds":2.152,"voice":"samantha-en-US"},
+    "a stone is in front of my cart": {"url":"/assets/cultivation/speech-mini-v1/17d92bafc2000930b018349c.wav","text":"A stone is in front of my cart.","seconds":1.946,"voice":"samantha-en-US"},
+    "the water is deep lets cross the bridge": {"url":"/assets/cultivation/speech-mini-v1/76d1493a2012f19836a191db.wav","text":"The water is deep. Let's cross the bridge.","seconds":2.621,"voice":"samantha-en-US"},
+    "a soft cloth is in the basket": {"url":"/assets/cultivation/speech-mini-v1/e929b66628b3c87a0f90f549.wav","text":"A soft cloth is in the basket.","seconds":1.865,"voice":"samantha-en-US"},
+    "the seed needs sunlight put it by the window": {"url":"/assets/cultivation/speech-mini-v1/d04733532bb2ba540915fedb.wav","text":"The seed needs sunlight. Put it by the window.","seconds":2.841,"voice":"samantha-en-US"},
+    "my kite is stuck on a branch": {"url":"/assets/cultivation/speech-mini-v1/3925bd95e311451ec73608aa.wav","text":"My kite is stuck on a branch.","seconds":1.906,"voice":"samantha-en-US"},
+    "a puddle is on the path step on the stones": {"url":"/assets/cultivation/speech-mini-v1/375a40749a481f0712812df8.wav","text":"A puddle is on the path. Step on the stones.","seconds":2.944,"voice":"samantha-en-US"},
+    "the soup is hot lets wait": {"url":"/assets/cultivation/speech-mini-v1/441aa4402ad5543db68e1eaf.wav","text":"The soup is hot. Let's wait.","seconds":2.04,"voice":"samantha-en-US"},
+    "it is raining my book is outside": {"url":"/assets/cultivation/speech-mini-v1/8c5ffc59786046003b062e24.wav","text":"It is raining. My book is outside.","seconds":2.329,"voice":"samantha-en-US"},
+    "we need a red ribbon for the gift": {"url":"/assets/cultivation/speech-mini-v1/52b9f43dd3715deb549f1399.wav","text":"We need a red ribbon for the gift.","seconds":1.8,"voice":"samantha-en-US"},
+    "a baby bird is asleep be quiet": {"url":"/assets/cultivation/speech-mini-v1/d9b45975f364c91acceaff67.wav","text":"A baby bird is asleep. Be quiet.","seconds":2.434,"voice":"samantha-en-US"},
+    "leaves cover the path here is a broom": {"url":"/assets/cultivation/speech-mini-v1/470c2414f594bcd44979f9da.wav","text":"Leaves cover the path. Here is a broom.","seconds":2.568,"voice":"samantha-en-US"},
+    "this cup has mud in it": {"url":"/assets/cultivation/speech-mini-v1/54b11df6d20e2ea4ef80245f.wav","text":"This cup has mud in it.","seconds":1.331,"voice":"samantha-en-US"},
+    "this shell is my friends": {"url":"/assets/cultivation/speech-mini-v1/d5e3e500117640ed0b98585c.wav","text":"This shell is my friend's.","seconds":1.447,"voice":"samantha-en-US"},
+    "my friend is cold here is a blanket": {"url":"/assets/cultivation/speech-mini-v1/0c6b5abd181d27dcc74b536a.wav","text":"My friend is cold. Here is a blanket.","seconds":2.568,"voice":"samantha-en-US"},
+    "my toy is up high i cant reach it": {"url":"/assets/cultivation/speech-mini-v1/6161392ffdf97106065638a0.wav","text":"My toy is up high. I can't reach it.","seconds":2.591,"voice":"samantha-en-US"},
+    "the little goat is in the garden": {"url":"/assets/cultivation/speech-mini-v1/8feb8e9e4e9ea7870b189f03.wav","text":"The little goat is in the garden.","seconds":1.588,"voice":"samantha-en-US"},
+    "the peach is dirty lets wash it": {"url":"/assets/cultivation/speech-mini-v1/860f3de2f999afa780f9bb64.wav","text":"The peach is dirty. Let's wash it.","seconds":2.168,"voice":"samantha-en-US"},
+    "the sun is hot lets sit under the tree": {"url":"/assets/cultivation/speech-mini-v1/785baaf94ecdfe6f4d7c36d7.wav","text":"The sun is hot. Let's sit under the tree.","seconds":2.482,"voice":"samantha-en-US"},
+    "my boat is full of water it is heavy": {"url":"/assets/cultivation/speech-mini-v1/5466b54e65fd8ab910035e2a.wav","text":"My boat is full of water. It is heavy.","seconds":2.394,"voice":"samantha-en-US"},
+    "my pencil broke here is a sharpener": {"url":"/assets/cultivation/speech-mini-v1/7aa9900f7f10e6b92ebd2352.wav","text":"My pencil broke. Here is a sharpener.","seconds":2.591,"voice":"samantha-en-US"},
+    "my paws are wet here is a towel": {"url":"/assets/cultivation/speech-mini-v1/2d4a58f416168515734b1201.wav","text":"My paws are wet. Here is a towel.","seconds":2.301,"voice":"samantha-en-US"},
+    "the wind is blowing our napkins away": {"url":"/assets/cultivation/speech-mini-v1/adbd4dc9404796a7887b9be8.wav","text":"The wind is blowing our napkins away.","seconds":2.11,"voice":"samantha-en-US"},
+    "the steps are dark here is a lantern": {"url":"/assets/cultivation/speech-mini-v1/79006cf261c5f6c2ed6b34dd.wav","text":"The steps are dark. Here is a lantern.","seconds":2.458,"voice":"samantha-en-US"},
+    "our ticket says green find the green train": {"url":"/assets/cultivation/speech-mini-v1/b19c6a50f0793e8490a40dd9.wav","text":"Our ticket says green. Find the green train.","seconds":2.967,"voice":"samantha-en-US"},
+    "my coat button is loose": {"url":"/assets/cultivation/speech-mini-v1/d07a2b58388fb1022ec7a8b7.wav","text":"My coat button is loose.","seconds":1.535,"voice":"samantha-en-US"},
+    "shh the birds need space": {"url":"/assets/cultivation/speech-mini-v1/d7b9c16bbe10aa3ad2bc7f37.wav","text":"Shh! The birds need space.","seconds":1.797,"voice":"samantha-en-US"},
+    "we have bread lets share it": {"url":"/assets/cultivation/speech-mini-v1/791f9aae9ac94769ff50ff03.wav","text":"We have bread. Let's share it.","seconds":1.881,"voice":"samantha-en-US"},
+    "we meet at three oclock": {"url":"/assets/cultivation/speech-mini-v1/2094aacd48dce6051df07067.wav","text":"We meet at three o'clock.","seconds":1.382,"voice":"samantha-en-US"},
+    "my brush is blue i want yellow": {"url":"/assets/cultivation/speech-mini-v1/0c6e9a600a0a68560ee444f7.wav","text":"My brush is blue. I want yellow.","seconds":2.371,"voice":"samantha-en-US"},
+    "throw the snowball at the target not at people": {"url":"/assets/cultivation/speech-mini-v1/de4b5e7e4b4993427a4d5c4e.wav","text":"Throw the snowball at the target, not at people.","seconds":2.878,"voice":"samantha-en-US"},
+    "i need my two red boots": {"url":"/assets/cultivation/speech-mini-v1/dd33ef883bd132922b8c6701.wav","text":"I need my two red boots.","seconds":1.643,"voice":"samantha-en-US"},
+    "a rope is on the path dont trip": {"url":"/assets/cultivation/speech-mini-v1/7a5bd98cf64e361076d96f6e.wav","text":"A rope is on the path. Don't trip!","seconds":2.27,"voice":"samantha-en-US"},
+    "the jar is open here is the lid": {"url":"/assets/cultivation/speech-mini-v1/2a16b556f812d49b5468a546.wav","text":"The jar is open. Here is the lid.","seconds":2.203,"voice":"samantha-en-US"},
+    "the music is loud my friend is reading": {"url":"/assets/cultivation/speech-mini-v1/1ba0bee5600f2510cdd3757b.wav","text":"The music is loud. My friend is reading.","seconds":2.528,"voice":"samantha-en-US"},
+    "the pond is left the hill is right": {"url":"/assets/cultivation/speech-mini-v1/ba3b225513d63727de28dc65.wav","text":"The pond is left. The hill is right.","seconds":2.215,"voice":"samantha-en-US"},
+    "four cookies two friends": {"url":"/assets/cultivation/speech-mini-v1/abecee8409c2b81083f1cdef.wav","text":"Four cookies. Two friends.","seconds":2.089,"voice":"samantha-en-US"},
+    "our ball is flat use the pump": {"url":"/assets/cultivation/speech-mini-v1/7c6511522fced30349435aec.wav","text":"Our ball is flat. Use the pump.","seconds":2.34,"voice":"samantha-en-US"},
+    "my glasses are dirty use a soft cloth": {"url":"/assets/cultivation/speech-mini-v1/d184b7706c66563d8728017e.wav","text":"My glasses are dirty. Use a soft cloth.","seconds":2.893,"voice":"samantha-en-US"},
+    "the sand is too dry add some water": {"url":"/assets/cultivation/speech-mini-v1/8111a964bd7a7f5859676f1e.wav","text":"The sand is too dry. Add some water.","seconds":2.528,"voice":"samantha-en-US"},
+    "an apple is on the ground": {"url":"/assets/cultivation/speech-mini-v1/68230c6610ce756f0003bd8d.wav","text":"An apple is on the ground.","seconds":1.469,"voice":"samantha-en-US"},
+    "the game piece rolled under the table": {"url":"/assets/cultivation/speech-mini-v1/caf8476949014ce0247fa406.wav","text":"The game piece rolled under the table.","seconds":2.04,"voice":"samantha-en-US"},
+    "it is raining wear your raincoat": {"url":"/assets/cultivation/speech-mini-v1/6021881acbc0ca442dfaac9a.wav","text":"It is raining. Wear your raincoat.","seconds":2.144,"voice":"samantha-en-US"},
+    "a twig is stuck in the wheel": {"url":"/assets/cultivation/speech-mini-v1/9e8652eaadc8d6a5ae6e59ba.wav","text":"A twig is stuck in the wheel.","seconds":1.482,"voice":"samantha-en-US"},
+    "my paw hurts take the smooth stone path which path is safer for my sore paw": {"url":"/assets/cultivation/speech-mini-v1/a56b271ddb029d2069a350d4.wav","text":"My paw hurts. Take the smooth stone path. Which path is safer for my sore paw?","seconds":5.389,"voice":"samantha-en-US"},
+    "my paw hurts take the smooth stone path": {"url":"/assets/cultivation/speech-mini-v1/a7b859d0ee228e22b117b1d9.wav","text":"My paw hurts. Take the smooth stone path.","seconds":2.928,"voice":"samantha-en-US"},
+    "a vine holds my tail water makes it soft what can loosen the vine": {"url":"/assets/cultivation/speech-mini-v1/90acc93eb188fa33d91be326.wav","text":"A vine holds my tail. Water makes it soft. What can loosen the vine?","seconds":4.802,"voice":"samantha-en-US"},
+    "a vine holds my tail water makes it soft": {"url":"/assets/cultivation/speech-mini-v1/107d8ffdff17f51d662962b0.wav","text":"A vine holds my tail. Water makes it soft.","seconds":3.119,"voice":"samantha-en-US"},
+    "lets go home": {"url":"/assets/cultivation/speech-mini-v1/b5be2adc08af9d5c9e8e887a.wav","text":"Let's go home.","seconds":1.45,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "lets look at the map": {"url":"/assets/cultivation/speech-mini-v1/c4ff3e09bd423d6e466f9066.wav","text":"Let's look at the map.","seconds":1.65,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "lets meet on the hill instead": {"url":"/assets/cultivation/speech-mini-v1/78878df698c424d747f4f0ae.wav","text":"Let's meet on the hill instead.","seconds":2.65,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "im thirsty a jug of clean drinking water is beside moon lake lets stay on land": {"url":"/assets/cultivation/speech-mini-v1/21b81c1034e8561d1da97528.wav","text":"I'm thirsty. A jug of clean drinking water is beside Moon Lake. Let's stay on land.","seconds":6.6,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "lets paint a yellow sun yellow paint is in the small pot blue paint is in the big pot": {"url":"/assets/cultivation/speech-mini-v1/d38aaac1b7d1a81ddf3686df.wav","text":"Let's paint a yellow sun. Yellow paint is in the small pot. Blue paint is in the big pot.","seconds":5.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "lets rest here": {"url":"/assets/cultivation/speech-mini-v1/7daeb8ca6a8a18252d7ff85f.wav","text":"Let's rest here.","seconds":1.012,"voice":"samantha-en-US"},
+    "lets build you a house": {"url":"/assets/cultivation/speech-mini-v1/23c31cffe8dd89df5d82d515.wav","text":"Let's build you a house.","seconds":1.349,"voice":"samantha-en-US"},
+    "lets rest": {"url":"/assets/cultivation/speech-mini-v1/1278387ed0a8beafb4d51cb8.wav","text":"Let's rest.","seconds":0.815,"voice":"samantha-en-US"},
+    "the empty jar is open we want to keep our beads inside its lid is beside it and fits the jar why would this help put the beads in then close the jar": {"url":"/assets/cultivation/speech-mini-v1/d1e783a3eff013ec9d12ce3f.wav","text":"The empty jar is open. We want to keep our beads inside. Its lid is beside it and fits the jar. Why would this help: Put the beads in, then close the jar.","seconds":11.15,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "the lake is deep and we cannot swim what could happen if we enter it the lake is deep there is clean drinking water in the jug on land tell me a safe plan for getting a drink": {"url":"/assets/cultivation/speech-mini-v1/03f8aefa5c2b28805313c515.wav","text":"The lake is deep, and we cannot swim. What could happen if we enter it? The lake is deep. There is clean drinking water in the jug on land. Tell me a safe plan for getting a drink.","seconds":13.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "would you choose the sunny path or the shady tree why tell me how we will know i am ready to walk again": {"url":"/assets/cultivation/speech-mini-v1/3b744db8defa8db2bcd55ee2.wav","text":"Would you choose the sunny path or the shady tree? Why? Tell me how we will know I am ready to walk again.","seconds":6.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "what would you do if i could not keep up tell me our plan for getting home safely": {"url":"/assets/cultivation/speech-mini-v1/260b291131f6d3a84050757c.wav","text":"What would you do if I could not keep up? Tell me our plan for getting home safely.","seconds":5.65,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "what might happen if we leave the marked path tell me a safe plan for getting me to the grove": {"url":"/assets/cultivation/speech-mini-v1/69bbb55ca80f8bbb1e02114e.wav","text":"What might happen if we leave the marked path? Tell me a safe plan for getting me to the grove.","seconds":5.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "under the waterfall the water is deep and moves fast why is swimming there unsafe the shallow water is beside the stones and we have an empty jug how can we water the garden without entering deep water": {"url":"/assets/cultivation/speech-mini-v1/1d405e9dd5df0bce190c0d68.wav","text":"Under the waterfall, the water is deep and moves fast. Why is swimming there unsafe? The shallow water is beside the stones, and we have an empty jug. How can we water the garden without entering deep water?","seconds":13.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "if the moon is closer but the tablet starts with the sun what should we do the tablet says sun moon star tell me the full plan for opening the chest": {"url":"/assets/cultivation/speech-mini-v1/0206150f981f0d8f8f0232cf.wav","text":"If the moon is closer but the tablet starts with the sun, what should we do? The tablet says: Sun, Moon, Star. Tell me the full plan for opening the chest.","seconds":11.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "what could happen if a board is loose tell me our safe plan for crossing the lake": {"url":"/assets/cultivation/speech-mini-v1/ffb9d8674203f1f8e2a2e3a4.wav","text":"What could happen if a board is loose? Tell me our safe plan for crossing the lake.","seconds":5.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "why might running toward the scared pup make things worse tell me a kind plan for bringing it home": {"url":"/assets/cultivation/speech-mini-v1/29c3711d822d96bb971ec01c.wav","text":"Why might running toward the scared pup make things worse? Tell me a kind plan for bringing it home.","seconds":6.1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "roots take in water from the soil a fast splash washes soil away why should we pour slowly near the roots our can is empty moon lake has water and the garden soil is dry tell me the order for helping the garden": {"url":"/assets/cultivation/speech-mini-v1/da7ac85519c4c5b413dc0075.wav","text":"Roots take in water from the soil. A fast splash washes soil away. Why should we pour slowly near the roots? Our can is empty. Moon Lake has water, and the garden soil is dry. Tell me the order for helping the garden.","seconds":16.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "i am hungry will you share your apple with me i am hungry but this apple is too big for me how can we share it": {"url":"/assets/cultivation/speech-mini-v1/9a2d792ad37ec7ca0ae80407.wav","text":"I am hungry. Will you share your apple with me? I am hungry, but this apple is too big for me. How can we share it?","seconds":7.55,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "i am tired should we keep running or rest on the quiet grass i am tired after our long walk why would a quiet rest help": {"url":"/assets/cultivation/speech-mini-v1/6d059d5d879c17650f45c8ed.wav","text":"I am tired. Should we keep running or rest on the quiet grass? I am tired after our long walk. Why would a quiet rest help?","seconds":11.15,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "i need a dry place to sleep a little house needs walls and a roof what can we build rain can reach my sleeping spot how would a house with walls and a roof help": {"url":"/assets/cultivation/speech-mini-v1/cd615f2593878065a5c04dd1.wav","text":"I need a dry place to sleep. A little house needs walls and a roof. What can we build? Rain can reach my sleeping spot. How would a house with walls and a roof help?","seconds":13.1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "my map is upside down the blue arrow should point up what should we do the blue arrow should point up but my map is upside down why should we turn it": {"url":"/assets/cultivation/speech-mini-v1/610293d7d3c52e92581cb6cc.wav","text":"My map is upside down. The blue arrow should point up. What should we do? The blue arrow should point up, but my map is upside down. Why should we turn it?","seconds":9.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "my hands are cold the other mitten is in my bag how can you help one hand has no mitten the other mitten is in my bag what can we do to keep both hands warm": {"url":"/assets/cultivation/speech-mini-v1/91a72754d0fa939c5850ffb6.wav","text":"My hands are cold. The other mitten is in my bag. How can you help? One hand has no mitten. The other mitten is in my bag. What can we do to keep both hands warm?","seconds":10.5,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "this box is for moon bunny who lives at the blue door tell me where to send it the box is for moon bunny the label says moon bunny lives at the blue door how can we deliver it to the right place": {"url":"/assets/cultivation/speech-mini-v1/44024c3060f069264c21ab48.wav","text":"This box is for Moon Bunny, who lives at the blue door. Tell me where to send it. The box is for Moon Bunny. The label says Moon Bunny lives at the blue door. How can we deliver it to the right place?","seconds":14.65,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "pulling hard could tear my scarf tell me how to free it pulling hard could tear my scarf why is lifting it gently a better plan": {"url":"/assets/cultivation/speech-mini-v1/e9e659423f9d487038c5910f.wav","text":"Pulling hard could tear my scarf. Tell me how to free it. Pulling hard could tear my scarf. Why is lifting it gently a better plan?","seconds":8.1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "my boots are muddy tell me what to do on the mat before i go inside my boots are muddy and a mat is by the door why should i use the mat before going inside": {"url":"/assets/cultivation/speech-mini-v1/25f136c591e34c8745a046bf.wav","text":"My boots are muddy. Tell me what to do on the mat before I go inside. My boots are muddy, and a mat is by the door. Why should I use the mat before going inside?","seconds":10.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "yellow paint is in the small pot blue paint is in the big pot which pot do we need for a yellow sun we want a yellow sun yellow paint is in the small pot and blue paint is in the big pot tell me our plan": {"url":"/assets/cultivation/speech-mini-v1/556213b8004c6b9fb377ec58.wav","text":"Yellow paint is in the small pot. Blue paint is in the big pot. Which pot do we need for a yellow sun? We want a yellow sun. Yellow paint is in the small pot and blue paint is in the big pot. Tell me our plan.","seconds":13.55,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "there is a low hook on the pole where can we hang our flag we can reach the low hook from the ground how can we put our flag up safely": {"url":"/assets/cultivation/speech-mini-v1/31a84068d1592522ff290b2b.wav","text":"There is a low hook on the pole. Where can we hang our flag? We can reach the low hook from the ground. How can we put our flag up safely?","seconds":8.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "a stone blocks my toy cart the path beside it is clear tell me where to roll the cart the stone blocks our cart but the side path is clear why should we choose the side path": {"url":"/assets/cultivation/speech-mini-v1/999564aa256a778b21c5babe.wav","text":"A stone blocks my toy cart. The path beside it is clear. Tell me where to roll the cart. The stone blocks our cart, but the side path is clear. Why should we choose the side path?","seconds":11.2,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "the stream is deep a small bridge crosses it the bridge keeps our feet dry tell me how to help why would this help use the bridge": {"url":"/assets/cultivation/speech-mini-v1/c4ea54eacee8090a83328ea9.wav","text":"The stream is deep. A small bridge crosses it. The bridge keeps our feet dry. Tell me how to help. Why would this help: Use the bridge.","seconds":9.5,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "the berries are soft a basket has a soft cloth inside the cloth protects the berries tell me how to help why would this help put the berries on the cloth": {"url":"/assets/cultivation/speech-mini-v1/077ee3ac1a1ede1e5bba33c4.wav","text":"The berries are soft. A basket has a soft cloth inside. The cloth protects the berries. Tell me how to help. Why would this help: Put the berries on the cloth.","seconds":10.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "this seed needs sunlight the sunny pot is by the window the shelf is dark tell me how to help why would this help put the seed by the window": {"url":"/assets/cultivation/speech-mini-v1/5dd9b912b81fd8d14b158c98.wav","text":"This seed needs sunlight. The sunny pot is by the window. The shelf is dark. Tell me how to help. Why would this help: Put the seed by the window.","seconds":11.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "my kite is on a low branch a grownup is beside us and can reach it safely tell me how to help why would this help ask the grownup for help": {"url":"/assets/cultivation/speech-mini-v1/a414a683b6448e48577ae32c.wav","text":"My kite is on a low branch. A grown-up is beside us and can reach it safely. Tell me how to help. Why would this help: Ask the grown-up for help.","seconds":11.35,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "a puddle covers the path dry stepping stones go around it my socks are dry now tell me how to help why would this help walk on the dry stones": {"url":"/assets/cultivation/speech-mini-v1/6d270c55f46bda803a8bfde2.wav","text":"A puddle covers the path. Dry stepping stones go around it. My socks are dry now. Tell me how to help. Why would this help: Walk on the dry stones.","seconds":10.75,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "the soup is too hot to eat we can wait for it to cool hot soup can hurt our mouths tell me how to help why would this help wait for the soup to cool": {"url":"/assets/cultivation/speech-mini-v1/be168474b808aa3c663e8aca.wav","text":"The soup is too hot to eat. We can wait for it to cool. Hot soup can hurt our mouths. Tell me how to help. Why would this help: Wait for the soup to cool.","seconds":10.25,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "rain is starting my book is outside there is a dry table under the roof tell me how to help why would this help put the book under the roof": {"url":"/assets/cultivation/speech-mini-v1/3b721c8df6c671ef66413a40.wav","text":"Rain is starting. My book is outside. There is a dry table under the roof. Tell me how to help. Why would this help: Put the book under the roof.","seconds":11,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "we need a red ribbon for the gift the red ribbon is in the round box the square box has string tell me how to help why would this help open the round box": {"url":"/assets/cultivation/speech-mini-v1/b8f84dafb5af8eaf531e5423.wav","text":"We need a red ribbon for the gift. The red ribbon is in the round box. The square box has string. Tell me how to help. Why would this help: Open the round box.","seconds":11.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "a baby bird is asleep beside our bell ringing the bell would wake it we can walk past quietly tell me how to help why would this help walk past quietly": {"url":"/assets/cultivation/speech-mini-v1/4c1d260f03bf1d89ba90b04c.wav","text":"A baby bird is asleep beside our bell. Ringing the bell would wake it. We can walk past quietly. Tell me how to help. Why would this help: Walk past quietly.","seconds":10.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "leaves cover the path a broom is by the fence sweeping the leaves will make the path clear tell me how to help why would this help sweep the leaves with the broom": {"url":"/assets/cultivation/speech-mini-v1/14a94265f0d36325bdb1a273.wav","text":"Leaves cover the path. A broom is by the fence. Sweeping the leaves will make the path clear. Tell me how to help. Why would this help: Sweep the leaves with the broom.","seconds":11.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "i need one cup of water the small cup is clean the big cup has mud inside tell me how to help why would this help use the clean small cup": {"url":"/assets/cultivation/speech-mini-v1/81c9392a48e3cd8ae52e867c.wav","text":"I need one cup of water. The small cup is clean. The big cup has mud inside. Tell me how to help. Why would this help: Use the clean small cup.","seconds":9.6,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "this shell belongs to my friend my friend is waiting by the rock i want to return it tell me how to help why would this help take the shell to your friend": {"url":"/assets/cultivation/speech-mini-v1/e38e53e8dd593b9b54ea6efb.wav","text":"This shell belongs to my friend. My friend is waiting by the rock. I want to return it. Tell me how to help. Why would this help: Take the shell to your friend.","seconds":9.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "my friend feels cold during a nap a dry blanket is on the chair it can keep my friend warm tell me how to help why would this help cover your friend with the blanket": {"url":"/assets/cultivation/speech-mini-v1/546ad1ea999044f273e0b515.wav","text":"My friend feels cold during a nap. A dry blanket is on the chair. It can keep my friend warm. Tell me how to help. Why would this help: Cover your friend with the blanket.","seconds":10.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "the toy is too high for me a grownup can reach the shelf standing on a loose box is unsafe tell me how to help why would this help ask the grownup to get the toy": {"url":"/assets/cultivation/speech-mini-v1/dbcbd5c4558a50b6e5795569.wav","text":"The toy is too high for me. A grown-up can reach the shelf. Standing on a loose box is unsafe. Tell me how to help. Why would this help: Ask the grown-up to get the toy.","seconds":10.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "the little goat is inside the garden the open gate leads to a busy road closing it keeps the goat safe tell me how to help why would this help close the garden gate": {"url":"/assets/cultivation/speech-mini-v1/94daf057f734747a668f5959.wav","text":"The little goat is inside the garden. The open gate leads to a busy road. Closing it keeps the goat safe. Tell me how to help. Why would this help: Close the garden gate.","seconds":13.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "the peach fell in the dirt there is clean water in the bowl we wash fruit before eating it tell me how to help why would this help wash the peach in clean water": {"url":"/assets/cultivation/speech-mini-v1/c59d014b0eecfeb7e462e339.wav","text":"The peach fell in the dirt. There is clean water in the bowl. We wash fruit before eating it. Tell me how to help. Why would this help: Wash the peach in clean water.","seconds":12.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "the sun is hot a tree makes a cool patch of shade we need a cool place to rest tell me how to help why would this help rest in the shade": {"url":"/assets/cultivation/speech-mini-v1/33a871e0c0f41e6f04f5cd06.wav","text":"The sun is hot. A tree makes a cool patch of shade. We need a cool place to rest. Tell me how to help. Why would this help: Rest in the shade.","seconds":9.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "our toy boat is full of water the water makes it heavy we can tip the water out before sailing tell me how to help why would this help tip the water out of the boat": {"url":"/assets/cultivation/speech-mini-v1/0e89e8e2fc914367d93e9a1c.wav","text":"Our toy boat is full of water. The water makes it heavy. We can tip the water out before sailing. Tell me how to help. Why would this help: Tip the water out of the boat.","seconds":12,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "my pencil tip broke a sharpener is in the desk drawer a sharp tip will help me draw tell me how to help why would this help get the sharpener from the drawer": {"url":"/assets/cultivation/speech-mini-v1/592adf7f24840c0a1236409b.wav","text":"My pencil tip broke. A sharpener is in the desk drawer. A sharp tip will help me draw. Tell me how to help. Why would this help: Get the sharpener from the drawer.","seconds":10.85,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "my paws are wet a dry towel is on the bench dry paws will not leave wet marks inside tell me how to help why would this help dry your paws with the towel": {"url":"/assets/cultivation/speech-mini-v1/e7705965adf907f831ee5b92.wav","text":"My paws are wet. A dry towel is on the bench. Dry paws will not leave wet marks inside. Tell me how to help. Why would this help: Dry your paws with the towel.","seconds":11.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "the wind blows our napkins away a basket has a lid keeping napkins inside stops them blowing away tell me how to help why would this help put the napkins in the basket": {"url":"/assets/cultivation/speech-mini-v1/372593fe588b452c17bddd80.wav","text":"The wind blows our napkins away. A basket has a lid. Keeping napkins inside stops them blowing away. Tell me how to help. Why would this help: Put the napkins in the basket.","seconds":12.85,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "the steps are dark a lantern is on the table its light can help us see each step tell me how to help why would this help take the lantern to the steps": {"url":"/assets/cultivation/speech-mini-v1/f8efdbddf65cdd4b678928bf.wav","text":"The steps are dark. A lantern is on the table. Its light can help us see each step. Tell me how to help. Why would this help: Take the lantern to the steps.","seconds":12.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "our ticket is for the green train a green train and a red train are waiting we must match our ticket tell me how to help why would this help get on the green train": {"url":"/assets/cultivation/speech-mini-v1/156b15afb0e95e8bdd102fdc.wav","text":"Our ticket is for the green train. A green train and a red train are waiting. We must match our ticket. Tell me how to help. Why would this help: Get on the green train.","seconds":10.35,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "my coat button is loose a grownup has a sewing kit the button needs sewing so it will stay on tell me how to help why would this help ask the grownup to sew the button": {"url":"/assets/cultivation/speech-mini-v1/89f957b91a0ccedf0f978828.wav","text":"My coat button is loose. A grown-up has a sewing kit. The button needs sewing so it will stay on. Tell me how to help. Why would this help: Ask the grown-up to sew the button.","seconds":12.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "a nest is beside the path the birds need space we can watch from the bench far away tell me how to help why would this help watch from the far bench": {"url":"/assets/cultivation/speech-mini-v1/aec363c1655d782c0286a4db.wav","text":"A nest is beside the path. The birds need space. We can watch from the bench far away. Tell me how to help. Why would this help: Watch from the far bench.","seconds":10.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "two friends want bread we have one loaf we can split it into two pieces so both friends have some tell me how to help why would this help split the bread into two pieces": {"url":"/assets/cultivation/speech-mini-v1/5c3d1edac51e4337db76e258.wav","text":"Two friends want bread. We have one loaf. We can split it into two pieces so both friends have some. Tell me how to help. Why would this help: Split the bread into two pieces.","seconds":10.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "we meet at three the clock says two we still have one hour before our meeting tell me how to help why would this help wait until three": {"url":"/assets/cultivation/speech-mini-v1/79844345bfaba781d89d1e8f.wav","text":"We meet at three. The clock says two. We still have one hour before our meeting. Tell me how to help. Why would this help: Wait until three.","seconds":9.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "my brush has blue paint on it i want pure yellow next clean water can wash the blue paint off tell me how to help why would this help wash the brush before using yellow": {"url":"/assets/cultivation/speech-mini-v1/6004773307e3d609a72c7f0e.wav","text":"My brush has blue paint on it. I want pure yellow next. Clean water can wash the blue paint off. Tell me how to help. Why would this help: Wash the brush before using yellow.","seconds":13.45,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "my friend wants to throw a snowball people are near the door an empty target is away from everyone tell me how to help why would this help throw at the empty target": {"url":"/assets/cultivation/speech-mini-v1/915b87101dce46819350d13d.wav","text":"My friend wants to throw a snowball. People are near the door. An empty target is away from everyone. Tell me how to help. Why would this help: Throw at the empty target.","seconds":11.25,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "one red boot is on the shelf its matching red boot is under the chair i need both boots to go out tell me how to help why would this help get the red boot under the chair": {"url":"/assets/cultivation/speech-mini-v1/9d0cebfefc0320e76e23c138.wav","text":"One red boot is on the shelf. Its matching red boot is under the chair. I need both boots to go out. Tell me how to help. Why would this help: Get the red boot under the chair.","seconds":10.85,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "a rope lies across the walking path someone could trip over it we can coil it beside the fence tell me how to help why would this help move the rope beside the fence": {"url":"/assets/cultivation/speech-mini-v1/a679f849074a712070b4f280.wav","text":"A rope lies across the walking path. Someone could trip over it. We can coil it beside the fence. Tell me how to help. Why would this help: Move the rope beside the fence.","seconds":12,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "the empty jar is open we want to keep our beads inside its lid is beside it and fits the jar tell me how to help why would this help put the beads in then close the jar": {"url":"/assets/cultivation/speech-mini-v1/6c4adac8ecdc30db8d825f1f.wav","text":"The empty jar is open. We want to keep our beads inside. Its lid is beside it and fits the jar. Tell me how to help. Why would this help: Put the beads in, then close the jar.","seconds":11.2,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "our friend is reading loud music makes reading hard we can turn the music down tell me how to help why would this help turn the music down": {"url":"/assets/cultivation/speech-mini-v1/ade89a2060c95f7070fb70df.wav","text":"Our friend is reading. Loud music makes reading hard. We can turn the music down. Tell me how to help. Why would this help: Turn the music down.","seconds":10.25,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "a sign says the pond is left and the hill is right we want to visit the pond tell me how to help why would this help take the left path": {"url":"/assets/cultivation/speech-mini-v1/7bc9258f7ac77b0a3be2d058.wav","text":"A sign says the pond is left and the hill is right. We want to visit the pond. Tell me how to help. Why would this help: Take the left path.","seconds":10.5,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "there are four cookies and two friends giving two to each friend makes the shares equal tell me how to help why would this help give each friend two cookies": {"url":"/assets/cultivation/speech-mini-v1/06081f81c473c562d7c389d0.wav","text":"There are four cookies and two friends. Giving two to each friend makes the shares equal. Tell me how to help. Why would this help: Give each friend two cookies.","seconds":12.25,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "our ball is flat a pump is beside the shed air from the pump will help the ball bounce tell me how to help why would this help use the pump to fill the ball": {"url":"/assets/cultivation/speech-mini-v1/6ebb64a7c0c068f08a09f0d9.wav","text":"Our ball is flat. A pump is beside the shed. Air from the pump will help the ball bounce. Tell me how to help. Why would this help: Use the pump to fill the ball.","seconds":11.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "my glasses have dust on them a soft cloth is in my pocket wiping the dust off helps me see tell me how to help why would this help wipe the glasses with the soft cloth": {"url":"/assets/cultivation/speech-mini-v1/d7ceba0fec207bde042bd218.wav","text":"My glasses have dust on them. A soft cloth is in my pocket. Wiping the dust off helps me see. Tell me how to help. Why would this help: Wipe the glasses with the soft cloth.","seconds":11.6,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "our sand is too dry to hold together a little water will help it stick too much water would wash it away tell me how to help why would this help add a little water to the sand": {"url":"/assets/cultivation/speech-mini-v1/585aa94056a18b8e329b3e46.wav","text":"Our sand is too dry to hold together. A little water will help it stick. Too much water would wash it away. Tell me how to help. Why would this help: Add a little water to the sand.","seconds":11.65,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "a ripe apple is on the ground another apple is high in the tree we can pick up the fallen apple without climbing tell me how to help why would this help pick up the apple on the ground": {"url":"/assets/cultivation/speech-mini-v1/2cf9020491e81edbc837dd0f.wav","text":"A ripe apple is on the ground. Another apple is high in the tree. We can pick up the fallen apple without climbing. Tell me how to help. Why would this help: Pick up the apple on the ground.","seconds":13.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "a game piece is missing we saw it roll under the table we need it before we can finish our game tell me how to help why would this help look under the table for the piece": {"url":"/assets/cultivation/speech-mini-v1/1e71ad60aa483108c4e69c64.wav","text":"A game piece is missing. We saw it roll under the table. We need it before we can finish our game. Tell me how to help. Why would this help: Look under the table for the piece.","seconds":10.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "rain is falling outside my raincoat hangs by the door it will keep my clothes dry tell me how to help why would this help put on the raincoat before going out": {"url":"/assets/cultivation/speech-mini-v1/284df300618e4ed337712839.wav","text":"Rain is falling outside. My raincoat hangs by the door. It will keep my clothes dry. Tell me how to help. Why would this help: Put on the raincoat before going out.","seconds":10.85,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "a twig is stuck in the toy wheel the twig stops it turning we can gently take the twig out tell me how to help why would this help take the twig out of the wheel": {"url":"/assets/cultivation/speech-mini-v1/b2f94158b748fa93d58640a6.wav","text":"A twig is stuck in the toy wheel. The twig stops it turning. We can gently take the twig out. Tell me how to help. Why would this help: Take the twig out of the wheel.","seconds":10.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "your lantern may get dim too make a plan to guide us out safely how will following the amber lamps and staying close help us get out safely": {"url":"/assets/cultivation/speech-mini-v1/1e49c5dfa3993b886ee355c5.wav","text":"Your lantern may get dim too. Make a plan to guide us out safely. How will following the amber lamps and staying close help us get out safely?","seconds":10.35,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "we can hear monsters behind us how can we leave safely without running on my sore paw why is your plan safer than rushing through the crystal path": {"url":"/assets/cultivation/speech-mini-v1/177b3822cc2859d82ad770e8.wav","text":"We can hear monsters behind us. How can we leave safely without running on my sore paw? Why is your plan safer than rushing through the crystal path?","seconds":9.75,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "monsters are coming give me a quick plan that still protects my tail how will softening the vine and loosening it gently help free my tail": {"url":"/assets/cultivation/speech-mini-v1/1c5bbcbdfbce4a7865295515.wav","text":"Monsters are coming. Give me a quick plan that still protects my tail. How will softening the vine and loosening it gently help free my tail?","seconds":10.1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "where is the cub most likely to be explain the safest search plan": {"url":"/assets/cultivation/speech-mini-v1/cc2936340a449f2d529d8101.wav","text":"Where is the cub most likely to be? Explain the safest search plan.","seconds":4.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "what caused the flowers to droop predict what will happen after removing the cloth": {"url":"/assets/cultivation/speech-mini-v1/c2d7b38de82399df868ba32a.wav","text":"What caused the flowers to droop? Predict what will happen after removing the cloth.","seconds":4.65,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "explain how roots solve the problem predict the result after new plants grow": {"url":"/assets/cultivation/speech-mini-v1/67a640dcab754cc08b14ee81.wav","text":"Explain how roots solve the problem. Predict the result after new plants grow.","seconds":6.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "our starting row ends in red red gold red gold red which color would we add next and why before adding anything plan two lights after this row red gold red gold red what colors should we add": {"url":"/assets/cultivation/speech-mini-v1/fa0f2e6d1ab07bc0c11064b7.wav","text":"Our starting row ends in red: red, gold, red, gold, red. Which color would we add next, and why? Before adding anything, plan two lights after this row: red, gold, red, gold, red. What colors should we add?","seconds":15.1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "choose the best material and give evidence explain why heavy stone is not the best choice": {"url":"/assets/cultivation/speech-mini-v1/a2081cb308c79fee1ce0cfa3.wav","text":"Choose the best material and give evidence. Explain why heavy stone is not the best choice.","seconds":6.15,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "choose the strongest signal and justify it describe how mist otter should ring it": {"url":"/assets/cultivation/speech-mini-v1/d635cd38c8fd5446c9e2f1a4.wav","text":"Choose the strongest signal and justify it. Describe how Mist Otter should ring it.","seconds":5.45,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "both pieces show the same river how can that help us connect them state a good rule for rebuilding a map": {"url":"/assets/cultivation/speech-mini-v1/b38b9fd2a1298c12606e95e1.wav","text":"Both pieces show the same river. How can that help us connect them? State a good rule for rebuilding a map.","seconds":6.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "explain why native bushes are the best solution predict what will happen after the bushes grow": {"url":"/assets/cultivation/speech-mini-v1/df266149121d02ab4dcabc0b.wav","text":"Explain why native bushes are the best solution. Predict what will happen after the bushes grow.","seconds":5.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "what should stay equal in both pots what is the one condition that should change": {"url":"/assets/cultivation/speech-mini-v1/90ad4125b001cd2c8cb917d4.wav","text":"What should stay equal in both pots? What is the one condition that should change?","seconds":5.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "explain the risk of making the loops thinner defend the safest decision": {"url":"/assets/cultivation/speech-mini-v1/5a4af0a8cac7ffdee7946663.wav","text":"Explain the risk of making the loops thinner. Defend the safest decision.","seconds":4.25,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "explain how grass helps the pond predict what will happen after grass grows": {"url":"/assets/cultivation/speech-mini-v1/83d2c3fb21302b5a82097e96.wav","text":"Explain how grass helps the pond. Predict what will happen after grass grows.","seconds":5.15,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "compare one flash and two flashes explain why star cat should watch the signal": {"url":"/assets/cultivation/speech-mini-v1/aaa07cbb284b9491b60362fd.wav","text":"Compare one flash and two flashes. Explain why Star Cat should watch the signal.","seconds":5.75,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "what might the flags and clouds tell wind crane give the safest plan for wind crane": {"url":"/assets/cultivation/speech-mini-v1/58ca022b22780fb096612a14.wav","text":"What might the flags and clouds tell Wind Crane? Give the safest plan for Wind Crane.","seconds":6.65,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "how can we protect the invitation on this trip we arrived with dry paper why was our plan safer than using the low path": {"url":"/assets/cultivation/speech-mini-v1/fe591ef2c0420309995bee4f.wav","text":"How can we protect the invitation on this trip? We arrived with dry paper. Why was our plan safer than using the low path?","seconds":7.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "what should we keep the same for a fair test in our test paper tore but cloth stayed whole what does that tell us for this rainy trip": {"url":"/assets/cultivation/speech-mini-v1/ff64b26418562448f923b1bf.wav","text":"What should we keep the same for a fair test? In our test, paper tore but cloth stayed whole. What does that tell us for this rainy trip?","seconds":8.45,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "does seeing the triangle prove we found the boat what should we do we looked and found the boat attached to the sail how did we go from a clue to being sure": {"url":"/assets/cultivation/speech-mini-v1/cb0c86dc53d3c9d5ec047c5c.wav","text":"Does seeing the triangle prove we found the boat? What should we do? We looked and found the boat attached to the sail. How did we go from a clue to being sure?","seconds":10.55,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
+    "how could a wider base and shorter pot help the new pot stays upright with the same brushes what evidence suggests our change helped": {"url":"/assets/cultivation/speech-mini-v1/9df4a5e35488a45f78e3cb46.wav","text":"How could a wider base and shorter pot help? The new pot stays upright with the same brushes. What evidence suggests our change helped?","seconds":8.15,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the spring is dry i am thirsty": {
       "url": "/assets/cultivation/speech-mini-v1/e7fd7def1a97e5e76de17877.wav",
       "text": "The spring is dry. I am thirsty.",
@@ -703,11 +857,7 @@
       "text": "The cart can roll because it carries less weight and is balanced.",
       "seconds": 3.75
     },
-    "fresh wet footprints lead from the river toward a warm cave": {
-      "url": "/assets/cultivation/speech-mini-v1/3616dd522b2757c6e6f8b1e3.wav",
-      "text": "Fresh wet footprints lead from the river toward a warm cave.",
-      "seconds": 3.85
-    },
+    "fresh wet footprints lead from the river toward a warm cave": {"url":"/assets/cultivation/speech-mini-v1/b4861e326e9f1f9a3aa4d5f0.wav","text":"Fresh wet footprints lead from the river toward a warm cave.","seconds":4.25,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the fresh trail leads safely to the cave": {
       "url": "/assets/cultivation/speech-mini-v1/6eb6351eae9c2113c857d55b.wav",
       "text": "The fresh trail leads safely to the cave!",
@@ -773,11 +923,7 @@
       "text": "They should follow the fresh trail together and check the warm shelter.",
       "seconds": 4.6
     },
-    "flowers in sunlight stand tall but flowers under the dark cloth are drooping": {
-      "url": "/assets/cultivation/speech-mini-v1/d2f71a1bb96ca38ff2428755.wav",
-      "text": "Flowers in sunlight stand tall, but flowers under the dark cloth are drooping.",
-      "seconds": 4.25
-    },
+    "flowers in sunlight stand tall but flowers under the dark cloth are drooping": {"url":"/assets/cultivation/speech-mini-v1/6eaf81a61c74c7b84c0294da.wav","text":"Flowers in sunlight stand tall, but flowers under the dark cloth are drooping.","seconds":5.45,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "sunlight reaches the flowers and they rise again": {
       "url": "/assets/cultivation/speech-mini-v1/59115b4d8cedc9879281a51c.wav",
       "text": "Sunlight reaches the flowers, and they rise again!",
@@ -843,11 +989,7 @@
       "text": "After sunlight returns, the flowers will likely become healthier and stand tall.",
       "seconds": 5.3
     },
-    "after heavy rain loose soil slides from the bare bank into the clear stream": {
-      "url": "/assets/cultivation/speech-mini-v1/443c3c4ca5182ac2c5cceeb4.wav",
-      "text": "After heavy rain, loose soil slides from the bare bank into the clear stream.",
-      "seconds": 4.85
-    },
+    "after heavy rain loose soil slides from the bare bank into the clear stream": {"url":"/assets/cultivation/speech-mini-v1/32908a595d776551e3ebf77c.wav","text":"After heavy rain, loose soil slides from the bare bank into the clear stream.","seconds":5.7,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "strong roots protect the bank and the stream": {
       "url": "/assets/cultivation/speech-mini-v1/49727424e125625f5231889c.wav",
       "text": "Strong roots protect the bank and the stream!",
@@ -913,11 +1055,7 @@
       "text": "When roots protect the bank, less mud will flow into the stream.",
       "seconds": 4.05
     },
-    "the lantern code repeats red gold red gold red we are planning the next lights": {
-      "url": "/assets/cultivation/speech-mini-v1/af88e873ed7a3ce9c87152e0.wav",
-      "text": "The lantern code repeats: red, gold, red, gold, red. We are planning the next lights.",
-      "seconds": 7.8
-    },
+    "the lantern code repeats red gold red gold red we are planning the next lights": {"url":"/assets/cultivation/speech-mini-v1/051cc8060479bc85e6901c4c.wav","text":"The lantern code repeats: red, gold, red, gold, red. We are planning the next lights.","seconds":6.5,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the gold lantern completes the code": {
       "url": "/assets/cultivation/speech-mini-v1/83cec744739f0ea171219e51.wav",
       "text": "The gold lantern completes the code!",
@@ -983,11 +1121,7 @@
       "text": "The next two lanterns should be gold, then red.",
       "seconds": 3.55
     },
-    "the cart can carry only light material and the bridge must bend safely in strong wind": {
-      "url": "/assets/cultivation/speech-mini-v1/c17dc145a2787d23e984a080.wav",
-      "text": "The cart can carry only light material, and the bridge must bend safely in strong wind.",
-      "seconds": 6.5
-    },
+    "the cart can carry only light material and the bridge must bend safely in strong wind": {"url":"/assets/cultivation/speech-mini-v1/40d91ddad2ac4302e33a55c8.wav","text":"The cart can carry only light material, and the bridge must bend safely in strong wind.","seconds":5.85,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the bamboo bridge is light strong and flexible": {
       "url": "/assets/cultivation/speech-mini-v1/12806b9a408bf83f1cb9cf85.wav",
       "text": "The bamboo bridge is light, strong, and flexible!",
@@ -1748,11 +1882,7 @@
       "text": "After the crack is sealed, the canal carries water to the dry plants.",
       "seconds": 5
     },
-    "a rescue boat is hidden by thick fog the crew can hear sounds but cannot see the shore": {
-      "url": "/assets/cultivation/speech-mini-v1/93fd72aca59bc9c52eb005e0.wav",
-      "text": "A rescue boat is hidden by thick fog. The crew can hear sounds but cannot see the shore.",
-      "seconds": 8.35
-    },
+    "a rescue boat is hidden by thick fog the crew can hear sounds but cannot see the shore": {"url":"/assets/cultivation/speech-mini-v1/645d2576048b128617c86591.wav","text":"A rescue boat is hidden by thick fog. The crew can hear sounds but cannot see the shore.","seconds":6.1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the steady bell guided the rescue boat safely home": {
       "url": "/assets/cultivation/speech-mini-v1/05692a9c0ee5249899b7d5c6.wav",
       "text": "The steady bell guided the rescue boat safely home!",
@@ -1818,11 +1948,7 @@
       "text": "Mist Otter should repeat the bell at a steady pace so the crew can follow it.",
       "seconds": 4.75
     },
-    "one map piece shows a river beside the temple another shows the same river below a bridge": {
-      "url": "/assets/cultivation/speech-mini-v1/1cd7b242d5fb732da23932ef.wav",
-      "text": "One map piece shows a river beside the temple. Another shows the same river below a bridge.",
-      "seconds": 6.2
-    },
+    "one map piece shows a river beside the temple another shows the same river below a bridge": {"url":"/assets/cultivation/speech-mini-v1/0f4432c210329985431b0427.wav","text":"One map piece shows a river beside the temple. Another shows the same river below a bridge.","seconds":6,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the landmarks matched and the mountain map is whole": {
       "url": "/assets/cultivation/speech-mini-v1/813c41cf9f44c0c851037a47.wav",
       "text": "The landmarks matched, and the mountain map is whole!",
@@ -1888,11 +2014,7 @@
       "text": "Connect map pieces by matching shared landmarks and nearby details.",
       "seconds": 3.85
     },
-    "after all the berry bushes were removed fewer birds visited the meadow": {
-      "url": "/assets/cultivation/speech-mini-v1/2d1315bdc0ea5e2d75072c55.wav",
-      "text": "After all the berry bushes were removed, fewer birds visited the meadow.",
-      "seconds": 5.2
-    },
+    "after all the berry bushes were removed fewer birds visited the meadow": {"url":"/assets/cultivation/speech-mini-v1/aa593b7b1da0a6189afc6de5.wav","text":"After all the berry bushes were removed, fewer birds visited the meadow.","seconds":4.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "food and shelter returned and the birds came back": {
       "url": "/assets/cultivation/speech-mini-v1/955673e76d1d0235fc2cd231.wav",
       "text": "Food and shelter returned, and the birds came back!",
@@ -1958,11 +2080,7 @@
       "text": "When the habitat recovers, more birds will likely return to the meadow.",
       "seconds": 5.15
     },
-    "river turtle wants to test whether warmth helps seeds sprout faster": {
-      "url": "/assets/cultivation/speech-mini-v1/fc7bc18d1215b8c9acc2078c.wav",
-      "text": "River Turtle wants to test whether warmth helps seeds sprout faster.",
-      "seconds": 5
-    },
+    "river turtle wants to test whether warmth helps seeds sprout faster": {"url":"/assets/cultivation/speech-mini-v1/bbee74bcd48d379a348c95ad.wav","text":"River Turtle wants to test whether warmth helps seeds sprout faster.","seconds":4.45,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "only the temperature changed so the test is fair": {
       "url": "/assets/cultivation/speech-mini-v1/8a9ecda81522c46cc8e8150b.wav",
       "text": "Only the temperature changed, so the test is fair!",
@@ -2028,11 +2146,7 @@
       "text": "The experiment should change only the temperature to make a fair comparison.",
       "seconds": 5.15
     },
-    "the bridge needs ten strong rope loops but bamboo panda has material for only eight": {
-      "url": "/assets/cultivation/speech-mini-v1/47fecc46a9be6af9039c41dd.wav",
-      "text": "The bridge needs ten strong rope loops, but Bamboo Panda has material for only eight.",
-      "seconds": 6.5
-    },
+    "the bridge needs ten strong rope loops but bamboo panda has material for only eight": {"url":"/assets/cultivation/speech-mini-v1/192bf4a10901995ac91b5913.wav","text":"The bridge needs ten strong rope loops, but Bamboo Panda has material for only eight.","seconds":6.45,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "bamboo panda gathered enough rope and built a safe bridge": {
       "url": "/assets/cultivation/speech-mini-v1/330dc5450eeea0bdcc02c1de.wav",
       "text": "Bamboo Panda gathered enough rope and built a safe bridge!",
@@ -2513,11 +2627,7 @@
       "text": "The shelter is secure because the ropes hold it steady.",
       "seconds": 3.7
     },
-    "after rain mud flows into the pond the water looks brown but the fish need a safe home": {
-      "url": "/assets/cultivation/speech-mini-v1/28ac7c5025e53503daff3f70.wav",
-      "text": "After rain, mud flows into the pond. The water looks brown, but the fish need a safe home.",
-      "seconds": 6.15
-    },
+    "after rain mud flows into the pond the water looks brown but the fish need a safe home": {"url":"/assets/cultivation/speech-mini-v1/be8ed3620e11c6960110ea33.wav","text":"After rain, mud flows into the pond. The water looks brown, but the fish need a safe home.","seconds":6.15,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "new grass protects the pond and keeps the fish home clearer": {
       "url": "/assets/cultivation/speech-mini-v1/fd67554799b76166199f34aa.wav",
       "text": "New grass protects the pond and keeps the fish home clearer!",
@@ -2578,11 +2688,7 @@
       "text": "The pond will likely stay clearer because less mud can wash into it.",
       "seconds": 4.75
     },
-    "at night one lantern flash means wait and two lantern flashes mean cross the courtyard": {
-      "url": "/assets/cultivation/speech-mini-v1/1d2bf8624251f31c54e1cb65.wav",
-      "text": "At night, one lantern flash means wait, and two lantern flashes mean cross the courtyard.",
-      "seconds": 5.8
-    },
+    "at night one lantern flash means wait and two lantern flashes mean cross the courtyard": {"url":"/assets/cultivation/speech-mini-v1/13af1b30fd39b3389be0d706.wav","text":"At night, one lantern flash means wait, and two lantern flashes mean cross the courtyard.","seconds":6.1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "star cat read the signal and crossed at the safe time": {
       "url": "/assets/cultivation/speech-mini-v1/1f614eab3dc64ae6b2b67706.wav",
       "text": "Star Cat read the signal and crossed at the safe time!",
@@ -2648,11 +2754,7 @@
       "text": "Star Cat should watch the lantern signal because it tells when crossing is safe.",
       "seconds": 6.15
     },
-    "three flags point east in the morning by noon they all point west and dark clouds are moving closer": {
-      "url": "/assets/cultivation/speech-mini-v1/03c904546ffa7840f4e0a64f.wav",
-      "text": "Three flags point east in the morning. By noon they all point west, and dark clouds are moving closer.",
-      "seconds": 6.65
-    },
+    "three flags point east in the morning by noon they all point west and dark clouds are moving closer": {"url":"/assets/cultivation/speech-mini-v1/09fa3464a4cce4c93f637778.wav","text":"Three flags point east in the morning. By noon they all point west, and dark clouds are moving closer.","seconds":8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "wind crane checked the clues and waited for safe skies": {
       "url": "/assets/cultivation/speech-mini-v1/4825f610901e37753fdbd51a.wav",
       "text": "Wind Crane checked the clues and waited for safe skies!",
@@ -3138,11 +3240,7 @@
       "text": "Look at my paws. What is on them?",
       "seconds": 3.2
     },
-    "mud": {
-      "url": "/assets/cultivation/speech-mini-v1/f78297444632ef3f2019f557.wav",
-      "text": "Mud.",
-      "seconds": 0.7
-    },
+    "mud": {"url":"/assets/cultivation/speech-mini-v1/e532119eb816c1fbd9759f25.wav","text":"Mud","seconds":0.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "there is mud on your paws": {
       "url": "/assets/cultivation/speech-mini-v1/b0365adb965cb0579fc61e88.wav",
       "text": "There is mud on your paws.",
@@ -3358,11 +3456,7 @@
       "text": "I flew all morning. How do my wings feel?",
       "seconds": 3.3
     },
-    "tired": {
-      "url": "/assets/cultivation/speech-mini-v1/efe5e6ac9eefc46da6de2e25.wav",
-      "text": "Tired.",
-      "seconds": 0.95
-    },
+    "tired": {"url":"/assets/cultivation/speech-mini-v1/e8ed58ebe46d3bb0e638b5a6.wav","text":"Tired","seconds":0.85,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "your wings feel tired": {
       "url": "/assets/cultivation/speech-mini-v1/4c1bc602d178db22c88a0d6a.wav",
       "text": "Your wings feel tired.",
@@ -3893,11 +3987,7 @@
       "text": "The labels show where each tool belongs.",
       "seconds": 2.95
     },
-    "the low garden path floods after rain the raised stone path stays dry rain clouds are coming and i carry a paper invitation": {
-      "url": "/assets/cultivation/speech-mini-v1/06ecf428194fc3840efc2411.wav",
-      "text": "The low garden path floods after rain. The raised stone path stays dry. Rain clouds are coming, and I carry a paper invitation.",
-      "seconds": 9.55
-    },
+    "the low garden path floods after rain the raised stone path stays dry rain clouds are coming and i carry a paper invitation": {"url":"/assets/cultivation/speech-mini-v1/e4297d91dcf961a7350da684.wav","text":"The low garden path floods after rain. The raised stone path stays dry. Rain clouds are coming, and I carry a paper invitation.","seconds":9.75,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the invitation is dry and ready to deliver": {
       "url": "/assets/cultivation/speech-mini-v1/7b1cff0fb2765ebaff3755dd.wav",
       "text": "The invitation is dry and ready to deliver!",
@@ -3948,11 +4038,7 @@
       "text": "We planned for the rain instead of only thinking about distance.",
       "seconds": 3.75
     },
-    "my paper ribbons tear when wet i want to compare paper and cloth ribbons in rain their width and length can be the same": {
-      "url": "/assets/cultivation/speech-mini-v1/ad43cec23521de28d098834b.wav",
-      "text": "My paper ribbons tear when wet. I want to compare paper and cloth ribbons in rain. Their width and length can be the same.",
-      "seconds": 7.25
-    },
+    "my paper ribbons tear when wet i want to compare paper and cloth ribbons in rain their width and length can be the same": {"url":"/assets/cultivation/speech-mini-v1/52074fc9dfa43267d38a0cfe.wav","text":"My paper ribbons tear when wet. I want to compare paper and cloth ribbons in rain. Their width and length can be the same.","seconds":9.1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "we used our test results to choose a stronger ribbon": {
       "url": "/assets/cultivation/speech-mini-v1/fc7ea54f0f12affc92f108a2.wav",
       "text": "We used our test results to choose a stronger ribbon!",
@@ -4003,11 +4089,7 @@
       "text": "The cloth ribbon held up better in our test, so it is the better choice for this trip.",
       "seconds": 5
     },
-    "my toy boat has one red sail i see a blue cup by the reeds and a small red triangle behind a low stone the rest is hidden": {
-      "url": "/assets/cultivation/speech-mini-v1/64853920d862c737716c6bc8.wav",
-      "text": "My toy boat has one red sail. I see a blue cup by the reeds and a small red triangle behind a low stone. The rest is hidden.",
-      "seconds": 9.55
-    },
+    "my toy boat has one red sail i see a blue cup by the reeds and a small red triangle behind a low stone the rest is hidden": {"url":"/assets/cultivation/speech-mini-v1/73412751f1576278f8c68014.wav","text":"My toy boat has one red sail. I see a blue cup by the reeds and a small red triangle behind a low stone. The rest is hidden.","seconds":9.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "we checked the clue and found my toy boat": {
       "url": "/assets/cultivation/speech-mini-v1/76ff6f066e8dbb8267411ab8.wav",
       "text": "We checked the clue and found my toy boat!",
@@ -4058,11 +4140,7 @@
       "text": "The triangle was a clue; seeing the whole boat confirmed it.",
       "seconds": 3.65
     },
-    "a tall tool pot tips over when i add long brushes its base is narrow the shelf is flat and nobody bumps it": {
-      "url": "/assets/cultivation/speech-mini-v1/bd6bdb0fcd098f375d48c0ea.wav",
-      "text": "A tall tool pot tips over when I add long brushes. Its base is narrow. The shelf is flat, and nobody bumps it.",
-      "seconds": 7.9
-    },
+    "a tall tool pot tips over when i add long brushes its base is narrow the shelf is flat and nobody bumps it": {"url":"/assets/cultivation/speech-mini-v1/1b9f7d6d14a7928ce5e4391f.wav","text":"A tall tool pot tips over when I add long brushes. Its base is narrow. The shelf is flat, and nobody bumps it.","seconds":8.6,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the tools stay upright and the workshop is tidy": {
       "url": "/assets/cultivation/speech-mini-v1/a22d2eb4e3c9662d77175906.wav",
       "text": "The tools stay upright and the workshop is tidy!",
@@ -4513,11 +4591,7 @@
       "text": "What color is my missing mitten?",
       "seconds": 2.05
     },
-    "red": {
-      "url": "/assets/cultivation/speech-mini-v1/4ae4080442e5d706ab5b0f74.wav",
-      "text": "Red.",
-      "seconds": 1
-    },
+    "red": {"url":"/assets/cultivation/speech-mini-v1/d50229817558312258139101.wav","text":"Red","seconds":0.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "your missing mitten is red": {
       "url": "/assets/cultivation/speech-mini-v1/6014ff097f2d2df10fca7e72.wav",
       "text": "Your missing mitten is red.",
@@ -4543,11 +4617,7 @@
       "text": "We found it! How many mittens are in my pair?",
       "seconds": 2.85
     },
-    "two": {
-      "url": "/assets/cultivation/speech-mini-v1/1eb32d1ee4458814f94f8b92.wav",
-      "text": "Two.",
-      "seconds": 0.7
-    },
+    "two": {"url":"/assets/cultivation/speech-mini-v1/d78abc77320b92777f6363da.wav","text":"Two","seconds":0.7,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "there are two mittens in your pair": {
       "url": "/assets/cultivation/speech-mini-v1/0a2d1a23878f474726b84242.wav",
       "text": "There are two mittens in your pair.",
@@ -5723,11 +5793,7 @@
       "text": "We should stay close so we do not get lost.",
       "seconds": 3.4
     },
-    "my tail light is weak amber lamps mark the dry path the blue passage ends in deep water i need a safe way out": {
-      "url": "/assets/cultivation/speech-mini-v1/bd434be17f415c0d2c2da80a.wav",
-      "text": "My tail light is weak. Amber lamps mark the dry path. The blue passage ends in deep water. I need a safe way out.",
-      "seconds": 9.55
-    },
+    "my tail light is weak amber lamps mark the dry path the blue passage ends in deep water i need a safe way out": {"url":"/assets/cultivation/speech-mini-v1/c6ef966bfa1deae5b0a40e11.wav","text":"My tail light is weak. Amber lamps mark the dry path. The blue passage ends in deep water. I need a safe way out.","seconds":8.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "amber lamps mark dry ground blue light comes from deep water which path is safer and what shows that": {
       "url": "/assets/cultivation/speech-mini-v1/fbbae7ff6f10afbafc79ca0e.wav",
       "text": "Amber lamps mark dry ground. Blue light comes from deep water. Which path is safer, and what shows that?",
@@ -5773,11 +5839,7 @@
       "text": "The lamps showed the dry path, and staying together kept us from getting lost.",
       "seconds": 5.8
     },
-    "my paw hurts sharp crystals cover one path the other path has smooth stones help me get out": {
-      "url": "/assets/cultivation/speech-mini-v1/7ef6b8781b9e7b1cc5dab99a.wav",
-      "text": "My paw hurts. Sharp crystals cover one path. The other path has smooth stones. Help me get out.",
-      "seconds": 8.1
-    },
+    "my paw hurts sharp crystals cover one path the other path has smooth stones help me get out": {"url":"/assets/cultivation/speech-mini-v1/1ebd38042e0798c9f1aa9631.wav","text":"My paw hurts. Sharp crystals cover one path. The other path has smooth stones. Help me get out.","seconds":7.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "you found a good idea help me get home": {
       "url": "/assets/cultivation/speech-mini-v1/99978e04aec3c9aa8a4f33f0.wav",
       "text": "You found a good idea. Help me get home!",
@@ -6138,11 +6200,7 @@
       "text": "The lake is deep. There is clean drinking water in the jug on land. Tell me a safe plan for getting a drink.",
       "seconds": 7.5
     },
-    "im hot the sun is bright can we rest in the shade": {
-      "url": "/assets/cultivation/speech-mini-v1/414ef99cc20f5e7a9453d334.wav",
-      "text": "I'm hot. The sun is bright. Can we rest in the shade?",
-      "seconds": 4.95
-    },
+    "im hot the sun is bright can we rest in the shade": {"url":"/assets/cultivation/speech-mini-v1/f257d5625d83982be8a2dff9.wav","text":"I'm hot. The sun is bright. Can we rest in the shade?","seconds":4.5,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "i am hot where can we rest": {
       "url": "/assets/cultivation/speech-mini-v1/e6066f8a4a603990673c91dd.wav",
       "text": "I am hot. Where can we rest?",
@@ -6233,11 +6291,7 @@
       "text": "We can walk when you feel cooler.",
       "seconds": 2.5
     },
-    "im tired can you walk home with me": {
-      "url": "/assets/cultivation/speech-mini-v1/37c4319bd9b82074eb84076b.wav",
-      "text": "I'm tired. Can you walk home with me?",
-      "seconds": 2.65
-    },
+    "im tired can you walk home with me": {"url":"/assets/cultivation/speech-mini-v1/f2cc600fc3421534d2cb4fe6.wav","text":"I'm tired. Can you walk home with me?","seconds":2.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "i am tired invite me to walk home with you": {
       "url": "/assets/cultivation/speech-mini-v1/e67559d3c9dcc2e6675c857e.wav",
       "text": "I am tired. Invite me to walk home with you.",
@@ -6413,11 +6467,7 @@
       "text": "Follow the blue flowers slowly and stay together.",
       "seconds": 4.7
     },
-    "behind the waterfall a tiny garden is dry can we help it bloom": {
-      "url": "/assets/cultivation/speech-mini-v1/047690082419a9b99bdd8576.wav",
-      "text": "Behind the waterfall, a tiny garden is dry. Can we help it bloom?",
-      "seconds": 6.15
-    },
+    "behind the waterfall a tiny garden is dry can we help it bloom": {"url":"/assets/cultivation/speech-mini-v1/589f915934cd807e114f546f.wav","text":"Behind the waterfall, a tiny garden is dry. Can we help it bloom?","seconds":5.25,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what do these dry flowers need": {
       "url": "/assets/cultivation/speech-mini-v1/aa9ae525a576d4c33ea05565.wav",
       "text": "What do these dry flowers need?",
@@ -6508,11 +6558,7 @@
       "text": "Fill the jug at the shallow edge, then water the flowers.",
       "seconds": 3.75
     },
-    "the stone tablet shows sun moon star touch these picture stones in that order to open the chest": {
-      "url": "/assets/cultivation/speech-mini-v1/390b67d3d4a07a12759b211e.wav",
-      "text": "The stone tablet shows: Sun, Moon, Star. Touch these picture stones in that order to open the chest.",
-      "seconds": 7.95
-    },
+    "the stone tablet shows sun moon star touch these picture stones in that order to open the chest": {"url":"/assets/cultivation/speech-mini-v1/7798ea1f736d261f7cdbd24e.wav","text":"The stone tablet shows: Sun, Moon, Star. Touch these picture stones in that order to open the chest.","seconds":8.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "look at the tablet sun moon star which picture should we touch first": {
       "url": "/assets/cultivation/speech-mini-v1/d635608ed4c3d27cea19a9dd.wav",
       "text": "Look at the tablet: Sun, Moon, Star. Which picture should we touch first?",
@@ -6593,11 +6639,7 @@
       "text": "Touch the sun, then the moon, then the star.",
       "seconds": 5.2
     },
-    "the little bridge is broken can you help me fix it": {
-      "url": "/assets/cultivation/speech-mini-v1/843c759a71245e412ad4cbfc.wav",
-      "text": "The little bridge is broken. Can you help me fix it?",
-      "seconds": 3.75
-    },
+    "the little bridge is broken can you help me fix it": {"url":"/assets/cultivation/speech-mini-v1/d5f2977c65fc9cbf611c13c4.wav","text":"The little bridge is broken. Can you help me fix it?","seconds":3.35,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "offer to fix the bridge": {
       "url": "/assets/cultivation/speech-mini-v1/4c76cd70cc6c6429871a202a.wav",
       "text": "Offer to fix the bridge.",
@@ -6688,11 +6730,7 @@
       "text": "Fix the bridge, check the boards, then cross.",
       "seconds": 3.7
     },
-    "a little cloud pup is lost near the forest can we bring it home": {
-      "url": "/assets/cultivation/speech-mini-v1/a5497f4307f0c741ac9f7ccd.wav",
-      "text": "A little Cloud Pup is lost near the forest. Can we bring it home?",
-      "seconds": 4.9
-    },
+    "a little cloud pup is lost near the forest can we bring it home": {"url":"/assets/cultivation/speech-mini-v1/0dcb547935d573ca6b15c942.wav","text":"A little Cloud Pup is lost near the forest. Can we bring it home?","seconds":3.75,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "invite the lost pup to come home with us": {
       "url": "/assets/cultivation/speech-mini-v1/899d7abfe5d260967fd0ffbf.wav",
       "text": "Invite the lost pup to come home with us.",
@@ -6783,11 +6821,7 @@
       "text": "Speak gently, then walk home together.",
       "seconds": 3.3
     },
-    "the flowers are dry can you help me make them grow again": {
-      "url": "/assets/cultivation/speech-mini-v1/6cc7dd0c2b47dfe770812b86.wav",
-      "text": "The flowers are dry. Can you help me make them grow again?",
-      "seconds": 4
-    },
+    "the flowers are dry can you help me make them grow again": {"url":"/assets/cultivation/speech-mini-v1/24ae0ec93703100c5f48af8f.wav","text":"The flowers are dry. Can you help me make them grow again?","seconds":3.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what do the dry flowers need": {
       "url": "/assets/cultivation/speech-mini-v1/d62fa91bc6d99686158e53c4.wav",
       "text": "What do the dry flowers need?",
@@ -6863,21 +6897,13 @@
       "text": "Fill the can, carry it back, then water the soil.",
       "seconds": 3.95
     },
-    "i am hungry that soft apple looks tasty": {
-      "url": "/assets/cultivation/speech-mini-v1/8b5fc726caca110d21e4759d.wav",
-      "text": "I am hungry. That soft apple looks tasty.",
-      "seconds": 3.75
-    },
+    "i am hungry that soft apple looks tasty": {"url":"/assets/cultivation/speech-mini-v1/9005978492f797de4555efff.wav","text":"I am hungry. That soft apple looks tasty.","seconds":2.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "i am hungry can i have an apple": {
       "url": "/assets/cultivation/speech-mini-v1/1d1de9be434fffc5809738ea.wav",
       "text": "I am hungry. Can I have an apple?",
       "seconds": 2.6
     },
-    "here you go": {
-      "url": "/assets/cultivation/speech-mini-v1/01ded3fbc9ba4b983d97c5a8.wav",
-      "text": "Here you go.",
-      "seconds": 0.85
-    },
+    "here you go": {"url":"/assets/cultivation/speech-mini-v1/1fc59b5162e92e7d1bb76594.wav","text":"Here you go","seconds":1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "i am hungry will you share your apple with me": {
       "url": "/assets/cultivation/speech-mini-v1/24cd4df1e62f865a0c672fcf.wav",
       "text": "I am hungry. Will you share your apple with me?",
@@ -6898,11 +6924,7 @@
       "text": "We can share small pieces.",
       "seconds": 2.35
     },
-    "i am tired there is a quiet patch of grass beside us": {
-      "url": "/assets/cultivation/speech-mini-v1/edcb02bf62f53d9be6bbd786.wav",
-      "text": "I am tired. There is a quiet patch of grass beside us.",
-      "seconds": 4.4
-    },
+    "i am tired there is a quiet patch of grass beside us": {"url":"/assets/cultivation/speech-mini-v1/b69790bc68db0c9bd6f59269.wav","text":"I am tired. There is a quiet patch of grass beside us.","seconds":3.85,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "i am tired there is quiet grass beside us invite me to rest": {
       "url": "/assets/cultivation/speech-mini-v1/3fbcb0e91581b90ad2376d1c.wav",
       "text": "I am tired. There is quiet grass beside us. Invite me to rest.",
@@ -6933,11 +6955,7 @@
       "text": "You can feel less tired.",
       "seconds": 2.2
     },
-    "i need a dry place to sleep a little house with walls and a roof would help": {
-      "url": "/assets/cultivation/speech-mini-v1/514a962a135e111014ae9603.wav",
-      "text": "I need a dry place to sleep. A little house with walls and a roof would help.",
-      "seconds": 4.95
-    },
+    "i need a dry place to sleep a little house with walls and a roof would help": {"url":"/assets/cultivation/speech-mini-v1/ecf42b7ca242eff66061268b.wav","text":"I need a dry place to sleep. A little house with walls and a roof would help.","seconds":5.25,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "i need a dry place to sleep offer to make a little house for me": {
       "url": "/assets/cultivation/speech-mini-v1/382c4a15b1f700bec2458e66.wav",
       "text": "I need a dry place to sleep. Offer to make a little house for me.",
@@ -7133,11 +7151,7 @@
       "text": "We can take it slowly.",
       "seconds": 1.9
     },
-    "lets follow the path together": {
-      "url": "/assets/cultivation/speech-mini-v1/3730f2c2f6e017cd32b61864.wav",
-      "text": "Let's follow the path together.",
-      "seconds": 2.2
-    },
+    "lets follow the path together": {"url":"/assets/cultivation/speech-mini-v1/2dda0770976b28007b565e4f.wav","text":"Let's follow the path together.","seconds":2.15,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "stay close to me": {
       "url": "/assets/cultivation/speech-mini-v1/c60a4d37e7c2a63fa534e26c.wav",
       "text": "Stay close to me.",
@@ -7273,11 +7287,7 @@
       "text": "Rushing past sharp crystals could hurt your paw more. Walking carefully on smooth stones avoids that danger.",
       "seconds": 7.35
     },
-    "a vine is holding my tail pulling my tail makes it tighter water can soften the vine please help": {
-      "url": "/assets/cultivation/speech-mini-v1/7b821250af131276a414ae07.wav",
-      "text": "A vine is holding my tail. Pulling my tail makes it tighter. Water can soften the vine. Please help!",
-      "seconds": 6.85
-    },
+    "a vine is holding my tail pulling my tail makes it tighter water can soften the vine please help": {"url":"/assets/cultivation/speech-mini-v1/4d6d9bfb6b931bc04aaa276c.wav","text":"A vine is holding my tail. Pulling my tail makes it tighter. Water can soften the vine. Please help!","seconds":7.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "water makes the vine soft should we loosen it gently or pull my tail hard": {
       "url": "/assets/cultivation/speech-mini-v1/88288e6b8ff7342c74ff27df.wav",
       "text": "Water makes the vine soft. Should we loosen it gently or pull my tail hard?",
@@ -7308,11 +7318,7 @@
       "text": "Water softens the vine. Loosening it gently frees your tail without hurting it.",
       "seconds": 5.55
     },
-    "i am lost in the mist blue flowers mark the path to the safe grove": {
-      "url": "/assets/cultivation/speech-mini-v1/7affc7e50d08817d5e401e2d.wav",
-      "text": "I am lost in the mist. Blue flowers mark the path to the safe grove.",
-      "seconds": 5.6
-    },
+    "i am lost in the mist blue flowers mark the path to the safe grove": {"url":"/assets/cultivation/speech-mini-v1/f4b2a0df822905c12e4c668d.wav","text":"I am lost in the mist. Blue flowers mark the path to the safe grove.","seconds":5.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "will you stay beside me on the way to the safe grove": {
       "url": "/assets/cultivation/speech-mini-v1/4045aaf12ba9e923c22ae581.wav",
       "text": "Will you stay beside me on the way to the safe grove?",
@@ -7818,11 +7824,7 @@
       "text": "What can loosen the vine?",
       "seconds": 2.05
     },
-    "my map is upside down the blue arrow should point up": {
-      "url": "/assets/cultivation/speech-mini-v1/3584cd85ec596538dd07b6f2.wav",
-      "text": "My map is upside down. The blue arrow should point up.",
-      "seconds": 3.35
-    },
+    "my map is upside down the blue arrow should point up": {"url":"/assets/cultivation/speech-mini-v1/7295c33374b71db7c7067c87.wav","text":"My map is upside down. The blue arrow should point up.","seconds":4.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "my map is upside down can you help me turn it": {
       "url": "/assets/cultivation/speech-mini-v1/4d003f6fa96e7624fcdb9425.wav",
       "text": "My map is upside down. Can you help me turn it?",
@@ -7853,11 +7855,7 @@
       "text": "Then we can read the map.",
       "seconds": 1.95
     },
-    "my hands are cold i have one mitten the other mitten is in my bag": {
-      "url": "/assets/cultivation/speech-mini-v1/b820e3edc264d3491b1ea505.wav",
-      "text": "My hands are cold. I have one mitten. The other mitten is in my bag.",
-      "seconds": 4.85
-    },
+    "my hands are cold i have one mitten the other mitten is in my bag": {"url":"/assets/cultivation/speech-mini-v1/177a39124ca249e56f811ace.wav","text":"My hands are cold. I have one mitten. The other mitten is in my bag.","seconds":5.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "my other mitten is in my bag where is it": {
       "url": "/assets/cultivation/speech-mini-v1/f036194aa6809f60eed0b56c.wav",
       "text": "My other mitten is in my bag. Where is it?",
@@ -7888,11 +7886,7 @@
       "text": "Get it and put it on your other hand.",
       "seconds": 2.7
     },
-    "this small box is for moon bunny moon bunny lives at the blue door": {
-      "url": "/assets/cultivation/speech-mini-v1/f0a9772a14f5fba4905ffdf4.wav",
-      "text": "This small box is for Moon Bunny. Moon Bunny lives at the blue door.",
-      "seconds": 5.55
-    },
+    "this small box is for moon bunny moon bunny lives at the blue door": {"url":"/assets/cultivation/speech-mini-v1/c9dc527a7fb919b3a0fa7962.wav","text":"This small box is for Moon Bunny. Moon Bunny lives at the blue door.","seconds":6,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "this box is for moon bunny who lives at the blue door where should it go": {
       "url": "/assets/cultivation/speech-mini-v1/983471ad7fda3a808e052a44.wav",
       "text": "This box is for Moon Bunny, who lives at the blue door. Where should it go?",
@@ -7923,11 +7917,7 @@
       "text": "Read the label and find the blue door.",
       "seconds": 2.65
     },
-    "my scarf is caught on a twig pulling hard could tear it we can lift it gently": {
-      "url": "/assets/cultivation/speech-mini-v1/89f15e6322dfe6d710a929e9.wav",
-      "text": "My scarf is caught on a twig. Pulling hard could tear it. We can lift it gently.",
-      "seconds": 6
-    },
+    "my scarf is caught on a twig pulling hard could tear it we can lift it gently": {"url":"/assets/cultivation/speech-mini-v1/efbb7c4b7725ca2c14047d9c.wav","text":"My scarf is caught on a twig. Pulling hard could tear it. We can lift it gently.","seconds":5.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "my scarf is caught should we pull hard or lift it gently": {
       "url": "/assets/cultivation/speech-mini-v1/4558dc0c63b5aaa8d89d6255.wav",
       "text": "My scarf is caught. Should we pull hard or lift it gently?",
@@ -7958,11 +7948,7 @@
       "text": "So the scarf does not tear.",
       "seconds": 2.5
     },
-    "my boots are muddy a mat is by the door we want to keep the floor clean": {
-      "url": "/assets/cultivation/speech-mini-v1/5033061cf9cf4b8ca5f1170d.wav",
-      "text": "My boots are muddy. A mat is by the door. We want to keep the floor clean.",
-      "seconds": 5.8
-    },
+    "my boots are muddy a mat is by the door we want to keep the floor clean": {"url":"/assets/cultivation/speech-mini-v1/5822c95f39bf35220e7600eb.wav","text":"My boots are muddy. A mat is by the door. We want to keep the floor clean.","seconds":5.55,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "my boots are muddy there is a mat by the door where can i wipe my boots": {
       "url": "/assets/cultivation/speech-mini-v1/b1a28dc953114af6b1a56f3c.wav",
       "text": "My boots are muddy. There is a mat by the door. Where can I wipe my boots?",
@@ -8023,11 +8009,7 @@
       "text": "Use the small pot to paint a yellow sun.",
       "seconds": 3.55
     },
-    "our flag fell down there is a low hook on the pole we can reach it from the ground": {
-      "url": "/assets/cultivation/speech-mini-v1/ade2066b4cb9e7553604a3ec.wav",
-      "text": "Our flag fell down. There is a low hook on the pole. We can reach it from the ground.",
-      "seconds": 8.3
-    },
+    "our flag fell down there is a low hook on the pole we can reach it from the ground": {"url":"/assets/cultivation/speech-mini-v1/194e2f1577c1a23da188406c.wav","text":"Our flag fell down. There is a low hook on the pole. We can reach it from the ground.","seconds":6,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "our flag fell down can you help me hang it up": {
       "url": "/assets/cultivation/speech-mini-v1/3d614d9bf0fba49fc1fe32c7.wav",
       "text": "Our flag fell down. Can you help me hang it up?",
@@ -8058,11 +8040,7 @@
       "text": "Use the low hook without climbing.",
       "seconds": 3.45
     },
-    "a stone blocks my toy cart the path beside the stone is clear we can go around it": {
-      "url": "/assets/cultivation/speech-mini-v1/8a2ccd7609a7f7df0fe59c85.wav",
-      "text": "A stone blocks my toy cart. The path beside the stone is clear. We can go around it.",
-      "seconds": 5.35
-    },
+    "a stone blocks my toy cart the path beside the stone is clear we can go around it": {"url":"/assets/cultivation/speech-mini-v1/c11cdc0e27308fe83d489277.wav","text":"A stone blocks my toy cart. The path beside the stone is clear. We can go around it.","seconds":6.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "a stone blocks my cart the side path is clear should we go around it": {
       "url": "/assets/cultivation/speech-mini-v1/a67b20e03607dd783977a3f8.wav",
       "text": "A stone blocks my cart. The side path is clear. Should we go around it?",
@@ -8093,11 +8071,7 @@
       "text": "Then the cart will not hit the stone.",
       "seconds": 2.4
     },
-    "the stream is deep a small bridge crosses it the bridge keeps our feet dry": {
-      "url": "/assets/cultivation/speech-mini-v1/8e05f38df11799ca72877d38.wav",
-      "text": "The stream is deep. A small bridge crosses it. The bridge keeps our feet dry.",
-      "seconds": 6.1
-    },
+    "the stream is deep a small bridge crosses it the bridge keeps our feet dry": {"url":"/assets/cultivation/speech-mini-v1/ab72e1f61aafaf88a9b9643e.wav","text":"The stream is deep. A small bridge crosses it. The bridge keeps our feet dry.","seconds":5.45,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the stream is deep a small bridge crosses it the bridge keeps our feet dry what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/97da91acf21ade6357a990ba.wav",
       "text": "The stream is deep. A small bridge crosses it. The bridge keeps our feet dry. What can we do?",
@@ -8123,11 +8097,7 @@
       "text": "We can cross without getting wet.",
       "seconds": 2.45
     },
-    "the berries are soft a basket has a soft cloth inside the cloth protects the berries": {
-      "url": "/assets/cultivation/speech-mini-v1/eadae74b1a22231f50f89670.wav",
-      "text": "The berries are soft. A basket has a soft cloth inside. The cloth protects the berries.",
-      "seconds": 7.7
-    },
+    "the berries are soft a basket has a soft cloth inside the cloth protects the berries": {"url":"/assets/cultivation/speech-mini-v1/24868786bd78ba47a5a9a914.wav","text":"The berries are soft. A basket has a soft cloth inside. The cloth protects the berries.","seconds":7.2,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the berries are soft a basket has a soft cloth inside the cloth protects the berries what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/f7f672ba4dbce5cb0ca92aa3.wav",
       "text": "The berries are soft. A basket has a soft cloth inside. The cloth protects the berries. What can we do?",
@@ -8153,11 +8123,7 @@
       "text": "The cloth keeps them from getting crushed.",
       "seconds": 2.55
     },
-    "this seed needs sunlight the sunny pot is by the window the shelf is dark": {
-      "url": "/assets/cultivation/speech-mini-v1/1458493a7ddbc3aca172cfe9.wav",
-      "text": "This seed needs sunlight. The sunny pot is by the window. The shelf is dark.",
-      "seconds": 6.95
-    },
+    "this seed needs sunlight the sunny pot is by the window the shelf is dark": {"url":"/assets/cultivation/speech-mini-v1/62d65e64ab88ddbc289a12f1.wav","text":"This seed needs sunlight. The sunny pot is by the window. The shelf is dark.","seconds":6.2,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "this seed needs sunlight the sunny pot is by the window the shelf is dark what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/9775a1323cf0b44a1c4c0590.wav",
       "text": "This seed needs sunlight. The sunny pot is by the window. The shelf is dark. What can we do?",
@@ -8183,11 +8149,7 @@
       "text": "The seed needs sunlight to grow.",
       "seconds": 2.35
     },
-    "my kite is on a low branch a grownup is beside us and can reach it safely": {
-      "url": "/assets/cultivation/speech-mini-v1/e62cb67ea0fb7ed38300019c.wav",
-      "text": "My kite is on a low branch. A grown-up is beside us and can reach it safely.",
-      "seconds": 6.15
-    },
+    "my kite is on a low branch a grownup is beside us and can reach it safely": {"url":"/assets/cultivation/speech-mini-v1/c402099a27a6ea8d4f3468a2.wav","text":"My kite is on a low branch. A grown-up is beside us and can reach it safely.","seconds":4.7,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "my kite is on a low branch a grownup is beside us and can reach it safely what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/be611150a258a3a5d2f2898b.wav",
       "text": "My kite is on a low branch. A grown-up is beside us and can reach it safely. What can we do?",
@@ -8213,11 +8175,7 @@
       "text": "We do not need to climb the tree.",
       "seconds": 2.65
     },
-    "a puddle covers the path dry stepping stones go around it my socks are dry now": {
-      "url": "/assets/cultivation/speech-mini-v1/42da43675d23f3cd22139474.wav",
-      "text": "A puddle covers the path. Dry stepping stones go around it. My socks are dry now.",
-      "seconds": 6.25
-    },
+    "a puddle covers the path dry stepping stones go around it my socks are dry now": {"url":"/assets/cultivation/speech-mini-v1/0b5e9494298177bd111c231d.wav","text":"A puddle covers the path. Dry stepping stones go around it. My socks are dry now.","seconds":5.6,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "a puddle covers the path dry stepping stones go around it my socks are dry now what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/18c4e0f859714f9163d09211.wav",
       "text": "A puddle covers the path. Dry stepping stones go around it. My socks are dry now. What can we do?",
@@ -8243,11 +8201,7 @@
       "text": "We can keep our socks dry.",
       "seconds": 2.25
     },
-    "the soup is too hot to eat we can wait for it to cool hot soup can hurt our mouths": {
-      "url": "/assets/cultivation/speech-mini-v1/478c4937429551b6eae3f0d6.wav",
-      "text": "The soup is too hot to eat. We can wait for it to cool. Hot soup can hurt our mouths.",
-      "seconds": 7.4
-    },
+    "the soup is too hot to eat we can wait for it to cool hot soup can hurt our mouths": {"url":"/assets/cultivation/speech-mini-v1/c4c48db8fd01e530fb60051b.wav","text":"The soup is too hot to eat. We can wait for it to cool. Hot soup can hurt our mouths.","seconds":6.2,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the soup is too hot to eat we can wait for it to cool hot soup can hurt our mouths what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/2b3f4f18f57f50ffcdd3fe92.wav",
       "text": "The soup is too hot to eat. We can wait for it to cool. Hot soup can hurt our mouths. What can we do?",
@@ -8273,11 +8227,7 @@
       "text": "Then it will not hurt our mouths.",
       "seconds": 2
     },
-    "rain is starting my book is outside there is a dry table under the roof": {
-      "url": "/assets/cultivation/speech-mini-v1/69f5b024859ccaad102c4d54.wav",
-      "text": "Rain is starting. My book is outside. There is a dry table under the roof.",
-      "seconds": 6.75
-    },
+    "rain is starting my book is outside there is a dry table under the roof": {"url":"/assets/cultivation/speech-mini-v1/14dd06e6e000c2b98fc01de1.wav","text":"Rain is starting. My book is outside. There is a dry table under the roof.","seconds":5.5,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "rain is starting my book is outside there is a dry table under the roof what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/0b2c52ee7bbdd5634f2e4521.wav",
       "text": "Rain is starting. My book is outside. There is a dry table under the roof. What can we do?",
@@ -8303,11 +8253,7 @@
       "text": "The roof keeps the rain off the book.",
       "seconds": 2.65
     },
-    "we need a red ribbon for the gift the red ribbon is in the round box the square box has string": {
-      "url": "/assets/cultivation/speech-mini-v1/3f3e91d05999a23d24c182ee.wav",
-      "text": "We need a red ribbon for the gift. The red ribbon is in the round box. The square box has string.",
-      "seconds": 6.5
-    },
+    "we need a red ribbon for the gift the red ribbon is in the round box the square box has string": {"url":"/assets/cultivation/speech-mini-v1/889ed3abc66c749861a6ca32.wav","text":"We need a red ribbon for the gift. The red ribbon is in the round box. The square box has string.","seconds":6.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "we need a red ribbon for the gift the red ribbon is in the round box the square box has string what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/45ed7cd5036d3541710bc3b6.wav",
       "text": "We need a red ribbon for the gift. The red ribbon is in the round box. The square box has string. What can we do?",
@@ -8333,11 +8279,7 @@
       "text": "The ribbon we need is inside.",
       "seconds": 3.05
     },
-    "a baby bird is asleep beside our bell ringing the bell would wake it we can walk past quietly": {
-      "url": "/assets/cultivation/speech-mini-v1/400561a7f66b3b3b99bd9bd6.wav",
-      "text": "A baby bird is asleep beside our bell. Ringing the bell would wake it. We can walk past quietly.",
-      "seconds": 7.15
-    },
+    "a baby bird is asleep beside our bell ringing the bell would wake it we can walk past quietly": {"url":"/assets/cultivation/speech-mini-v1/6616666735e01fc4a94e845d.wav","text":"A baby bird is asleep beside our bell. Ringing the bell would wake it. We can walk past quietly.","seconds":7.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "a baby bird is asleep beside our bell ringing the bell would wake it we can walk past quietly what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/51f3acbbd17c1ddef6532dc4.wav",
       "text": "A baby bird is asleep beside our bell. Ringing the bell would wake it. We can walk past quietly. What can we do?",
@@ -8363,11 +8305,7 @@
       "text": "The baby bird can keep sleeping.",
       "seconds": 2.65
     },
-    "leaves cover the path a broom is by the fence sweeping the leaves will make the path clear": {
-      "url": "/assets/cultivation/speech-mini-v1/d906c492cd1d2a42c40c573d.wav",
-      "text": "Leaves cover the path. A broom is by the fence. Sweeping the leaves will make the path clear.",
-      "seconds": 6.6
-    },
+    "leaves cover the path a broom is by the fence sweeping the leaves will make the path clear": {"url":"/assets/cultivation/speech-mini-v1/a40dc28331523bd10d970c99.wav","text":"Leaves cover the path. A broom is by the fence. Sweeping the leaves will make the path clear.","seconds":6.35,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "leaves cover the path a broom is by the fence sweeping the leaves will make the path clear what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/1543b789aa3f7131f3a974c1.wav",
       "text": "Leaves cover the path. A broom is by the fence. Sweeping the leaves will make the path clear. What can we do?",
@@ -8393,11 +8331,7 @@
       "text": "Then we can see the path.",
       "seconds": 2.75
     },
-    "i need one cup of water the small cup is clean the big cup has mud inside": {
-      "url": "/assets/cultivation/speech-mini-v1/fa38028b08214216808f7778.wav",
-      "text": "I need one cup of water. The small cup is clean. The big cup has mud inside.",
-      "seconds": 6.35
-    },
+    "i need one cup of water the small cup is clean the big cup has mud inside": {"url":"/assets/cultivation/speech-mini-v1/9a30c404108ca26a777e2332.wav","text":"I need one cup of water. The small cup is clean. The big cup has mud inside.","seconds":5.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "i need one cup of water the small cup is clean the big cup has mud inside what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/b41568a7a6e2e1f44b2cbba1.wav",
       "text": "I need one cup of water. The small cup is clean. The big cup has mud inside. What can we do?",
@@ -8423,11 +8357,7 @@
       "text": "There is no mud in it.",
       "seconds": 2.25
     },
-    "this shell belongs to my friend my friend is waiting by the rock i want to return it": {
-      "url": "/assets/cultivation/speech-mini-v1/f2156e29b90b0b753ffa35bc.wav",
-      "text": "This shell belongs to my friend. My friend is waiting by the rock. I want to return it.",
-      "seconds": 5.5
-    },
+    "this shell belongs to my friend my friend is waiting by the rock i want to return it": {"url":"/assets/cultivation/speech-mini-v1/9e4407c2c0f36e659b85dc23.wav","text":"This shell belongs to my friend. My friend is waiting by the rock. I want to return it.","seconds":6.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "this shell belongs to my friend my friend is waiting by the rock i want to return it what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/5e8589ef1e61336427cce835.wav",
       "text": "This shell belongs to my friend. My friend is waiting by the rock. I want to return it. What can we do?",
@@ -8453,11 +8383,7 @@
       "text": "It belongs to your friend.",
       "seconds": 2.1
     },
-    "my friend feels cold during a nap a dry blanket is on the chair it can keep my friend warm": {
-      "url": "/assets/cultivation/speech-mini-v1/aaa7d3f1810733bceeb58de1.wav",
-      "text": "My friend feels cold during a nap. A dry blanket is on the chair. It can keep my friend warm.",
-      "seconds": 6.6
-    },
+    "my friend feels cold during a nap a dry blanket is on the chair it can keep my friend warm": {"url":"/assets/cultivation/speech-mini-v1/6429fe093ff0ce9ba3ad3c0c.wav","text":"My friend feels cold during a nap. A dry blanket is on the chair. It can keep my friend warm.","seconds":5.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "my friend feels cold during a nap a dry blanket is on the chair it can keep my friend warm what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/f0a7ecff11a3d0fca98fde22.wav",
       "text": "My friend feels cold during a nap. A dry blanket is on the chair. It can keep my friend warm. What can we do?",
@@ -8483,11 +8409,7 @@
       "text": "The blanket keeps your friend warm.",
       "seconds": 2.3
     },
-    "the toy is too high for me a grownup can reach the shelf standing on a loose box is unsafe": {
-      "url": "/assets/cultivation/speech-mini-v1/8b79b362d3722940a13d1bfa.wav",
-      "text": "The toy is too high for me. A grown-up can reach the shelf. Standing on a loose box is unsafe.",
-      "seconds": 7.85
-    },
+    "the toy is too high for me a grownup can reach the shelf standing on a loose box is unsafe": {"url":"/assets/cultivation/speech-mini-v1/5ca3ad05b7cdd4d4bcd65992.wav","text":"The toy is too high for me. A grown-up can reach the shelf. Standing on a loose box is unsafe.","seconds":6.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the toy is too high for me a grownup can reach the shelf standing on a loose box is unsafe what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/ce10f04375b5c2db67496868.wav",
       "text": "The toy is too high for me. A grown-up can reach the shelf. Standing on a loose box is unsafe. What can we do?",
@@ -8513,11 +8435,7 @@
       "text": "The loose box is not safe to stand on.",
       "seconds": 3.3
     },
-    "the little goat is inside the garden the open gate leads to a busy road closing it keeps the goat safe": {
-      "url": "/assets/cultivation/speech-mini-v1/925e2a87627fc0d36f354dca.wav",
-      "text": "The little goat is inside the garden. The open gate leads to a busy road. Closing it keeps the goat safe.",
-      "seconds": 8
-    },
+    "the little goat is inside the garden the open gate leads to a busy road closing it keeps the goat safe": {"url":"/assets/cultivation/speech-mini-v1/82eb5d5f0ec39f9e184e211e.wav","text":"The little goat is inside the garden. The open gate leads to a busy road. Closing it keeps the goat safe.","seconds":8.25,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the little goat is inside the garden the open gate leads to a busy road closing it keeps the goat safe what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/675daf0465589bedd1bd7533.wav",
       "text": "The little goat is inside the garden. The open gate leads to a busy road. Closing it keeps the goat safe. What can we do?",
@@ -8543,11 +8461,7 @@
       "text": "The goat cannot run onto the road.",
       "seconds": 2.6
     },
-    "the peach fell in the dirt there is clean water in the bowl we wash fruit before eating it": {
-      "url": "/assets/cultivation/speech-mini-v1/de024f4f3d289e6568d171ad.wav",
-      "text": "The peach fell in the dirt. There is clean water in the bowl. We wash fruit before eating it.",
-      "seconds": 7.8
-    },
+    "the peach fell in the dirt there is clean water in the bowl we wash fruit before eating it": {"url":"/assets/cultivation/speech-mini-v1/77009e46cf93f8c0403db4ef.wav","text":"The peach fell in the dirt. There is clean water in the bowl. We wash fruit before eating it.","seconds":5.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the peach fell in the dirt there is clean water in the bowl we wash fruit before eating it what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/baebde4718a1c1cc42c77b5b.wav",
       "text": "The peach fell in the dirt. There is clean water in the bowl. We wash fruit before eating it. What can we do?",
@@ -8573,11 +8487,7 @@
       "text": "We need to wash off the dirt.",
       "seconds": 2.35
     },
-    "the sun is hot a tree makes a cool patch of shade we need a cool place to rest": {
-      "url": "/assets/cultivation/speech-mini-v1/5b77222b82b3669db4a94673.wav",
-      "text": "The sun is hot. A tree makes a cool patch of shade. We need a cool place to rest.",
-      "seconds": 5.8
-    },
+    "the sun is hot a tree makes a cool patch of shade we need a cool place to rest": {"url":"/assets/cultivation/speech-mini-v1/d1ff0f06e117e44a7991d110.wav","text":"The sun is hot. A tree makes a cool patch of shade. We need a cool place to rest.","seconds":5.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the sun is hot a tree makes a cool patch of shade we need a cool place to rest what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/abf8d77e5a4ef6508e7a59b5.wav",
       "text": "The sun is hot. A tree makes a cool patch of shade. We need a cool place to rest. What can we do?",
@@ -8603,11 +8513,7 @@
       "text": "It is cooler under the tree.",
       "seconds": 2
     },
-    "our toy boat is full of water the water makes it heavy we can tip the water out before sailing": {
-      "url": "/assets/cultivation/speech-mini-v1/35434c4b604a4e633e687443.wav",
-      "text": "Our toy boat is full of water. The water makes it heavy. We can tip the water out before sailing.",
-      "seconds": 6.35
-    },
+    "our toy boat is full of water the water makes it heavy we can tip the water out before sailing": {"url":"/assets/cultivation/speech-mini-v1/ec0b72dd8bb2f71fca5441d7.wav","text":"Our toy boat is full of water. The water makes it heavy. We can tip the water out before sailing.","seconds":6,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "our toy boat is full of water the water makes it heavy we can tip the water out before sailing what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/f5380abbc30af3163e39b854.wav",
       "text": "Our toy boat is full of water. The water makes it heavy. We can tip the water out before sailing. What can we do?",
@@ -8633,11 +8539,7 @@
       "text": "The boat will be lighter.",
       "seconds": 1.8
     },
-    "my pencil tip broke a sharpener is in the desk drawer a sharp tip will help me draw": {
-      "url": "/assets/cultivation/speech-mini-v1/bee940b59aaa63c8ca43712a.wav",
-      "text": "My pencil tip broke. A sharpener is in the desk drawer. A sharp tip will help me draw.",
-      "seconds": 6.05
-    },
+    "my pencil tip broke a sharpener is in the desk drawer a sharp tip will help me draw": {"url":"/assets/cultivation/speech-mini-v1/c5abbb81bc678fca84c4f1a5.wav","text":"My pencil tip broke. A sharpener is in the desk drawer. A sharp tip will help me draw.","seconds":6.55,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "my pencil tip broke a sharpener is in the desk drawer a sharp tip will help me draw what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/18d02d6793c2dd6eb41c3d82.wav",
       "text": "My pencil tip broke. A sharpener is in the desk drawer. A sharp tip will help me draw. What can we do?",
@@ -8663,11 +8565,7 @@
       "text": "It can make a new pencil tip.",
       "seconds": 2.05
     },
-    "my paws are wet a dry towel is on the bench dry paws will not leave wet marks inside": {
-      "url": "/assets/cultivation/speech-mini-v1/c37e0275410a9e89e44da104.wav",
-      "text": "My paws are wet. A dry towel is on the bench. Dry paws will not leave wet marks inside.",
-      "seconds": 6.55
-    },
+    "my paws are wet a dry towel is on the bench dry paws will not leave wet marks inside": {"url":"/assets/cultivation/speech-mini-v1/60a5f2c89956d3fb81814083.wav","text":"My paws are wet. A dry towel is on the bench. Dry paws will not leave wet marks inside.","seconds":6.7,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "my paws are wet a dry towel is on the bench dry paws will not leave wet marks inside what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/4ec385200576053f7c9836bc.wav",
       "text": "My paws are wet. A dry towel is on the bench. Dry paws will not leave wet marks inside. What can we do?",
@@ -8693,11 +8591,7 @@
       "text": "Then the floor will stay dry.",
       "seconds": 3.05
     },
-    "the wind blows our napkins away a basket has a lid keeping napkins inside stops them blowing away": {
-      "url": "/assets/cultivation/speech-mini-v1/5e9d2986057fce67162e0a5b.wav",
-      "text": "The wind blows our napkins away. A basket has a lid. Keeping napkins inside stops them blowing away.",
-      "seconds": 7.9
-    },
+    "the wind blows our napkins away a basket has a lid keeping napkins inside stops them blowing away": {"url":"/assets/cultivation/speech-mini-v1/476a1243e667de9d1d420727.wav","text":"The wind blows our napkins away. A basket has a lid. Keeping napkins inside stops them blowing away.","seconds":8.15,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the wind blows our napkins away a basket has a lid keeping napkins inside stops them blowing away what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/2517966110651fa8118cec2f.wav",
       "text": "The wind blows our napkins away. A basket has a lid. Keeping napkins inside stops them blowing away. What can we do?",
@@ -8723,11 +8617,7 @@
       "text": "The lid keeps them out of the wind.",
       "seconds": 2.45
     },
-    "the steps are dark a lantern is on the table its light can help us see each step": {
-      "url": "/assets/cultivation/speech-mini-v1/b51a20121fa1c7693c2ba920.wav",
-      "text": "The steps are dark. A lantern is on the table. Its light can help us see each step.",
-      "seconds": 6.5
-    },
+    "the steps are dark a lantern is on the table its light can help us see each step": {"url":"/assets/cultivation/speech-mini-v1/2c9e7a23b22c56776107d849.wav","text":"The steps are dark. A lantern is on the table. Its light can help us see each step.","seconds":5.25,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the steps are dark a lantern is on the table its light can help us see each step what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/60262ac6322520cf85e07157.wav",
       "text": "The steps are dark. A lantern is on the table. Its light can help us see each step. What can we do?",
@@ -8753,11 +8643,7 @@
       "text": "The light helps us see where to step.",
       "seconds": 2.25
     },
-    "our ticket is for the green train a green train and a red train are waiting we must match our ticket": {
-      "url": "/assets/cultivation/speech-mini-v1/0dedede3b942c5e553df95c6.wav",
-      "text": "Our ticket is for the green train. A green train and a red train are waiting. We must match our ticket.",
-      "seconds": 8.05
-    },
+    "our ticket is for the green train a green train and a red train are waiting we must match our ticket": {"url":"/assets/cultivation/speech-mini-v1/a6a5fadaccda613d485ebbad.wav","text":"Our ticket is for the green train. A green train and a red train are waiting. We must match our ticket.","seconds":7.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "our ticket is for the green train a green train and a red train are waiting we must match our ticket what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/0adcb6975c312af41cd45296.wav",
       "text": "Our ticket is for the green train. A green train and a red train are waiting. We must match our ticket. What can we do?",
@@ -8783,11 +8669,7 @@
       "text": "Our ticket is for that train.",
       "seconds": 2.8
     },
-    "my coat button is loose a grownup has a sewing kit the button needs sewing so it will stay on": {
-      "url": "/assets/cultivation/speech-mini-v1/289fd644d8a856ce02c041e5.wav",
-      "text": "My coat button is loose. A grown-up has a sewing kit. The button needs sewing so it will stay on.",
-      "seconds": 6.95
-    },
+    "my coat button is loose a grownup has a sewing kit the button needs sewing so it will stay on": {"url":"/assets/cultivation/speech-mini-v1/3ef69b2a3b59c51fb674d6e1.wav","text":"My coat button is loose. A grown-up has a sewing kit. The button needs sewing so it will stay on.","seconds":6.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "my coat button is loose a grownup has a sewing kit the button needs sewing so it will stay on what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/acdcce884a072b6891bd5dce.wav",
       "text": "My coat button is loose. A grown-up has a sewing kit. The button needs sewing so it will stay on. What can we do?",
@@ -8813,11 +8695,7 @@
       "text": "Then the button will not fall off.",
       "seconds": 2.25
     },
-    "a nest is beside the path the birds need space we can watch from the bench far away": {
-      "url": "/assets/cultivation/speech-mini-v1/efbf97b6f3e0fddf067a6f1a.wav",
-      "text": "A nest is beside the path. The birds need space. We can watch from the bench far away.",
-      "seconds": 5.85
-    },
+    "a nest is beside the path the birds need space we can watch from the bench far away": {"url":"/assets/cultivation/speech-mini-v1/6b8905ae37a4e86d0a3740cd.wav","text":"A nest is beside the path. The birds need space. We can watch from the bench far away.","seconds":6.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "a nest is beside the path the birds need space we can watch from the bench far away what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/92c52967eca9f2c965250b61.wav",
       "text": "A nest is beside the path. The birds need space. We can watch from the bench far away. What can we do?",
@@ -8843,11 +8721,7 @@
       "text": "The birds will have enough space.",
       "seconds": 2.05
     },
-    "two friends want bread we have one loaf we can split it into two pieces so both friends have some": {
-      "url": "/assets/cultivation/speech-mini-v1/d00e4541ca1f3d5722eb5ab6.wav",
-      "text": "Two friends want bread. We have one loaf. We can split it into two pieces so both friends have some.",
-      "seconds": 8.25
-    },
+    "two friends want bread we have one loaf we can split it into two pieces so both friends have some": {"url":"/assets/cultivation/speech-mini-v1/e1122cd37e2006f6e1a6ae02.wav","text":"Two friends want bread. We have one loaf. We can split it into two pieces so both friends have some.","seconds":7.15,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "two friends want bread we have one loaf we can split it into two pieces so both friends have some what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/f227755d298e3d780d44ca24.wav",
       "text": "Two friends want bread. We have one loaf. We can split it into two pieces so both friends have some. What can we do?",
@@ -8873,11 +8747,7 @@
       "text": "Then both friends can have bread.",
       "seconds": 2.25
     },
-    "we meet at three the clock says two we still have one hour before our meeting": {
-      "url": "/assets/cultivation/speech-mini-v1/8f8ad9c5e2ff01a17b4f251f.wav",
-      "text": "We meet at three. The clock says two. We still have one hour before our meeting.",
-      "seconds": 6
-    },
+    "we meet at three the clock says two we still have one hour before our meeting": {"url":"/assets/cultivation/speech-mini-v1/ed645bcfdf43b118522af19f.wav","text":"We meet at three. The clock says two. We still have one hour before our meeting.","seconds":6.4,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "we meet at three the clock says two we still have one hour before our meeting what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/419994b8a3674f17ffa916b8.wav",
       "text": "We meet at three. The clock says two. We still have one hour before our meeting. What can we do?",
@@ -8903,11 +8773,7 @@
       "text": "The meeting has not started yet.",
       "seconds": 2.45
     },
-    "my brush has blue paint on it i want pure yellow next clean water can wash the blue paint off": {
-      "url": "/assets/cultivation/speech-mini-v1/247c210662cadd8950d79e83.wav",
-      "text": "My brush has blue paint on it. I want pure yellow next. Clean water can wash the blue paint off.",
-      "seconds": 7.15
-    },
+    "my brush has blue paint on it i want pure yellow next clean water can wash the blue paint off": {"url":"/assets/cultivation/speech-mini-v1/8d6bba9de43e75d1cbc88b7d.wav","text":"My brush has blue paint on it. I want pure yellow next. Clean water can wash the blue paint off.","seconds":7.25,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "my brush has blue paint on it i want pure yellow next clean water can wash the blue paint off what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/40226999ea3ccf89833044c3.wav",
       "text": "My brush has blue paint on it. I want pure yellow next. Clean water can wash the blue paint off. What can we do?",
@@ -8933,11 +8799,7 @@
       "text": "Blue paint would change the yellow color.",
       "seconds": 2.9
     },
-    "my friend wants to throw a snowball people are near the door an empty target is away from everyone": {
-      "url": "/assets/cultivation/speech-mini-v1/92c07d873a68860e3c5d07a8.wav",
-      "text": "My friend wants to throw a snowball. People are near the door. An empty target is away from everyone.",
-      "seconds": 6.6
-    },
+    "my friend wants to throw a snowball people are near the door an empty target is away from everyone": {"url":"/assets/cultivation/speech-mini-v1/9a9a8a487ce4f8117b654c3f.wav","text":"My friend wants to throw a snowball. People are near the door. An empty target is away from everyone.","seconds":8.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "my friend wants to throw a snowball people are near the door an empty target is away from everyone what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/23fe495b9befe4ae03f64864.wav",
       "text": "My friend wants to throw a snowball. People are near the door. An empty target is away from everyone. What can we do?",
@@ -8963,11 +8825,7 @@
       "text": "Nobody is standing there to get hit.",
       "seconds": 2.75
     },
-    "one red boot is on the shelf its matching red boot is under the chair i need both boots to go out": {
-      "url": "/assets/cultivation/speech-mini-v1/389038df0651cebe329dc181.wav",
-      "text": "One red boot is on the shelf. Its matching red boot is under the chair. I need both boots to go out.",
-      "seconds": 7.2
-    },
+    "one red boot is on the shelf its matching red boot is under the chair i need both boots to go out": {"url":"/assets/cultivation/speech-mini-v1/119a2c415227e1cd485adbdc.wav","text":"One red boot is on the shelf. Its matching red boot is under the chair. I need both boots to go out.","seconds":6.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "one red boot is on the shelf its matching red boot is under the chair i need both boots to go out what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/875e54e2f927c9ecf60a5a87.wav",
       "text": "One red boot is on the shelf. Its matching red boot is under the chair. I need both boots to go out. What can we do?",
@@ -8993,11 +8851,7 @@
       "text": "Then you will have a matching pair.",
       "seconds": 3
     },
-    "a rope lies across the walking path someone could trip over it we can coil it beside the fence": {
-      "url": "/assets/cultivation/speech-mini-v1/7d2f529e28ddd0da1615bd13.wav",
-      "text": "A rope lies across the walking path. Someone could trip over it. We can coil it beside the fence.",
-      "seconds": 7.35
-    },
+    "a rope lies across the walking path someone could trip over it we can coil it beside the fence": {"url":"/assets/cultivation/speech-mini-v1/35241ab5e036c372a7a69138.wav","text":"A rope lies across the walking path. Someone could trip over it. We can coil it beside the fence.","seconds":8.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "a rope lies across the walking path someone could trip over it we can coil it beside the fence what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/53ce0b067f0040dc1c3c13c7.wav",
       "text": "A rope lies across the walking path. Someone could trip over it. We can coil it beside the fence. What can we do?",
@@ -9023,11 +8877,7 @@
       "text": "Then nobody will trip over it on the path.",
       "seconds": 3.1
     },
-    "the empty jar is open we want to keep our beads inside its lid is beside it and fits the jar": {
-      "url": "/assets/cultivation/speech-mini-v1/6bd09b83d4e7bfb4ac8516be.wav",
-      "text": "The empty jar is open. We want to keep our beads inside. Its lid is beside it and fits the jar.",
-      "seconds": 7.6
-    },
+    "the empty jar is open we want to keep our beads inside its lid is beside it and fits the jar": {"url":"/assets/cultivation/speech-mini-v1/959ae5c09dab2684ae6d3d99.wav","text":"The empty jar is open. We want to keep our beads inside. Its lid is beside it and fits the jar.","seconds":7.5,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "the empty jar is open we want to keep our beads inside its lid is beside it and fits the jar what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/2dbb419932caf1e562a870e2.wav",
       "text": "The empty jar is open. We want to keep our beads inside. Its lid is beside it and fits the jar. What can we do?",
@@ -9053,11 +8903,7 @@
       "text": "The beads will stay inside.",
       "seconds": 3.45
     },
-    "our friend is reading loud music makes reading hard we can turn the music down": {
-      "url": "/assets/cultivation/speech-mini-v1/04ba84b6a61a450cdb7345f1.wav",
-      "text": "Our friend is reading. Loud music makes reading hard. We can turn the music down.",
-      "seconds": 6
-    },
+    "our friend is reading loud music makes reading hard we can turn the music down": {"url":"/assets/cultivation/speech-mini-v1/2775b80c54bf6a4673391703.wav","text":"Our friend is reading. Loud music makes reading hard. We can turn the music down.","seconds":5.1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "our friend is reading loud music makes reading hard we can turn the music down what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/2c83387facc6b341a6cc327c.wav",
       "text": "Our friend is reading. Loud music makes reading hard. We can turn the music down. What can we do?",
@@ -9083,11 +8929,7 @@
       "text": "Our friend can read more easily.",
       "seconds": 2.85
     },
-    "a sign says the pond is left and the hill is right we want to visit the pond": {
-      "url": "/assets/cultivation/speech-mini-v1/ffc803ef5963aac2b043cfbf.wav",
-      "text": "A sign says the pond is left and the hill is right. We want to visit the pond.",
-      "seconds": 5.85
-    },
+    "a sign says the pond is left and the hill is right we want to visit the pond": {"url":"/assets/cultivation/speech-mini-v1/997cf0652286d2cb326277cc.wav","text":"A sign says the pond is left and the hill is right. We want to visit the pond.","seconds":5.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "a sign says the pond is left and the hill is right we want to visit the pond what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/21cd9f6164bd5e39ec3b3216.wav",
       "text": "A sign says the pond is left and the hill is right. We want to visit the pond. What can we do?",
@@ -9113,11 +8955,7 @@
       "text": "The sign says that path leads to the pond.",
       "seconds": 3.05
     },
-    "there are four cookies and two friends giving two to each friend makes the shares equal": {
-      "url": "/assets/cultivation/speech-mini-v1/c01ccabe486cb8866207ac3d.wav",
-      "text": "There are four cookies and two friends. Giving two to each friend makes the shares equal.",
-      "seconds": 7.25
-    },
+    "there are four cookies and two friends giving two to each friend makes the shares equal": {"url":"/assets/cultivation/speech-mini-v1/e099bcec44923320160e2185.wav","text":"There are four cookies and two friends. Giving two to each friend makes the shares equal.","seconds":5.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "there are four cookies and two friends giving two to each friend makes the shares equal what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/3de498cf51a30a0bc6ce203e.wav",
       "text": "There are four cookies and two friends. Giving two to each friend makes the shares equal. What can we do?",
@@ -9143,11 +8981,7 @@
       "text": "Both friends will get the same number.",
       "seconds": 2.45
     },
-    "our ball is flat a pump is beside the shed air from the pump will help the ball bounce": {
-      "url": "/assets/cultivation/speech-mini-v1/5ecfa2f30b32940df60ded2d.wav",
-      "text": "Our ball is flat. A pump is beside the shed. Air from the pump will help the ball bounce.",
-      "seconds": 6.5
-    },
+    "our ball is flat a pump is beside the shed air from the pump will help the ball bounce": {"url":"/assets/cultivation/speech-mini-v1/cae8e2d1ab7031ce81e31e5e.wav","text":"Our ball is flat. A pump is beside the shed. Air from the pump will help the ball bounce.","seconds":5.75,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "our ball is flat a pump is beside the shed air from the pump will help the ball bounce what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/ac8891cdae3bd109fee1d1b6.wav",
       "text": "Our ball is flat. A pump is beside the shed. Air from the pump will help the ball bounce. What can we do?",
@@ -9173,11 +9007,7 @@
       "text": "More air will help it bounce.",
       "seconds": 2.05
     },
-    "my glasses have dust on them a soft cloth is in my pocket wiping the dust off helps me see": {
-      "url": "/assets/cultivation/speech-mini-v1/7b7e257f76a15bfb329625f8.wav",
-      "text": "My glasses have dust on them. A soft cloth is in my pocket. Wiping the dust off helps me see.",
-      "seconds": 8.65
-    },
+    "my glasses have dust on them a soft cloth is in my pocket wiping the dust off helps me see": {"url":"/assets/cultivation/speech-mini-v1/7dc235fd0d2ebb1834f6eb93.wav","text":"My glasses have dust on them. A soft cloth is in my pocket. Wiping the dust off helps me see.","seconds":6.2,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "my glasses have dust on them a soft cloth is in my pocket wiping the dust off helps me see what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/32815a84e6f12a4a19bc5036.wav",
       "text": "My glasses have dust on them. A soft cloth is in my pocket. Wiping the dust off helps me see. What can we do?",
@@ -9203,11 +9033,7 @@
       "text": "You can see through them more clearly.",
       "seconds": 2.55
     },
-    "our sand is too dry to hold together a little water will help it stick too much water would wash it away": {
-      "url": "/assets/cultivation/speech-mini-v1/34384ca99b5d493b44f0ed59.wav",
-      "text": "Our sand is too dry to hold together. A little water will help it stick. Too much water would wash it away.",
-      "seconds": 7.2
-    },
+    "our sand is too dry to hold together a little water will help it stick too much water would wash it away": {"url":"/assets/cultivation/speech-mini-v1/0b7b54f19d953b1131f10261.wav","text":"Our sand is too dry to hold together. A little water will help it stick. Too much water would wash it away.","seconds":7.25,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "our sand is too dry to hold together a little water will help it stick too much water would wash it away what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/f8ac817a960d9f8a030819b1.wav",
       "text": "Our sand is too dry to hold together. A little water will help it stick. Too much water would wash it away. What can we do?",
@@ -9233,11 +9059,7 @@
       "text": "Damp sand sticks together better.",
       "seconds": 2.6
     },
-    "a ripe apple is on the ground another apple is high in the tree we can pick up the fallen apple without climbing": {
-      "url": "/assets/cultivation/speech-mini-v1/2caa854ea8757c5ff3f364af.wav",
-      "text": "A ripe apple is on the ground. Another apple is high in the tree. We can pick up the fallen apple without climbing.",
-      "seconds": 7.2
-    },
+    "a ripe apple is on the ground another apple is high in the tree we can pick up the fallen apple without climbing": {"url":"/assets/cultivation/speech-mini-v1/e7be9fb53c0e4ff705bd32f8.wav","text":"A ripe apple is on the ground. Another apple is high in the tree. We can pick up the fallen apple without climbing.","seconds":6.45,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "a ripe apple is on the ground another apple is high in the tree we can pick up the fallen apple without climbing what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/8720856e21f579bfc9c950ac.wav",
       "text": "A ripe apple is on the ground. Another apple is high in the tree. We can pick up the fallen apple without climbing. What can we do?",
@@ -9263,11 +9085,7 @@
       "text": "We do not have to climb the tree.",
       "seconds": 2.1
     },
-    "a game piece is missing we saw it roll under the table we need it before we can finish our game": {
-      "url": "/assets/cultivation/speech-mini-v1/fcdda2bed232fbf22e51b9b5.wav",
-      "text": "A game piece is missing. We saw it roll under the table. We need it before we can finish our game.",
-      "seconds": 6.45
-    },
+    "a game piece is missing we saw it roll under the table we need it before we can finish our game": {"url":"/assets/cultivation/speech-mini-v1/947d206f69a0c5e388ec9494.wav","text":"A game piece is missing. We saw it roll under the table. We need it before we can finish our game.","seconds":6.2,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "a game piece is missing we saw it roll under the table we need it before we can finish our game what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/5292b9b3085ae8ee31e9c00c.wav",
       "text": "A game piece is missing. We saw it roll under the table. We need it before we can finish our game. What can we do?",
@@ -9293,11 +9111,7 @@
       "text": "That is where we saw it roll.",
       "seconds": 3
     },
-    "rain is falling outside my raincoat hangs by the door it will keep my clothes dry": {
-      "url": "/assets/cultivation/speech-mini-v1/56df0c0c25339724d5b5680e.wav",
-      "text": "Rain is falling outside. My raincoat hangs by the door. It will keep my clothes dry.",
-      "seconds": 5.75
-    },
+    "rain is falling outside my raincoat hangs by the door it will keep my clothes dry": {"url":"/assets/cultivation/speech-mini-v1/703f4abe7942db1d22954c8f.wav","text":"Rain is falling outside. My raincoat hangs by the door. It will keep my clothes dry.","seconds":5.75,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "rain is falling outside my raincoat hangs by the door it will keep my clothes dry what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/304bd8cd3532ddebe457ed76.wav",
       "text": "Rain is falling outside. My raincoat hangs by the door. It will keep my clothes dry. What can we do?",
@@ -9323,11 +9137,7 @@
       "text": "It keeps your clothes dry in the rain.",
       "seconds": 2.5
     },
-    "a twig is stuck in the toy wheel the twig stops it turning we can gently take the twig out": {
-      "url": "/assets/cultivation/speech-mini-v1/67755ab69344c1c620bfe9d8.wav",
-      "text": "A twig is stuck in the toy wheel. The twig stops it turning. We can gently take the twig out.",
-      "seconds": 6.65
-    },
+    "a twig is stuck in the toy wheel the twig stops it turning we can gently take the twig out": {"url":"/assets/cultivation/speech-mini-v1/0f609e7c01b679a0256c671e.wav","text":"A twig is stuck in the toy wheel. The twig stops it turning. We can gently take the twig out.","seconds":5.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "a twig is stuck in the toy wheel the twig stops it turning we can gently take the twig out what can we do": {
       "url": "/assets/cultivation/speech-mini-v1/9d0032ddec207a5d50c17682.wav",
       "text": "A twig is stuck in the toy wheel. The twig stops it turning. We can gently take the twig out. What can we do?",
@@ -10063,51 +9873,31 @@
       "text": "What can light the path?",
       "seconds": 2.1
     },
-    "lantern": {
-      "url": "/assets/cultivation/speech-mini-v1/17fd48d2feb1d8a6f2c80f77.wav",
-      "text": "Lantern.",
-      "seconds": 1.3
-    },
+    "lantern": {"url":"/assets/cultivation/speech-mini-v1/713e78ebe8dbbd42939b0920.wav","text":"Lantern","seconds":1.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can cover the nest": {
       "url": "/assets/cultivation/speech-mini-v1/3b7b9c00397bf1d6c4cd4a9c.wav",
       "text": "What can cover the nest?",
       "seconds": 1.7
     },
-    "leaf": {
-      "url": "/assets/cultivation/speech-mini-v1/5dfd9de08008300ab15a4439.wav",
-      "text": "Leaf.",
-      "seconds": 1.65
-    },
+    "leaf": {"url":"/assets/cultivation/speech-mini-v1/565d04c711b2e20d1148b331.wav","text":"Leaf","seconds":0.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can keep me warm": {
       "url": "/assets/cultivation/speech-mini-v1/76c5b7e2c1e72bf200c836f8.wav",
       "text": "What can keep me warm?",
       "seconds": 1.55
     },
-    "sunstone": {
-      "url": "/assets/cultivation/speech-mini-v1/79c540a588251a4e569356d3.wav",
-      "text": "Sunstone.",
-      "seconds": 1.15
-    },
+    "sunstone": {"url":"/assets/cultivation/speech-mini-v1/4958859961e5b7769b1e3eb3.wav","text":"Sunstone","seconds":1.15,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can the bird eat": {
       "url": "/assets/cultivation/speech-mini-v1/24917c7c6eabb0852037348b.wav",
       "text": "What can the bird eat?",
       "seconds": 1.65
     },
-    "berries": {
-      "url": "/assets/cultivation/speech-mini-v1/a951e05bf8506af1db6f7811.wav",
-      "text": "Berries.",
-      "seconds": 1.35
-    },
+    "berries": {"url":"/assets/cultivation/speech-mini-v1/733ae03078fa98be1814cb68.wav","text":"Berries","seconds":0.75,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can fix my nest": {
       "url": "/assets/cultivation/speech-mini-v1/9961bdc9c784eb899942ea15.wav",
       "text": "What can fix my nest?",
       "seconds": 2.15
     },
-    "twigs": {
-      "url": "/assets/cultivation/speech-mini-v1/4cb157e2cc5abfdc89967b21.wav",
-      "text": "Twigs.",
-      "seconds": 0.95
-    },
+    "twigs": {"url":"/assets/cultivation/speech-mini-v1/998a809be7f2bea8ef190c3d.wav","text":"Twigs","seconds":0.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what do the flowers need": {
       "url": "/assets/cultivation/speech-mini-v1/f3ceca69ca4db6455262d705.wav",
       "text": "What do the flowers need?",
@@ -10118,31 +9908,19 @@
       "text": "What fruit can we share?",
       "seconds": 1.75
     },
-    "peaches": {
-      "url": "/assets/cultivation/speech-mini-v1/c2f224a232a6471c8e2032b6.wav",
-      "text": "Peaches.",
-      "seconds": 1.3
-    },
+    "peaches": {"url":"/assets/cultivation/speech-mini-v1/2161491b207a7bbe33e47126.wav","text":"Peaches","seconds":0.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can warm my neck": {
       "url": "/assets/cultivation/speech-mini-v1/58b2ed0b32b5a30307908337.wav",
       "text": "What can warm my neck?",
       "seconds": 1.75
     },
-    "scarf": {
-      "url": "/assets/cultivation/speech-mini-v1/1a0e7fa1da2ef52100d28362.wav",
-      "text": "Scarf.",
-      "seconds": 0.95
-    },
+    "scarf": {"url":"/assets/cultivation/speech-mini-v1/a8010acf45fed02e197d174b.wav","text":"Scarf","seconds":2.15,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "which path is safer": {
       "url": "/assets/cultivation/speech-mini-v1/6e05306ab378df9b97c431c6.wav",
       "text": "Which path is safer?",
       "seconds": 2
     },
-    "smooth stones": {
-      "url": "/assets/cultivation/speech-mini-v1/2f6bc360c97431c9b987181f.wav",
-      "text": "Smooth stones.",
-      "seconds": 1.95
-    },
+    "smooth stones": {"url":"/assets/cultivation/speech-mini-v1/79cd28cd63ce58684001fbb8.wav","text":"Smooth stones","seconds":2,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can soften the vine": {
       "url": "/assets/cultivation/speech-mini-v1/29e3961ed7af597aaf7963f1.wav",
       "text": "What can soften the vine?",
@@ -10153,31 +9931,19 @@
       "text": "What makes me hot?",
       "seconds": 1.65
     },
-    "sun": {
-      "url": "/assets/cultivation/speech-mini-v1/78de69b31767da441335db05.wav",
-      "text": "Sun.",
-      "seconds": 0.85
-    },
+    "sun": {"url":"/assets/cultivation/speech-mini-v1/aaceb7999285f95bbf0eb4d4.wav","text":"Sun","seconds":1.45,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "where shall we go": {
       "url": "/assets/cultivation/speech-mini-v1/5b518225803b5120d5fe0f22.wav",
       "text": "Where shall we go?",
       "seconds": 1.35
     },
-    "home": {
-      "url": "/assets/cultivation/speech-mini-v1/ff013b3f9d3a16528c4f41d6.wav",
-      "text": "Home.",
-      "seconds": 0.85
-    },
+    "home": {"url":"/assets/cultivation/speech-mini-v1/4ce67e55d398c70fd33ed35e.wav","text":"Home","seconds":0.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what color are our flower marks": {
       "url": "/assets/cultivation/speech-mini-v1/a848a259d66eaf6d02429693.wav",
       "text": "What color are our flower marks?",
       "seconds": 2.8
     },
-    "blue": {
-      "url": "/assets/cultivation/speech-mini-v1/2ae2753e675230921e42e120.wav",
-      "text": "Blue.",
-      "seconds": 0.65
-    },
+    "blue": {"url":"/assets/cultivation/speech-mini-v1/f73d452a075936de0272edac.wav","text":"Blue","seconds":1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "which picture goes first": {
       "url": "/assets/cultivation/speech-mini-v1/dd5e1e27eace19df5e7ab871.wav",
       "text": "Which picture goes first?",
@@ -10193,11 +9959,7 @@
       "text": "What can fix the bridge?",
       "seconds": 2.05
     },
-    "wood": {
-      "url": "/assets/cultivation/speech-mini-v1/2e5eb3a4f961e54058481861.wav",
-      "text": "Wood.",
-      "seconds": 0.9
-    },
+    "wood": {"url":"/assets/cultivation/speech-mini-v1/15b9a3ef5174cbc82d0d1a3a.wav","text":"Wood","seconds":0.7,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "where shall we take the pup": {
       "url": "/assets/cultivation/speech-mini-v1/c4cf67c79cdd51f303d0a132.wav",
       "text": "Where shall we take the pup?",
@@ -10223,31 +9985,19 @@
       "text": "Where can I sleep?",
       "seconds": 1.45
     },
-    "house": {
-      "url": "/assets/cultivation/speech-mini-v1/9ae70d987627436d42af6563.wav",
-      "text": "House.",
-      "seconds": 0.75
-    },
+    "house": {"url":"/assets/cultivation/speech-mini-v1/0fda436a287b9e5746f21e35.wav","text":"House","seconds":0.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what is upside down": {
       "url": "/assets/cultivation/speech-mini-v1/0382a5aadce62f557e312318.wav",
       "text": "What is upside down?",
       "seconds": 1.55
     },
-    "map": {
-      "url": "/assets/cultivation/speech-mini-v1/4a09c5c80da87cd8ed063b5f.wav",
-      "text": "Map.",
-      "seconds": 1.35
-    },
+    "map": {"url":"/assets/cultivation/speech-mini-v1/277f2f9f8a8968c1379a9cf4.wav","text":"Map","seconds":0.7,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "where is the other mitten": {
       "url": "/assets/cultivation/speech-mini-v1/7b9c792f9008954d4c3394e4.wav",
       "text": "Where is the other mitten?",
       "seconds": 1.8
     },
-    "bag": {
-      "url": "/assets/cultivation/speech-mini-v1/2d77c235a24267917d182db5.wav",
-      "text": "Bag.",
-      "seconds": 0.9
-    },
+    "bag": {"url":"/assets/cultivation/speech-mini-v1/25ec1a33e9b8bec3e5a2e06b.wav","text":"Bag","seconds":0.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what color is the right door": {
       "url": "/assets/cultivation/speech-mini-v1/a4aa07a204c4f1bbcf1af7bb.wav",
       "text": "What color is the right door?",
@@ -10263,101 +10013,61 @@
       "text": "Where can I wipe my boots?",
       "seconds": 2.25
     },
-    "mat": {
-      "url": "/assets/cultivation/speech-mini-v1/fbbe8159319118be01cc6d0e.wav",
-      "text": "Mat.",
-      "seconds": 0.65
-    },
+    "mat": {"url":"/assets/cultivation/speech-mini-v1/ca1c8946909a1de732fa7bd2.wav","text":"Mat","seconds":0.75,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what color shall we use": {
       "url": "/assets/cultivation/speech-mini-v1/0b3bdb53af3cda3aadb95208.wav",
       "text": "What color shall we use?",
       "seconds": 2.4
     },
-    "yellow": {
-      "url": "/assets/cultivation/speech-mini-v1/6ab0e9eb200c2d9fa523561e.wav",
-      "text": "Yellow.",
-      "seconds": 0.8
-    },
+    "yellow": {"url":"/assets/cultivation/speech-mini-v1/69fd2a9b301283b9e3bd4229.wav","text":"Yellow","seconds":0.6,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what fell down": {
       "url": "/assets/cultivation/speech-mini-v1/e09369adf1b34bcf3ca521b3.wav",
       "text": "What fell down?",
       "seconds": 1.6
     },
-    "flag": {
-      "url": "/assets/cultivation/speech-mini-v1/f3f11a8528cecb63f281fba1.wav",
-      "text": "Flag.",
-      "seconds": 1.8
-    },
+    "flag": {"url":"/assets/cultivation/speech-mini-v1/466f17f335ce32834f52e96e.wav","text":"Flag","seconds":1.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what blocks the cart": {
       "url": "/assets/cultivation/speech-mini-v1/c7679c2a44e45d20f548ba66.wav",
       "text": "What blocks the cart?",
       "seconds": 1.95
     },
-    "stone": {
-      "url": "/assets/cultivation/speech-mini-v1/4902a8a00d9add2fc0a10e19.wav",
-      "text": "Stone.",
-      "seconds": 1
-    },
+    "stone": {"url":"/assets/cultivation/speech-mini-v1/a3dc2e17764f0221c8231b84.wav","text":"Stone","seconds":0.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can we cross": {
       "url": "/assets/cultivation/speech-mini-v1/6bb49a0a9e0fa2ba92736176.wav",
       "text": "What can we cross?",
       "seconds": 1.5
     },
-    "bridge": {
-      "url": "/assets/cultivation/speech-mini-v1/ca8c8fca8a2c64eddc7222d2.wav",
-      "text": "Bridge.",
-      "seconds": 0.85
-    },
+    "bridge": {"url":"/assets/cultivation/speech-mini-v1/d0db46eec7cc6c4bd6e75884.wav","text":"Bridge","seconds":1.5,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what covers the basket inside": {
       "url": "/assets/cultivation/speech-mini-v1/d4d9d9fa71241eb939b53dff.wav",
       "text": "What covers the basket inside?",
       "seconds": 2.65
     },
-    "cloth": {
-      "url": "/assets/cultivation/speech-mini-v1/8e436f8256379cf929a714fb.wav",
-      "text": "Cloth.",
-      "seconds": 0.95
-    },
+    "cloth": {"url":"/assets/cultivation/speech-mini-v1/69d7438665f5711b2ad020d1.wav","text":"Cloth","seconds":1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what does the seed need": {
       "url": "/assets/cultivation/speech-mini-v1/2f174964067be2591e646573.wav",
       "text": "What does the seed need?",
       "seconds": 1.7
     },
-    "sunlight": {
-      "url": "/assets/cultivation/speech-mini-v1/7baafceba7288ead495e41a9.wav",
-      "text": "Sunlight.",
-      "seconds": 1.2
-    },
+    "sunlight": {"url":"/assets/cultivation/speech-mini-v1/ac136a572be2106d30f599ea.wav","text":"Sunlight","seconds":1.3,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what is on the branch": {
       "url": "/assets/cultivation/speech-mini-v1/d8698e03413966646bd6a8f6.wav",
       "text": "What is on the branch?",
       "seconds": 2.25
     },
-    "kite": {
-      "url": "/assets/cultivation/speech-mini-v1/a8dba8fb97ba836fc37a1357.wav",
-      "text": "Kite.",
-      "seconds": 0.8
-    },
+    "kite": {"url":"/assets/cultivation/speech-mini-v1/2779c4654525fcdcdb8fb2df.wav","text":"Kite","seconds":0.75,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can keep our socks dry": {
       "url": "/assets/cultivation/speech-mini-v1/1e16a5668d143ee71581cde4.wav",
       "text": "What can keep our socks dry?",
       "seconds": 2.05
     },
-    "stones": {
-      "url": "/assets/cultivation/speech-mini-v1/e58cdede89b59028fe2d1f12.wav",
-      "text": "Stones.",
-      "seconds": 1.25
-    },
+    "stones": {"url":"/assets/cultivation/speech-mini-v1/32de90120bb9d27902c79d9e.wav","text":"Stones","seconds":0.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "is the soup hot or cold": {
       "url": "/assets/cultivation/speech-mini-v1/a37010d0839efe3918b2828c.wav",
       "text": "Is the soup hot or cold?",
       "seconds": 2.7
     },
-    "hot": {
-      "url": "/assets/cultivation/speech-mini-v1/0045ac4f0b96b66cb12a322a.wav",
-      "text": "Hot.",
-      "seconds": 0.65
-    },
+    "hot": {"url":"/assets/cultivation/speech-mini-v1/0a1afbfa55687f7dcd519bb0.wav","text":"Hot","seconds":0.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what must we keep dry": {
       "url": "/assets/cultivation/speech-mini-v1/b4c67b51282a2f9fb3dd8724.wav",
       "text": "What must we keep dry?",
@@ -10378,21 +10088,13 @@
       "text": "What animal is asleep?",
       "seconds": 1.6
     },
-    "bird": {
-      "url": "/assets/cultivation/speech-mini-v1/43b14b09a82c4bb2da5e0a72.wav",
-      "text": "Bird.",
-      "seconds": 0.9
-    },
+    "bird": {"url":"/assets/cultivation/speech-mini-v1/d39e04aa4dc8cff4ed97ae63.wav","text":"Bird","seconds":0.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can sweep the path": {
       "url": "/assets/cultivation/speech-mini-v1/548567a95cd074be14a8778d.wav",
       "text": "What can sweep the path?",
       "seconds": 2.05
     },
-    "broom": {
-      "url": "/assets/cultivation/speech-mini-v1/a0e4c2ec9b72f05a646dc015.wav",
-      "text": "Broom.",
-      "seconds": 1.5
-    },
+    "broom": {"url":"/assets/cultivation/speech-mini-v1/f7fd8908c4bc50c256f517a6.wav","text":"Broom","seconds":1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what is in the dirty cup": {
       "url": "/assets/cultivation/speech-mini-v1/d813222ad542abf14d92427d.wav",
       "text": "What is in the dirty cup?",
@@ -10403,61 +10105,37 @@
       "text": "What belongs to my friend?",
       "seconds": 2.2
     },
-    "shell": {
-      "url": "/assets/cultivation/speech-mini-v1/4a1d2fca3e8b40e0b0c64b89.wav",
-      "text": "Shell.",
-      "seconds": 0.9
-    },
+    "shell": {"url":"/assets/cultivation/speech-mini-v1/58d6d8bf643b25c0085c83a4.wav","text":"Shell","seconds":0.85,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can keep my friend warm": {
       "url": "/assets/cultivation/speech-mini-v1/c8a35ca9d44dc8c62c11fb7b.wav",
       "text": "What can keep my friend warm?",
       "seconds": 2.05
     },
-    "blanket": {
-      "url": "/assets/cultivation/speech-mini-v1/00d18ead0a23a49451ae9837.wav",
-      "text": "Blanket.",
-      "seconds": 1
-    },
+    "blanket": {"url":"/assets/cultivation/speech-mini-v1/24f8738ec5a36c8da4ba91ab.wav","text":"Blanket","seconds":0.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what is too high": {
       "url": "/assets/cultivation/speech-mini-v1/9210484cf61f9a57e101ce13.wav",
       "text": "What is too high?",
       "seconds": 1.9
     },
-    "toy": {
-      "url": "/assets/cultivation/speech-mini-v1/46e367fa951544dd8ba147ff.wav",
-      "text": "Toy.",
-      "seconds": 1.05
-    },
+    "toy": {"url":"/assets/cultivation/speech-mini-v1/d9dc0e3143a1e590a5f5d4b7.wav","text":"Toy","seconds":1.05,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what animal is in the garden": {
       "url": "/assets/cultivation/speech-mini-v1/eae2eb14a22de56773059e6a.wav",
       "text": "What animal is in the garden?",
       "seconds": 1.8
     },
-    "goat": {
-      "url": "/assets/cultivation/speech-mini-v1/7ecacec4ad0a1bc3c96693ac.wav",
-      "text": "Goat.",
-      "seconds": 0.9
-    },
+    "goat": {"url":"/assets/cultivation/speech-mini-v1/c4937f0e93553c667293d2ec.wav","text":"Goat","seconds":1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what fruit needs washing": {
       "url": "/assets/cultivation/speech-mini-v1/55f04dc1b36d7f8d305cdc72.wav",
       "text": "What fruit needs washing?",
       "seconds": 1.7
     },
-    "peach": {
-      "url": "/assets/cultivation/speech-mini-v1/202f0fbc91f7c3db3b1e1f75.wav",
-      "text": "Peach.",
-      "seconds": 0.8
-    },
+    "peach": {"url":"/assets/cultivation/speech-mini-v1/6e0f1a89fb81c2fda96ca65c.wav","text":"Peach","seconds":0.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what makes the shade": {
       "url": "/assets/cultivation/speech-mini-v1/0086e3b6af8ba1d2472803cf.wav",
       "text": "What makes the shade?",
       "seconds": 2.05
     },
-    "tree": {
-      "url": "/assets/cultivation/speech-mini-v1/3dfece188acebbf58d3452c3.wav",
-      "text": "Tree.",
-      "seconds": 0.9
-    },
+    "tree": {"url":"/assets/cultivation/speech-mini-v1/6eded872528e4400a1e0f82f.wav","text":"Tree","seconds":0.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what makes our boat heavy": {
       "url": "/assets/cultivation/speech-mini-v1/31cf8097970cb22db0cd2ac0.wav",
       "text": "What makes our boat heavy?",
@@ -10468,31 +10146,19 @@
       "text": "What can fix the pencil tip?",
       "seconds": 2.15
     },
-    "sharpener": {
-      "url": "/assets/cultivation/speech-mini-v1/d36eb8c739c4557d4fec2d9a.wav",
-      "text": "Sharpener.",
-      "seconds": 0.9
-    },
+    "sharpener": {"url":"/assets/cultivation/speech-mini-v1/3b8b1e1e494c87abbd54f643.wav","text":"Sharpener","seconds":0.85,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can dry my paws": {
       "url": "/assets/cultivation/speech-mini-v1/ca96cef24da8d01194488adc.wav",
       "text": "What can dry my paws?",
       "seconds": 2.15
     },
-    "towel": {
-      "url": "/assets/cultivation/speech-mini-v1/a2908e222944df10f44b2146.wav",
-      "text": "Towel.",
-      "seconds": 0.8
-    },
+    "towel": {"url":"/assets/cultivation/speech-mini-v1/1ef6f38dcd05ee448dc91edc.wav","text":"Towel","seconds":0.85,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what blows the napkins away": {
       "url": "/assets/cultivation/speech-mini-v1/192141219f5538fbf2b7e50e.wav",
       "text": "What blows the napkins away?",
       "seconds": 2.85
     },
-    "wind": {
-      "url": "/assets/cultivation/speech-mini-v1/8b1dab526988e47e19bdb38a.wav",
-      "text": "Wind.",
-      "seconds": 0.6
-    },
+    "wind": {"url":"/assets/cultivation/speech-mini-v1/d542112744287971780153c6.wav","text":"Wind","seconds":0.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can light the steps": {
       "url": "/assets/cultivation/speech-mini-v1/ea89ff6a2ae4691e15bae063.wav",
       "text": "What can light the steps?",
@@ -10503,31 +10169,19 @@
       "text": "What color is our train?",
       "seconds": 2.05
     },
-    "green": {
-      "url": "/assets/cultivation/speech-mini-v1/210631f20ff4463f66c3b96b.wav",
-      "text": "Green.",
-      "seconds": 0.9
-    },
+    "green": {"url":"/assets/cultivation/speech-mini-v1/107037388e63f275027baae1.wav","text":"Green","seconds":0.7,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what is loose on my coat": {
       "url": "/assets/cultivation/speech-mini-v1/1d8ae594e0e9059516bfcbc5.wav",
       "text": "What is loose on my coat?",
       "seconds": 2
     },
-    "button": {
-      "url": "/assets/cultivation/speech-mini-v1/f2c979a0d58416cd83fdb2eb.wav",
-      "text": "Button.",
-      "seconds": 0.65
-    },
+    "button": {"url":"/assets/cultivation/speech-mini-v1/254d9eb3daeb22463b395785.wav","text":"Button","seconds":0.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what animals need space": {
       "url": "/assets/cultivation/speech-mini-v1/d7857f10b5d66a0f77f14e6c.wav",
       "text": "What animals need space?",
       "seconds": 2.15
     },
-    "birds": {
-      "url": "/assets/cultivation/speech-mini-v1/256305dc908b7a89ac0ee2fb.wav",
-      "text": "Birds.",
-      "seconds": 1.05
-    },
+    "birds": {"url":"/assets/cultivation/speech-mini-v1/ad4d0736ac4f1b64b307b877.wav","text":"Birds","seconds":0.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what food can we share": {
       "url": "/assets/cultivation/speech-mini-v1/80c0ab702612e0686ecb0d26.wav",
       "text": "What food can we share?",
@@ -10543,11 +10197,7 @@
       "text": "What time do we meet?",
       "seconds": 1.7
     },
-    "three": {
-      "url": "/assets/cultivation/speech-mini-v1/43c4d94ea2cd4fbece4f396e.wav",
-      "text": "Three.",
-      "seconds": 0.65
-    },
+    "three": {"url":"/assets/cultivation/speech-mini-v1/654dd719f222da98776ec303.wav","text":"Three","seconds":0.6,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what color is on the brush now": {
       "url": "/assets/cultivation/speech-mini-v1/77d7e42dd9d94cee58084880.wav",
       "text": "What color is on the brush now?",
@@ -10558,11 +10208,7 @@
       "text": "Where is it safe to aim?",
       "seconds": 1.95
     },
-    "target": {
-      "url": "/assets/cultivation/speech-mini-v1/e725a88f5e6f2bd386441de1.wav",
-      "text": "Target.",
-      "seconds": 1.05
-    },
+    "target": {"url":"/assets/cultivation/speech-mini-v1/be68d478b6b25f9db1f76e0a.wav","text":"Target","seconds":0.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what color boot do we need": {
       "url": "/assets/cultivation/speech-mini-v1/ff9ff07575ffb2260d8f4027.wav",
       "text": "What color boot do we need?",
@@ -10573,41 +10219,25 @@
       "text": "What lies across the path?",
       "seconds": 2
     },
-    "rope": {
-      "url": "/assets/cultivation/speech-mini-v1/deaa24c406a242ebc7cc849b.wav",
-      "text": "Rope.",
-      "seconds": 0.95
-    },
+    "rope": {"url":"/assets/cultivation/speech-mini-v1/cefd3cdb8cddbc90a65fe230.wav","text":"Rope","seconds":0.9,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can close the jar": {
       "url": "/assets/cultivation/speech-mini-v1/682587c5bb24ac62827ee4af.wav",
       "text": "What can close the jar?",
       "seconds": 2.35
     },
-    "lid": {
-      "url": "/assets/cultivation/speech-mini-v1/12c826e2b98122dfad9d7419.wav",
-      "text": "Lid.",
-      "seconds": 0.95
-    },
+    "lid": {"url":"/assets/cultivation/speech-mini-v1/18e2d35fdf9c627081282e8d.wav","text":"Lid","seconds":0.8,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "is the music loud or quiet now": {
       "url": "/assets/cultivation/speech-mini-v1/a5090b3348dc3a45f3e7c5ed.wav",
       "text": "Is the music loud or quiet now?",
       "seconds": 2.75
     },
-    "loud": {
-      "url": "/assets/cultivation/speech-mini-v1/f0f8944a7b0de9b3489b120d.wav",
-      "text": "Loud.",
-      "seconds": 1
-    },
+    "loud": {"url":"/assets/cultivation/speech-mini-v1/2fc940163024a2a40527499f.wav","text":"Loud","seconds":1.15,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "which way is the pond": {
       "url": "/assets/cultivation/speech-mini-v1/b96f48c7b29203744e7c1122.wav",
       "text": "Which way is the pond?",
       "seconds": 2.5
     },
-    "left": {
-      "url": "/assets/cultivation/speech-mini-v1/14a82e85729450b67854f717.wav",
-      "text": "Left.",
-      "seconds": 0.85
-    },
+    "left": {"url":"/assets/cultivation/speech-mini-v1/2fb0a5ee4d031cb3f20e738a.wav","text":"Left","seconds":0.95,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "how many cookies for each friend": {
       "url": "/assets/cultivation/speech-mini-v1/49a7f3c790da1ad154f2c654.wav",
       "text": "How many cookies for each friend?",
@@ -10618,11 +10248,7 @@
       "text": "What can fill the ball?",
       "seconds": 1.8
     },
-    "pump": {
-      "url": "/assets/cultivation/speech-mini-v1/3230b46c62917ed3c3b7137f.wav",
-      "text": "Pump.",
-      "seconds": 0.75
-    },
+    "pump": {"url":"/assets/cultivation/speech-mini-v1/754b10eaac9aeb14c2834655.wav","text":"Pump","seconds":0.65,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can clean my glasses": {
       "url": "/assets/cultivation/speech-mini-v1/6466814247439b7c72d2e6a5.wav",
       "text": "What can clean my glasses?",
@@ -10653,21 +10279,13 @@
       "text": "What can keep my clothes dry?",
       "seconds": 2.1
     },
-    "raincoat": {
-      "url": "/assets/cultivation/speech-mini-v1/bc82c0e0b8b8158341ab845b.wav",
-      "text": "Raincoat.",
-      "seconds": 1.15
-    },
+    "raincoat": {"url":"/assets/cultivation/speech-mini-v1/c746b6358886f71b6ba12f71.wav","text":"Raincoat","seconds":1.1,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what is stuck in the wheel": {
       "url": "/assets/cultivation/speech-mini-v1/d9490a612cf889582e7efd1e.wav",
       "text": "What is stuck in the wheel?",
       "seconds": 1.7
     },
-    "twig": {
-      "url": "/assets/cultivation/speech-mini-v1/3eed3ceb530470ac8c23e7d0.wav",
-      "text": "Twig.",
-      "seconds": 0.7
-    },
+    "twig": {"url":"/assets/cultivation/speech-mini-v1/9436e18a98c209415bfbcffa.wav","text":"Twig","seconds":0.7,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "what can i drink water or cake": {
       "url": "/assets/cultivation/speech-mini-v1/2220cd4ecce45eb394b88449.wav",
       "text": "What can I drink? Water or Cake?",
@@ -11038,11 +10656,7 @@
       "text": "Say hello to your friend.",
       "seconds": 1.85
     },
-    "hello friend": {
-      "url": "/assets/cultivation/speech-mini-v1/fde801c6050658b15eca5ea2.wav",
-      "text": "Hello, friend.",
-      "seconds": 1.15
-    },
+    "hello friend": {"url":"/assets/cultivation/speech-mini-v1/cf57f68b4e99120687cccceb.wav","text":"Hello, friend","seconds":1.7,"model":"gpt-realtime-2.1-mini","voice":"marin","batch":"excel-20261119"},
     "wave to your friend": {
       "url": "/assets/cultivation/speech-mini-v1/b53de87be765f80d17b39455.wav",
       "text": "Wave to your friend.",

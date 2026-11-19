@@ -109,6 +109,7 @@ late|遲到的|after the expected time
 leave|離開／留下|go away or let something stay behind
 left|左邊／留下了|the opposite of right, or past of leave
 let|讓（let us：我們一起吧）|allow; let us suggests doing something together
+let's|我們一起……吧|short for “let us”; suggests doing something together
 lifts|抬起|moves something upward
 light|光；輕的|brightness, or not heavy
 listen|聽|pay attention to a sound

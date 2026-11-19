@@ -1,8 +1,10 @@
 // No static imports: even a failed engine request can display recovery controls.
 const cover=document.createElement('section');cover.className='entry-screen';cover.setAttribute('role','status');
+const panel=document.createElement('div'),brand=document.createElement('small');
+panel.className='entry-scroll';brand.textContent='SKYSPRIG · 雲島';
 const title=document.createElement('strong'),note=document.createElement('span'),again=document.createElement('button');
 title.textContent='Opening island…';again.type='button';again.textContent='Try again';again.hidden=true;
-again.onclick=()=>location.reload();cover.append(title,note,again);document.body.append(cover);
+again.onclick=()=>location.reload();panel.append(brand,title,note,again);cover.append(panel);document.body.append(cover);
 const timer=setTimeout(()=>{note.textContent='Downloading the island. You can wait or try again.';again.hidden=false;},12000);
 // Loading as a script separates transport errors from errors in the running
 // game. Never replay authentication, gameplay or save operations on a JS error.

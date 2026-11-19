@@ -49,6 +49,7 @@ function fixture({env={NODE_ENV:'production',CLOUD_ISLAND_NETWORK_PREVIEW:'1'},r
   function imported(name){
    if(name==='server-only')return{};
    if(name==='@/modules/ParentAccess/speakingAccess')return{async speakingRequestContext(){return{allowed:speaking,finish:value=>value};}};
+   if(name==='@/modules/Operations/coinMicrophone')return{async allowCoinMicrophone(){return false;}};
    if(name.endsWith('/policy.mjs'))return policy;
    if(name.endsWith('/site-indexing.mjs'))return indexing;
    if(name==='react'||name==='react/jsx-runtime')return require(name);

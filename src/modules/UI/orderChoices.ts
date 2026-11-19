@@ -1,4 +1,10 @@
 type Choice = { correct: boolean };
+const reviewedOrders = new WeakSet<Choice[]>();
+
+export function keepAuthoredChoiceOrder<T extends Choice>(choices: T[]): T[] {
+  reviewedOrders.add(choices);
+  return choices;
+}
 
 /**
  * Keeps a quest's authored choices intact while putting its correct answer in a
@@ -6,6 +12,7 @@ type Choice = { correct: boolean };
  * the first button is always right.
  */
 export function orderChoices<T extends Choice>(questId: string, choices: T[]): T[] {
+  if (reviewedOrders.has(choices)) return choices;
   const correctIndex = choices.findIndex((choice) => choice.correct);
   if (choices.length < 2 || correctIndex < 0) return choices;
 

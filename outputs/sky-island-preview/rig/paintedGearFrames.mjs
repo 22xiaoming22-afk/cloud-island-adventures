@@ -249,7 +249,11 @@ export function paintedPoseScale(key,column,frame){
 function profile(loadout,weapon){
  const jade=loadout.bodyAtlas==='/assets/cultivation/waterward-armor-hero-storyboard-v2.png'||!loadout.bodyAtlas&&loadout.outfit==='waterfall-jade-armor';
  const wood=weapon==='practice'||weapon==='wooden-spirit-sword';
- const registeredKey=(loadout.heroGender==='girl'?'girl':'boy')+'-'+(jade?'waterfall-jade-armor':loadout.outfit)+':'+(wood?'wood':weapon);
+ const gender=loadout.heroGender==='girl'?'girl':'boy';
+ // The standing rig already displays Cloud Robes when the boy's outfit slot is
+ // empty. Match the visible outfit for attack art without modifying the slot.
+ const outfit=loadout.outfit||(gender==='boy'?'cloud-robes':undefined);
+ const registeredKey=gender+'-'+(jade?'waterfall-jade-armor':outfit)+':'+(wood?'wood':weapon);
  const exactProfile=registeredProfiles[registeredKey];
  const matchingHand=!loadout.handAsset||!!exactProfile?.handImage&&loadout.handAsset.id===weapon&&loadout.handAsset.image===exactProfile.handImage;
  if((!loadout.bodyAtlas||jade)&&matchingHand&&!loadout.head&&!loadout.back&&!loadout.shoes&&!loadout.aura&&exactProfile)return registeredKey;

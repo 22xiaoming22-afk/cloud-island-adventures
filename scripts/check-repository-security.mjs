@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import childProcess from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {isLocalReviewOnly} from './local-review-only.mjs';
 
 export const MAX_GIT_FILE_BYTES = 100 * 1024 * 1024;
 
@@ -60,6 +61,7 @@ export function blockedPathRule(file) {
       || /\.(?:env|pem|key|p12|pfx|keystore)$/i.test(base)
       || (lower.includes('.config') && lower.includes('gh') && base === 'hosts.yml')) return 'CREDENTIAL_FILE_NOT_ALLOWED';
   if (lower.some(part => PRIVATE_DIRECTORIES.has(part))) return 'PRIVATE_DATA_DIRECTORY';
+  if (isLocalReviewOnly(file)) return 'LOCAL_REVIEW_FILE_NOT_FOR_RELEASE';
   if (/^(?:adventure-slot-|cloudhaven-slot-|my-room-slot-|pokemon-adventure-save-v|cloudhaven\.private-preview\.world\.v)/i.test(base)
       || /\.(?:backup(?:\.json)?|bak|orig|rej)$/i.test(base)
       || (DATA_EXTENSIONS.test(base) && /(?:^|[-_.])(?:save|snapshot|backup|transcript|utterance|ledger|usage|cost|learning-history|child-data)(?:[-_.]|$)/i.test(base))) return 'PRIVATE_RECORD_FILE_NOT_ALLOWED';

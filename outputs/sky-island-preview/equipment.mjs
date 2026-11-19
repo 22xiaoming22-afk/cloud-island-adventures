@@ -7,6 +7,7 @@ import {actionFamily} from './rig/adventureMotion.mjs';
 import {charmWeapon} from './charm-effects.mjs';
 import {weaponEffects} from './rig/weaponEffects.mjs';
 import {REALM_GEAR} from './rig/realmState.mjs';
+import {isActiveGear,isReleasedGear} from './rig/archivedGear.mjs';
 export const gearCatalog=new Map(adventureEquipment.map(item=>[item.id,item]));
 export function isShopMessage(event,source,nonce){return !!source&&!!nonce&&isAppOrigin(event.origin)&&event.source===source&&event.data?.type==='cloudhaven-room-link'&&event.data.nonce===nonce;}
 export const weapons={
@@ -21,7 +22,7 @@ for(const item of adventureEquipment.filter(i=>i.slot==='hand')){
 }
 for(const g of REALM_GEAR.filter(g=>g.type==='weapon'))weapons[g.id]={name:g.name,family:'sword',range:g.id==='sky-seal-sword'?4:1.95,cooldown:.78,damage:1,kind:g.id==='sky-seal-sword'?'magic':'sword',art:'rig',color:g.style==='star'?'#e6c886':'#80c8ae',...(g.id==='sky-seal-sword'?{speed:7}:{})};
 for(const[id,w]of Object.entries(weapons)){w.id=id;w.family=actionFamily(id);const effect=weaponEffects[id];if(!effect)throw Error('Missing weapon effect: '+id);w.color=effect.tint;w.effectStyle=effect.style;w.effectVariant=effect.variant;if(id==='ribbon-gym-baton')w.effect='ribbon';}
-export function canWear(state,id){const item=gearCatalog.get(id);return !!item?.ready&&(item.slot==='outfit'?state.backpack?.avatars:state.backpack?.accessories)?.some(i=>i.id===id)===true;}
+export function canWear(state,id){const item=gearCatalog.get(id);return !!item?.ready&&isReleasedGear(id,item.slot)&&(item.slot==='outfit'?state.backpack?.avatars:state.backpack?.accessories)?.some(i=>i.id===id)===true;}
 export function normalizeLoadout(state){const next={};for(const slot of ['outfit','head','back','aura','shoes']){const id=state.loadout?.[slot];if(canWear(state,id)&&gearCatalog.get(id).slot===slot)next[slot]=id;}state.loadout=next;return next;}
 export function equipGear(state,id){const item=gearCatalog.get(id);if(!canWear(state,id))return false;if(item.slot==='hand'){state.weapon=id;return true;}normalizeLoadout(state);if(state.loadout[item.slot]===id)delete state.loadout[item.slot];else state.loadout[item.slot]=id;return true;}
 export function normalizeBackpack(raw){
@@ -38,13 +39,13 @@ export function normalizeBackpack(raw){
  if(Number.isSafeInteger(raw.speakingReturnVisits)&&raw.speakingReturnVisits>=0)result.speakingReturnVisits=Math.min(100000,raw.speakingReturnVisits);
  return result;
 }
-export const backpackCategories={all:'All',outfit:'Outfits',hand:'Weapons',head:'Headwear',back:'Back gear',aura:'Spirit charms',shoes:'Shoes',other:'Older items'};
-export function backpackItems(raw){if(!raw)return [];const bp=normalizeBackpack(raw);return [...bp.avatars.map(i=>({...i,category:'outfit'})),...bp.accessories.map(i=>({...i,category:i.slot||(weapons[i.id]?'hand':'other')}))];}
-export function canEquip(state,id){return id==='practice'||!!weapons[id]&&(state.creative||state.rareGear?.owned?.includes(id)||state.backpack?.accessories.some(item=>item.id===id));}
+export const backpackCategories={all:'All',outfit:'Outfits',hand:'Weapons',head:'Headwear',aura:'Spirit charms',other:'Older items'};
+export function backpackItems(raw){if(!raw)return [];const bp=normalizeBackpack(raw);return [...bp.avatars.map(i=>({...i,category:'outfit'})),...bp.accessories.map(i=>({...i,category:i.slot||(weapons[i.id]?'hand':'other')}))].filter(i=>isReleasedGear(i.id,gearCatalog.get(i.id)?.slot||i.category));}
+export function canEquip(state,id){return id==='practice'||isActiveGear(id)&&!!weapons[id]&&(state.creative||state.rareGear?.owned?.includes(id)||state.backpack?.accessories.some(item=>item.id===id));}
 export function syncRoomWeapon(state,previous,next){
  if(!Object.hasOwn(next,'equippedWeapon'))return;
- if(previous?.slot===next.slot&&Object.hasOwn(previous,'equippedWeapon')&&previous.equippedWeapon===next.equippedWeapon)return;
- state.weapon=next.equippedWeapon&&weapons[next.equippedWeapon]&&next.accessories.some(i=>i.id===next.equippedWeapon)?next.equippedWeapon:'practice';
+ if(previous?.slot===next.slot&&Object.hasOwn(previous,'equippedWeapon')&&previous.equippedWeapon===next.equippedWeapon&&isActiveGear(state.weapon))return;
+ state.weapon=next.equippedWeapon&&isActiveGear(next.equippedWeapon)&&weapons[next.equippedWeapon]&&next.accessories.some(i=>i.id===next.equippedWeapon)?next.equippedWeapon:'practice';
 }
 export function currentWeapon(state){return charmWeapon(state,weapons[canEquip(state,state.weapon)?state.weapon:'practice']);}
 export function inRange(a,b,range){return Math.hypot(a.x-b.x,a.y-b.y)<=range;}

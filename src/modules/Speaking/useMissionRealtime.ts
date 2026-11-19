@@ -11,6 +11,7 @@ import { createUsageRecorder } from '@/modules/Speaking/usageMeter';
 import {playDeviceSpeech} from "@/modules/Speaking/localNarration";
 import {mergeAnswerSupport,type AnswerSupport} from '@/modules/Speaking/answerSupport';
 import {meaningfulAttempt,modelAfterErrors,repeatEvaluation} from './repeatAfterModel';
+import {useCoinMission} from './useCoinMission';
 
 type VoiceState = "idle" | "connecting" | "speaking" | "ready" | "listening" | "thinking" | "complete" | "error";
 type RealtimeEvent = {
@@ -34,6 +35,24 @@ type ActiveResponse = {
 };
 
 export function useMissionRealtime(
+  mission: { id: string; voiceIntro?: string; recordingManifest?:string; coinKey?:string } | null,
+  turns: MissionTurn[],
+  difficulty: Difficulty,
+  microphoneVolume: number,
+  microphoneDeviceId: string,
+  onAnswer: (turnId: string, assessment: LearningAssessment) => void,
+  onComplete: () => void,
+  adaptive = false,
+){
+  const legacy=useLegacyMissionRealtime(mission,turns,difficulty,microphoneVolume,microphoneDeviceId,onAnswer,onComplete,adaptive);
+  const pilot=useCoinMission(mission?.coinKey,turns,difficulty,microphoneVolume,onAnswer,onComplete);
+  const reset=()=>{legacy.reset();pilot.reset();};
+  const close=()=>{legacy.close();pilot.close();};
+  if(pilot.coin||pilot.probing)return {...pilot,reset,close,connect:pilot.probing?async()=>{}:pilot.connect};
+  return {...legacy,coin:null,probing:false,reset,close};
+}
+
+function useLegacyMissionRealtime(
   mission: { id: string; voiceIntro?: string;recordingManifest?:string } | null,
   turns: MissionTurn[],
   difficulty: Difficulty,

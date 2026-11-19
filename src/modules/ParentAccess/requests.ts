@@ -1,6 +1,7 @@
 import 'server-only';
 import {NextRequest,NextResponse} from 'next/server';
 import type {CookieOptions} from '@supabase/ssr';
+import type {SupabaseClient} from '@supabase/supabase-js';
 import {createParentServerClient,getParentAccess,type ParentEnvironment} from './server';
 import {authRequired,parentConfig,safeReturnPath} from './policy.mjs';
 
@@ -107,7 +108,7 @@ export async function authorizeParentDocument(request:NextRequest,env:ParentEnvi
 }
 
 /** Strip spoofed IDs on every request; forward an ID only after active access. */
-export async function authorizeParentRequest(request:NextRequest,env:ParentEnvironment=process.env):Promise<{response:NextResponse;userId?:string}>{
+export async function authorizeParentRequest(request:NextRequest,env:ParentEnvironment=process.env):Promise<{response:NextResponse;userId?:string;verifiedClient?:SupabaseClient}>{
   const cleanHeaders=()=>{const headers=new Headers(request.headers);headers.delete('x-cloud-parent-id');return headers;};
   const next=(userId?:string)=>{const headers=cleanHeaders();if(userId)headers.set('x-cloud-parent-id',userId);return NextResponse.next({request:{headers}});};
   const gameEntry=protectedParentEntry(request.nextUrl.pathname);
@@ -134,7 +135,7 @@ export async function authorizeParentRequest(request:NextRequest,env:ParentEnvir
     const context=await parentRequestContext(request,env);
     finish=context.finish;
     const access=await getParentAccess(context.client,env);
-    if(gameEntry&&access.active&&access.userId)return {response:context.finish(next(access.userId)),userId:access.userId};
+    if(gameEntry&&context.client&&access.active&&access.userId)return {response:context.finish(next(access.userId)),userId:access.userId,verifiedClient:context.client};
     if(parentPage)return {response:context.finish(next())};
     const target=destination(access.userId?'/parents/invite':'/login');
     target.searchParams.set('next',returnTo);

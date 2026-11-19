@@ -11,12 +11,13 @@ import { heroDisplayName } from "@/modules/Save/playerProfile";
 
 export type SanctuaryZone = "overview" | "hero" | "wardrobe" | "weapons" | "accessories" | "shop" | "furniture" | "friends";
 export type SanctuaryController = ReturnType<typeof createSanctuary>;
+const defaultShell="/assets/room/room-preview-v1/scene-jade-empty-v5.webp";
 
-// Layered raster art with depth-dependent parallax, not a mesh/WebGL scene.
+// Each room is already painted with its view through the windows. Keep it
+// intact: an approximate mask cannot follow window frames and railings.
 export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZone) => void, onError: () => void) {
   const stage = document.createElement("div"); stage.className = "storybook-stage";
-  const backdrop = document.createElement("img"); backdrop.className = "storybook-backdrop"; backdrop.alt = "";
-  const shell = document.createElement("img"); shell.className = "storybook-shell";shell.alt="";shell.src=ROOM_BACKGROUNDS[0].shell;
+  const shell = document.createElement("img"); shell.className = "storybook-shell";shell.alt="";shell.src=defaultShell; shell.fetchPriority="high";
   let savedRoom: RoomProgress | null = null;
   let displayedTheme = "sunny";
   let previewDecorationId: string | null = null, previewSlot = 0;
@@ -28,7 +29,7 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
   function playerName(value?: string) { const name = heroDisplayName(value); nameplate.textContent = name; hero.setAttribute("aria-label", `${name} · Open character wardrobe`); }
   playerName();
   const heroArt = document.createElement("img"); heroArt.className = "storybook-body"; heroArt.alt = "Your hero";
-  const sprite = createHeroSprite();
+  const sprite = createHeroSprite({roomEntry:true});
   let activeGear: RoomProgress["accessories"] = { head: null, hand: null, back: null, aura: null }, spriteActive = true, currentZone: SanctuaryZone = "overview";
   let lastTime = 0, animation = 0;
   // My Room is a dressing display, not another movement scene. Keep the
@@ -39,7 +40,7 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
   const atmosphere = document.createElement("div"); atmosphere.className = "storybook-atmosphere"; atmosphere.setAttribute("aria-hidden", "true");
   const mist = document.createElement("div"); mist.className = "storybook-near-mist"; mist.setAttribute("aria-hidden", "true");
   for (let i = 0; i < 9; i++) { const mote = document.createElement("i"); mote.style.setProperty("--mote-x", `${8 + i * 10}%`); mote.style.setProperty("--mote-delay", `${-i * 2.3}s`); atmosphere.append(mote); }
-  hero.append(heroArt, sprite.canvas, nameplate); stage.append(backdrop, shell, atmosphere, hero, mist); host.append(stage);
+  hero.append(heroArt, sprite.canvas, nameplate); stage.append(shell, atmosphere, hero, mist); host.append(stage);
   let disposed = false, zoomed = false;
   const images = new Map<string, Promise<void>>();
   const preload = (url: string) => {
@@ -48,8 +49,7 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
   };
   let appearanceVersion = 0, roomVersion = 0;
   const imageNode = (src: string, className: string, alt = "") => { const el = document.createElement("img"); el.src = src; el.className = className; el.alt = alt; el.draggable = false; return el; };
-  const ready = Promise.all([sprite.ready, preload(ROOM_AVATARS[0].image), preload(ROOM_BACKGROUNDS[0].image),preload(shell.src),preload("/assets/room/backgrounds/mountain-distance-v3.png")]).then(() => undefined);
-  backdrop.src = ROOM_BACKGROUNDS[0].image; heroArt.src = ROOM_AVATARS[0].image;
+  const ready = Promise.all([sprite.ready,preload(defaultShell)]).then(() => undefined);
   function appearance(value: { avatarId: string; gear: RoomProgress["accessories"] }) {
     const version = ++appearanceVersion;
     const avatar = ROOM_AVATARS.find(item => item.id === value.avatarId) ?? ROOM_AVATARS[0];
@@ -67,7 +67,7 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
         if (item.slot === "shoes" || item.slot === "head" || HAND_EQUIPMENT.some(weapon => weapon.id === item.id)) continue;
         hero.append(SPIRIT_CHARMS.includes(item.id) ? createSpiritCharm(item.id) : imageNode(item.image, `storybook-gear storybook-gear--${item.slot} storybook-gear--${item.id} ${item.slot === "back" ? backEquipmentClass(item.id) : ""}`, item.name));
       }
-    }).catch(() => { if (!disposed) onError(); });
+    }).catch(() => { /* Keep the last valid appearance; optional gear must not hide the room. */ });
   }
   function room(value: RoomProgress, companion?: RoomCompanion, previewTheme?: string | null) {
     savedRoom = value;
@@ -75,13 +75,10 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
     const theme = previewTheme ?? (value.unlockedThemeIds.includes(value.theme) ? value.theme : "sunny");
     const background = ROOM_BACKGROUNDS.find(item => item.id === theme) ?? ROOM_BACKGROUNDS[0];
     displayedTheme = background.id;
-    void Promise.all([preload(background.distance), preload(background.shell)]).then(() => {
+    const shellUrl=background.id==="sunny"?defaultShell:background.image;
+    void preload(shellUrl).then(() => {
       if (disposed || version !== roomVersion) return;
-      backdrop.src = background.distance; shell.src = background.shell; shell.hidden = false;
-      // SVG layout mask opens the window without altering the original artwork file.
-      const mask = background.windowPath ? `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 1672 941"><path fill="white" fill-rule="evenodd" d="M0 0H1672V941H0Z ${background.windowPath}"/></svg>`)}")` : "none";
-      shell.style.maskImage = mask; shell.style.webkitMaskImage = mask;
-      stage.classList.add("storybook-stage--layered"); stage.dataset.theme = background.id;
+      shell.src = shellUrl; stage.dataset.theme = background.id;
     }).catch(() => { if (!disposed && version === roomVersion) onError(); });
     movingFriend?.dispose(); movingFriend = null;
     stage.querySelectorAll(".storybook-friend").forEach(el => el.remove());
@@ -134,5 +131,5 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
     animation=requestAnimationFrame(tick);
   }
   animation=requestAnimationFrame(tick);
-  return { ready, appearance, room, playerName, decorationPreview, focus(zone: SanctuaryZone) { currentZone=zone;zoom(zone === "hero"); }, zoom, dispose() { disposed = true; movingFriend?.dispose(); cancelAnimationFrame(animation); stage.removeEventListener("pointermove", move); stage.removeEventListener("pointerleave", reset); stage.remove(); } };
+  return { ready, appearance, room, playerName, decorationPreview, focus(zone: SanctuaryZone) { currentZone=zone;zoom(zone === "hero"); }, zoom, dispose() { disposed = true; sprite.dispose(); movingFriend?.dispose(); cancelAnimationFrame(animation); stage.removeEventListener("pointermove", move); stage.removeEventListener("pointerleave", reset); stage.remove(); } };
 }

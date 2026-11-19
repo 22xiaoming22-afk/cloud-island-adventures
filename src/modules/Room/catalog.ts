@@ -1,5 +1,6 @@
 import type { RoomProgress } from "@/modules/Save/storage";
 import { HAND_EQUIPMENT } from "./handEquipment";
+import { isReleasedGear } from "./archivedGear";
 import { HEAD_EQUIPMENT } from "./headEquipment";
 import { NEW_SHOES } from "./shoeCollection";
 import { ISLAND_OUTFITS, NEW_OUTFITS } from "./outfitCollection";
@@ -137,9 +138,9 @@ export function purchaseDecoration(room: RoomProgress, coins: number, id: string
 export const EMPTY_ACCESSORIES: RoomProgress["accessories"] = { head: null, hand: null, back: null, aura: null };
 
 export function ownedAppearance(room: RoomProgress) {
-  const avatarId = ROOM_AVATARS.some(item => item.id === room.avatarId) && room.unlockedAvatarIds.includes(room.avatarId) ? room.avatarId : "forest-explorer";
+  const avatarId = isReleasedGear(room.avatarId,"outfit") && ROOM_AVATARS.some(item => item.id === room.avatarId) && room.unlockedAvatarIds.includes(room.avatarId) ? room.avatarId : "cloud-robes";
   const gear = { ...EMPTY_ACCESSORIES };
-  for (const item of ROOM_ACCESSORIES) if (room.unlockedAccessoryIds.includes(item.id) && room.accessories[item.slot] === item.id) gear[item.slot] = item.id;
+  for (const item of ROOM_ACCESSORIES) if (isReleasedGear(item.id,item.slot) && room.unlockedAccessoryIds.includes(item.id) && room.accessories[item.slot] === item.id) gear[item.slot] = item.id;
   return { avatarId, gear };
 }
 

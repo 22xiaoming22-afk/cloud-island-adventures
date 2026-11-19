@@ -5,6 +5,8 @@ import {UiText} from "@/modules/UI/GameIcon";
 import Image from "next/image";
 import { useState } from "react";
 import { useMissionRealtime } from "@/modules/Speaking/useMissionRealtime";
+import {coinMissionKey} from '@/modules/Speaking/coinMissionKey';
+import {CoinVoiceConsent} from '@/modules/Speaking/CoinVoiceConsent';
 import type { CultivationProgress, LearningAssessment } from "@/modules/Save/storage";
 import { CULTIVATION_QUESTS, type CultivationQuest } from "@/modules/Cultivation/cultivationContent";
 import {palaceQuestsForLevel} from './leveledContent';
@@ -16,6 +18,7 @@ import { orderChoices } from "@/modules/UI/orderChoices";
 import { CultivationBeastArt } from "./CultivationBeastArt";
 import { PalaceMotion } from "./PalaceMotion";
 import {SpeakingHelp} from '@/modules/Speaking/SpeakingHelp';
+import {beginnerChoicePicture} from '@/modules/Speaking/beginnerPictures';
 import {QuestionReplay} from '@/modules/Speaking/QuestionReplay';
 import {LessonDemonstration} from './LessonDemonstration';
 import {lessonDemonstration} from './lessonDemonstrations';
@@ -48,7 +51,7 @@ export function CultivationWorld({ progress, speakingLevel, microphoneVolume, mi
   const [objectSolved, setObjectSolved] = useState(false);
   const [rewardShown, setRewardShown] = useState(false);
   const voice = useMissionRealtime(
-    quest ? { ...quest, voiceIntro: quest.speakingOpening??quest.opening,recordingManifest:'/assets/cultivation/speech-mini-v1/manifest.json' } : null,
+    quest ? { ...quest, voiceIntro: quest.speakingOpening??quest.opening,recordingManifest:'/assets/cultivation/speech-mini-v1/manifest.json',coinKey:coinMissionKey('palace',quest.id,questLevel) } : null,
     quest?.turns ?? [],
     supportedSpeakingLevel(questLevel)?1:3,
     microphoneVolume,
@@ -195,9 +198,11 @@ export function CultivationWorld({ progress, speakingLevel, microphoneVolume, mi
               <QuestionReplay text={quest.opening+' '+quest.choicePrompt} manifest="/assets/cultivation/speech-mini-v1/manifest.json" volume={microphoneVolume}/>
               <ChineseMissionHelp key={'zh-choice-'+quest.id} prompt={quest.choicePrompt} opening={quest.opening} volume={microphoneVolume}/>
               {!storyIllustrated&&<MissionPictureClue sceneId={quest.id} level={questLevel}/>}
-              <div className="cultivation-choice-grid">{orderChoices(quest.id, quest.choices).map((choice) => (
-                <article key={choice.label}><span><UiText text={choice.emoji}/></span><SpeakableText text={choice.label} /><button onClick={() => { setChoiceMessage(choice.response); if (choice.correct) setObjectSolved(true); }}>Choose</button></article>
-              ))}</div>
+              <div className="cultivation-choice-grid">{orderChoices(quest.id, quest.choices).map((choice) => {
+                const picture=questLevel<=2?beginnerChoicePicture(choice.label):'';
+                const icon=picture&&picture!=='👀'?picture:choice.emoji;
+                return <article key={choice.label}><span aria-hidden="true">{icon.startsWith('/')?<Image src={icon} alt="" width={72} height={64} style={{objectFit:'contain'}}/>:<UiText text={icon}/>}</span><SpeakableText text={choice.label} /><button onClick={() => { setChoiceMessage(choice.response); if (choice.correct) setObjectSolved(true); }}>Choose</button></article>;
+              })}</div>
               {choiceMessage && <p className="cultivation-choice-feedback"><SpeakableText text={choiceMessage} /></p>}
             </div>
           </section>
@@ -211,10 +216,12 @@ export function CultivationWorld({ progress, speakingLevel, microphoneVolume, mi
               <h1>{currentTurn.prompt}</h1>
               <QuestionReplay text={currentTurn.prompt} manifest="/assets/cultivation/speech-mini-v1/manifest.json" voice={voice} volume={microphoneVolume}/>
               <ChineseMissionHelp key={'zh-'+currentTurn.id} prompt={currentTurn.prompt} opening={quest.speakingOpening??quest.opening} voiceState={voice.state} onPause={voice.cancelAttempt} onSupport={voice.markSupport} volume={microphoneVolume}/>
-              <SpeakingHelp key={currentTurn.id} sceneVisual={<MissionPictureClue turnId={currentTurn.id}/>} onSupport={voice.markSupport} onPause={voice.cancelAttempt} visualPlacement={storyIllustrated?'external':'inline'} supported={supportedSpeakingLevel(questLevel)} turnId={currentTurn.id} prompt={currentTurn.prompt} hint={currentTurn.hints[voice.adaptiveLevel]} context={quest.speakingOpening??quest.opening} image={quest.beastImage} name={quest.beastName} retry={voice.retryHelp} manifest="/assets/cultivation/speech-mini-v1/manifest.json" voiceState={voice.state} demonstration={demoDefinition?(run,paused)=><LessonDemonstration key={currentTurn.id} definition={demoDefinition} run={run} paused={paused}/>:undefined}/>
+              <SpeakingHelp key={currentTurn.id} options={quest.turns[voice.turnIndex]?.beginnerChoices} sceneVisual={<MissionPictureClue turnId={currentTurn.id}/>} onSupport={voice.markSupport} onPause={voice.cancelAttempt} visualPlacement={storyIllustrated?'external':'inline'} supported={supportedSpeakingLevel(questLevel)} turnId={currentTurn.id} prompt={currentTurn.prompt} hint={currentTurn.hints[questLevel===4?1:voice.adaptiveLevel]} context={quest.speakingOpening??quest.opening} image={quest.beastImage} name={quest.beastName} retry={voice.retryHelp} manifest="/assets/cultivation/speech-mini-v1/manifest.json" voiceState={voice.state} demonstration={demoDefinition?(run,paused)=><LessonDemonstration key={currentTurn.id} definition={demoDefinition} run={run} paused={paused}/>:undefined}/>
               {voice.feedback && !voice.retryHelp && <p className="voice-feedback">{voice.feedback}</p>}
               {voice.error && <p className="voice-error">{voice.error}</p>}
-              {typeof document!=='undefined'&&document.documentElement.dataset.voiceMode==='disabled'?<div role="note"><p>Listen to the story. Live speaking is not open here yet.</p><a href="/play?practice=phrases">Play Phrase Adventure · 情境片語</a></div>:voice.state === "idle" || voice.state === "error" ? <button className="cultivation-primary" onClick={() => void voice.connect()}><UiText text={"🎙 Talk to "}/>{quest.beastName}</button> : voice.state === "ready" ? <button className="cultivation-primary" onClick={voice.continueToPrompt}><UiText text={voice.replayReady?'🎙 Answer now':'🔊 Hear the question →'}/></button> : <>
+              {voice.coin?.balance!=null&&<p role="status">Speaking coins: {voice.coin.balance}</p>}
+              {voice.coin?.needsConsent&&<CoinVoiceConsent pending={voice.state==='connecting'} onAgree={()=>void voice.coin?.consent()}/>}
+              {voice.coin?.needsConsent?null:voice.probing?<p role="status">Checking speaking access…</p>:!voice.coin&&typeof document!=='undefined'&&document.documentElement.dataset.voiceMode==='disabled'?<div role="note"><p>Listen to the story. Live speaking is not open here yet.</p><a href="/play?practice=phrases">Play Phrase Adventure · 情境片語</a></div>:voice.state === "idle" || voice.state === "error" ? <button className="cultivation-primary" onClick={() => void voice.connect()}>{voice.coin?.label??<> <UiText text={"🎙 Talk to "}/>{quest.beastName}</>}</button> : voice.state === "ready" ? <button className="cultivation-primary" onClick={voice.continueToPrompt}><UiText text={voice.replayReady?'🎙 Answer now':'🔊 Hear the question →'}/></button> : <>
                 <button className={`mic-button ${voice.state === "listening" ? "mic-button--live" : ""}`} onClick={voice.stopListening} disabled={voice.state !== "listening"}>
                   <span className="mic-icon">●</span><span>{voice.state === "connecting" ? "Getting ready…" : voice.state === "speaking" ? `${quest.beastName} is speaking · Mic is OFF` : voice.state === "thinking" ? "Checking your answer…" : "Finished"}</span>
                   {voice.state === "listening" && <span className="sound-waves">▂▅▇▅▂</span>}

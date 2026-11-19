@@ -84,10 +84,39 @@ const openings=[
  'It will get dark soon.','Can you help me close the door?','Something left a little mark here.','We need to get ready for the festival.','Can we cross the river safely?',
  'Our friend needs a rest.','There may be a clue inside the cave.','The birds need a dry place.','Let us pack for our trip.','We can follow the lights home.',
 ];
-export const storyStages=[['Listen and find','聽音找圖'],['Look and read','看圖找字'],['Finish the sentence','選字補句'],['Read the story','讀句選圖'],['Find the clue','聽懂線索']];
+// The first six displayed chapters reuse their familiar pictures and exact
+// recorded lines. Each line names only one of the possible picture answers.
+const picnicSentences={
+ apple:{text:'I see an apple.',zh:'我看到一顆蘋果。'},
+ car:{text:'I see a car.',zh:'我看到一輛汽車。'},
+ cat:{text:'I see a cat.',zh:'我看到一隻貓。'},
+ dog:{text:'I see a dog.',zh:'我看到一隻狗。'},
+ basket:{text:'I see a basket.',zh:'我看到一個籃子。'},
+};
+const schoolSentences={
+ backpack:{text:'Where is my backpack?',zh:'我的背包在哪裡？'},
+ book:{text:'Where is my book?',zh:'我的書在哪裡？'},
+ pencil:{text:'Where is my pencil?',zh:'我的鉛筆在哪裡？'},
+ chair:{text:'The chair is here.',zh:'椅子在這裡。'},
+ paper:{text:'Put down the paper.',zh:'請把紙放下。'},
+};
+const snackSentences={
+ banana:{text:'Can I have a banana?',zh:'可以給我一根香蕉嗎？'},
+ bread:{text:'Can I have some bread?',zh:'可以給我一些麵包嗎？'},
+ cup:{text:'Can I have a cup?',zh:'可以給我一個杯子嗎？'},
+ water:{text:'Here is water for you.',zh:'這是給你的水。'},
+ table:{text:'The table is there.',zh:'桌子在那裡。'},
+};
+const starterSentences={
+ 1:picnicSentences,2:snackSentences,3:schoolSentences,
+ 31:{...schoolSentences,basket:{text:'Please take the basket.',zh:'請拿籃子。'}},
+ 32:picnicSentences,
+ 33:{...schoolSentences,cup:{text:'Put down the cup.',zh:'請把杯子放下。'}},
+};
+export const storyStages=[['Listen and find','聽音找圖'],['Look and read','看圖找字'],['Finish the sentence','選字補句'],['Read the story','讀句選圖'],['Find the clue','聽懂線索'],['Listen to a short sentence','聽短句選圖']];
 export function storyQuestionMode(catalogLevel,stage){
  // Keep the pass, question ID, and answer IDs stable for saved and online progress.
- if(catalogLevel<=3||catalogLevel>=31&&catalogLevel<=33)return [0,0,1,3][stage];
+ if(Object.hasOwn(starterSentences,catalogLevel))return [0,0,1,5][stage];
  if(catalogLevel>=38)return [0,1,3,4][stage];
  return stage;
 }
@@ -98,6 +127,7 @@ function makeLevel([title,zh,story,translation,intro,opening,prompts],catalogLev
  const i=catalogLevel-1;
  const beats=story.split('|').map((line,n)=>{
   const word=line.match(/\[(.*?)\]/)[1].toLowerCase();
+  if(["Let us go [home].","Let us look at the [map].","Let us follow the [path] together.","Let us meet on the [hill] instead."].includes(line))line=line.replace("Let us","Let's");
   return {word,text:line.replace(/[\[\]]/g,''),gap:line.replace(/\[.*?\]/,'___'),zh:translation.split('|')[n],prompt:prompts?.split('|')[n]};
  });
  const questions=[0,1,2,3].flatMap(stage=>beats.map((beat,n)=>{
@@ -106,7 +136,8 @@ function makeLevel([title,zh,story,translation,intro,opening,prompts],catalogLev
   // The fourth pass wraps past the target; take the next word instead.
   if(options.includes(beat.word))options[options.indexOf(beat.word)]=beats[(n+1)%5].word;
   options.splice(answerIndex,0,beat.word);
-  return {id:'story-trail-'+(i+1)+'-'+step,stage,beat,choices:options.map((word,k)=>({id:String(k+1),word})),answer:String(answerIndex+1)};
+  const listeningSentence=stage===3?starterSentences[catalogLevel]?.[beat.word]:null;
+  return {id:'story-trail-'+(i+1)+'-'+step,stage,beat,choices:options.map((word,k)=>({id:String(k+1),word})),answer:String(answerIndex+1),...(listeningSentence?{listeningSentence}:{})};
  }));
  return {catalogLevel,title,zh,intro,opening,beats,questions,image:storyWords[beats[0].word].image};
 }

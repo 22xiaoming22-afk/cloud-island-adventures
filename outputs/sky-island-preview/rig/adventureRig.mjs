@@ -6,6 +6,7 @@ import { weaponPresentation, weaponRenderHeight } from './weaponPresentation.mjs
 import { clipHoldingHand } from './handOcclusion.mjs';
 import { HAND_EQUIPMENT, isBackCarriedSword, walkingSwordPose, drawSheathedSword } from './handEquipment.mjs';
 import { createHeadEquipment } from './headEquipment.mjs';
+import { haloAboveHeadwear, paintedHeadwearTop } from './mixedGearFit.mjs';
 import { drawShoeLayer, fittedShoeCrop } from './shoeLayers.mjs';
 import { adventureArtwork } from './decodedArtwork.mjs';
 import { HEAD_PROFILES } from './headProfiles.mjs';
@@ -14,6 +15,7 @@ import { FLIGHT_REAR_OUTFITS, drawFlightRear } from './flightArtwork.mjs';
 import { canUseDirectionalMotion, drawDirectionalLocomotion } from './directionalLocomotion.mjs';
 import { FRONT_WALK_OUTFITS, frontArtworkPhase, drawFrontArtwork } from './frontWalkArtwork.mjs';
 import { FLUTE_ARTWORK, usesFluteArtwork, drawFluteArtwork } from './fluteArtwork.mjs';
+import { attackDecorationOpacity, createRegisteredWeaponSleeves, drawRegisteredBody, groundedWeaponLean, paintedForearmPose, paintRegisteredForearm, rigidWeaponWrist, usesRigidWeaponBody, woodenDepthStroke, woodenShoulderPose } from './registeredWeaponPose.mjs';
 import { OUTFIT_BODY_FITS } from './outfitCollection.mjs';
 import { armorArtworkFrame, drawArmorArtwork, ARMOR_ATTACK_ANGLES, armorCombatFrame, armorCombatAngle } from './armorMotionArtwork.mjs';
 import { registeredPoseHand } from './poseRegistration.mjs';
@@ -22,7 +24,7 @@ import { outfitCombatUrl, outfitCombatFrame, outfitCombatRegistration, drawOutfi
 import { BASE_HEADS, CANONICAL_HEADS } from './characterIdentityFits.mjs';
 import { drawCharacterIdentity, GIRL_COLLAR_OVERLAP, mappedIdentityRegion } from './characterIdentity.mjs';
 import { EXTRA_ADVENTURE_ATLASES, POSE_CENTERS, HAND_ANCHORS, actionPose, walkingFrame, jointPoint, backFit, auraPlacement, headAnchor, capePlacement, FLOOR_CHARMS } from './adventureMotion.mjs';
-import { equipmentAttackFrame, usesWoodenSwordChop, woodenSwordChop, woodenForearm, woodenStrikeWeight } from './equipmentAction.mjs';
+import { equipmentAttackFrame, usesWoodenSwordChop, woodenSwordChop, woodenForearm, woodenStrikeWeight, equipmentUpperShift, drawWalkingAttackBody } from './equipmentAction.mjs';
 export const adventureEquipment = [...ROOM_AVATARS.map(item => ({ ...item, slot: 'outfit', ready: true, motionImage: EXTRA_ADVENTURE_ATLASES[item.id] || item.image })), ...ROOM_ACCESSORIES.map(item => ({ ...item, ready: true }))];
 const ARMOR_WALK_BASELINE = [25, 23, 15];
 export const RIG_TOP_PADDING = 240;
@@ -134,7 +136,10 @@ function paintMixedStride(ctx, body, lifts, center, armor) {
             continue;
         ctx.clearRect(x, knee, w, 512 - knee);
         ctx.drawImage(body, x, knee, w, ankle - knee, x, knee, w, ankle - knee - lift);
-        ctx.drawImage(body, x, ankle, w, 512 - ankle, x, ankle - lift, w, 512 - ankle);
+        // Overlap the trouser edge so subpixel filtering cannot open a seam
+        // at the ankle. The boot is still drawn at exactly its source height.
+        const seam = ankle - 4;
+        ctx.drawImage(body, x, seam, w, 512 - seam, x, seam - lift, w, 512 - seam);
     }
 }
 // Measured toe boxes on the Waterfall Jade Armor's own front/profile/rear cel.
@@ -296,12 +301,12 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         void load(url).then(im => activeArtwork.keep(url, im, token)).catch(() => { requested.delete(url); retryAfter.set(url, Date.now() + 3000); console.error('Equipment artwork unavailable: ' + url); });
     } return null; }
     function sheet(ctx, img, frame) { const w = img.width / 3, h = img.height / 2; ctx.drawImage(img, frame % 3 * w, Math.floor(frame / 3) * h, w, h, 0, 0, 512, 512); }
-    function aura(ctx, id, art, time, front, face, head, sole = 512) {
+    function aura(ctx, id, art, time, front, face, head, sole = 512, opacity = 1) {
         const placement = auraPlacement(id), color = /jade|lotus|leaf|firefly/.test(id) ? '#a6f1cb' : /moon|snow|cloud/.test(id) ? '#baddff' : '#ffe493';
         if ((placement === 'halo' || placement === 'particles') !== front)
             return;
         ctx.save();
-        ctx.globalAlpha = .76;
+        ctx.globalAlpha = .76 * opacity;
         ctx.strokeStyle = color;
         ctx.fillStyle = color;
         ctx.lineWidth = 2;
@@ -345,7 +350,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         }
         else if (FLOOR_CHARMS[id]) {
             const fit = FLOOR_CHARMS[id], scale = Math.min(fit.width / art.width, fit.maxHeight / art.height), w = art.width * scale, h = art.height * scale;
-            ctx.globalAlpha = .94;
+            ctx.globalAlpha = .94 * opacity;
             ctx.translate(256, 0);
             if (fit.directional)
                 ctx.scale(face < 0 ? -1 : 1, 1);
@@ -372,7 +377,10 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         // A stale movement phase must never poison the body frame or the wrist.
         if (walk !== undefined && !Number.isFinite(walk))
             walk = 0;
-        const mixedLoadout = [loadout.head, loadout.back, loadout.aura, loadout.shoes].filter(Boolean).length >= 2 || !!loadout.bodyAtlas && !!loadout.shoes;
+        if (attack <= 0 && ctx.canvas.dataset.woodenWalkingBody)
+            ctx.canvas.dataset.woodenWalkingBody = '';
+        const avatar = ROOM_AVATARS.find(i => i.id === (loadout.outfit || 'cloud-robes')) || ROOM_AVATARS[0], bodyFit = OUTFIT_BODY_FITS[avatar.id], armorWorn = !!loadout.bodyAtlas || !!bodyFit;
+        const mixedLoadout = [loadout.head, loadout.back, loadout.aura, loadout.shoes].filter(Boolean).length >= 2 || armorWorn && !!loadout.shoes;
         const mixed = !!locomotion && !locomotion.airborne && mixedLoadout;
         const sideHeading = locomotion?.facing === 'left' || locomotion?.facing === 'right';
         const last = mixedGait.get(ctx.canvas), previous = last?.owner === owner && last.time <= time ? last : null;
@@ -383,7 +391,8 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         else
             mixedGait.delete(ctx.canvas);
         const attackFrame = attack > 0 && hurt <= 1.6 && locomotion && !locomotion.airborne ? equipmentAttackFrame(1 - attack / .7) : null;
-        const avatar = ROOM_AVATARS.find(i => i.id === (loadout.outfit || 'cloud-robes')) || ROOM_AVATARS[0], bodyFit = OUTFIT_BODY_FITS[avatar.id], armorWorn = !!loadout.bodyAtlas || !!bodyFit, pose = equipmentActionPose(time, moving, mixed || attackFrame?.progress === undefined ? attack : .7 * (1 - attackFrame.progress), hurt, weaponId, mixed ? sideHeading : locomotion?.facing === 'front' ? false : idleSide || moving, armorWorn);
+        const continuousStrike = !!attackFrame && (moving || locomotion.walkingSwing);
+        const pose = equipmentActionPose(time, moving, mixed || continuousStrike || attackFrame?.progress === undefined ? attack : .7 * (1 - attackFrame.progress), hurt, weaponId, mixed ? sideHeading : locomotion?.facing === 'front' ? false : idleSide || moving, armorWorn);
         ctx.canvas.dataset.equipmentAttackFrame = attackFrame ? `${weaponId}:${locomotion.facing}:${attackFrame.index}` : '';
         // Flight has a heading, not a walking cycle. Use this outfit's real rear
         // artwork with the complete equipment compositor, regardless of hand item.
@@ -402,7 +411,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         // Stable attacking sleeve above the waist; the independent lower layer
         // keeps real walking frames below it. Switching whole walking paintings
         // also switched between different wrists in the middle of a strike.
-        if (moving && pose.active && !armorWorn)
+        if (moving && pose.active && !armorWorn && !locomotion?.stableBody)
             pose.frame = 2;
         if (!moving && !pose.active && !pose.hurt && idleSide)
             pose.frame = 2;
@@ -415,7 +424,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         if (heldRearFlight || rearGround)
             pose.frame = 0;
         if (mixed)
-            pose.frame = sideHeading ? 2 : 0;
+            pose.frame = sideHeading ? (locomotion.stableBody && moving && !pose.hurt && !armorWorn ? walkingFrame(walk ?? time * 4) : 2) : 0;
         const frame = pose.frame, side = frame >= 2;
         ctx.canvas.dataset.locomotionFrame = String(frame);
         ctx.canvas.dataset.locomotionLowerFrame = String(moving && pose.active && side ? walkingFrame(walk ?? time * 4) : frame);
@@ -429,6 +438,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         // Guard paintings are wide combat stances, not a locomotion animation.
         const authoredAction = !mixed && !attackFrame && !woodenChop && !!authoredKey && pose.active && !pose.hurt && !locomotion?.airborne;
         const authoredIndex = authoredKey ? authoredCombatFrame(locomotion?.facing || (side ? (face < 0 ? 'left' : 'right') : 'front'), pose.progress, pose.active, authoredKey) : 0;
+        const rigidWeaponBody = !!locomotion?.stableBody && !locomotion.airborne && !pose.hurt && usesRigidWeaponBody(weaponId);
         const outfitUrl = !armorWorn ? outfitCombatUrl(avatar.id) : undefined;
         const outfitAction = !mixed && !attackFrame && !woodenChop && matchingActionArtwork(canonicalBody, outfitUrl) && pose.active && !pose.hurt && !locomotion?.airborne && usesOutfitCombat(pose.gesture);
         const outfitArt = outfitAction && outfitUrl ? image(outfitUrl) : null;
@@ -441,7 +451,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         const motionUrl = matchingActionArtwork(canonicalBody, candidateMotion) ? candidateMotion : undefined, motionArt = motionUrl ? image(motionUrl) : null;
         const paintedCombat = !mixed && !attackFrame && !woodenChop && !authoredAction && armorWorn && !!motionUrl && pose.active && !pose.hurt && !rearGround && !locomotion?.airborne && (!side && pose.family === 'sword' || side && pose.family === 'staff' || pose.gesture === 'cleave' || pose.gesture === 'flute');
         const combatArt = paintedCombat ? image(pose.gesture === 'cleave' ? '/assets/room/avatars/jade-armor-heavy-v1.png' : pose.gesture === 'flute' ? '/assets/room/avatars/jade-armor-flute-v1.png' : '/assets/room/avatars/jade-armor-combat-v1.png') : null;
-        const motionFrame = mixed || attackFrame || authoredAction || woodenChop ? -1 : paintedCombat ? armorCombatFrame(!side, pose.progress) : armorWorn && motionUrl && !locomotion?.airborne && !pose.hurt && !rearGround ? armorArtworkFrame(frontLocomotion, moving, side && pose.active && pose.family === 'sword', pose.progress, walk ?? time * 4) : -1;
+        const motionFrame = mixed || attackFrame || authoredAction || woodenChop || rigidWeaponBody ? -1 : paintedCombat ? armorCombatFrame(!side, pose.progress) : armorWorn && motionUrl && !locomotion?.airborne && !pose.hurt && !rearGround ? armorArtworkFrame(frontLocomotion, moving, side && pose.active && pose.family === 'sword', pose.progress, walk ?? time * 4) : -1;
         const paintedArmor = motionFrame >= 0, paintedArmorAttack = paintedArmor && pose.active && (paintedCombat || motionFrame >= 4);
         const paintedFlute = !mixed && !attackFrame && matchingActionArtwork(canonicalBody, FLUTE_ARTWORK) && !armorWorn && !rearArtwork && usesFluteArtwork(avatar.id, weaponId, pose.active), fluteArt = paintedFlute ? image(FLUTE_ARTWORK) : null;
         if (rearGround && pose.active && pose.instrument === 'flute') {
@@ -450,7 +460,10 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
             pose.arm = .18;
             pose.bladeRotation = .1;
         }
-        ctx.canvas.dataset.flutePose = paintedFlute ? 'painted-end-blown' : 'legacy';
+        const fluteAction = !!locomotion?.stableBody && !!attackFrame && pose.instrument === 'flute';
+        const registeredAction = !!locomotion?.stableBody && !!attackFrame && !fluteAction;
+        ctx.canvas.dataset.flutePose = fluteAction ? 'registered-held' : paintedFlute ? 'painted-end-blown' : 'legacy';
+        const auditArm = ctx.canvas.dataset.rigAudit === 'true';
         const movingAttack = moving && pose.active && !pose.hurt && !locomotion?.airborne;
         if (pose.active && !authoredAction && !outfitAction && !paintedArmorAttack) {
             pose.lean *= .28;
@@ -479,6 +492,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         const gaitAnchor = (point) => mixed || authoredAction || authoredFront || fittedRearStride || movingAttack && side || armorWorn && movingAttack && rearGround ? point : frontStep !== undefined ? (armorWorn ? armorFrontWalkPoint(point, frontStep) : frontWalkPoint(point, frontStep)) : rearGround && moving && !armorWorn ? frontWalkPoint(point, walk ?? time * 4) : movingAttack ? attackWalkPoint(point, walk ?? time * 4, side, armorWorn ? 256 : side ? 240 : 280) : point;
         const atlas = image(loadout.bodyAtlas || EXTRA_ADVENTURE_ATLASES[avatar.id] || avatar.image), customWeapon = loadout.handAsset?.id === weaponId ? loadout.handAsset : undefined, stockedWeapon = HAND_EQUIPMENT.find(i => i.id === (weaponId === 'practice' ? 'wooden-spirit-sword' : weaponId)), weapon = customWeapon || stockedWeapon;
         const accessory = (slot) => ROOM_ACCESSORIES.find(i => i.id === loadout[slot]), back = accessory('back'), charm = accessory('aura'), hat = accessory('head'), shoes = armorWorn && !mixedLoadout ? undefined : accessory('shoes');
+        const decorationOpacity = attackDecorationOpacity(weaponId, pose.progress, pose.active && !locomotion?.airborne, rearGround);
         // Attack joints use the selected front/profile pose. Do not deform a rear
         // painting with profile joints when attacking while walking north.
         const armorView = armoredRearFlight || rearGround ? 2 : pose.active || pose.hurt ? (side ? 1 : 0) : locomotion?.facing === 'left' || locomotion?.facing === 'right' || !locomotion && side ? 1 : 0;
@@ -486,8 +500,9 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         const elapsed = lastTime >= 0 ? Math.max(0, Math.min(.05, time - lastTime)) : 0;
         armorMotion = armorWorn && !pose.hurt && !locomotion?.airborne ? armorMotion + (Number(armorCanWalk) - armorMotion) * Math.min(1, elapsed * 10) : 0;
         const armorStride = armorWorn ? armorWalkBlend(walk ?? time * 4, armorMotion) : 0;
-        const armorStepping = armorCanWalk && armorView !== 0 && armorStride >= .5;
-        const armorCell = armorWorn ? armorView + (armorStepping && (!pose.active || rearGround) ? 3 : 0) : frame;
+        const wholeProfileStride = !!locomotion?.stableBody && side && armorWorn && !locomotion.airborne && !pose.hurt;
+        const armorStepping = wholeProfileStride && mixed ? Math.max(...mixedStrideLifts(walk ?? time * 4, weight, true)) > 13 : armorCanWalk && armorView !== 0 && armorStride >= .5;
+        const armorCell = armorWorn ? armorView + (armorStepping && (!pose.active || rearGround || wholeProfileStride) ? 3 : 0) : frame;
         const identity = atlas ? { image: atlas, id: loadout.bodyIdentity || (armorWorn ? 'waterfall-jade-armor' : avatar.id), view: armorWorn ? armorView : side ? 1 : 0, gender: loadout.heroGender, headImage: girlHead || undefined } : undefined;
         // Keep the walking painting's own hair and attach its accessories to that
         // same frame, rather than using the standing head and its landmarks.
@@ -495,7 +510,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         ctx.canvas.dataset.characterIdentity = identity ? 'canonical' : 'unregistered';
         const backArt = preparedWearable(back ? image(back.image) : null), charmArt = preparedWearable(charm ? image(charm.image) : null), shoeArt = shoes ? image(shoes.image) : null, handArt = weapon ? image(weapon.image) : null, hatArt = hat ? image(hat.image) : null, customHat = hat && headwear.has(hat.id) ? headwear.get(hat.id) : null;
         ctx.canvas.dataset.locomotionView = 'equipment';
-        if (!mixed && loadout.heroGender !== 'girl' && !armorWorn && locomotion && !locomotion.airborne && !(frontLocomotion && FRONT_WALK_OUTFITS[avatar.id]) && canUseDirectionalMotion(loadout, weaponId)) {
+        if (!mixed && loadout.heroGender !== 'girl' && !armorWorn && locomotion && !locomotion.airborne && !locomotion.stableBody && !(frontLocomotion && FRONT_WALK_OUTFITS[avatar.id]) && canUseDirectionalMotion(loadout, weaponId)) {
             const motionArt = image(`/assets/room/avatars/motion-v2/${avatar.id}.png`);
             const motionSide = locomotion.facing === 'left' || locomotion.facing === 'right';
             if (motionArt && handArt && (!charm || charmArt) && !pose.active && !pose.hurt && (!motionSide || (moving && locomotion.running))) {
@@ -531,7 +546,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         // the padded character at 60Hz merely because attackTime is counting down.
         // Moving cloth/auras still get continuous redraws and keep their own timing.
         const woodSwing = pose.active && !authoredAction && weapon && isBackCarriedSword(weapon.id);
-        const discreteAttack = !mixed && (attackFrame || authoredAction || outfitAction) && !back && !charm && !movingAttack;
+        const discreteAttack = !mixed && !continuousStrike && (attackFrame || authoredAction || outfitAction) && !back && !charm && !movingAttack;
         const bodySole = armorWorn ? 512 : frame >= 3 ? 493 : 512;
         const lifts = mixedStrideLifts(walk ?? time * 4, weight, side);
         const animated = (pose.active && !discreteAttack) || pose.hurt || (mixed && weight > .01) || (!discreteAttack && ((frontLocomotion || rearGround) && moving)) || (!discreteAttack && armorWorn && armorMotion > .01) || !!charm || !!(back && /cape|mantle|shawl|drape/.test(back.id));
@@ -540,7 +555,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
             let hand = HAND_ANCHORS[frame];
             const bodyHands = loadout.bodyHandAnchors || bodyFit?.hands;
             if (armorWorn && bodyHands)
-                hand = armorHandAnchor(bodyHands, armorView, armorStepping && (!pose.active || rearGround) ? 1 : 0) || hand;
+                hand = armorHandAnchor(bodyHands, armorView, armorCell >= 3 ? 1 : 0) || hand;
             else if (!rearArtwork && !paintedFlute)
                 hand = registeredPoseHand(atlas, frame, hand);
             if (!hand || !Number.isFinite(hand.x) || !Number.isFinite(hand.y))
@@ -579,7 +594,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
             }
             else if (rearArtwork && flightRearArt) {
                 b.clearRect(0, 0, 512, 512);
-                paintedAnchors = drawFlightRear(b, flightRearArt, avatar.id, identity) || undefined;
+                paintedAnchors = drawFlightRear(b, flightRearArt, avatar.id, identity, rearGround && rigidWeaponBody) || undefined;
                 if (paintedAnchors)
                     hand = paintedAnchors.hand;
                 if (shoeArt)
@@ -639,8 +654,13 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                     else
                         sheet(b, atlas, armorCell);
                     if (shoeArt) {
-                        if (armorWorn)
-                            fitArmorShoes(b, shoeArt, armorView);
+                        if (armorWorn) {
+                            b.save();
+                            if (wholeProfileStride && armorCell === 4)
+                                b.translate(0, ARMOR_WALK_BASELINE[1]);
+                            fitArmorShoes(b, shoeArt, armorView, wholeProfileStride && armorCell === 4);
+                            b.restore();
+                        }
                         else
                             drawShoeLayer(b, shoeArt, frame, EXTRA_ADVENTURE_ATLASES[avatar.id] ? 20 : 0);
                     }
@@ -669,7 +689,9 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                 }
                 lastBodyKey = bodyKey;
             }
-            if (!mixed && movingAttack && side && !paintedArmorAttack && !authoredAction) {
+            // Non-armored profiles already select the whole walking cel. The
+            // old extra +19px leg patch redrew below the 493px walking sole.
+            if (!locomotion?.stableBody && !mixed && movingAttack && side && !paintedArmorAttack && !authoredAction) {
                 b.save();
                 b.beginPath();
                 b.rect(0, 365, 512, 147);
@@ -679,8 +701,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                     if (armorStepping)
                         b.translate(0, ARMOR_WALK_BASELINE[armorView]);
                     sheet(b, atlas, armorView + (armorStepping ? 3 : 0));
-                }
-                else {
+                } else {
                     b.translate(0, 19);
                     sheet(b, atlas, lowerWalkFrame);
                     if (shoeArt)
@@ -695,7 +716,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
             c.save();
             c.translate(512, RIG_TOP_PADDING);
             if (charm && charmArt)
-                aura(c, charm.id, charmArt, time, false, face, undefined, bodySole);
+                aura(c, charm.id, charmArt, time, false, face, undefined, bodySole, decorationOpacity.aura);
             const mirror = authoredAction || outfitAction ? (side ? face : 1) : paintedArmorAttack ? (frontLocomotion || !side ? 1 : face) : rearFlight || armorWorn && armorView === 2 ? 1 : side ? -face : 1;
             const bodyCenter = armorWorn || outfitAction ? 256 : POSE_CENTERS[frame];
             c.save();
@@ -703,9 +724,10 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
             c.scale(mirror, 1);
             c.translate(-bodyCenter, 0);
             // Attach packs and cape roots to the torso, never to a swinging sleeve.
-            const outfitAttachment = (point) => outfitPose ? { x: point.x + (side ? 512 - outfitPose.head.x - POSE_CENTERS[frame] : outfitPose.head.x - POSE_CENTERS[frame]), y: point.y } : mixed && armorWorn ? { x: point.x + (armorView === 2 ? -48 : armorView === 0 ? -8 : -9), y: point.y + 9 } : gaitAnchor(pose.active ? point : jointPoint(point, pose));
+            const outfitAttachment = (point) => outfitPose ? { x: point.x + (side ? 512 - outfitPose.head.x - POSE_CENTERS[frame] : outfitPose.head.x - POSE_CENTERS[frame]), y: point.y } : mixed && armorWorn ? { x: point.x + (armorView === 2 ? -48 : armorView === 0 ? -8 : -9), y: point.y + 9 } : rigidWeaponBody ? point : gaitAnchor(pose.active ? point : jointPoint(point, pose));
             const drawBack = () => {
                 c.save();
+                c.globalAlpha *= decorationOpacity.back;
                 if ((paintedArmorAttack || authoredAction || outfitAction) && !frontLocomotion && side) {
                     c.translate(512, 0);
                     c.scale(-1, 1);
@@ -750,8 +772,41 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                 drawCarriedSword();
             }
             posed.clearRect(0, 0, 512, 512);
-            let woodenGrip;
-            if (woodenChop) {
+            // Anatomical left is screen-right from the front, screen-left
+            // from behind. Keep the blue robe's original left-handed grip.
+            if (avatar.id === 'cloud-robes' && woodenChop && !side && !rearGround) {
+                hand = { x: 2 * bodyCenter - hand.x, y: hand.y };
+                pose.shoulderAnchor = { x: 2 * bodyCenter - pose.shoulderAnchor.x, y: pose.shoulderAnchor.y };
+                pose.handAnchor = hand;
+            }
+            let woodenGrip, registeredGrip;
+            if (auditArm)
+                ctx.canvas.dataset.rigidForearm = '';
+            if (rigidWeaponBody) {
+                // Keep the same outfit and gait during the strike. The
+                // weapon turns from its painted hand and the character leans
+                // as a whole, so the sleeve cannot pull other garment pixels.
+                registeredGrip = hand;
+                if (moving && !side && !mixed && !authoredFront && !fittedRearStride) {
+                    deformArtwork(posed, body, { ...pose, active: false }, undefined, undefined, point => {
+                        if (point.y <= 365)
+                            return point;
+                        const foot = gaitAnchor(point), blend = Math.min(1, (point.y - 365) / 60);
+                        return { x: point.x + (foot.x - point.x) * blend, y: point.y + (foot.y - point.y) * blend };
+                    });
+                }
+                else
+                    posed.drawImage(body, 0, 0);
+                // The fan's painted hand follows the same elbow as its sleeve.
+                const shoulderArm = pose.active && avatar.id === 'cloud-robes' ? woodenShoulderPose(weaponId, pose.progress, hand, pose.shoulderAnchor, bodyCenter, side, rearGround) : null;
+                const arm = shoulderArm || (pose.active ? paintedForearmPose(weaponId, pose.progress, hand, pose.shoulderAnchor, bodyCenter, rearGround, side) : null);
+                if (arm) {
+                    registeredGrip = paintRegisteredForearm(posed, body, arm);
+                    if (auditArm)
+                        ctx.canvas.dataset.rigidForearm = JSON.stringify({x: registeredGrip.x - hand.x, y: registeredGrip.y - hand.y});
+                }
+            }
+            else if (woodenChop) {
                 if (!mixed && movingAttack && !side && !authoredFront && !fittedRearStride) {
                     // Leave the head, waist and coat above the knees identical; gait alone
                     // moves the existing feet. Never drive the body with the sword pose.
@@ -768,6 +823,23 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                 const shoulder = rearGround ? { x: hand.x + 20, y: 229 } : pose.shoulderAnchor;
                 woodenGrip = paintWoodenForearm(posed, body, hand, shoulder, pose.progress);
             }
+            else if (registeredAction) {
+                if (weaponId==='cloud-trident' && rearGround) {
+                    // Rear art resolves the real fist after the base atlas pose.
+                    // Register mesh vertices to that fist, not the front atlas.
+                    pose.handAnchor=hand;
+                    pose.shoulderAnchor={x:hand.x+20,y:229};
+                }
+                const sleeves = createRegisteredWeaponSleeves(pose, hand, pose.shoulderAnchor);
+                registeredGrip = sleeves.grip;
+                if(auditArm && weaponId==='cloud-trident')
+                    ctx.canvas.dataset.rigidForearm=JSON.stringify({x:registeredGrip.x-hand.x,y:registeredGrip.y-hand.y});
+                deformArtwork(posed, body, pose, undefined, undefined, point => {
+                    if (point.y < 365)
+                        return sleeves.map(point);
+                    return moving ? gaitAnchor(point) : point;
+                });
+            }
             else if (outfitAction && outfitArt && outfitPose) {
                 const originalHead = paintedAnchors?.head || { x: POSE_CENTERS[frame], y: side ? 82 : 86 };
                 paintedAnchors = drawOutfitCombat(posed, outfitArt, avatar.id, outfitIndex, body, originalHead, shoeArt, movingAttack);
@@ -782,7 +854,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                 deformArtwork(posed, body, pose, !mixed && !authoredFront && frontLocomotion && moving ? (walk ?? time * 4) : undefined, armorWorn ? armorFrontWalkPoint : frontWalkPoint, movingAttack || rearArtwork && moving ? p => gaitAnchor(paintedFlute ? p : jointPoint(p, pose)) : undefined);
             if (fittedRearStride)
                 paintRearStride(posed, body, walk ?? time * 4);
-            if (mixed && side && !armorWorn && weight > .22) {
+            if (mixed && side && !armorWorn && !locomotion.stableBody && weight > .22) {
                 // Reuse both actual profile walking legs. Splitting a profile cel down the
                 // middle would cut through its foremost boot instead of alternating feet.
                 posed.save();
@@ -798,7 +870,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
             }
             else if (mixed && !side)
                 paintMixedStride(posed, body, lifts, armorWorn ? (armorView === 2 ? 216 : 281) : POSE_CENTERS[frame], armorWorn);
-            else if (mixed && armorWorn && side && Math.max(...lifts) > 13) {
+            else if (mixed && armorWorn && side && !wholeProfileStride && Math.max(...lifts) > 13) {
                 posed.save();
                 posed.beginPath();
                 posed.rect(0, 378, 512, 134);
@@ -822,12 +894,14 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
             if (!authoredAction && !paintedFlute && weapon && handArt && (!isBackCarriedSword(weapon.id) || pose.active)) {
                 const fit = weaponPresentation(weapon.id), grip = woodenGrip ?? (outfitPose ? hand : heldRearFlight || paintedArmorAttack || paintedArmor && !pose.active ? hand : paintedArmor ? jointPoint(hand, pose) : gaitAnchor(jointPoint(hand, pose))), angle = outfitPose ? outfitPose.angle : rearGround ? (fit?.style === 'sword' ? Math.PI - .2 : fit?.style === 'cleave' ? .22 : customWeapon ? customWeapon.frontAngle - .45 : 0) + (pose.active && pose.gesture !== 'thrust' ? Math.sin(pose.progress * Math.PI) * .18 : 0) : paintedCombat ? armorCombatAngle(!side, motionFrame, pose.gesture) : paintedArmorAttack ? ARMOR_ATTACK_ANGLES[motionFrame - 4] : (customWeapon ? (side ? customWeapon.sideAngle : customWeapon.frontAngle) : fit ? (side ? fit.side : fit.front) : weapon.angle) + (paintedArmor && !pose.active ? 0 : pose.bladeRotation);
                 c.save();
-                c.translate(grip.x, grip.y);
+                const heldGrip = registeredGrip || grip;
+                const rigidWrist = rigidWeaponBody && pose.active ? rigidWeaponWrist(weaponId, pose.progress, side, rearGround) : 0;
+                c.translate(heldGrip.x, heldGrip.y);
                 if (fan && fanArt) {
                     // Register the painted wrist to the sleeve. The open leaf points upward,
                     // across the chest in front view, and forward in the walking profile.
                     c.translate(0, -12);
-                    c.rotate((side ? -.12 : .12) + (pose.active ? pose.arm * .95 : 0));
+                    c.rotate((side ? -.12 : .12) + (rigidWeaponBody ? rigidWrist : pose.active ? pose.arm * .95 : 0));
                     c.scale(side ? 1 : -1, 1);
                     const w = 150, h = w * fanArt.height / fanArt.width;
                     c.drawImage(fanArt, -.858 * w, -.775 * h, w, h);
@@ -838,7 +912,8 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                     // sweep past horizontal, and finish below it, independent of carry angle.
                     const chop = woodenChop ? woodenSwordChop(t, rearGround).angle : -.4 + dir * (-.48 + .48 * ease(t / .23) + 2.45 * ease((t - .23) / .39) - .12 * ease((t - .70) / .30));
                     const h = weaponRenderHeight(weapon.id, weapon.height, customWeapon?.height), crop = customWeapon?.crop, w = h * (crop ? crop[2] / crop[3] : handArt.width / handArt.height), g = paintedCombat && pose.gesture === 'flute' ? [.5, side ? .08 : .15] : customWeapon?.grip || fit?.grip || weapon.grip;
-                    if (woodenChop && t > .32 && t < .60) {
+                    const depthChop = avatar.id === 'cloud-robes' && woodenChop && !side ? woodenDepthStroke(t, rearGround) : null;
+                    if (woodenChop && !depthChop && t > .32 && t < .60) {
                         const tipX = (.88 - g[0]) * w, tipY = (.13 - g[1]) * h, end = chop + Math.atan2(tipY, tipX), start = woodenSwordChop(Math.max(.28, t - .065), rearGround).angle + Math.atan2(tipY, tipX);
                         c.save();
                         c.globalAlpha = Math.sin((t - .32) / .28 * Math.PI) * .38;
@@ -850,7 +925,46 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                         c.stroke();
                         c.restore();
                     }
-                    c.rotate(woodSwing ? chop : angle);
+                    const stockAngle = customWeapon ? (side ? customWeapon.sideAngle : customWeapon.frontAngle) : fit ? (side ? fit.side : fit.front) : weapon.angle;
+                    const rearCarry = fit?.style === 'sword' ? Math.PI - .2 : fit?.style === 'cleave' ? .22 : customWeapon ? customWeapon.frontAngle - .45 : 0;
+                    if (weaponId === 'bamboo-training-mallet') {
+                        // Project shaft and barrel independently. Rotating one flat
+                        // inventory icon through PI necessarily swings it sideways.
+                        const mix=(a,b,q)=>a+(b-a)*q, outside=heldGrip.x<bodyCenter?-1:1;
+                        const lift=pose.active?ease(t/.25):0, drop=pose.active?ease((t-.25)/.23):0, recover=pose.active?ease((t-.64)/.34):0;
+                        const path=(carry,high,low)=>mix(mix(mix(carry,high,lift),low,drop),carry,recover);
+                        const tx=h*(side?path(-.34,.08,-.61):outside*path(.26,.07,-.085));
+                        const ty=h*path(-.38,-.78,side?.13:rearGround?-.18:.32);
+                        const [sx,sy,sw,sh]=crop||[0,0,handArt.width,handArt.height];
+                        const shaftLength=Math.hypot(tx,ty),shaftWidth=h*.14;
+                        c.save();c.rotate(Math.atan2(tx,-ty));
+                        c.drawImage(handArt,sx+sw*.425,sy+sh*.27,sw*.15,sh*.72,-shaftWidth/2,-shaftLength,shaftWidth,shaftLength*1.27);c.restore();
+                        c.save();c.translate(tx,ty);
+                        c.rotate(path(side?-.32:outside*.25,side?.12:outside*.12,side?1.42:outside*.83));
+                        const bw=h*(side?.59:.52),bh=h*.29;
+                        c.drawImage(handArt,sx,sy,sw,sh*.32,-bw/2,-bh/2,bw,bh);c.restore();
+                        if(ctx.canvas.dataset.rigAudit==='true')ctx.canvas.dataset.weaponStroke=weaponId+':'+locomotion?.facing;
+                    } else {
+                    if (weaponId === 'cloud-trident') {
+                        const drive=pose.active?ease((t-.20)/.26)*(1-ease((t-.60)/.38)):0;
+                        const lift=pose.active?ease(t/.20)*(1-ease((t-.20)/.26)):0;
+                        const hammer=weaponId==='bamboo-training-mallet';
+                        // The profile painting faces left; the scene mirrors it for right.
+                        // Front/back strokes project into depth, not sideways across the torso.
+                        const carry=side?-.58:rearGround?-.40:.30;
+                        const outward=heldGrip.x<bodyCenter?-1:1;
+                        const impact=hammer?(side?-1.74:outward*(rearGround?.98:2.30)):(side?-Math.PI/2:rearGround?-.17:2.96);
+                        // Cylinder axis and shaft are perpendicular: drop the end
+                        // cap, not the side of the barrel. Project the handle into
+                        // depth on north/south strikes without turning the cap at camera.
+                        c.rotate(carry+(impact-carry)*drive+(hammer?.84:.13)*lift);
+                        // Keep the barrel's diameter readable throughout contact.
+                        c.scale(1,1-drive*(side?0:hammer?.08:rearGround?.06:.32));
+                        if(ctx.canvas.dataset.rigAudit==='true')ctx.canvas.dataset.weaponStroke=weaponId+':'+locomotion?.facing;
+                    } else if (depthChop) {
+                        c.scale(depthChop.width, 1);
+                        c.rotate(depthChop.direction - Math.atan2((.13-g[1])*h,(.88-g[0])*w));
+                    } else c.rotate(woodSwing ? chop : rigidWeaponBody ? (rearGround ? rearCarry : stockAngle) + rigidWrist : angle);
                     if (crop) {
                         c.shadowColor = '#244746aa';
                         c.shadowBlur = 7;
@@ -859,6 +973,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                     }
                     else
                         c.drawImage(handArt, -g[0] * w, -g[1] * h, w, h);
+                    }
                 }
                 c.restore();
                 // Reuse the ALREADY posed fist, not a separately rotated copy of the old
@@ -866,7 +981,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                 if (!fan) {
                     c.save();
                     c.beginPath();
-                    clipHoldingHand(c, grip.x, grip.y);
+                    clipHoldingHand(c, heldGrip.x, heldGrip.y);
                     if (outfitPose)
                         clipHoldingHand(c, outfitPose.support.x, outfitPose.support.y);
                     c.clip();
@@ -881,7 +996,8 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                 drawCarriedSword();
             }
             const paintedHead = paintedAnchors?.head, registered = identity && (nativeProfileHead ? baseEquipmentHead(identity.id, armorCell)?.hair : registeredAccessoryHead(identity.id, identity.view, armorCell, (armorWorn && armorCell >= 3 ? ARMOR_WALK_BASELINE[armorView] : 0) + (identity.gender === 'girl' ? GIRL_COLLAR_OVERLAP : 0)));
-            const center = paintedHead ? (authoredAction || outfitAction || paintedArmorAttack || heldRearFlight || fittedRearStride || paintedFlute ? paintedHead : gaitAnchor(jointPoint(paintedHead, pose))) : registered ? gaitAnchor(jointPoint(registered, pose)) : gaitAnchor(headAnchor(frame, pose));
+            const center = rigidWeaponBody ? paintedHead || registered || headAnchor(frame, { ...pose, active: false, lean: 0, crouch: 0, twist: 0 }) : paintedHead ? (authoredAction || outfitAction || paintedArmorAttack || heldRearFlight || fittedRearStride || paintedFlute ? paintedHead : gaitAnchor(jointPoint(paintedHead, pose))) : registered ? gaitAnchor(jointPoint(registered, pose)) : gaitAnchor(headAnchor(frame, pose));
+            let headwearTop;
             if (hat && hatArt) {
                 c.save();
                 if ((paintedArmorAttack || authoredAction || outfitAction) && !frontLocomotion && side) {
@@ -890,27 +1006,36 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                 }
                 if (headProfile && profileArt) {
                     const scale = Math.min(headProfile.width / profileArt.width, headProfile.height / profileArt.height), w = profileArt.width * scale, h = profileArt.height * scale;
-                    c.drawImage(profileArt, center.x + headProfile.offsetX - w / 2, center.y + headProfile.bottom - h, w, h);
+                    headwearTop = center.y + headProfile.bottom - h;
+                    c.drawImage(profileArt, center.x + headProfile.offsetX - w / 2, headwearTop, w, h);
                 }
                 else if (hat.id === 'leaf-headband' || hat.id === 'cloud-crown') {
                     const row = hat.id === 'cloud-crown' ? 1 : 0;
+                    headwearTop = center.y + paintedHeadwearTop(hat.id, side);
                     c.drawImage(hatArt, side ? 640 : 0, row * 640, 640, 640, center.x - 76, center.y - 132, 152, 152);
                 }
                 else if (hat.id === 'moon-tiara' || hat.id === 'phoenix-circlet') {
                     const w = hatArt.width / 2, h = hatArt.height / 2;
+                    headwearTop = center.y + paintedHeadwearTop(hat.id, side);
                     c.drawImage(hatArt, side ? w : 0, hat.id === 'moon-tiara' ? 0 : h, w, h, center.x - 71, center.y - 66, 142, 71);
                 }
                 else
-                    headwear.draw(c, hat.id, center.x, center.y, 138, side, Infinity, .12);
+                    headwearTop = headwear.draw(c, hat.id, center.x, center.y, 138, side, Infinity, .12);
                 c.restore();
             }
             if (ctx.canvas.dataset.rigAudit === 'true') {
                 ctx.canvas.dataset.accessoryLayers = [hat?.id, back?.id, charm?.id, shoes?.id].filter(Boolean).join(',');
                 ctx.canvas.dataset.accessoryHead = JSON.stringify(center);
+                ctx.canvas.dataset.decorationOpacity = JSON.stringify(decorationOpacity);
             }
             c.restore();
+            const charmHead = charm && haloAboveHeadwear(charm.id, auraPlacement(charm.id), { x: 256 + mirror * (center.x - bodyCenter), y: center.y }, headwearTop, RIG_TOP_PADDING);
             if (charm && charmArt)
-                aura(c, charm.id, charmArt, time, true, face, { x: 256 + mirror * (center.x - bodyCenter), y: center.y }, bodySole);
+                aura(c, charm.id, charmArt, time, true, face, charmHead, bodySole, decorationOpacity.aura);
+            if (ctx.canvas.dataset.rigAudit === 'true') {
+                ctx.canvas.dataset.headwearTop = Number.isFinite(headwearTop) ? String(headwearTop) : '';
+                ctx.canvas.dataset.haloLift = charmHead ? String(center.y - charmHead.y) : '';
+            }
             c.restore();
             hasFrame = true;
             lastCompositeKey = animated ? '' : compositeKey;
@@ -936,15 +1061,28 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         ctx.save();
         ctx.translate(p.x + (armorWorn ? armorImpactOffset(hurt, face) * scale : 0), p.y);
         ctx.scale(scale, scale);
-        // Give fallback melee swings a small planted weight transfer. Shearing
-        // around the sole keeps body height and the already-composited grip intact.
-        if (pose.active && locomotion && !locomotion.airborne && !authoredAction && !outfitAction && !paintedArmorAttack) {
+        const layeredStrike = pose.active && attackFrame && !authoredAction && !outfitAction && !paintedArmorAttack;
+        // Use one full-speed gait while moving and after the key is released.
+        // A planted layered attack uses less body travel; authored art is unchanged.
+        let shoulderShift = layeredStrike && (continuousStrike || !woodenChop) ? equipmentUpperShift(weaponId, continuousStrike ? 1 - attack / .7 : pose.progress, locomotion.facing) : null;
+        if (shoulderShift && !continuousStrike)
+            shoulderShift = { x: shoulderShift.x * .58, y: shoulderShift.y * .58 };
+        if (ctx.canvas.dataset.rigAudit === 'true') {
+            ctx.canvas.dataset.layeredAttackBody = shoulderShift ? JSON.stringify(shoulderShift) : '';
+            ctx.canvas.dataset.woodenWalkingBody = woodenChop && continuousStrike && shoulderShift ? JSON.stringify(shoulderShift) : '';
+        }
+        if (!registeredAction && !shoulderShift && pose.active && locomotion && !locomotion.airborne && !authoredAction && !outfitAction && !paintedArmorAttack) {
             const direction = locomotion.facing, sign = direction === 'right' ? 1 : direction === 'left' ? -1 : direction === 'back' ? -.38 : .38;
             const amount = woodenChop ? .048 : (pose.gesture === 'thrust' || pose.gesture === 'cleave' || pose.gesture === 'slash') ? .034 : 0;
             if (amount)
                 ctx.transform(1, 0, -sign * amount * woodenStrikeWeight(pose.progress), 1, 0, 0);
         }
-        ctx.drawImage(composite, -768, -baseline);
+        if (fluteAction || registeredAction)
+            drawRegisteredBody(ctx, composite, -768, -baseline, groundedWeaponLean(weaponId, 1 - attack / .7, locomotion.facing));
+        else if (shoulderShift)
+            drawWalkingAttackBody(ctx, composite, -768, -baseline, 0, shoulderShift);
+        else
+            ctx.drawImage(composite, -768, -baseline);
         ctx.restore();
         lastTime = time;
         return true;

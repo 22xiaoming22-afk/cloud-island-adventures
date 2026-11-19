@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import inventory from '@/modules/Cultivation/questionReview.generated.json';
+import inventory from '@/modules/Cultivation/questionReview';
 import {MissionStoryArtwork} from '@/modules/Cultivation/MissionStoryArtwork';
 import styles from './turns.module.css';
 

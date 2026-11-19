@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import type {useMissionRealtime} from '@/modules/Speaking/useMissionRealtime';
+import {CoinVoiceConsent} from '@/modules/Speaking/CoinVoiceConsent';
 import {loadFixedSpeech,playFixedSpeech} from '@/modules/Speaking/fixedSpeech';
 import {guidedIcon,guidedProp} from './guidedPresentation';
 import {GuidedScene} from './GuidedScene';
@@ -47,7 +48,9 @@ export function GuidedSpeaking({slot,lesson,voice,done,preview,volume,back,onMod
    </button>
    <div className="guided-voice-state" data-state={state} role="status"><span className="guided-mic-light"/>{label}</div>
    {listening&&<progress aria-label="Microphone level" max={1} value={voice.inputLevel}/>}
-   <div className="guided-controls"><button className="guided-task-replay" disabled={audio==='playing'||['connecting','speaking','thinking','complete'].includes(state)} onClick={replay} aria-label="Listen to the question again">{icon('sound')} Hear the task</button><button className="guided-primary" disabled={preview||!heardExample||audio==='playing'||state==='complete'} onClick={act}>{icon(listening?'check':working?'close':'mic')} {working?'Cancel':listening?"I’m done":'2 · Talk'}</button></div>
+   {!preview&&voice.coin?.balance!=null&&<p role="status">Speaking coins: {voice.coin.balance}</p>}
+   {!preview&&voice.coin?.needsConsent&&<CoinVoiceConsent pending={state==='connecting'} onAgree={()=>void voice.coin?.consent()}/>}
+   <div className="guided-controls"><button className="guided-task-replay" disabled={audio==='playing'||['connecting','speaking','thinking','complete'].includes(state)} onClick={replay} aria-label="Listen to the question again">{icon('sound')} Hear the task</button><button className="guided-primary" disabled={preview||voice.probing||voice.coin?.needsConsent||!heardExample||audio==='playing'||state==='complete'} onClick={act}>{icon(listening?'check':working?'close':'mic')} {working?'Cancel':listening?"I’m done":state==='idle'||state==='error'?voice.coin?.label??'2 · Talk':'2 · Talk'}</button></div>
    {voice.retryHelp&&<p className="guided-caption">{lesson.clue} <strong>{lesson.phrase}</strong></p>}
    {(error||voice.error||audio==='error')&&<p className="guided-error" role="alert">{error||voice.error||'Sound did not play. Tap the speaker to try again.'}</p>}
    {preview&&<p className="guided-preview">Preview only · no microphone or saved progress.</p>}

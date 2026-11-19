@@ -17,13 +17,13 @@ test('40 unique stories, five illustrated beats per story, four passes and 800 s
  for(const [i,l] of storyLevels.entries()){
   assert.equal(l.level,i+1);assert.equal(l.beats.length,5);assert.equal(l.questions.length,20);
   assert.equal(new Set(l.beats.map(b=>b.word)).size,5);assert.ok(l.intro&&l.zh&&l.opening);
-  for(const word of l.opening.toLowerCase().match(/[a-z]+/g))tokens.add(word);
+  for(const word of l.opening.toLowerCase().match(/[a-z]+(?:'[a-z]+)*/g))tokens.add(word);
   assert.ok(fs.statSync(new URL('public'+l.image,root)).size>1000);
   for(const b of l.beats){
    assert.ok(b.zh);assert.equal(b.gap.split('___').length,2);
-   const words=b.text.toLowerCase().match(/[a-z]+/g);assert.ok(words.includes(b.word));
+   const words=b.text.toLowerCase().match(/[a-z]+(?:'[a-z]+)*/g);assert.ok(words.includes(b.word));
    for(const word of words)tokens.add(word);
-   for(const word of b.prompt?.toLowerCase().match(/[a-z]+/g)??[])tokens.add(word);
+   for(const word of b.prompt?.toLowerCase().match(/[a-z]+(?:'[a-z]+)*/g)??[])tokens.add(word);
    if(l.catalogLevel>30)assert.ok(familiar.has(b.word),l.title+': '+b.word);
    if(l.catalogLevel>=38){assert.ok(b.prompt?.endsWith('?'));assert.equal(b.text.match(/\./g)?.length,2);}
   }
@@ -50,12 +50,12 @@ test('bridge chapters occupy the three requested gaps and the original stories k
  assert.equal(storyLevels.at(-1).catalogLevel,30);
 });
 
-test('beginner levels start with ten listen-and-pick rounds, then read words and phrases without an article quiz',()=>{
+test('beginner levels keep ten listen-and-pick rounds and end with five sentence listening rounds',()=>{
  const modes=level=>storyLevels.find(l=>l.catalogLevel===level).questions.map(q=>storyQuestionMode(level,q.stage));
  const range=mode=>Array(5).fill(mode);
  const stops=level=>Array.from({length:21},(_,i)=>i).filter(i=>storyCheckpointAfter(level,i));
  for(const level of [1,2,3,31,32,33]){
-  assert.deepEqual(modes(level),[...range(0),...range(0),...range(1),...range(3)]);
+  assert.deepEqual(modes(level),[...range(0),...range(0),...range(1),...range(5)]);
   assert.deepEqual(stops(level),[10]);
  }
  assert.deepEqual(modes(4),[...range(0),...range(1),...range(2),...range(3)]);

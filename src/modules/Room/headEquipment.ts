@@ -39,6 +39,7 @@ export function createHeadEquipment(load: (url: string) => Promise<HTMLImageElem
     ctx.shadowColor = "#39251c55"; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1;
     ctx.drawImage(image, x - fittedWidth / 2, bottom + width * drop - height, fittedWidth, height);
     ctx.restore();
+    return bottom + width * drop - height;
   }
   return {ready, draw, get: images.get, has: images.has, releaseExcept:images.releaseExcept};
 }

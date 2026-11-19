@@ -7,6 +7,7 @@ import {drawItemThumbnail} from './rig/itemThumbnail.mjs';
 import {mountShopSync} from './rig/shopSync.mjs';
 import {incomingBackpack} from './rig/slotStorage.mjs';
 import {weapons,canEquip,canWear,gearCatalog,normalizeBackpack,backpackItems,backpackCategories} from './equipment.mjs';
+import {isActiveGear} from './rig/archivedGear.mjs';
 import {charmEffects} from './charm-effects.mjs';
 export function mountBackpack(getState,onEquip,onImport,notify,save=()=>false){
  const panel=document.createElement('section');panel.className='save-panel backpack-panel';
@@ -37,7 +38,7 @@ const page=gearPage(items,category,search,cardLimit),visible=page.items;panel.qu
   const bp=s.backpack;panel.querySelector('.wallet').textContent=bp?`🪙 ${bp.coins} coins · My Room`:'Start with your free wooden sword!';
   const list=panel.querySelector('.weapon-list'),view=JSON.stringify([bp?.accessories,s.creative]);
   if(view!==weaponView){weaponView=view;list.replaceChildren();for(const[id,w]of Object.entries(weapons)){
-   const owned=id==='practice'||bp?.accessories.some(i=>i.id===id);if(!owned&&!['cloud-folding-fan','snow-crystal-wand'].includes(id))continue;
+   const owned=id==='practice'||bp?.accessories.some(i=>i.id===id);if(!isActiveGear(id)||!owned&&id!=='cloud-folding-fan')continue;
    const b=document.createElement('button');b.dataset.weapon=id;b.textContent=`${id==='practice'?'🪵 Practice sword':w.name} · ${owned?'Ready':s.creative?'Try it':'Find it first'}`;
    b.onclick=()=>{onEquip(id);last='';update();};list.append(b);
   }}

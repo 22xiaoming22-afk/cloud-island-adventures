@@ -46,6 +46,16 @@ yarn-debug.log*
 yarn-error.log*
 
 # Internal reports and historical implementation notes are not runtime assets
+/artwork-staging/
+/art-direction/lantern-starter-v1.md
+/outputs/sky-island-preview/equipment-redraw-review.html
+/outputs/sky-island-preview/weapon-action-review.html
+/outputs/sky-island-preview/rig/equipmentRedrawReview.mjs
+/public/assets/room/avatars/wooden-chop-review-v1.png
+/scripts/speaking-coins-preview.mjs
+/scripts/speaking-coins-browser.mjs
+/scripts/speaking-coins-http.test.mjs
+/scripts/speaking-coins-live.test.mjs
 /docs/
 /reports/
 /screenshots/

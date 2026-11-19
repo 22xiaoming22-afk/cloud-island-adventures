@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useState,useSyncExternalStore} from 'react';
-import inventory from '@/modules/Cultivation/questionReview.generated.json';
+import inventory from '@/modules/Cultivation/questionReview';
 import {CultivationBeastArt} from '@/modules/Cultivation/CultivationBeastArt';
 import {MissionStoryArtwork} from '@/modules/Cultivation/MissionStoryArtwork';
 import {missionStoryArt,missionStoryAfterArt,STORY_ART_ENTRIES} from '@/modules/Cultivation/missionStoryArt';

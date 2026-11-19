@@ -7,6 +7,15 @@ export function stickAxes(dx,dy,r){
 export function gridAxes(sx,sy){return {x:Math.sign(sy+sx)||0,y:Math.sign(sy-sx)||0};}
 export function groundStep(dir,alternate){return dir.x&&dir.y?(alternate?{x:0,y:dir.y}:{x:dir.x,y:0}):dir;}
 
+const touchPlaySurface='.stage,main>aside,.cave-overlay,.realm-overlay,.snow-island,.island-pocket-menu,.touch-pilot';
+const editableControl='input,textarea,select,[contenteditable]:not([contenteditable="false"])';
+export function shouldBlockPlayCallout(event,coarse){
+ // Older iPad Safari may emit a MouseEvent with no pointerType at all.
+ if(event.pointerType!=='touch'&&(!coarse||event.pointerType==='mouse'))return false;
+ const target=event.target?.closest?event.target:event.target?.parentElement;
+ return !!target?.closest?.(touchPlaySurface)&&!target.closest(editableControl);
+}
+
 // Only occupies the two thumb targets. The rest of the canvas stays tappable.
 export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  const media=matchMedia('(any-pointer: coarse)');
@@ -47,15 +56,16 @@ export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  // and accept detail=0 clicks separately for keyboard / assistive activation.
  hit.onpointerdown=e=>{if(e.button===0&&scene()){e.preventDefault();attack();}};
  hit.onclick=e=>{if(e.detail===0&&scene())attack();};
- // Some iOS versions still dispatch a context menu on a long press.
- // Leave normal selection and menus alone outside the game controls.
+ // Long presses can also begin a selection or hit a tooltip/icon over the
+ // canvas. Keep ordinary tap, scrolling and input handling untouched.
  function suppressTouchMenu(e){
-  if(media.matches&&e.pointerType!=='mouse'&&e.target.closest?.('.stage>#world,.cave-overlay canvas,.realm-overlay canvas,:is(.stage,.cave-overlay,.realm-overlay) :is(button,summary),.island-pocket-menu'))e.preventDefault();
+  if(shouldBlockPlayCallout(e,media.matches))e.preventDefault();
  }
  function suspend(){stop();cancel();}
  function reset(){suspend();layout();}
  function schedule(){clearInterval(timer);setMenu(false);if(media.matches)timer=setInterval(layout,140);}
  window.addEventListener('blur',suspend);window.addEventListener('pagehide',suspend);window.addEventListener('resize',layout);
- document.addEventListener('contextmenu',suppressTouchMenu);document.addEventListener('visibilitychange',reset);media.addEventListener('change',schedule);schedule();
- return ()=>{clearInterval(timer);suspend();media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);window.removeEventListener('resize',layout);document.removeEventListener('contextmenu',suppressTouchMenu);document.removeEventListener('visibilitychange',reset);hud.remove();menu.remove();root.classList.remove('pocket-open');};
+ for(const event of ['contextmenu','selectstart'])document.addEventListener(event,suppressTouchMenu,true);
+ document.addEventListener('visibilitychange',reset);media.addEventListener('change',schedule);schedule();
+ return ()=>{clearInterval(timer);suspend();media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);window.removeEventListener('resize',layout);for(const event of ['contextmenu','selectstart'])document.removeEventListener(event,suppressTouchMenu,true);document.removeEventListener('visibilitychange',reset);hud.remove();menu.remove();root.classList.remove('pocket-open');};
 }

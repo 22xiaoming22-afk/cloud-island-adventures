@@ -36,6 +36,14 @@ test('complete local project passes without executing app code or adding old GLB
  assert.ok(f.baseline.assets.includes('/assets/items/two.png'));assert.ok(f.baseline.assets.every(url=>!url.endsWith('.glb')));
  assert.ok(!JSON.stringify(f.baseline).includes(f.root),'baseline carries no machine path');
 });
+test('local-only review pages cannot become runtime roots or require their draft artwork',t=>{
+ const f=fixture(t);
+ f.put(ISLAND+'/equipment-redraw-review.html','<script src="./rig/equipmentRedrawReview.mjs"></script>');
+ f.put(ISLAND+'/rig/equipmentRedrawReview.mjs',"import './local-qa-module.mjs';const art='/assets/room/avatars/local-draft.png';");
+ f.put(ISLAND+'/weapon-action-review.html','<img src="/assets/room/avatars/local-draft.png">');
+ assert.equal(f.check().ok,true);
+ assert.deepEqual(buildRuntimeBaseline({root:f.root}),f.baseline);
+});
 test('missing computed member is caught even when other files still match its family',t=>{
  const f=fixture(t);f.remove('public/assets/items/two.png');const result=f.check();assert.equal(result.ok,false);
  assert.ok(result.missing.some(row=>row.file==='public/assets/items/two.png'&&row.requiredBy.includes('computed-asset-baseline')));

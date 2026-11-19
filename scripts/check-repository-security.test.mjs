@@ -21,6 +21,17 @@ function fixture(t) {
 }
 const rules = report => report.findings.map(row => row.rule);
 
+test('draft art and trial pages stay local even if forcibly added; finished art remains allowed',t=>{
+ const f=fixture(t);
+ f.write('artwork-staging/draft.webp','synthetic draft image');
+ f.write('scripts/speaking-coins-preview.mjs','// synthetic local preview');
+ f.git('add','-f','artwork-staging/draft.webp','scripts/speaking-coins-preview.mjs');
+ assert.equal(rules(scanRepositorySecurity({root:f.root})).filter(rule=>rule==='LOCAL_REVIEW_FILE_NOT_FOR_RELEASE').length,2);
+ assert.equal(blockedPathRule('public/assets/room/avatars/wooden-chop-front-v1.webp'),null);
+ assert.equal(blockedPathRule('src/app/api/speaking-coins/route.ts'),null);
+  assert.equal(blockedPathRule('art-direction/word-window-v1.md'),null,'keep already published release documentation intact');
+});
+
 test('runtime save helpers and authored/licensing manifests are not mistaken for child backups', () => {
   for (const file of [
     'src/modules/Save/SaveBackups.tsx', 'src/modules/Save/saveSafety.ts',

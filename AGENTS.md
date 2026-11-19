@@ -34,8 +34,40 @@
 - 角色名字、圖片、對話和獎勵要一致；選擇題須有唯一合理答案。
 - 使用本機 runtime 素材；保留必要 manifest／generated JSON 與第三方授權，不把內部生成報告當成遊戲資料。
 
+## 全專案動畫規範：禁止用變形補動作（強制）
+
+- 適用於所有動作與顯示路徑，包括走路、待機、攻擊、道具使用、換裝示範頁、空島與洞穴實戰。不得用裁切後旋轉肢體、拉伸或壓縮身體、骨架或網格扭曲、局部縮放、拆接腰腿等手段代替缺少的姿勢格；也不得把上述做法保留為自動備援。
+- 身體動作使用預先畫好的完整姿勢逐格播放。可替換的武器使用獨立圖層，依每格已定義的手掌握點、方向與遮擋順序疊放。握法不相容就另做姿勢，不移動手臂去湊武器。繪圖時可以整體等比例顯示、平移角色或定位道具，但不能因此改變人物比例或憑空製造動作。
+- 示範頁、空島與洞穴對同一動作必須共用姿勢圖、握點資料與播放規則。缺少對應角色、服裝、方向或握法的素材就記為未完成；示範頁須明示缺項，實戰不得啟用該未完成動畫或偷偷改走變形路徑。既有變形程式碼不是新功能可沿用的例外。
+
+### 角色攻擊動畫：先畫動作，再對握點
+
+- 採用 RO 風格的分層逐格做法，使用本專案原創素材：先確認完整身體的備勢、出手、命中、收勢，再把武器圖層對到每格畫定的握點、朝向與前後遮擋。程式負責選格、播放和疊圖，不負責發明姿勢。
+- 禁止裁手臂硬轉、拉伸身體、用程式旋轉錘子或反覆微調錘頭角度來補假動作。沒有合適的姿勢或透視格，就標明缺格並補畫；不得偷偷退回上述做法。已有合適逐格圖就沿用，不必為每個配件組合重畫人物。
+- 依動作共用模板，不把所有武器套成揮劍。鐵錘必須畫出握柄、舉高、向面前目標由上往下敲、錘面先到、收回；走路持錘也是獨立姿勢，不得拿命中格當走路格。
+- 獨立示範不等於已接入遊戲。交付前在不存檔的本機空島和洞穴，以男女角色實測四向走路接攻擊，逐格對照核准樣本的手、握點、武器落點和身體比例。方向鍵、幀數或自動檢查通過，不能取代實際畫面驗收；未驗的範圍要明列。
+
+## 正式站裝備上架限制
+
+使用者指示「暫時下架」持續有效，直到使用者明確指定該物品重新上架；「部署其他更新」不是重新上架的授權。不得因同步目錄、試打頁、快捷套裝或發布新動畫而重新開放。發布前以正式站候選版本檢查 My Room、商店、獎勵、裝備選單和快捷入口；仍能新取得或選用下架品時，不得放行。僅在 4326 隱藏不算通過。保留舊存檔的物品 ID、所有權及素材，不以刪存檔實作下架。
+
+- 武器：斧頭（jade-training-axe）、三叉杖（cloud-trident）、鐵錘（bamboo-training-mallet）不得重新上架；既有下架武器清單也持續有效。
+- 可上架服裝僅 Cloud Robes（cloud-robes）及 Water Armor（waterfall-jade-armor，不是 jade-armor）；其他服裝全部暫時下架。保留既有資產與所有權。武器下架限制不變，不構成部署授權。
+- 鞋維持先前的六套原配鞋範圍；Cloud Robes 服裝圖本身的鞋不受影響。
+- 可上架頭飾僅 Bamboo Leaf Band、Silk Bow。披風及 Back 欄暫停開放；保留 Cloud Aura、Star Aura、Sun Guardian、Moon Guardian 的資料不代表授權重新開放 Back。
+
 ## 還原與交付
 
 成功 commit 是可追溯的來源快照，不是孩子進度備份。需要還原時先保留未提交工作，優先用新的還原 commit；不得擅自清空工作目錄或改寫已上傳歷史。
 
 交付時先說遊戲改了什麼，再簡述檢查結果與限制。沒有實際驗證就不要宣稱畫面、語音、效能或上傳已成功。
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

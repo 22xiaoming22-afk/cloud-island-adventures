@@ -16,6 +16,7 @@ export type CultivationTurn = {
   prompt: string;
   goal: string;
   hints: Record<CultivationDifficulty, string>;
+  beginnerChoices?: readonly [string,string];
 };
 
 export type CultivationChoice = {

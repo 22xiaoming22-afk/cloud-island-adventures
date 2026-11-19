@@ -85,7 +85,8 @@ import {mountWorldInput} from './rig/worldInput.mjs';
 import {CAVES as onlineCaves} from './cave/caveContent.mjs';
 const cloudWorld=activeOnlineWorld();
 if(!cloudWorld&&!await prepareLocalOrigin())await new Promise(()=>{});
-import {weapons,syncRoomWeapon,currentWeapon,makeProjectile,stepProjectile,inRange,canEquip,canWear,equipGear,normalizeLoadout} from './equipment.mjs';
+import {weapons,gearCatalog,syncRoomWeapon,currentWeapon,makeProjectile,stepProjectile,inRange,canEquip,canWear,equipGear,normalizeLoadout} from './equipment.mjs';
+import {isActiveGear,isReleasedGear} from './rig/archivedGear.mjs';
 import {createAdventureRig} from './rig/adventureRig.mjs';
 import {prepareRig} from './rig/rigPreparation.mjs';
 import {prepareSceneSprites} from './rig/sceneSpriteWarmup.mjs';
@@ -176,7 +177,7 @@ import {planLakeCleanup,lakeCleanupSlot,lakeSlotLabel} from './rig/lakeCleanup.m
 import {wallDirections,roofGroups,connectedHomes} from './house-layout.mjs';
 import {combatFrame,atlasRect,creatureKinds,usesEquipmentRig,drawIceFlight,drawIceBurst,drawWindFlight,drawCreatureCombat,prepareCreatureCombatArt,locomotionSpeed,gaitContact,stableFacing,turnPose,occlusionAlpha} from './animation.mjs';
 import {walkingFrame} from './rig/adventureMotion.mjs';
-import {drawWoodenSwordFrames,warmWoodenSwordFrames,woodenSwordArtworkMatches} from './rig/woodenSwordFrames.mjs';
+import {warmWoodenSwordFrames,woodenSwordArtworkMatches} from './rig/woodenSwordFrames.mjs';
 import {drawPaintedGear,warmPaintedGear} from './rig/paintedGearFrames.mjs';
 import {createAttackRenderMode} from './rig/attackRenderMode.mjs';
 import {fresh,land,blocked,collisionSnapshot,route,routeToAny,hit,terrain,destinations,defenseState,readyForNight,advanceDefense,WORLD_WIDTH,WORLD_HEIGHT,landmarks,regionAt,regionColors,nearestLandmark,inspectLandmark,normalizeExploration,scenery} from './world.mjs';
@@ -195,6 +196,7 @@ document.addEventListener('keydown',event=>{if((!entryGate.ready||returnPreparat
 // Optional scene tour is explicitly save-free, for checking art without
 // moving a child's character or overwriting the existing island.
 const tourName=new URLSearchParams(location.search).get('tour'),tourPoint=Object.hasOwn(destinations,tourName)?destinations[tourName]:ISLAND_TASKS.find(t=>t.art&&t.id===tourName)||null;
+const woodenChopTour=!!tourPoint&&!cloudWorld&&new URLSearchParams(location.search).get('preview')==='knight';
 if(tourPoint&&new URLSearchParams(location.search).has('rig-audit'))canvas.dataset.rigAudit='true';
 const attackBuffer=createAttackBuffer();
 let s=fresh(),mode='explore',tool='floor',rotation=0,path=[],target=null,hover=null,keys=new Set(),last=0,clock=0,cooldown=0,hurt=0,attackTime=0,particles=[],hideRoofs=false,toastUntil=10,face=1,W=1100,H=800,zoom=1,ox=0,oy=0,aimPreviewFrozen=false;
@@ -215,10 +217,17 @@ const swingPresentation=createAttackRenderMode();
 function drawCombatEquipment(context,p,size,loadout,weapon,moving,face,time,attack,hurt,walk,idleSide,motion){
  context.canvas.dataset.equipmentAttackFrame='';
  if(context.canvas.dataset.equipmentPaintedSet)delete context.canvas.dataset.equipmentPaintedSet;
+ if(context.canvas.dataset.woodenSwordFrame)delete context.canvas.dataset.woodenSwordFrame;
  const walkingSwing=swingPresentation(context.canvas,attack,moving);
- return drawWoodenSwordFrames(context,p,size,loadout,weapon,attack,hurt,motion,walkingSwing)||
-  drawPaintedGear(context,p,size,loadout,weapon,attack,hurt,motion,walkingSwing)||
-  drawEquipment(context,p,size,loadout,weapon,moving,face,time,attack,hurt,walk,idleSide,motion);
+ // These full-body poses include the planted feet and the weapon. A held
+ // direction still moves the actor; do not composite walking legs over them.
+ if((weapon==='practice'||weapon==='jade-training-axe'||weapon==='bamboo-butterfly-net'||weapon==='jade-flute')&&
+  drawPaintedGear(context,p,size,loadout,weapon,attack,hurt,motion,false))return true;
+ // A freeze holds the same rig and clock as the current attack, never jumps
+ // to unrelated full-body artwork. Keep the approved trident preview intact.
+ if(aimPreviewFrozen&&context.canvas===canvas&&weapon==='cloud-trident'&&
+  drawPaintedGear(context,p,size,loadout,weapon,attack,hurt,motion,walkingSwing))return true;
+ return drawEquipment(context,p,size,loadout,weapon,moving,face,time,attack,hurt,walk,idleSide,motion&&{...motion,walkingSwing,stableBody:true});
 }
 const heroLocomotion={facing:'front',running:false};
 const stepSpiritSkills=createSpiritSkills();
@@ -248,7 +257,8 @@ if(defense.phase==='day')clearHomeVisitors(s,blocked,encounterFor);
 refillParentResources(s);
 bindDefense(s,defense);
 if(tourPoint){s.hero={...tourPoint};s.fox={x:tourPoint.x-1,y:tourPoint.y};s.creative=true;document.querySelector('.brand').textContent='Cloudhaven · Unsaved preview';document.querySelector('.note').textContent='Scenery tour only. Purchases and island progress are not saved.';}
-if(tourPoint&&new URLSearchParams(location.search).get('stress')==='rare-armor'){s.rareGear={owned:['waterfall-jade-armor'],armor:'waterfall-jade-armor',hits:0,guards:0};const previewWeapon=new URLSearchParams(location.search).get('weapon');if(Object.hasOwn(weapons,previewWeapon))s.weapon=previewWeapon;}
+if(woodenChopTour){s.rareGear={owned:['waterfall-jade-armor'],armor:'waterfall-jade-armor',hits:0,guards:0};s.weapon='practice';}
+if(tourPoint&&new URLSearchParams(location.search).get('stress')==='rare-armor'){s.rareGear={owned:['waterfall-jade-armor'],armor:'waterfall-jade-armor',hits:0,guards:0};const previewWeapon=new URLSearchParams(location.search).get('weapon');if(Object.hasOwn(weapons,previewWeapon)&&isActiveGear(previewWeapon))s.weapon=previewWeapon;}
 if(tourPoint&&new URLSearchParams(location.search).get('stress')==='rare-gear'){const gear=new URLSearchParams(location.search).get('gear');if(['mist-flower-sword','sky-seal-sword'].includes(gear)){s.rareGear={owned:['waterfall-jade-armor',gear],armor:'waterfall-jade-armor',hits:0,guards:0};s.weapon=gear;}}
 if(tourPoint&&new URLSearchParams(location.search).get('stress')==='breach'){const{seedInvasionPreview}=await import('./rig/invasionPreview.mjs');seedInvasionPreview(s,defense);}
 if(tourPoint&&new URLSearchParams(location.search).get('stress')==='home-recovery'){const{seedHomeRecoveryPreview}=await import('./rig/homeRecoveryPreview.mjs');seedHomeRecoveryPreview(s);}
@@ -655,7 +665,10 @@ async function warmDistantScene(){
 // groundArrival is determined before scheduling art downloads.
 const entryRig=drawEquipment,entryLoadout=rareArmorLoadout(s),entryWeapon=s.weapon||'practice';
 warmPaintedGear(entryLoadout,entryWeapon);
-if(woodenSwordArtworkMatches(entryLoadout,entryWeapon))void warmWoodenSwordFrames(undefined,entryLoadout.heroGender);
+if(woodenSwordArtworkMatches(entryLoadout,entryWeapon)){
+ const warm=warmWoodenSwordFrames(undefined,entryLoadout.heroGender);
+ if(woodenChopTour)sceneLoads.push(warm);
+}
 const rigJob=prepareRig(entryRig,entryLoadout,entryWeapon,()=>false,(groundArrival||caveArrival)?'entry':'all');
 if(groundArrival||caveArrival)backgroundSceneJobs.unshift(()=>prepareRig(entryRig,entryLoadout,entryWeapon,()=>entryRig!==drawEquipment,'remaining'));
 let sceneLoaded=false;const entryArtReady=Promise.allSettled(sceneLoads);if(groundArrival)void entryArtReady.then(()=>{sceneLoaded=true;});Promise.all([entryArtReady,rigJob]).then(([,prepared])=>{canvas.dataset.equipmentPreparation=JSON.stringify(prepared);sceneLoaded=prepared.ready||!!cloudWorld;}).catch(error=>{if(cloudWorld){sceneLoaded=true;console.warn('Cloud scene preparation:',error?.name,error?.message);return;}message('Some artwork could not get ready. Try refreshing.');});
@@ -930,14 +943,31 @@ buildingAssist=mountBuildingAssist(builderPanel,{
 });buildingIssues=buildingAssist.update(s);
 if(tourPoint&&new URLSearchParams(location.search).get('stress')==='attack-aim'){
  const {mountAttackAimPreview}=await import('./rig/attackAimPreview.mjs');
- mountAttackAimPreview(document,({direction,weapon,freeze})=>{
-  s.creative=true;s.weapon=weapon;s.hero={x:18,y:18};s.fox={x:17,y:18};camera={...s.hero};
+ function equipPreview({heroGender,outfit,weapon,accessories}){
+  s.creative=true;s.weapon=weapon;s.loadout={outfit:outfit==='waterfall-jade-armor'?'cloud-robes':outfit,...accessories};
+  s.backpack={format:'cloudhaven-room-link',version:1,slot:'test',coins:0,avatars:[],accessories:[],heroGender:heroGender==='girl'?'girl':'boy'};
+  const owned=['waterfall-jade-armor'];
+  if(weapon==='mist-flower-sword'||weapon==='sky-seal-sword')owned.push(weapon);
+  s.rareGear={...s.rareGear,owned,armor:outfit==='waterfall-jade-armor'?outfit:null};
+  const loadout=rareArmorLoadout(s);warmPaintedGear(loadout,weapon);
+  if(woodenSwordArtworkMatches(loadout,weapon))void warmWoodenSwordFrames(undefined,loadout.heroGender);
+ }
+ mountAttackAimPreview(document,({direction,freeze,...gear})=>{
+  if(!entryGate.ready)return;
+  equipPreview(gear);s.hero={x:18,y:18};s.fox={x:17,y:18};camera={...s.hero};
   const offsets={right:[1,-1],left:[-1,1],back:[-1,-1],front:[1,1]};
-  s.objects=Object.entries(offsets).filter(([id])=>id===direction).map(([id,[dx,dy]])=>({id:'aim-'+id,type:'slime',kind:'stone',x:18+dx*1.3,y:18+dy*1.3,home:{x:18+dx*1.3,y:18+dy*1.3},hp:30,maxHp:30,rest:100,phase:0,facing:-1}));
+  const step=Math.min(1.3,(weapons[s.weapon]?.range??1.85)*.58);
+  s.objects=Object.entries(offsets).filter(([id])=>id===direction).map(([id,[dx,dy]])=>({id:'aim-'+id,type:'slime',kind:'stone',x:18+dx*step,y:18+dy*step,home:{x:18+dx*step,y:18+dy*step},hp:30,maxHp:30,rest:100,phase:0,facing:-1}));
   defense.paused=false;mode='explore';path=[];keys.clear();cooldown=0;strike=null;attackTime=0;heroLocomotion.facing='back';face=1;
   target=s.objects.find(o=>o.id==='aim-'+direction);act('slime',target);
   aimPreviewFrozen=freeze;if(freeze)attackTime=.36;
   toastUntil=0;$('toast').style.opacity='0';resize();
+ },gear=>{if(!entryGate.ready||caveUI.isOpen())return false;aimPreviewFrozen=false;equipPreview(gear);caveUI.open();},{
+  initialOutfit:woodenChopTour?'waterfall-jade-armor':'cloud-robes',
+  outfits:Array.from(gearCatalog.values()).filter(item=>item.slot==='outfit'&&item.ready&&isReleasedGear(item.id,item.slot)).map(item=>[item.id,item.name]),
+  weapons:Object.entries(weapons).filter(([id])=>isActiveGear(id)).map(([id,item])=>[id,id==='practice'?'Wooden Sword':item.name]),
+  accessories:Object.fromEntries(['head','aura'].map(slot=>[slot,Array.from(gearCatalog.values()).filter(item=>item.slot===slot&&item.ready&&isReleasedGear(item.id,item.slot)).map(item=>[item.id,item.name])])),
+  onEquip(gear){if(entryGate.ready&&!caveUI.isOpen()){aimPreviewFrozen=false;strike=null;attackTime=0;equipPreview(gear);}},
  });
 }
 if(tourPoint&&new URLSearchParams(location.search).get('stress')==='coastal-wildlife'){

@@ -1,5 +1,8 @@
 export function islandProxyPort(env){const raw=env.CLOUDHAVEN_PORT??'3002';if(!/^\d{1,5}$/.test(raw)||Number(raw)<1||Number(raw)>65535)throw Error('Invalid internal island port');return Number(raw);}
 
+const localReviewFiles=new Set(['equipment-redraw-review.html','weapon-action-review.html']);
+const localReviewParams=new Set(['tour','stress','rig-audit']);
+
 // A fixed-loopback, read-only asset/page proxy. Never forward browser cookies,
 // credentials, user data POSTs, arbitrary origins, or redirects to other hosts.
 export async function proxyIslandRequest(request,parts,env=process.env,fetcher=fetch){
@@ -8,6 +11,11 @@ export async function proxyIslandRequest(request,parts,env=process.env,fetcher=f
  if(env.CLOUD_ISLAND_NETWORK_PREVIEW!=='1')return reply('Not found',404);
  if(!['GET','HEAD'].includes(request.method)){headers.set('Allow','GET, HEAD');return reply('Method not allowed',405);}
  const incoming=new URL(request.url);
+ if(env.NODE_ENV==='production'){
+  const page=Array.isArray(parts)&&(parts.length===0||parts.length===1&&/^(?:index|starter)\.html$/i.test(parts[0]));
+  const review=Array.isArray(parts)&&parts.some(part=>localReviewFiles.has(String(part).toLowerCase()));
+  if(review||page&&[...incoming.searchParams.keys()].some(key=>localReviewParams.has(key.toLowerCase())))return reply('Not found',404);
+ }
  // Next custom redirects match an optional trailing slash and can loop.
  // Redirect only the exact bare URL here, after seeing the original request.
  if(incoming.pathname==='/island'){headers.set('Location','/island/'+incoming.search);return reply(null,307);}

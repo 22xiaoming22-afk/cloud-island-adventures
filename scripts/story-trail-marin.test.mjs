@@ -5,6 +5,7 @@ import {storyLevels} from '../src/modules/PhraseAdventure/storyTrail.mjs';
 import marin from '../src/modules/PhraseAdventure/storyTrailMarinAudio.json' with {type:'json'};
 import existing from '../src/modules/PhraseAdventure/storyTrailExistingAudio.json' with {type:'json'};
 import lines from '../src/modules/PhraseAdventure/phraseLineAudio.json' with {type:'json'};
+import reviewed from '../src/modules/PhraseAdventure/storyTrailReviewedAudio.json' with {type:'json'};
 import wordCues from '../src/modules/PhraseAdventure/trailWordAudio.json' with {type:'json'};
 import extraCues from '../src/modules/PhraseAdventure/trailExtraAudio.json' with {type:'json'};
 
@@ -13,10 +14,28 @@ const read=url=>fs.readFileSync(file(url));
 const phrases=[...new Set(storyLevels.flatMap(l=>[l.opening,...l.beats.flatMap(b=>[b.text,b.prompt].filter(Boolean))]))];
 const words=[...new Set([...phrases.flatMap(l=>l.toLowerCase().match(/[a-z]+(?:['’][a-z]+)*/g)??[]).map(w=>w.replaceAll('’',"'")),...storyLevels.flatMap(l=>l.questions.flatMap(q=>q.choices.map(c=>c.word)))])];
 
+test('only questions 16–20 of the first six levels use exact sentence audio and one matching picture',()=>{
+ assert.equal(storyLevels.flatMap(l=>l.questions).filter(q=>q.listeningSentence).length,30);
+ const exact={...lines,...existing,...marin.lines};
+ for(const l of storyLevels.slice(0,6))for(const [i,q] of l.questions.entries()){
+  if(i<15){assert.equal(q.listeningSentence,undefined);continue;}
+  const sentence=q.listeningSentence;
+  assert.ok(sentence?.zh,q.id);
+  const tokens=sentence.text.toLowerCase().match(/[a-z]+/g);
+  assert.ok(tokens.length>=4&&tokens.length<=7,q.id);
+  assert.match(sentence.text,/[.?]$/);
+  assert.deepEqual(q.choices.filter(c=>tokens.includes(c.word)).map(c=>c.id),[q.answer],q.id);
+  const wav=exact[sentence.text]&&read(exact[sentence.text]);
+  assert.ok(wav&&wav.length>1000,sentence.text);
+  assert.equal(wav.toString('ascii',0,4),'RIFF');
+  assert.equal(wav.toString('ascii',8,12),'WAVE');
+ }
+});
+
 test('every story line and clickable word across 40 levels has local, fixed playback',()=>{
  assert.equal(storyLevels.length,40);
- assert.equal(words.length,309);
- const direct={...existing,...lines};
+ assert.equal(words.length,310);
+ const direct={...existing,...lines,...reviewed};
  const cues={...extraCues,...wordCues};
  for(const text of phrases){
   const url=marin.lines[text]??direct[text];

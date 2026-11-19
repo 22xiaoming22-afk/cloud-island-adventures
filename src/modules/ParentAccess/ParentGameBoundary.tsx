@@ -7,12 +7,17 @@ import {requireParentGameAccess} from './entry';
 import {CloudSyncBoundary} from '@/modules/CloudSave/CloudSyncBoundary';
 import {ProgressModeBoundary} from '@/modules/ServerProgress/ProgressModeBoundary';
 import {serverProgressEnabled} from '@/modules/ServerProgress/policy';
+import {ActivityPing} from '@/modules/Operations/ActivityPing';
+import {isSpeakingCoinPilot} from '@/modules/Operations/speakingCoins';
 
 /** Only game entrances own the local-data boundary, never parent account pages. */
 export async function ParentGameBoundary({children,returnTo='/play'}:{children:React.ReactNode;returnTo?:string}){
   const verifiedParentId=await requireParentGameAccess(returnTo);
-  if(returnTo==='/play/sky-palace'&&!speakingUserAllowed(verifiedParentId,process.env.SPEAKING_ALLOWED_USER_IDS))notFound();
+  if(returnTo==='/play/sky-palace'&&!isSpeakingCoinPilot(verifiedParentId)&&!speakingUserAllowed(verifiedParentId,process.env.SPEAKING_ALLOWED_USER_IDS))notFound();
   if(!verifiedParentId)return <>{children}<SaveWarning/></>;
-  if(serverProgressEnabled())return <DeviceAccountBoundary userId={verifiedParentId}><ProgressModeBoundary accountId={verifiedParentId}>{children}</ProgressModeBoundary></DeviceAccountBoundary>;
-  return <DeviceAccountBoundary userId={verifiedParentId}><CloudSyncBoundary accountId={verifiedParentId}>{children}<SaveWarning/></CloudSyncBoundary></DeviceAccountBoundary>;
+  const page=returnTo.split('?')[0];
+  const area=page==='/play'?'lobby':page==='/room'?'room':page==='/play/sky-palace'?'speaking':page==='/labs/palace-phrases'?'story':null;
+  const activity=area&&process.env.SKYSPRIG_OPERATOR_ENABLED==='1'&&process.env.SKYSPRIG_ACTIVITY_ENABLED==='1'?<ActivityPing area={area}/>:null;
+  if(serverProgressEnabled())return <DeviceAccountBoundary userId={verifiedParentId}><ProgressModeBoundary accountId={verifiedParentId}>{children}{activity}</ProgressModeBoundary></DeviceAccountBoundary>;
+  return <DeviceAccountBoundary userId={verifiedParentId}><CloudSyncBoundary accountId={verifiedParentId}>{children}<SaveWarning/>{activity}</CloudSyncBoundary></DeviceAccountBoundary>;
 }

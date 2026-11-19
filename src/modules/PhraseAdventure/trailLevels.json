@@ -1077,7 +1077,7 @@
       {
         "id": "lantern-9-1",
         "sentence": "Fresh wet footprints lead from the river toward a warm cave.",
-        "audio": "/assets/cultivation/speech-mini-v1/3616dd522b2757c6e6f8b1e3.wav",
+        "audio": "/assets/cultivation/speech-mini-v1/b4861e326e9f1f9a3aa4d5f0.wav",
         "word": "footprints",
         "meaning": "新鮮的濕腳印從河邊一路朝溫暖的洞穴延伸。",
         "prompt": "What clue tells Fox where to look?",
@@ -1210,7 +1210,7 @@
       {
         "id": "lantern-10-1",
         "sentence": "After heavy rain, loose soil slides from the bare bank into the clear stream.",
-        "audio": "/assets/cultivation/speech-mini-v1/443c3c4ca5182ac2c5cceeb4.wav",
+        "audio": "/assets/cultivation/speech-mini-v1/32908a595d776551e3ebf77c.wav",
         "word": "loose",
         "meaning": "大雨後，鬆散的泥土從光禿的河岸滑進清澈的溪水。",
         "prompt": "Why is the bare bank losing soil?",

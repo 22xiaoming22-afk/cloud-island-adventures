@@ -1,6 +1,7 @@
 import type {CultivationQuest,CultivationGrade,CultivationTurn} from './cultivationContent';
 import {speakingGrade,type SpeakingLevel} from '@/modules/Speaking/speakingLevels';
 import {CAVE_STARTERS,levelTurns} from './leveledContent';
+import {reviewedChoiceId,reviewedChoices,reviewedOpening} from './questionRevisions';
 export const CAVE_ID='glow-grotto';
 export const CAVE_SPIRIT={id:'spirit-glowtail',name:'Glowtail',image:'/assets/cultivation/cave-glowtail-rescued-v1.png',trappedImage:'/assets/cultivation/cave-glowtail-trapped-v1.png'};
 const turn=(id:string,prompt:string,goal:string,short:string,full:string):CultivationTurn=>({id,prompt,goal,hints:{1:short,2:full,3:full}});
@@ -50,6 +51,11 @@ const newStories={
 for(const cave of CAVES.slice(1).filter(c=>!('dungeon' in c))){const story=newStories[cave.id as keyof typeof newStories];for(const grade of [1,2,3] as CultivationGrade[])CAVE_QUESTS.push({id:`cultivation-cave-${cave.spirit.name.toLowerCase().replace(/ /g,'-')}-g${grade}`,grade,order:110+CAVE_QUESTS.length,title:`${cave.spirit.name} in ${cave.name}`,location:cave.name,beastName:cave.spirit.name,beastImage:cave.spirit.image,guideName: "Your guide",guideImage:'/assets/cultivation/little-sage-with-sword.png',opening:story.opening,choicePrompt:story.choicePrompt,choices:story.choices,successLine:'You found a good idea. Help me get home!',targetWords:story.words,turns:story.turns[grade-1].map(([prompt,goal,short,full],i)=>turn(`${cave.id}-g${grade}-${i+1}`,prompt,goal,short,full)),reward:{name:`${cave.spirit.name} Friendship Bead`,icon:'✦'}});}
 export function caveDefinition(id:string){return CAVES.find(c=>c.id===id)||CAVES[0];}
 export function caveQuest(grade:number,id=CAVE_ID){const cave=caveDefinition(id),safeGrade=grade===2||grade===3?grade:1;return CAVE_QUESTS.find(q=>q.grade===safeGrade&&q.beastName===cave.spirit.name)!;}
-export function leveledCaveQuest(level:SpeakingLevel,id=CAVE_ID){const quest=caveQuest(speakingGrade(level),id);return {...quest,turns:levelTurns(quest.turns,level,CAVE_STARTERS[id],quest.opening)};}
+export function leveledCaveQuest(level:SpeakingLevel,id=CAVE_ID){
+ const quest=caveQuest(speakingGrade(level),id);
+ const turns=levelTurns(quest.turns,level,CAVE_STARTERS[id],quest.opening);
+ const choiceId=reviewedChoiceId(id,level<=5?1:level<=7?6:8);
+ return {...quest, turns, choices:reviewedChoices(choiceId,quest.choices), opening:level<=2?reviewedOpening(turns[0].id,reviewedOpening(choiceId,quest.opening)):quest.opening};
+}
 export type CaveProgress={grade:1|2|3;rescued:string[];clearedDungeons:string[];visits:number};
 export function normalizeCaveProgress(raw?:Partial<CaveProgress>):CaveProgress{return{grade:raw?.grade===2||raw?.grade===3?raw.grade:1,rescued:CAVES.filter(c=>!('dungeon' in c)&&Array.isArray(raw?.rescued)&&raw.rescued.includes(c.id)).map(c=>c.id),clearedDungeons:CAVES.filter(c=>'dungeon' in c&&Array.isArray(raw?.clearedDungeons)&&raw.clearedDungeons.includes(c.id)).map(c=>c.id),visits:Number.isSafeInteger(raw?.visits)&&raw!.visits!>=0?Math.min(100000,raw!.visits!):0};}

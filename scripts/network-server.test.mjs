@@ -92,6 +92,22 @@ test('only the exact bare island URL redirects; its directory URL streams withou
  assert.equal(directory.status,200);assert.equal(directory.headers.get('location'),null);assert.equal(await directory.text(),'synthetic island');assert.equal(fetched,1);
 });
 
+test('production proxy keeps local QA entry points private without blocking the actual game',async()=>{
+ const production={CLOUD_ISLAND_NETWORK_PREVIEW:'1',NODE_ENV:'production'};let calls=0;
+ const fetcher=async()=>{calls++;return new Response('synthetic island');};
+ for(const [url,parts] of [
+  ['/island?tour=meadow',[]],['/island/index.html?stress=attack-aim',['index.html']],
+  ['/island/?rig%2daudit',[]],['/island/equipment-redraw-review.html',['equipment-redraw-review.html']],
+  ['/island/weapon-action-review.html',['weapon-action-review.html']],
+ ]){
+  for(const method of ['GET','HEAD'])assert.equal((await proxyIslandRequest(new Request('https://game.example'+url,{method}),parts,production,fetcher)).status,404);
+ }
+ assert.equal(calls,0);
+ assert.equal((await proxyIslandRequest(new Request('https://game.example/island/'),[],production,fetcher)).status,200);
+ assert.equal((await proxyIslandRequest(new Request('https://game.example/island/index.html?tour=meadow&stress=attack-aim'),['index.html'],{...production,NODE_ENV:'development'},fetcher)).status,200);
+ assert.equal(calls,2);
+});
+
 test('a slow artwork stream survives the header deadline but still honors client cancellation',async t=>{
  t.mock.timers.enable({apis:['setTimeout']});
  let streamController,signal;

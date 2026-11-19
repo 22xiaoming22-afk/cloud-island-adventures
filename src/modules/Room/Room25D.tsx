@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createSanctuary, type SanctuaryController, type SanctuaryZone } from "./storybookScene";
 import { EMPTY_ACCESSORIES, ROOM_ACCESSORIES, ROOM_AVATARS, ROOM_BACKGROUNDS, switchRoomTheme, ownedAppearance, type SharedRoomProps, type RoomAccessorySlot } from "./catalog";
+import { isReleasedGear } from "./archivedGear";
 import { DecorationCollection } from "./DecorationCollection";
 import { SanctuarySound } from "./sanctuarySound";
 import { drawShoeLayer } from "./shoeLayers";
@@ -46,8 +47,12 @@ function CharmArt({id}: {id:string}) {
   return <div ref={ref} className="spirit-charm-preview" aria-hidden="true" />;
 }
 function ItemArt({id,image}: {id:string;image:string}) {
-  if (ROOM_AVATARS.some(item => item.id === id)) return <OutfitThumbnail id={id} image={image} />;
+  const [failed,setFailed]=useState(false);
   if (SPIRIT_CHARMS.includes(id)) return <CharmArt id={id} />;
+  const outfit=ROOM_AVATARS.some(item => item.id === id);
+  if(!failed)return <Image unoptimized src={`/assets/room/room-preview-v1/${id}.webp`} alt="" width={120} height={164} className={outfit?"outfit-thumbnail":undefined} loading="lazy" onError={()=>setFailed(true)} />;
+  // Rollout/cache safety: an old asset host can still show the catalogue art.
+  if (outfit) return <OutfitThumbnail id={id} image={image} />;
   if (id === "leaf-headband" || id === "cloud-crown") return <span className="fitted-crown-art" style={{backgroundImage:`url(${image})`,backgroundPosition:id === "leaf-headband" ? "left top" : "left bottom"}} aria-hidden="true" />;
   if (ROOM_ACCESSORIES.some(item => item.id === id && item.slot === "shoes")) return <ShoeArt image={image} />;
   if (["moon-tiara","phoenix-circlet"].includes(id)) return <span className="fitted-crown-art" style={{backgroundImage:`url(${image})`,backgroundPosition:id==="moon-tiara"?"left top":"left bottom"}} aria-hidden="true" />;
@@ -121,14 +126,14 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   const doPreview = (id: string) => { setEquipmentPreview(current => toggleEquipmentPreview(current, id)); setCloseUp(false); controller.current?.focus("hero"); sound.current?.chime("tap"); };
   const open = (value: SanctuaryZone) => selectZone.current(value);
   const gearItems = ROOM_ACCESSORIES.filter(item => {
-    if (!showGear) return false;
+    if (!showGear || !isReleasedGear(item.id,item.slot)) return false;
     if (zone === "wardrobe") return false;
     if (zone === "weapons" && item.slot !== "hand") return false;
     if (zone === "accessories" && item.slot === "hand") return false;
     if (filter !== "all" && filter !== item.slot) return false;
     return zone === "shop" || room.unlockedAccessoryIds.includes(item.id);
   });
-  const outfitItems = showGear && ["wardrobe", "hero", "shop"].includes(zone) && (filter === "all" || filter === "outfits") ? ROOM_AVATARS.filter(item => zone === "shop" ? item.id !== "waterfall-jade-armor" : room.unlockedAvatarIds.includes(item.id)) : [];
+  const outfitItems = showGear && ["wardrobe", "hero", "shop"].includes(zone) && (filter === "all" || filter === "outfits") ? ROOM_AVATARS.filter(item => isReleasedGear(item.id,"outfit") && (zone === "shop" ? item.id !== "waterfall-jade-armor" : room.unlockedAvatarIds.includes(item.id))) : [];
   const heading = zone === "hero" ? "Your backpack" : ZONES.find(item => item.id === zone)?.name;
   const friend = companions.find(item => item.id === room.companionId);
   useEffect(() => { controller.current?.room(room, friend, previewTheme); }, [room, friend, previewTheme, loading]);
@@ -160,14 +165,14 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
         <header><div><small>{zone === "shop" ? "THE TRAVELLER’S CHEST" : "JADE SANCTUARY"}</small><h2>{heading}</h2></div><button ref={closeButton} aria-label="Close panel" onClick={() => open("overview")}>×</button></header>
         <p className="sanctuary-panel-hint">{zone === "hero" ? "Wear your favourites. Changes save automatically." : ZONES.find(item => item.id === zone)?.hint}</p>
         {zone === "shop" && <div className="sanctuary-filters" aria-label="Shop departments">{(["gear", "rooms", "furniture", "toys"] as const).map(value => <button key={value} aria-pressed={shopSection === value} className={shopSection === value ? "active" : ""} onClick={() => { setShopSection(value); setDecorPreview(null); setPreviewTheme(null); setEquipmentPreview({}); setCloseUp(false); controller.current?.focus("shop"); }}>{({gear:"Clothes & gear",rooms:"Rooms",furniture:"Furniture",toys:"Floor toys"})[value]}</button>)}</div>}
-        {showGear && ["shop", "hero", "accessories"].includes(zone) && <div className="sanctuary-filters" aria-label="Equipment category">{(["all", ...(zone !== "accessories" ? ["outfits"] : []), "head", ...(zone !== "accessories" ? ["hand"] : []), "back", "aura", "shoes"] as ("all" | "outfits" | RoomAccessorySlot)[]).map(value => <button key={value} className={filter === value ? "active" : ""} onClick={() => setFilter(value)}>{value === "all" ? "All" : value === "outfits" ? "Outfits" : slotNames[value]}</button>)}</div>}
+        {showGear && ["shop", "hero", "accessories"].includes(zone) && <div className="sanctuary-filters" aria-label="Equipment category">{(["all", ...(zone !== "accessories" ? ["outfits"] : []), "head", ...(zone !== "accessories" ? ["hand"] : []), "aura"] as ("all" | "outfits" | RoomAccessorySlot)[]).map(value => <button key={value} className={filter === value ? "active" : ""} onClick={() => setFilter(value)}>{value === "all" ? "All" : value === "outfits" ? "Outfits" : slotNames[value]}</button>)}</div>}
         <div className="sanctuary-panel-scroll">
           {(zone === "furniture" || (zone === "shop" && shopSection === "rooms")) && <section className="storybook-background-shop" aria-label="Room backgrounds"><h3>Empty rooms · decorate them your way</h3>{ROOM_BACKGROUNDS.map(item => {
             const owned = room.unlockedThemeIds.includes(item.id), active = room.theme === item.id && owned;
             return <article key={item.id} className="storybook-background-card"><Image src={item.image} alt={item.name} width={320} height={180} /><h3>{item.name}</h3><small>{active ? "IN USE" : owned ? "OWNED" : `${item.cost} COINS`}</small><div className="sanctuary-item-actions"><button aria-pressed={previewTheme === item.id} onClick={() => setPreviewTheme(current => current === item.id ? null : item.id)}>{previewTheme === item.id ? "End preview" : "Preview"}</button><button className="primary" disabled={active || (!owned && coins < item.cost)} onClick={() => { setPreviewTheme(null); void commit(()=>owned?onChange(switchRoomTheme(room, item.id)):onBuyBackground(item),'Room saved',!owned); }}>{active ? "Using" : owned ? "Use room" : `Buy · ${item.cost} ◈`}</button></div></article>;
           })}</section>}
           {outfitItems.map(item => {
-            const owned = room.unlockedAvatarIds.includes(item.id), wearing = safe.avatarId === item.id;
+            const owned = room.unlockedAvatarIds.includes(item.id), wearing = owned && room.avatarId === item.id;
             return <article className={`sanctuary-item ${wearing ? "sanctuary-item--equipped" : ""}`} key={item.id}>
               <ItemArt id={item.id} image={item.image} /><div><small>OUTFIT SET {wearing ? "· EQUIPPED" : owned ? "· OWNED" : ""}</small><h3>{item.name}</h3><p>{item.description}</p>
               <div className="sanctuary-item-actions"><button aria-pressed={isPreviewed(item.id)} onClick={() => doPreview(item.id)}>{isPreviewed(item.id) ? "Undo preview" : "Preview"}</button><button className="primary" disabled={wearing || (!owned && coins < item.cost)} onClick={() => { setEquipmentPreview(current => clearEquipmentPreview(current, item.id)); void commit(()=>owned?onChange({ ...room, avatarId:item.id }):onBuyAvatar(item),owned?'Clothes on!':`${item.name} added to your backpack`,!owned); }}>{wearing ? "Wearing" : owned ? "Wear" : `Buy · ${item.cost} ◈`}</button></div></div>

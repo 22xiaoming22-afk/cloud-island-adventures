@@ -5,6 +5,9 @@ import { POSE_CENTERS } from './adventureMotion.mjs';
 import { ROOM_AVATARS } from './catalog.mjs';
 import { OUTFIT_BODY_FITS } from './outfitCollection.mjs';
 import { drawGirlHead } from './girlIdentity.mjs';
+import { CANONICAL_HEADS } from './characterIdentityFits.mjs';
+import { rearHeadScale } from './rearHeadRegistration.mjs';
+const rearHeadLayers = new WeakMap();
 /** Every outfit owns a unique local rear body. Never recolour or substitute it. */
 export const FLIGHT_REAR_OUTFITS = {
     ...Object.fromEntries(ROOM_AVATARS.filter(({ id }) => !OUTFIT_BODY_FITS[id]).map(({ id }) => [id, `/assets/room/avatars/flight-rear-v1/${id}.png`])),
@@ -117,12 +120,29 @@ export function registerIdleRear(image, outfitId) {
     return registration;
 }
 /** Draw body only. The existing equipment rig owns hats, shoes, backs and grips. */
-export function drawFlightRear(context, image, outfitId, identity) {
+export function drawFlightRear(context, image, outfitId, identity, stableHead = false) {
     const registration = registerIdleRear(image, outfitId);
     if (!registration)
         return null;
     const { bound, fit, hand, head } = registration;
     context.drawImage(image, bound.sourceX, bound.sourceY, bound.width, bound.height, fit.left, fit.top, fit.width, fit.height);
+    const region = registration.headRegion;
+    const headScale = stableHead ? rearHeadScale(region, CANONICAL_HEADS[outfitId]?.[0]) : 1;
+    if (region && headScale < .999 && identity?.gender !== 'girl') {
+        let layer = rearHeadLayers.get(registration);
+        if (!layer) {
+            layer = document.createElement('canvas');layer.width = layer.height = 512;
+            const brush = layer.getContext('2d');
+            brush.drawImage(image, bound.sourceX, bound.sourceY, bound.width, bound.height, fit.left, fit.top, fit.width, fit.height);
+            brush.globalCompositeOperation = 'destination-in';
+            brush.beginPath();region.outline.forEach((p,i)=>i?brush.lineTo(p.x,p.y):brush.moveTo(p.x,p.y));brush.closePath();brush.fill();
+            rearHeadLayers.set(registration, layer);
+        }
+        context.save();context.globalCompositeOperation='destination-out';
+        context.beginPath();region.outline.forEach((p,i)=>i?context.lineTo(p.x,p.y):context.moveTo(p.x,p.y));context.closePath();context.fill();context.restore();
+        context.save();context.translate(region.neck.x,region.neck.y);context.scale(headScale,headScale);
+        context.drawImage(layer,-region.neck.x,-region.neck.y);context.restore();
+    }
     if (identity?.gender === 'girl' && identity.headImage && registration.headRegion) {
         const region = registration.headRegion;
         context.save();
@@ -136,7 +156,7 @@ export function drawFlightRear(context, image, outfitId, identity) {
         context.closePath();
         context.fill();
         context.restore();
-        drawGirlHead(context, identity.headImage, 2, region.h, region.neck);
+        drawGirlHead(context, identity.headImage, 2, region.h * headScale, region.neck);
     }
-    return { hand, head };
+    return { hand, head: region && headScale < .999 ? {x:region.neck.x+(head.x-region.neck.x)*headScale,y:region.neck.y+(head.y-region.neck.y)*headScale}:head };
 }

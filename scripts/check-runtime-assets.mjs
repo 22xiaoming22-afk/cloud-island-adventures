@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {isLocalReviewOnly} from './local-review-only.mjs';
 
 const DEFAULT_BASELINE=fileURLToPath(new URL('./runtime-assets.baseline.json',import.meta.url));
 const ISLAND='outputs/sky-island-preview';
@@ -20,6 +21,7 @@ function walk(root,relative){
  return fs.readdirSync(absolute,{withFileTypes:true}).flatMap(entry=>{
   if(IGNORED.has(entry.name)||entry.name==='.env'||entry.name.startsWith('.env.'))return[];
   const next=path.posix.join(relative,entry.name);
+  if(isLocalReviewOnly(next+(entry.isDirectory()?'/':'')))return[];
   return entry.isDirectory()?walk(root,next):entry.isFile()?[next]:[];
  });
 }

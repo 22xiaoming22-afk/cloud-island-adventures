@@ -35,7 +35,7 @@ export function mountQuestBoard({getState,choose,blockedReason=()=>'',onOpen=()=
  function lock(entry,values){const reason=blockedReason();if(reason)return reason;const current=values.find(e=>e.status==='doing'||e.status==='reward');return entry.status==='new'&&current?'Finish your task first.':'';}
  function go(entry){const values=entries(),reason=lock(entry,values);if(reason){note.hidden=false;note.textContent=reason;return;}close();if(choose(entry)!==false){tracking={id:entry.id,kind:entry.kind};homeKey='';}update();}
  function badge(entry){const status=statuses[entry.status],badge=document.createElement('span');badge.className='quest-status';badge.dataset.status=entry.status;badge.textContent=status.symbol+' '+status.name;return badge;}
- function card(entry,featured=false,values=[]){
+ function card(entry,featured=false,values=[],compact=false){
   const card=document.createElement('article');card.className='quest-choice'+(featured?' quest-featured':'');card.dataset.questId=entry.id;card.dataset.questKind=entry.kind;card.dataset.questStatus=entry.status;
   const picture=createQuestArtwork(entry),copy=document.createElement('div');copy.className='quest-choice-copy';
   const title=document.createElement('h3');title.textContent=entry.name;const description=document.createElement('p');description.textContent=entry.description;
@@ -46,7 +46,12 @@ export function mountQuestBoard({getState,choose,blockedReason=()=>'',onOpen=()=
   if(entry.status==='done'&&entry.kind==='task'){card.append(picture,copy);return card;}
   const button=document.createElement('button');button.type='button';button.className='quest-go';const reason=lock(entry,values);button.textContent=entry.label||'Go help';button.setAttribute('aria-label',(entry.label||'Go help')+': '+entry.name);button.disabled=!!reason;if(reason)button.title=reason;button.onclick=()=>go(entry);
   const pictureButton=document.createElement('button');pictureButton.type='button';pictureButton.className='quest-image-action';pictureButton.setAttribute('aria-label','Choose '+entry.name);pictureButton.disabled=!!reason;if(reason)pictureButton.title=reason;pictureButton.onclick=()=>go(entry);pictureButton.append(picture);
-  copy.append(button);card.append(pictureButton,copy);return card;
+  if(compact){
+   card.classList.add('quest-compact');copy.replaceChildren(title);
+   button.textContent=entry.status==='new'?'Start':entry.label||'Go help';
+   card.append(pictureButton,copy,button);
+  }else{copy.append(button);card.append(pictureButton,copy);}
+  return card;
  }
  function refresh(){
   if(!dialog.open)return;const values=entries(),counts=questCounts(values),reason=blockedReason(),signature=JSON.stringify([values,selected,reason]);if(signature===last)return;last=signature;
@@ -70,7 +75,7 @@ export function mountQuestBoard({getState,choose,blockedReason=()=>'',onOpen=()=
   const nextKey=JSON.stringify([recommended?.id,recommended?.kind,recommended?.status,instruction,action]);
   if(nextKey!==guideKey){guideKey=nextKey;guide.querySelector('strong').textContent=recommended?.name||'';guide.querySelector('p').textContent=instruction;guide.querySelector('span').textContent=recommended?.status==='reward'?'✓':recommended?.status==='doing'?'→':'!';guide.querySelector('button').textContent=action;}
   if(signature!==homeKey){homeKey=signature;feature.replaceChildren();feature.hidden=short||!!external||!recommended;
-   if(!feature.hidden&&featureVisible){const small=document.createElement('small');small.className='quest-next-label';small.textContent=recommended.status==='doing'?'YOUR NEXT STEP':recommended.status==='reward'?'A GIFT FOR YOU':'START HERE';feature.append(small,card(recommended,true,values));if(reason){const hint=document.createElement('p');hint.className='quest-home-note';hint.textContent=reason;feature.append(hint);}}
+   if(!feature.hidden&&featureVisible){const small=document.createElement('small');small.className='quest-next-label';small.textContent=recommended.status==='doing'?'YOUR NEXT STEP':recommended.status==='reward'?'A GIFT FOR YOU':'START HERE';feature.append(small,card(recommended,true,values,true));if(reason){const hint=document.createElement('p');hint.className='quest-home-note';hint.textContent=reason;feature.append(hint);}}
   }refresh();
  }
  update();return{open,close,update,current:()=>currentEntry,isOpen:()=>dialog.open,clearTracking(){tracking=null;currentEntry=null;homeKey='';last='';}};

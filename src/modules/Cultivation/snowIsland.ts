@@ -1,7 +1,7 @@
 import {newCaveRun,caveStep,caveRoute,caveSight,type CaveEnemy,type CaveLayout,type CavePoint,type CaveRun,type CaveWeapon} from './caveEngine';
 
 export const SNOW_ID='snow-island';
-export const SNOW_GATE={x:17,y:12};
+export const SNOW_GATE={x:27,y:11};
 export const SNOW_START={x:10,y:38};
 export const SNOW_BOSS_POINT={x:49,y:13};
 export const SNOW_ART='/assets/cultivation/snow-island';

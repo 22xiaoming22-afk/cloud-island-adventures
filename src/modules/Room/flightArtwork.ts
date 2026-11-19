@@ -5,6 +5,9 @@ import { ROOM_AVATARS } from './catalog';
 import { OUTFIT_BODY_FITS } from './outfitCollection';
 import type {CharacterIdentity,IdentityRegion} from './characterIdentity';
 import {drawGirlHead} from './girlIdentity';
+import {CANONICAL_HEADS} from './characterIdentityFits';
+import {rearHeadScale} from './rearHeadRegistration';
+const rearHeadLayers=new WeakMap<object,HTMLCanvasElement>();
 
 /** Every outfit owns a unique local rear body. Never recolour or substitute it. */
 export const FLIGHT_REAR_OUTFITS: Record<string, string> = {
@@ -111,15 +114,29 @@ export function registerIdleRear(image: HTMLImageElement, outfitId?: string): Re
 }
 
 /** Draw body only. The existing equipment rig owns hats, shoes, backs and grips. */
-export function drawFlightRear(context: CanvasRenderingContext2D, image: HTMLImageElement, outfitId?: string,identity?:CharacterIdentity): RearAnchors | null {
+export function drawFlightRear(context: CanvasRenderingContext2D, image: HTMLImageElement, outfitId?: string,identity?:CharacterIdentity,stableHead=false): RearAnchors | null {
   const registration = registerIdleRear(image, outfitId);
   if (!registration) return null;
   const { bound, fit, hand, head } = registration;
   context.drawImage(image, bound.sourceX, bound.sourceY, bound.width, bound.height,
     fit.left, fit.top, fit.width, fit.height);
+  const region=registration.headRegion;
+  const headScale=stableHead?rearHeadScale(region,CANONICAL_HEADS[outfitId||'']?.[0]):1;
+  if(region?.outline&&headScale<.999&&identity?.gender!=='girl'){
+    let layer=rearHeadLayers.get(registration);
+    if(!layer){
+      layer=document.createElement('canvas');layer.width=layer.height=512;
+      const brush=layer.getContext('2d')!;
+      brush.drawImage(image,bound.sourceX,bound.sourceY,bound.width,bound.height,fit.left,fit.top,fit.width,fit.height);
+      brush.globalCompositeOperation='destination-in';brush.beginPath();region.outline.forEach((p,i)=>i?brush.lineTo(p.x,p.y):brush.moveTo(p.x,p.y));brush.closePath();brush.fill();
+      rearHeadLayers.set(registration,layer);
+    }
+    context.save();context.globalCompositeOperation='destination-out';context.beginPath();region.outline.forEach((p,i)=>i?context.lineTo(p.x,p.y):context.moveTo(p.x,p.y));context.closePath();context.fill();context.restore();
+    context.save();context.translate(region.neck.x,region.neck.y);context.scale(headScale,headScale);context.drawImage(layer,-region.neck.x,-region.neck.y);context.restore();
+  }
   if(identity?.gender==='girl'&&identity.headImage&&registration.headRegion){
     const region=registration.headRegion;context.save();context.globalCompositeOperation='destination-out';context.beginPath();for(const [i,p] of region.outline!.entries())if(i)context.lineTo(p.x,p.y);else context.moveTo(p.x,p.y);context.closePath();context.fill();context.restore();
-    drawGirlHead(context,identity.headImage,2,region.h,region.neck);
+    drawGirlHead(context,identity.headImage,2,region.h*headScale,region.neck);
   }
-  return { hand, head };
+  return {hand,head:region&&headScale<.999?{x:region.neck.x+(head.x-region.neck.x)*headScale,y:region.neck.y+(head.y-region.neck.y)*headScale}:head};
 }

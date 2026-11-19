@@ -10,26 +10,36 @@ import { createAdventureRig, adventureEquipment } from "./adventureRig";
 const registeredOutfits = new Set(adventureEquipment.filter(item => item.slot === "outfit").map(item => item.id));
 
 // The approved six-pose illustration, composited with owned equipment at runtime.
-export function createHeroSprite() {
+export function createHeroSprite({roomEntry=false}={}) {
   const canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 560;
   canvas.className = "storybook-body";
   const ctx = canvas.getContext("2d")!;
   const fittedRig = createAdventureRig();
   const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = reject; image.src = src; });
   let art: HTMLImageElement[] | undefined;
-  const weapons = createHandEquipment(load);
+  let legacyHand:ReturnType<typeof createHandEquipment>|undefined;
+  const legacyWeapons=()=>legacyHand??=createHandEquipment(load);
   const headwear = createHeadEquipment(load);
   const fanPoses = createFanPoses(load);
   const shoes = createShoeCollection(load);
   const outfits = createOutfitCollection(load);
   let hatlessMage: HTMLImageElement;
-  const hatlessReady = load("/assets/room/avatars/cloud-lantern-hatless-v1.png").then(image => { hatlessMage = image; });
-  const ready = Promise.all([load("/assets/room/labs/hero-dress-walk-v1/hero.png"), load("/assets/room/labs/hero-dress-walk-v1/headwear.png"), load("/assets/room/accessories/wooden-spirit-sword.png"),load("/assets/room/avatars/cloud-robes-atlas-v1.png"),load("/assets/room/avatars/phoenix-robes-atlas-v1.png"),load("/assets/room/accessories/moon-phoenix-crowns-v1.png"),load("/assets/room/avatars/star-ranger-outfit-v2.png"),load("/assets/room/avatars/cloud-lantern-outfit-v2.png")]).then(value => { art = value; });
+  let legacyReady:Promise<void>|undefined,entryTimer:ReturnType<typeof setTimeout>|undefined;
+  function prepareLegacy(){
+    return legacyReady??=Promise.all([
+      Promise.all([load("/assets/room/labs/hero-dress-walk-v1/hero.png"), load("/assets/room/labs/hero-dress-walk-v1/headwear.png"), load("/assets/room/accessories/wooden-spirit-sword.png"),load("/assets/room/avatars/cloud-robes-atlas-v1.png"),load("/assets/room/avatars/phoenix-robes-atlas-v1.png"),load("/assets/room/accessories/moon-phoenix-crowns-v1.png"),load("/assets/room/avatars/star-ranger-outfit-v2.png"),load("/assets/room/avatars/cloud-lantern-outfit-v2.png")]),
+      load("/assets/room/avatars/cloud-lantern-hatless-v1.png"),legacyWeapons().ready,headwear.ready,fanPoses.ready,shoes.ready,outfits.ready
+    ]).then(([value,hatless])=>{art=value;hatlessMage=hatless;});
+  }
+  let firstPaint:(()=>void)|undefined;
+  const ready=roomEntry?new Promise<void>((resolve,reject)=>{
+    firstPaint=()=>{clearTimeout(entryTimer);firstPaint=undefined;resolve();};
+    entryTimer=setTimeout(()=>{firstPaint=undefined;reject(new Error("Room hero artwork timed out"));},24000);
+  }):prepareLegacy();
   function draw(time: number, walking: boolean, direction: number, gear: RoomProgress["accessories"], avatarId: string,heroGender:'boy'|'girl'='boy') {
     canvas.dataset.roomFacing = walking ? direction < 0 ? "left" : "right" : "front";
     canvas.dataset.roomWalking = String(walking);
     canvas.dataset.roomAvatar = avatarId;
-    if (!art) return;
     // The room and island must share wrist registration for every catalog
     // outfit, not only armor. Keep the legacy fallback for unknown old IDs.
     if (OUTFIT_BODY_FITS[avatarId] || registeredOutfits.has(avatarId)) {
@@ -40,8 +50,12 @@ export function createHeroSprite() {
       const loadout = {outfit:avatarId,head:gear.head ?? undefined,shoes:gear.shoes ?? undefined,heroGender};
       const drawn = fittedRig(ctx, {x:256,y:547}, 490, loadout, gear.hand || '', walking, direction, time / 1000, 0, 0, time / 170, walking, {facing:walking ? direction < 0 ? 'left' : 'right' : 'front',running:false});
       canvas.dataset.loading = String(!drawn);
+      if(drawn)firstPaint?.();
       return;
     }
+    if(!art){void prepareLegacy().catch(()=>{});return;}
+    firstPaint?.();
+    const weapons=legacyWeapons();
     const shoeArt = shoes.get(gear.shoes) ?? (gear.shoes === "cloud-boots" ? art[3] : gear.shoes === "phoenix-boots" ? art[4] : undefined);
     const portrait = avatarId === "star-ranger" || avatarId === "cloud-mage";
     const fanPose = gear.hand === "cloud-folding-fan" ? fanPoses.get(avatarId) : undefined;
@@ -118,5 +132,5 @@ export function createHeroSprite() {
     headwear.draw(ctx, gear.head, frame < 2 ? centers[frame] : [0,0,240,251,239,238][frame], walking ? 82 : 86, 138, walking);
     ctx.restore();
   }
-  return { canvas, ready: Promise.all([ready,hatlessReady,weapons.ready,headwear.ready,fanPoses.ready,shoes.ready,outfits.ready]).then(() => undefined), draw };
+  return { canvas, ready, draw,dispose(){clearTimeout(entryTimer);firstPaint=undefined;} };
 }

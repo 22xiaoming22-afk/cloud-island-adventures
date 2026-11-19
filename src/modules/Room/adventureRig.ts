@@ -123,7 +123,8 @@ function paintMixedStride(ctx:CanvasRenderingContext2D,body:HTMLCanvasElement,li
   if(lift<.05)continue;
   ctx.clearRect(x,knee,w,512-knee);
   ctx.drawImage(body,x,knee,w,ankle-knee,x,knee,w,ankle-knee-lift);
-  ctx.drawImage(body,x,ankle,w,512-ankle,x,ankle-lift,w,512-ankle);
+  const seam=ankle-4;
+  ctx.drawImage(body,x,seam,w,512-seam,x,seam-lift,w,512-seam);
  }
 }
 // Measured toe boxes on the Waterfall Jade Armor's own front/profile/rear cel.

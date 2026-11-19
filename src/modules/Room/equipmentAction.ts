@@ -59,8 +59,27 @@ export function woodenStrikeWeight(progress:number){
  return 1-ease((p-.56)/.44);
 }
 export function woodenUpperShift(progress:number,facing:'left'|'right'|'front'|'back'){
- const weight=woodenStrikeWeight(progress);
- return {x:weight*(facing==='left'?-25:facing==='right'?25:0),y:weight*(facing==='back'?-13:facing==='front'?16:5)};
+ const p=clamp(progress);
+ const weight=p<.28?-.34*ease(p/.28):p<.52?-.34+1.34*ease((p-.28)/.24):1-ease((p-.52)/.48);
+ return {x:weight*(facing==='left'?-42:facing==='right'?42:facing==='back'?-12:12),y:weight*(facing==='back'?-17:facing==='front'?16:3)};
+}
+type StrikeProfile=readonly [windup:number,contact:number,recoil:number,sideLead:number,depthLead:number,sway:number,drop:number];
+const walkingStrikeProfiles:Record<EquipmentGesture,StrikeProfile>={
+ slash:[.25,.50,.26,34,15,9,4],cleave:[.32,.56,.35,28,20,6,8],
+ thrust:[.22,.45,.28,33,23,0,0],sweep:[.23,.50,.19,24,12,8,2],
+ cast:[.29,.48,.16,18,11,4,-2],flute:[.26,.42,.10,7,5,2,-3],
+ beat:[.25,.48,.22,12,8,3,5],shake:[.22,.46,.11,8,6,3,-1],
+ carry:[.25,.50,.10,5,4,0,2],
+};
+// The torso follows the item action; front/back thrust stays on its axis.
+// Amounts are atlas pixels; the display size and foot origin are unchanged.
+export function equipmentUpperShift(id:string,progress:number,facing:Parameters<typeof woodenUpperShift>[1]):Point{
+ if(usesWoodenSwordChop(id))return woodenUpperShift(progress,facing);
+ const [windup,contact,recoil,sideLead,depthLead,sway,drop]=walkingStrikeProfiles[equipmentGesture(id)],p=clamp(progress);
+ const amount=p<windup?-recoil*ease(p/windup):p<contact?-recoil+(1+recoil)*ease((p-windup)/(contact-windup)):1-ease((p-contact)/(1-contact));
+ const side=facing==='left'||facing==='right';
+ return {x:amount*(facing==='left'?-sideLead:facing==='right'?sideLead:facing==='back'?-sway:sway),
+  y:amount*(side?drop:facing==='back'?-depthLead:depthLead)};
 }
 // Return to the exact carry pose. No accumulated rotation at the next strike.
 function curve(p:number,a:Point,b:Point,c:Point){

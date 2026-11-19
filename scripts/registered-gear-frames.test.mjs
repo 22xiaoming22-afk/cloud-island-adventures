@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {drawPaintedGear,paintedGearDirections} from '../outputs/sky-island-preview/rig/paintedGearFrames.mjs';
 import {supplementalGear} from '../outputs/sky-island-preview/rig/supplementalPaintedGear.mjs';
 
@@ -105,12 +106,15 @@ test('each new dedicated sheet uses twelve distinct cells and never replaces lay
  try{
   const ctx={canvas:{dataset:{}},drawImage(...args){this.args=args;}},foot={x:100,y:200};
   for(const [heroGender,outfit,weapon,asset,version='v1',slot='',item='',ground=250.5] of cases){
+   const expected='/assets/room/avatars/redraw-'+heroGender+'-'+asset+'-'+version+'.webp';
+   const bytes=readFileSync(new URL('../public'+expected,import.meta.url));
+   assert.ok(bytes.length>30&&bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP',expected);
    const rare=weapon==='sky-seal-sword'||weapon==='mist-flower-sword';
    const loadout={heroGender,outfit,...(slot?{[slot]:item}:{}),...(rare?{handAsset:{id:weapon,image:'/assets/cultivation/realm-swords-worn-v2.png'},bodyAtlas:'/assets/cultivation/waterward-armor-hero-storyboard-v2.png'}:{})},size=132;
    assert.deepEqual(paintedGearDirections(loadout,weapon),['front','back','left','right']);
    for(const [column,facing] of ['front','back','left','right'].entries())for(const [frame,attack] of [.68,.36,.04].entries()){
     assert.equal(drawPaintedGear(ctx,foot,size,loadout,weapon,attack,0,{facing}),true);
-    assert.ok(ctx.args[0].src.endsWith('/redraw-'+heroGender+'-'+asset+'-'+version+'.webp'),ctx.args[0].src);
+    assert.equal(ctx.args[0].src,expected);
     assert.deepEqual(ctx.args.slice(1,5),[column*256,frame*256,256,256]);
     const [x,y,w,h]=ctx.args.slice(5);
     assert.ok(Math.abs(x+w/2-foot.x)<1e-8);

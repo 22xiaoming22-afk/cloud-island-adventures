@@ -91,10 +91,21 @@ test('capability endpoint returns only a boolean and private/no-store, preservin
 test('server component requirement gives a real 404 without trusting headers, a login name or client flags',async()=>{
  const denied=fixture({access:{...verified,userId:THIRD}});await assert.rejects(denied.load('src/modules/ParentAccess/speakingAccess.ts').requireSpeakingAccess(),error=>error.status===404);
  const allowed=fixture();assert.equal(await allowed.load('src/modules/ParentAccess/speakingAccess.ts').requireSpeakingAccess(),undefined);
- const dirs=['speaking-questions','speaking-settings','speech-preview','mission-scene','cave-rescue','companion-help','speaking-motion','companion-motion'];
- for(const dir of dirs)assert.match(read('src/app/labs/'+dir+'/layout.tsx'),/<SpeakingOnlyLayout>/,dir);
+ const dirs=['speaking-questions','speaking-settings','mission-scene','cave-rescue','companion-help','companion-motion'];
+ for(const dir of dirs)assert.match(read('src/app/labs/'+dir+'/layout.tsx'),['cave-rescue','companion-help'].includes(dir)?/<SpeakingOnlyLayout coinMission>/:/<SpeakingOnlyLayout>/,dir);
+ for(const dir of ['hero-equipment','speech-preview','speaking-motion','transaction-check'])assert.throws(()=>read('src/app/labs/'+dir+'/page.tsx'),{code:'ENOENT'},dir+' is absent from the production package');
  assert.match(read('src/app/labs/cave-rescue/layout.tsx'),/export const metadata/,'preserve existing cave metadata');
  assert.doesNotMatch(read('src/app/labs/layout.tsx'),/SpeakingOnlyLayout/,'ordinary game/equipment/sync/phrase pages remain available');
+});
+test('the dedicated coin pilot can see live game missions without expanding the legacy API allowlist',async()=>{
+ const env={SPEAKING_ALLOWED_USER_IDS:OTHER,SKYSPRIG_SPEAKING_COIN_ENABLED:'1',SKYSPRIG_SPEAKING_COIN_PILOT_USER_ID:UID,SKYSPRIG_OPERATOR_ENABLED:'1',SKYSPRIG_OPERATOR_USER_ID:UID};
+ const f=fixture({env});
+ const capability=await f.load('src/app/parents/speaking-access/route.ts').GET(f.request());
+ assert.deepEqual(await capability.json(),{allowed:true});
+ const legacy=await f.load('src/app/api/realtime/route.ts').POST(f.request('/api/realtime',{method:'POST',body:'synthetic'}));
+ assert.equal(legacy.status,404);
+ const other=fixture({env,access:{...verified,userId:THIRD}});
+ assert.deepEqual(await (await other.load('src/app/parents/speaking-access/route.ts').GET(other.request())).json(),{allowed:false});
 });
 test('API denies unauthorized and unconfigured callers before runtime checks, body processing or paid requests',async()=>{
  for(const options of [{access:{...verified,userId:THIRD}},{env:{SPEAKING_ALLOWED_USER_IDS:''}}]){

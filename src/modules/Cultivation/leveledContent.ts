@@ -1,5 +1,6 @@
 import type {CultivationQuest,CultivationTurn} from './cultivationContent';
 import {speakingGrade,type SpeakingLevel} from '@/modules/Speaking/speakingLevels';
+import {reviewedChoiceId,reviewedChoices,reviewedOpening} from './questionRevisions';
 
 type Starter=readonly [question:string,answer:string,other:string];
 // Written against each scene, not guessed by truncating a sentence or word list.
@@ -54,9 +55,9 @@ export const CAVE_STARTERS:Record<string,Starter>={
 function starterTurn(id:string,starter:Starter,level:SpeakingLevel):CultivationTurn {
  const [question,answer,other]=starter;
  // Alternate the offered order; the right choice is not always first.
- const options=id.length%2?[answer,other]:[other,answer];
+ const options:readonly [string,string]=id.length%2?[answer,other]:[other,answer];
  const prompt=level===1?question:`${question} ${options[0]} or ${options[1]}?`;
- return {id:`${id}-level-${level}`,prompt,goal:`Communicate ${answer} in this scene. Accept a relevant single word, synonyms, or a short understandable phrase. Reject ${other}, an unrelated answer, silence, or merely repeating the question without choosing.`,hints:{1:answer+'.',2:answer+'.',3:answer+'.'}};
+ return {id:`${id}-level-${level}`,prompt,goal:`Communicate ${answer} in this scene. Accept a relevant single word, synonyms, or a short understandable phrase. Reject ${other}, an unrelated answer, silence, or merely repeating the question without choosing.`,hints:{1:answer+'.',2:answer+'.',3:answer+'.'},beginnerChoices:options};
 }
 export function levelTurns(turns:CultivationTurn[],level:SpeakingLevel,starter?:Starter,opening=''):CultivationTurn[]{
  if(level<=2){if(!starter)throw Error('Missing authored beginner scene');return[starterTurn(turns[0].id,starter,level)];}
@@ -73,7 +74,10 @@ export function palaceQuestsForLevel(quests:CultivationQuest[],level:SpeakingLev
   // These exact daily-action lessons enter the authored second step at Level
   // 3. Its question already describes the new state. Do not say the old
   // problem is still happening, or invent an unrecorded transition.
-  const speakingOpening=level===3&&quest.id.startsWith('cultivation-g1-everyday-')?turns[0].prompt:quest.opening;
-  return {...quest,turns,speakingOpening};
+  const choiceId=reviewedChoiceId(quest.id,level<=2?1:level<=5?3:level<=7?6:8);
+  const opening=level<=2?reviewedOpening(choiceId,quest.opening):quest.opening;
+  const speakingOpening=level===3&&quest.id.startsWith('cultivation-g1-everyday-')?turns[0].prompt:level<=2?reviewedOpening(turns[0].id,opening):opening;
+  const choices=reviewedChoices(choiceId,quest.choices);
+  return {...quest,turns,speakingOpening,opening,choices};
  });
 }
