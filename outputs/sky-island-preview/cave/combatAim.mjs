@@ -15,6 +15,13 @@ export function attackAim(from, target, previous = 'front', previousFace = 1) {
     const facing = Math.abs(sy) > Math.abs(sx) * .75 ? (sy > 0 ? 'front' : 'back') : (sx > 0 ? 'right' : 'left');
     return { dx, dy, facing, face: Math.abs(sx) < .00001 ? (previousFace < 0 ? -1 : 1) : sx > 0 ? 1 : -1, screenAngle: Math.atan2(sy, sx) };
 }
+// Keep the painted heading throughout registered sword actions. Projectile
+// vectors still track the contact point.
+export function updateStrikeAim(from,target,initial,weapon) {
+    const next=attackAim(from,target,initial.facing,initial.face);
+    return weapon==='practice'||weapon==='wooden-spirit-sword'||weapon==='mist-flower-sword'
+        ? {...next,facing:initial.facing,face:initial.face,screenAngle:initial.screenAngle}:next;
+}
 export function chooseAttackTarget(from, selected, candidates, range) {
     const distance = (p) => Math.hypot(p.x - from.x, p.y - from.y), valid = (p) => !!p && p.hp > 0 && distance(p) <= range;
     if (valid(selected))

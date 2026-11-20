@@ -154,5 +154,9 @@ export function drawFrontArtwork(ctx, image, walk, shoes, identity) {
     const canonicalHead = identity && region ? drawCharacterIdentity(ctx, identity, mappedIdentityRegion(region, left, top, scale)) : undefined;
     ctx.restore();
     const shifted = (p) => ({ x: p.x + lean * (p.y - 512), y: p.y });
-    return { hand: shifted(hand), head: shifted(canonicalHead || point(.5, .14)) };
+    // Star Sword's anatomical left hand is on the right of the frontal
+    // sprite. Register the existing fists without moving the walking body.
+    const leftFist = identitySourceName(image) === 'cloud-robes-front-walk-v1.png' ? [[444,345],[342,383],[448,360],[338,368]][index] : undefined;
+    const leftHand = leftFist ? shifted({x: left + leftFist[0] * scale, y: top + leftFist[1] * scale}) : undefined;
+    return { hand: shifted(hand), head: shifted(canonicalHead || point(.5, .14)), leftHand };
 }

@@ -6,6 +6,8 @@ const archived = new Set([
     "star-key-scepter", "dragon-hand-drum", "moon-telescope", "bamboo-rain-stick",
     "little-beekeeper", "sleeve-scarf-set",
     "jade-training-axe", "cloud-trident", "bamboo-training-mallet",
+    "cloud-scoop", "lotus-hand-mirror", "lotus-sun-disc", "moon-scepter",
+    "lotus-wand", "moon-magnifier", "moon-lantern", "moon-practice-sword",
     "star-cape", "jade-silk-cape", "night-silk-cape", "rose-petal-cape",
     "snow-feather-cape", "autumn-leaf-cape", "ocean-wave-cape", "violet-moon-cape",
     "cloud-feather-mantle", "comet-ribbon-mantle",
@@ -17,5 +19,5 @@ export function isReleasedGear(id, slot) {
     if (!isActiveGear(id)) return false;
     if (slot === "outfit") return availableOutfits.has(id);
     if (slot === "head") return availableHeads.has(id);
-    return slot !== "back" && slot !== "shoes";
+    return slot !== "back" && slot !== "shoes" && slot !== "aura";
 }

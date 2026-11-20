@@ -1,5 +1,7 @@
 // Integer subtiles keep client and server endpoints identical across browsers.
+export const HERO_PACE=1.3;
 export const STEP_MS=50;
+export const TILE_STEP_MS=Math.ceil(300/HERO_PACE);
 // A request is still clock/collision checked on the server. Permit a delayed
 // batch to drain faster than new 50ms inputs arrive; never predict indefinitely.
 export const MAX_STEER_BATCH=128;
@@ -8,7 +10,7 @@ const dirs=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
 export function heading(x,y){return dirs.findIndex(d=>d[0]===x&&d[1]===y);}
 export function steerPoint(p,code,blocked){
  const d=dirs[code];if(!d)return null;
- const step=d[0]&&d[1]?113:160;
+ const step=Math.round((d[0]&&d[1]?113:160)*HERO_PACE);
  const x=(Math.round(p.x*1024)+d[0]*step)/1024,y=(Math.round(p.y*1024)+d[1]*step)/1024;
  const a=Math.round(p.x),b=Math.round(p.y),c=Math.round(x),e=Math.round(y);
  if(blocked(c,e)||(a!==c&&b!==e&&(blocked(a,e)||blocked(c,b))))return null;

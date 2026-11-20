@@ -14,12 +14,19 @@ export const HAND_EQUIPMENT = [
     { id: "star-wand", name: "Starlight Wand", image: "/assets/room/accessories/star-wand-v1.png", cost: 2, description: "Carry a little star on your adventures.", grip: [.5, .75], height: 110, angle: -.2 },
     { id: "bamboo-sheath-sword", name: "Bamboo Practice Sword", image: "/assets/room/accessories/bamboo-sheath-sword-v1.png", cost: 3, description: "A wooden practice sword carried safely on your back.", grip: [.5, .84], height: 155, angle: 3.05 },
     { id: "moon-lantern", name: "Moon Lantern", image: "/assets/room/accessories/moon-lantern.png", cost: 2, description: "Carry a warm little moon in your hand.", grip: [.86, .245], height: 153, angle: 0 },
-    { id: "wooden-spirit-sword", name: "Spirit Sword", image: "/assets/room/accessories/wooden-spirit-sword.png", cost: 2, description: "A wooden sword for a brave little hero.", grip: [.42, .665], height: 177, angle: 3.2 },
+    { id: "wooden-spirit-sword", name: "Wooden Sword", image: "/assets/room/accessories/wooden-spirit-sword.png", cost: 2, description: "A wooden sword for a brave little hero.", grip: [.42, .665], height: 177, angle: 3.2 },
     { id: "jade-bamboo-staff", name: "Jade Bamboo Staff", image: "/assets/room/accessories/jade-bamboo-staff-v1.png", cost: 2, description: "A jade-tipped staff for forest adventures.", grip: [.5, .52], height: 200, angle: -.12 },
     { id: "cloud-folding-fan", name: "Cloud Fan", image: "/assets/room/accessories/cloud-folding-fan-v1.png", cost: 2, description: "Wave a little breeze with your cloud fan.", grip: [.5, .69], height: 88, angle: -.95 },
     { id: "moon-practice-sword", name: "Moon Sword", image: "/assets/room/accessories/moon-practice-sword-v1.png", cost: 3, description: "A little moon sword for pretend quests.", grip: [.5, .78], height: 155, angle: 3.05 },
 ];
 export const isBackCarriedSword = (id) => id === "wooden-spirit-sword" || id === "moon-practice-sword" || id === "bamboo-sheath-sword";
+// Ground cels share one shoulder attachment for standing and walking.
+// Side offsets are signed from the painted head centre toward the back.
+export function adventureSheathedSwordPose(facing,headX,headY,density,height,moving){
+ const k=density/560,side=facing==='left'||facing==='right',rear=facing==='back';
+ return {x:headX+k*(rear?57:facing==='left'?39:facing==='right'?-39:-37),y:headY+k*(side?103:moving?105:100),
+  height:height*k,angle:Math.PI+(rear?.44:facing==='left'?.24:-.24),widthScale:1};
+}
 // Walking frames have different shoulder positions. Attach to the torso, not
 // the swinging hand or one fixed point outside the character silhouette.
 export function walkingSwordPose(id, frame) {

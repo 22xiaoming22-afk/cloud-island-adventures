@@ -1,8 +1,9 @@
 import {notFound} from 'next/navigation';
 import {readOperations} from '@/modules/Operations/server';
-import {getCoinOperator,readOwnCoinWallet,speakingCoinPilotId} from '@/modules/Operations/speakingCoins';
+import {getCoinOperator,readOwnCoinWallet,speakingCoinManagementEnabled,speakingCoinPilotId} from '@/modules/Operations/speakingCoins';
 import {createParentServerClient} from '@/modules/ParentAccess/server';
 import SpeakingCoinPanel from './SpeakingCoinPanel';
+import SpeakingManagementPanel from './SpeakingManagementPanel';
 import type {Metadata} from 'next';
 import styles from './operations.module.css';
 
@@ -15,6 +16,7 @@ async function coinPanel(){
   if(!client)return null;
   const operator=await getCoinOperator(client);
   if(!operator)return null;
+  if(speakingCoinManagementEnabled())return <SpeakingManagementPanel email={operator.email}/>;
   return <SpeakingCoinPanel email={operator.email} balance={await readOwnCoinWallet(client)}/>;
  }catch{return null;}
 }
@@ -35,8 +37,10 @@ export default async function OperationsPage(){
   <section className={styles.panel}><h2>上次玩到哪裡</h2>
    {o.visits.length?<ul>{o.visits.map(row=><li key={String(row.email)+row.lastSeenAt}>{row.email??'未有信箱'} · {areas[row.area]??'遊戲'} · {taipei.format(new Date(row.lastSeenAt))}</li>)}</ul>:<p>尚無活動紀錄。</p>}</section>
   <section className={styles.panel}><h2>口說與備份</h2>
-   <h3>口說允許名單</h3><p>列出有資格進入口說的帳號；不代表雲端麥克風已開啟。</p>
-   {o.speakers.length?<ul>{o.speakers.map(email=><li key={email}>{email}</li>)}</ul>:<p>沒有符合的帳號。</p>}
+   {speakingCoinManagementEnabled()?<p>個別帳號的口說狀態請在下方「口說帳號管理」查詢。</p>:<>
+    <h3>口說允許名單</h3><p>列出有資格進入口說的帳號；不代表雲端麥克風已開啟。</p>
+    {o.speakers.length?<ul>{o.speakers.map(email=><li key={email}>{email}</li>)}</ul>:<p>沒有符合的帳號。</p>}
+   </>}
    <h3>今日口說用量</h3><p>{seconds===null?'尚無可信的用量紀錄':`${Math.floor(seconds/60)} 分 ${seconds%60} 秒`}{ratio===null?'':ratio>=1?' · 已達提醒上限':ratio>=.8?' · 接近提醒上限':''}</p>
    <h3>最近一次備份回報</h3><p>{o.backup?`${o.backup.state==='verified'?'已在 R2 核對':'備份失敗'} · ${taipei.format(new Date(o.backup.reportedAt))}`:'尚未接到 R2 核對回報'}</p>
   </section>

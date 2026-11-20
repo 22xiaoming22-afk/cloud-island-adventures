@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {parentRequestContext,privateParentResponse} from '@/modules/ParentAccess/requests';
-import {getCoinOperator,speakingCoinPilotId} from '@/modules/Operations/speakingCoins';
+import {getCoinSpeaker,speakingCoinPilotId} from '@/modules/Operations/speakingCoins';
 import {coinMission} from '@/modules/Speaking/coinMissionCatalog';
 import {coinBackend} from '@/modules/Speaking/coinDatabase';
 import {audible,limitedBody,maxBytes} from '@/modules/AdultTrial/trial.mjs';
@@ -35,7 +35,7 @@ async function context(request:NextRequest){
  const {client,config}=access;
  if(!client||!config.configured)return null;
  if(request.method==='POST'&&request.headers.get('origin')!==new URL(config.siteUrl).origin)return null;
- const actor=await getCoinOperator(client);
+ const actor=await getCoinSpeaker(client);
  if(!actor)return null;
  return {...access,actor,client};
 }

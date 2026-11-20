@@ -1,16 +1,16 @@
 # 家長登入與邀請碼設定
 
-來源已實作家長 email／密碼註冊、信箱確認、登入、密碼復原、邀請碼啟用及登出。東京 Supabase 已套用正式資料庫 migration，並已儲存本機註冊／密碼復原回呼。**本機伺服器環境與真實 email／登入／兌碼驗收仍須完成**；不能把資料庫或離線測試通過說成已上線。
+來源已實作家長 email／密碼註冊、PKCE 信箱確認、登入、密碼復原、邀請碼啟用及登出。既有入口已部署至 `https://skysprig.com`，全站仍不開放收錄。2026-11-01 新增的自訂帳號名稱與口說關卡可用性修正尚未因此自動部署；新帳號 schema、受限登入角色、正式 SMTP 及真人收信／兌碼驗收仍須逐項完成。詳見 [PLAYER-LOGIN.md](PLAYER-LOGIN.md)。
 
-## 已驗證的設定（2026-10-31）
+## 已驗證的既有設定
 
 - 東京資料庫版本為 `20261031135733_parent_access.sql`，來源與雲端歷史一致。
-- Auth Site URL 是 `http://localhost:3000`；已儲存同一 origin 的 `/auth/confirm?flow=signup` 與 `/auth/confirm?flow=recovery`。正式網域仍未設定。
+- Auth Site URL 已於後續上線工作改為 `https://skysprig.com`，正式同 origin 的 `/auth/confirm?flow=signup` 與 `/auth/confirm?flow=recovery` 已設定；本機精確回呼保留供開發使用。
 - Data API 只公開 `public` 與 `graphql_public`，`private` 未公開；沒有替私表開啟用戶端讀寫。
 - 真專案交易內合成驗收 11／11 通過，最後 ROLLBACK；另行確認人工 Auth、access、invite 與 attempts 資料均未留下。沒有真實帳號、可用邀請碼或孩子資料寫入。
 - Security Advisors 沒有 WARN／ERROR；私有邀請表無 RLS 允許政策的 INFO 是刻意預設拒絕，不能為消除提示而開放。新索引未使用的 INFO 也不代表應刪除必要外鍵索引。
 
-仍未驗收真實環境、郵件送達、首次實際兌碼或公開部署；以下保留維護與再驗證流程。
+既有網站與 Supabase 已連接，不代表郵件送達、首次實際兌碼或新增帳號名稱功能已通過真人驗收；以下保留維護與再驗證流程。
 
 ## 哪些資料會在哪裡
 
@@ -35,7 +35,7 @@ CLOUD_ISLAND_SITE_URL=
 - `SUPABASE_PUBLISHABLE_KEY`：該專案有效的現代 publishable key，不是 `service_role` 或 secret key。這個程式由伺服器使用它，不用 `NEXT_PUBLIC_*` 傳進瀏覽器。
 - `CLOUD_ISLAND_SITE_URL`：瀏覽器實際使用的網站 origin，只含協定、主機及必要的埠，不加路徑、query 或 hash。正式網站必須 HTTPS；本機測試只允許 loopback HTTP。`localhost` 與 `127.0.0.1` 是不同 origin，請固定使用同一個入口。
 
-一般網站不需要資料庫密碼或管理金鑰。不要將任何真值放入原始碼、命令列參數、URL、聊天、issue、截圖、測試報告或版本控制；私人 GitHub 也不能存放機密。保留 `.env.example` 的 `OPENAI_API_KEY` 空白欄位，登入功能不需要它。
+既有 email 登入不需要資料庫密碼或管理金鑰。新的帳號名稱查找另需經核准的專用受限角色連線，不能使用 `postgres`／管理者帳號或 project-wide secret key。不要將任何真值放入原始碼、命令列參數、URL、聊天、issue、截圖、測試報告或版本控制；私人 GitHub 也不能存放機密。保留 `.env.example` 的 `OPENAI_API_KEY` 空白欄位，登入功能不需要它。
 
 更改環境後重啟對應本機服務。`npm run dev` 的保留雙埠 development 模式仍可在未設家長入口時使用；`npm run dev:network`、`npm run start:network` 與 production 都要求家長登入及邀請資格，缺少設定時會導向 `/parents/setup`，不會略過授權。
 
@@ -83,7 +83,7 @@ node scripts/create-parent-invite.mjs --help
 
 ## 5. 同機資料保護與驗收
 
-遊戲入口 `/`、所有 `/labs/` 頁面及 `/island/` 文件會在伺服器驗證登入與資格，不只依靠 Proxy 或瀏覽器畫面。登入操作由伺服器處理，tokens 保存在 host-only HttpOnly cookies，前端 JavaScript 不讀取；授權回應不可共用快取。一般靜態素材不會每張都重新查家長登入。
+遊戲入口 `/play`、`/room`、所有 `/labs/` 頁面及 `/island/` 文件會在伺服器驗證登入與資格，不只依靠 Proxy 或瀏覽器畫面。首頁 `/` 是公開介紹。登入操作由伺服器處理，tokens 保存在 host-only HttpOnly cookies，前端 JavaScript 不讀取；授權回應不可共用快取。一般靜態素材不會每張都重新查家長登入。
 
 讀取本機遊戲資料前，還會檢查 browser profile 的家長所有權。既有未綁定進度必須由家長明確認領；另一位家長不能自動讀到原家庭的進度，請改用原帳號或不同 profile。登出只處理登入 cookies，不清空孩子進度。
 
@@ -96,7 +96,7 @@ node scripts/create-parent-invite.mjs --help
 
 ## 尚未解除的公開營運限制
 
-尚未公開部署網站，也未完成正式網域、HTTPS、承載量、郵件服務容量及公開流量的用量／預算／併發防濫用驗證。網路／production 即時語音仍關閉；家長帳號或同意勾選不等於已完成兒童隱私、法律適用或 ZDR／實際資料保留條件核實。固定示範錄音仍可播放，但不會自動把必答 speaking 關卡判對或略過。
+網站與正式網域／HTTPS 已部署；承載量、正式郵件容量及公開流量的用量／預算／併發防濫用仍需驗收。網路／production 即時語音仍關閉；家長帳號或同意勾選不等於已完成兒童隱私、法律適用或 ZDR／實際資料保留條件核實。固定示範錄音仍可播放，但不會自動把必答 speaking 關卡判對或略過。
 
 不開麥克風進行例行 UI QA。真實語音、付費 API、對外部署、雲端存檔或額外收集資料都需要另外明確核准，限制以 [README.md](README.md) 為準。
 
@@ -108,7 +108,7 @@ node scripts/create-parent-invite.mjs --help
 
 舊家庭固定帳號機制已停用，對應的空白環境欄位與表單 helper 已移除。三個舊頁只安全導回一般登入／註冊／密碼協助；舊操作端點的 GET、HEAD、POST 一律回 410 與 private/no-store，且不讀取送入的帳密、不建立 Auth client、不發信、不改 cookies。即使環境仍留有舊欄位，也不會恢復該機制。
 
-目前可用的既有驗證仍是家長 email／密碼、PKCE 信箱確認與邀請資格。已選定的正式方向為「每位玩家自訂帳號名稱＋密碼，家長信箱只做驗證與復原」，但這次入口安全修正沒有建立通用 username 查找、唯一名稱索引或新資料庫憑證，不能把改標題說成該功能已完成。
+目前正式站的既有驗證仍是家長 email／密碼、PKCE 信箱確認與邀請資格。新的自訂帳號實作採「驗證家長信箱後設定唯一登入名稱」，保留舊信箱登入，避免鎖住舊帳號。程式、新 migration 與受限查找角色的操作說明見 [PLAYER-LOGIN.md](PLAYER-LOGIN.md)；未經核准套用與真人驗收前，不能宣稱此功能已在線上啟用。
 
 後續 username 功能需另外審閱私有索引、最小權限的伺服器查找、註冊原子性、名稱保留、登入限流與防枚舉。家長 email 不得由匿名 RPC 回傳、放入 client props 或寫進日誌；密碼只由 Supabase Auth 管理，不新增另一套密碼儲存，也不因名稱授予管理角色。新 schema、權限或伺服器憑證須在套用前另行核准。
 

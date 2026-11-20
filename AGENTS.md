@@ -52,6 +52,9 @@
 使用者指示「暫時下架」持續有效，直到使用者明確指定該物品重新上架；「部署其他更新」不是重新上架的授權。不得因同步目錄、試打頁、快捷套裝或發布新動畫而重新開放。發布前以正式站候選版本檢查 My Room、商店、獎勵、裝備選單和快捷入口；仍能新取得或選用下架品時，不得放行。僅在 4326 隱藏不算通過。保留舊存檔的物品 ID、所有權及素材，不以刪存檔實作下架。
 
 - 武器：斧頭（jade-training-axe）、三叉杖（cloud-trident）、鐵錘（bamboo-training-mallet）不得重新上架；既有下架武器清單也持續有效。
+- 武器：Cloud Scoop（cloud-scoop）、Flower Mirror（lotus-hand-mirror）、Flower Disc（lotus-sun-disc）、Moon Wand（moon-scepter）暫時下架。Spirit charms（整個 aura 欄，含頭頂光圈、地板光圈與靈氣效果）暫停開放。保留既有 ID、所有權和素材。
+- 武器：Flower Staff（lotus-wand）、Moon Glass（moon-magnifier）、Moon Lantern（moon-lantern）、Moon Sword（moon-practice-sword）暫時下架；Flower Sword（mist-flower-sword）與 Moon Drum（moon-tambourine）不在此次下架範圍。
+- 武器：Wooden Sword 恢復上架；預設木劍（practice）及 My Room 的木劍（wooden-spirit-sword，舊名 Spirit Sword）均顯示為 Wooden Sword。同一個武器選單不重複列出；保留既有存檔 ID 與所有權。Moon Sword 仍下架。
 - 可上架服裝僅 Cloud Robes（cloud-robes）及 Water Armor（waterfall-jade-armor，不是 jade-armor）；其他服裝全部暫時下架。保留既有資產與所有權。武器下架限制不變，不構成部署授權。
 - 鞋維持先前的六套原配鞋範圍；Cloud Robes 服裝圖本身的鞋不受影響。
 - 可上架頭飾僅 Bamboo Leaf Band、Silk Bow。披風及 Back 欄暫停開放；保留 Cloud Aura、Star Aura、Sun Guardian、Moon Guardian 的資料不代表授權重新開放 Back。

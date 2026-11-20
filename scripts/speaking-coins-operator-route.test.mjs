@@ -16,10 +16,11 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const {operator,learner}=demoCoinAccounts;
 const nonce='d0000001-0000-4000-8000-000000000001';
 const origin='https://synthetic.example';
-export function mockRoute({enabled='1',pilot=operator.id,owner=operator.id,actor=operator,active=true,rpc,db,judge,voice='1',voiceKey='fixture-only',pg}={}){
+export function mockRoute({enabled='1',pilot=operator.id,owner=operator.id,actor=operator,active=true,rpc,db,judge,voice='1',voiceKey='fixture-only',pg,managed='0'}={}){
  const env={NODE_ENV:'production',CLOUD_ISLAND_NETWORK_PREVIEW:'1',CLOUD_ISLAND_SITE_URL:origin,
   SUPABASE_URL:'https://synthetic-project.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic_1234567890',
   SKYSPRIG_OPERATOR_ENABLED:'1',SKYSPRIG_OPERATOR_USER_ID:owner,SKYSPRIG_SPEAKING_COIN_ENABLED:enabled,SKYSPRIG_SPEAKING_COIN_PILOT_USER_ID:pilot,
+  SKYSPRIG_SPEAKING_COIN_MANAGEMENT_ENABLED:managed,
   SKYSPRIG_SPEAKING_COIN_DATABASE_URL:'synthetic-coin-cookie-key',SKYSPRIG_SPEAKING_COIN_VOICE_ENABLED:voice,OPENAI_API_KEY:voiceKey};
  const calls=[],cache=new Map();
  const client={rpc:async(name,args)=>{calls.push({name,args});return await rpc?.(name,args)??{data:{balance:3},error:null};}};
@@ -49,11 +50,13 @@ export function mockRoute({enabled='1',pilot=operator.id,owner=operator.id,actor
   vm.runInNewContext(source,{module,exports:module.exports,require:dependencies,process:{env},URL,URLSearchParams,TextDecoder,Uint8Array,Buffer,fetch(){throw Error('Network forbidden');}},{filename});
   return module.exports;
  }
- const post=(body='amount=3&requestId='+nonce,headers={})=>{
+ const form=(path,body,headers={})=>{
   const merged=new Headers({Origin:origin,'Content-Type':'application/x-www-form-urlencoded'});
   for(const [field,value] of Object.entries(headers))merged.set(field,value);
-  return load('src/app/api/operations/speaking-coins/route.ts').POST(new NextRequest(origin+'/api/operations/speaking-coins',{method:'POST',body,headers:merged}));
+  return load('src/app/api/operations/'+path+'/route.ts').POST(new NextRequest(origin+'/api/operations/'+path,{method:'POST',body,headers:merged}));
  };
+ const post=(body='amount=3&requestId='+nonce,headers={})=>form('speaking-coins',body,headers);
+ const manage=(params,headers={})=>form('speaking-management',new URLSearchParams(params).toString(),headers);
  let cookie='';
  const game=(mission,{method='GET',headers={},body}={})=>load('src/app/api/speaking-coins/route.ts')[method](
   new NextRequest(origin+'/api/speaking-coins?mission='+encodeURIComponent(mission),{method,body,
@@ -63,7 +66,7 @@ export function mockRoute({enabled='1',pilot=operator.id,owner=operator.id,actor
   if(result.ok)cookie=result.headers.get('set-cookie').split(';')[0];
   return result;
  };
- return{post,calls,game,load,consent};
+ return{post,manage,calls,game,load,consent};
 }
 
 test('coin grant HTTP endpoint fails closed outside the explicitly verified pilot',async()=>{
@@ -71,6 +74,81 @@ test('coin grant HTTP endpoint fails closed outside the explicitly verified pilo
   const f=mockRoute(options),r=await f.post();
   assert.equal(r.status,404);assert.equal(f.calls.length,0);assert.match(r.headers.get('cache-control'),/no-store/);
  }
+});
+
+test('managed route keeps administrator grants, voice permission and wallet transactions independent',async()=>{
+ const f=await createCoinFixture({allowed:[operator]});
+ const mission='cave-moss-den-level-6',find={action:'find',email:learner.email};
+ const execute=(actor,name,args,options={})=>f.execute(actor,'select '+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') as value',args,options.role,options.sid);
+ const calls={
+  ops_speaking_coin_find:a=>[a.p_email],ops_speaking_voice_set:a=>[a.target,a.enabled,a.expected],
+  ops_speaking_coin_grant_managed:a=>[a.target,a.amount,a.receipt],
+  speaking_coin_voice_allowed:()=>[],speaking_coin_status:a=>[a.p_mission],
+ };
+ const rpc=actor=>async(name,args)=>{
+  try{return {data:await execute(actor,'public.'+name,calls[name](args)),error:null};}
+  catch(error){return {data:null,error};}
+ };
+ const backend=(name,args)=>execute(learner,'private.'+name,args,{role:'skysprig_coin'});
+ let providers=0;
+ const db={ready:async()=>true,start:(...args)=>backend('speaking_coin_start_backend',args),
+  reserve:(...args)=>backend('speaking_coin_reserve_backend',args),finish:(...args)=>backend('speaking_coin_finish_backend',args)};
+ const admin=mockRoute({managed:'1',rpc:rpc(operator)});
+ const player=mockRoute({managed:'1',actor:learner,rpc:rpc(learner),db,judge:async()=>{providers++;return false;}});
+ const manage=async fields=>{
+  const response=await admin.manage(fields);
+  assert.equal(response.status,200);
+  assert.match(response.headers.get('cache-control'),/no-store/);
+  return (await response.json()).account;
+ };
+ const voice=async(enabled,expected)=>manage({action:'permission',target:learner.id,enabled,expected});
+ const start=()=>player.game(mission,{method:'POST',headers:{'x-coin-action':'start','x-coin-request':newReceipt()}});
+ try{
+  await f.db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261119133813_speaking_coin_management.sql'),'utf8'));
+  assert.equal(await execute(operator,'public.speaking_coin_voice_allowed',[]),true,'existing pilot retained');
+  assert.equal((await mockRoute().manage(find)).status,404,'off unless explicitly enabled');
+  assert.equal((await admin.manage(find,{Origin:'https://other.example'})).status,403);
+  assert.equal((await admin.manage({...find,target:learner.id})).status,400);
+  assert.equal((await player.manage(find)).status,404);
+  assert.equal(admin.calls.length,0);
+  await assert.rejects(()=>execute(learner,'public.ops_speaking_coin_find',[operator.email]),{code:'42501'});
+  await assert.rejects(()=>execute(operator,'public.ops_speaking_voice_set',[learner.id,true,false],{sid:newReceipt()}),{code:'42501'});
+  await assert.rejects(()=>execute(undefined,'public.ops_speaking_coin_find',[operator.email],{role:'anon'}),{code:'42501'});
+  assert.deepEqual(await manage({...find,email:learner.email.toUpperCase()}),{id:learner.id,email:learner.email,voiceEnabled:false,balance:0,grants:[]});
+  assert.equal(await manage({...find,email:'no-match@example.test'}),null);
+  const receipt=newReceipt(),grant={action:'grant',target:learner.id,amount:'3',receipt};
+  const minted=await manage(grant);
+  assert.equal(minted.balance,3);assert.equal(minted.voiceEnabled,false);
+  assert.deepEqual(minted.grants.map(({id,amount,by})=>({id,amount,by})),[{id:receipt,amount:3,by:operator.email}]);
+  assert.deepEqual((await manage(grant)).grants,minted.grants);
+  assert.equal((await admin.manage({...grant,amount:'4'})).status,400);
+  assert.equal((await player.game(mission)).status,404);
+  assert.equal((await start()).status,404);
+  await assert.rejects(()=>f.open(learner,mission,4,newReceipt()),{code:'42501'});
+  const enabled=await voice('1','0');assert.equal(enabled.voiceEnabled,true);assert.equal(enabled.balance,3);
+  assert.equal(enabled.grants.length,1);
+  assert.equal((await admin.manage({action:'permission',target:learner.id,enabled:'1',expected:'0'})).status,409);
+  await assert.rejects(()=>execute(learner,'public.ops_speaking_coin_grant_managed',[learner.id,4,newReceipt()]),{code:'42501'});
+  assert.equal((await start()).status,403,'must still explicitly consent');
+  assert.equal((await player.consent(mission)).status,200);
+  const opened=await (await start()).json();
+  assert.equal(opened.state,'opened');assert.equal(opened.balance,2);
+  const pcm=Buffer.alloc(18000);for(let i=0;i<pcm.length;i+=2)pcm.writeInt16LE(350,i);
+  const answer=()=>player.game(mission,{method:'POST',headers:{'x-coin-action':'answer','x-coin-request':newReceipt(),
+   'x-coin-run':opened.id,'x-coin-turn':'0','content-type':'application/octet-stream'},body:pcm});
+  assert.equal((await (await answer()).json()).state,'retry');assert.equal(providers,1);
+  const revoked=await voice('0','1');assert.equal(revoked.voiceEnabled,false);assert.equal(revoked.balance,2);
+  assert.equal(revoked.grants.length,1);
+  assert.equal((await answer()).status,404);assert.equal((await start()).status,404);assert.equal(providers,1);
+  await assert.rejects(()=>backend('speaking_coin_reserve_backend',[learner.id,mission,opened.id,0,newReceipt()]),{code:'42501'});
+  assert.equal((await voice('1','0')).balance,2);
+  const resumed=await (await start()).json();
+  assert.equal(resumed.state,'resumed');assert.equal(resumed.balance,2);assert.equal(resumed.id,opened.id);
+  assert.equal((await f.db.query("select count(*)::int as n from private.speaking_coin_access where can_grant")).rows[0].n,1);
+  assert.deepEqual((await f.db.query('select enabled,actor_id from private.speaking_coin_voice_event where user_id=$1 order by id',[learner.id])).rows,
+   [true,false,true].map(enabled=>({enabled,actor_id:operator.id})));
+  await assert.rejects(()=>f.execute(learner,'select enabled from private.speaking_coin_voice_event'),{code:'42501'});
+ }finally{await f.db.close();}
 });
 test('coin grant only accepts a bounded same-origin form with no target account in the request',async()=>{
  const f=mockRoute();

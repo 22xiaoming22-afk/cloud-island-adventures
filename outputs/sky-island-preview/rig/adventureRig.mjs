@@ -25,6 +25,8 @@ import { BASE_HEADS, CANONICAL_HEADS } from './characterIdentityFits.mjs';
 import { drawCharacterIdentity, GIRL_COLLAR_OVERLAP, mappedIdentityRegion } from './characterIdentity.mjs';
 import { EXTRA_ADVENTURE_ATLASES, POSE_CENTERS, HAND_ANCHORS, actionPose, walkingFrame, jointPoint, backFit, auraPlacement, headAnchor, capePlacement, FLOOR_CHARMS } from './adventureMotion.mjs';
 import { equipmentAttackFrame, usesWoodenSwordChop, woodenSwordChop, woodenForearm, woodenStrikeWeight, equipmentUpperShift, drawWalkingAttackBody } from './equipmentAction.mjs';
+import { drawStarSwordSide, drawSharedSwordAction, starSwordSideProfile, STAR_SWORD_ID } from './starSwordSide.mjs';
+import { drawSharedWeaponIdle, drawSharedWeaponWalk } from './sharedWeaponWalk.mjs';
 export const adventureEquipment = [...ROOM_AVATARS.map(item => ({ ...item, slot: 'outfit', ready: true, motionImage: EXTRA_ADVENTURE_ATLASES[item.id] || item.image })), ...ROOM_ACCESSORIES.map(item => ({ ...item, ready: true }))];
 const ARMOR_WALK_BASELINE = [25, 23, 15];
 export const RIG_TOP_PADDING = 240;
@@ -362,11 +364,85 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
         }
         ctx.restore();
     }
+    function drawStarSwordWear(ctx, loadout, point, size, head, front, face, time, facing) {
+        const charm = ROOM_ACCESSORIES.find(i => i.id === loadout.aura);
+        const art = charm ? preparedWearable(image(charm.image)) : null;
+        const scale = size / 560;
+        const headInRig = { x: 256 + (head.x - point.x) / scale, y: 512 + (head.y - point.y) / scale };
+        ctx.save();
+        ctx.translate(point.x, point.y);
+        ctx.scale(scale, scale);
+        ctx.translate(-256, -512);
+        if (!front && art) aura(ctx, charm.id, art, time, false, face, headInRig);
+        let hatTop;
+        if (front && loadout.head && (facing === 'front' || facing === 'back')) {
+            hatTop = headwear.draw(ctx, loadout.head, headInRig.x, headInRig.y, 138, false, Infinity, .12);
+        } else if (front && loadout.head) {
+            const fit = HEAD_PROFILES[loadout.head], hat = fit && image(fit.image);
+            if (hat) {
+                const k = Math.min(fit.width / hat.width, fit.height / hat.height), w = hat.width * k, h = hat.height * k;
+                hatTop = headInRig.y + fit.bottom - h;
+                ctx.translate(headInRig.x, 0);
+                ctx.save();
+                if (face > 0) ctx.scale(-1, 1);
+                ctx.drawImage(hat, fit.offsetX - w / 2, hatTop, w, h);
+                ctx.restore();
+                ctx.translate(-headInRig.x, 0);
+            }
+        }
+        if (front && art) aura(ctx, charm.id, art, time, true, face, haloAboveHeadwear(charm.id, auraPlacement(charm.id), headInRig, hatTop, RIG_TOP_PADDING));
+        ctx.restore();
+    }
     return function draw(ctx, p, size, loadout, weaponId, moving, face, time, attack = 0, hurt = 0, walk, idleSide = false, locomotion) {
         const girlHead = loadout.heroGender === 'girl' ? image(GIRL_HEAD_IMAGE) : undefined;
         ctx.canvas.dataset.heroGender = loadout.heroGender === 'girl' ? 'girl' : 'boy';
         const owner = JSON.stringify(loadout) + '|' + weaponId;
         activeArtwork.select(owner);
+        if (ctx.canvas.dataset.starSwordSide) delete ctx.canvas.dataset.starSwordSide;
+        if (ctx.canvas.dataset.starSwordDepth) delete ctx.canvas.dataset.starSwordDepth;
+        if (ctx.canvas.dataset.starSwordWalk) delete ctx.canvas.dataset.starSwordWalk;
+        delete ctx.canvas.dataset.sharedWeaponWalk;
+        delete ctx.canvas.dataset.sharedWeaponIdle;
+        delete ctx.canvas.dataset.sharedWeaponIdlePending;
+        delete ctx.canvas.dataset.sharedWeaponWalkPending;
+        delete ctx.canvas.dataset.sharedSwordAction;
+        delete ctx.canvas.dataset.sharedSwordAttackPending;
+        if (locomotion?.stableBody) {
+            const wear = (point, bodySize, head, front) => drawStarSwordWear(ctx, loadout, point, bodySize, head, front, locomotion.facing === 'left' ? -1 : 1, time, locomotion.facing);
+            if (weaponId === STAR_SWORD_ID && attack > 0) {
+                const result = drawStarSwordSide(ctx, p, size, loadout, weaponId, attack, hurt, locomotion, wear);
+                if (result === 'drawn') return true;
+                if (result === 'pending') {
+                    ctx.canvas.dataset.sharedSwordAttackPending = 'true';
+                    attack = 0;
+                }
+            }
+            if (!(attack > 0) && !moving && hurt <= 1.6 && !locomotion.airborne) {
+                const idle = drawSharedWeaponIdle(ctx, p, size, loadout, weaponId, locomotion.facing, wear);
+                if (idle === 'drawn') return true;
+                if (idle === 'pending') ctx.canvas.dataset.sharedWeaponIdlePending = 'true';
+            }
+            if (attack > 0 || !moving) {
+                const action = drawSharedSwordAction(ctx, p, size, loadout, weaponId, attack, hurt, locomotion, wear);
+                if (action === 'drawn') return true;
+                // While the exact sprites decode, never play a different
+                // weapon's legacy swing on the first press.
+                if (action === 'pending') {
+                    if (attack > 0) ctx.canvas.dataset.sharedSwordAttackPending = 'true';
+                    attack = 0;
+                }
+            }
+            if (!(attack > 0) && moving && hurt <= 1.6 && !locomotion.airborne) {
+                const result = drawSharedWeaponWalk(ctx, p, size, loadout, weaponId, walk, locomotion.facing, wear);
+                if (result === 'drawn') return true;
+                if (result === 'pending') {
+                    // Keep the normal standing layer, not a warped walking
+                    // fallback, until the complete frames have decoded.
+                    ctx.canvas.dataset.sharedWeaponWalkPending = 'true';
+                    moving = false;
+                }
+            }
+        }
         if (owner !== bodyOwner) {
             bodyOwner = owner;
             bodyFrames.clear();
@@ -894,7 +970,9 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
             if (!authoredAction && !paintedFlute && weapon && handArt && (!isBackCarriedSword(weapon.id) || pose.active)) {
                 const fit = weaponPresentation(weapon.id), grip = woodenGrip ?? (outfitPose ? hand : heldRearFlight || paintedArmorAttack || paintedArmor && !pose.active ? hand : paintedArmor ? jointPoint(hand, pose) : gaitAnchor(jointPoint(hand, pose))), angle = outfitPose ? outfitPose.angle : rearGround ? (fit?.style === 'sword' ? Math.PI - .2 : fit?.style === 'cleave' ? .22 : customWeapon ? customWeapon.frontAngle - .45 : 0) + (pose.active && pose.gesture !== 'thrust' ? Math.sin(pose.progress * Math.PI) * .18 : 0) : paintedCombat ? armorCombatAngle(!side, motionFrame, pose.gesture) : paintedArmorAttack ? ARMOR_ATTACK_ANGLES[motionFrame - 4] : (customWeapon ? (side ? customWeapon.sideAngle : customWeapon.frontAngle) : fit ? (side ? fit.side : fit.front) : weapon.angle) + (paintedArmor && !pose.active ? 0 : pose.bladeRotation);
                 c.save();
-                const heldGrip = registeredGrip || grip;
+                const starFrontCarry = weaponId === STAR_SWORD_ID && frontLocomotion && !locomotion?.airborne && !pose.active && starSwordSideProfile(loadout, weaponId);
+                const leftFist = armorWorn ? {x:405,y:338} : {x:370,y:333};
+                const heldGrip = starFrontCarry ? (paintedAnchors?.leftHand || gaitAnchor(leftFist)) : registeredGrip || grip;
                 const rigidWrist = rigidWeaponBody && pose.active ? rigidWeaponWrist(weaponId, pose.progress, side, rearGround) : 0;
                 c.translate(heldGrip.x, heldGrip.y);
                 if (fan && fanArt) {
@@ -964,7 +1042,7 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                     } else if (depthChop) {
                         c.scale(depthChop.width, 1);
                         c.rotate(depthChop.direction - Math.atan2((.13-g[1])*h,(.88-g[0])*w));
-                    } else c.rotate(woodSwing ? chop : rigidWeaponBody ? (rearGround ? rearCarry : stockAngle) + rigidWrist : angle);
+                    } else c.rotate(starFrontCarry ? .27 : woodSwing ? chop : rigidWeaponBody ? (rearGround ? rearCarry : stockAngle) + rigidWrist : angle);
                     if (crop) {
                         c.shadowColor = '#244746aa';
                         c.shadowBlur = 7;

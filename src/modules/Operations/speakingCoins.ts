@@ -17,6 +17,25 @@ export function isSpeakingCoinPilot(id:string|null|undefined,env:ParentEnvironme
  return !!pilot&&id?.toLowerCase()===pilot&&env.SKYSPRIG_OPERATOR_ENABLED==='1'&&env.SKYSPRIG_OPERATOR_USER_ID?.trim().toLowerCase()===pilot;
 }
 
+export function speakingCoinManagementEnabled(env:ParentEnvironment=process.env){
+ return !!speakingCoinPilotId(env)&&env.SKYSPRIG_SPEAKING_COIN_MANAGEMENT_ENABLED==='1';
+}
+
+/** The identifier must come from the verified parent session on this request. */
+export async function canUseGameSpeakingCoins(client:SupabaseClient,id:string|null|undefined,env:ParentEnvironment=process.env){
+ if(!id||!speakingCoinPilotId(env))return false;
+ if(!speakingCoinManagementEnabled(env))return isSpeakingCoinPilot(id,env);
+ const {data,error}=await client.rpc('speaking_coin_voice_allowed');
+ return !error&&data===true;
+}
+
+export async function getCoinSpeaker(client:SupabaseClient,env:ParentEnvironment=process.env){
+ if(!speakingCoinManagementEnabled(env))return getCoinOperator(client,env);
+ const access=await getParentAccess(client,env);
+ if(!access.active||!access.userId||!await canUseGameSpeakingCoins(client,access.userId,env))return null;
+ return {id:access.userId};
+}
+
 export async function getCoinOperator(client:SupabaseClient,env:ParentEnvironment=process.env){
  const pilot=speakingCoinPilotId(env);
  if(!pilot||env.SKYSPRIG_OPERATOR_ENABLED!=='1'||env.SKYSPRIG_OPERATOR_USER_ID?.trim().toLowerCase()!==pilot)return null;

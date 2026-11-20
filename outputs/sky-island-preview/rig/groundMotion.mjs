@@ -38,7 +38,7 @@ export function actorFrames({pace}={}){
 }
 // Bounded visual prediction. The command journal, rewards and authoritative
 // position are separate. Unacknowledged tiles are never a source of rewards.
-import {heading,steerPoint,STEP_MS,MAX_STEER_BATCH,MAX_STEER_PENDING} from './steering.mjs';
+import {heading,steerPoint,STEP_MS,TILE_STEP_MS,MAX_STEER_BATCH,MAX_STEER_PENDING} from './steering.mjs';
 export function createGroundMotion({start,blocked,animate}){
  let base={x:start.x,y:start.y},queue=[],due=0,retryAt=0,flight=null,lastSent=-Infinity;
  const end=()=>queue.at(-1)?.end||base;
@@ -57,7 +57,7 @@ export function createGroundMotion({start,blocked,animate}){
    if(queue.length>=6||ms<due||!Number.isInteger(dx)||!Number.isInteger(dy)||Math.abs(dx)+Math.abs(dy)!==1)return false;
    if(queue.some(i=>i.micro))return false;
    const p=end(),next={x:Math.round(p.x)+dx,y:Math.round(p.y)+dy};if(blocked(next.x,next.y))return false;
-   queue.push({end:next,dir:dx===1?'E':dx===-1?'W':dy===1?'S':'N',ms});animate(next);due=ms+310;return true;
+   queue.push({end:next,dir:dx===1?'E':dx===-1?'W':dy===1?'S':'N',ms});animate(next,TILE_STEP_MS);due=ms+TILE_STEP_MS;return true;
   },next(ms,flush,limit=Infinity){
    const micro=queue[0]?.micro;
    const firstBurst=micro&&ms-lastSent>1200;

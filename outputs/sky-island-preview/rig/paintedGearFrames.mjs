@@ -1,4 +1,5 @@
 import {supplementalGear} from './supplementalPaintedGear.mjs';
+import {warmStarSwordSide} from './starSwordSide.mjs';
 
 // Only exact, unmodified outfit/weapon pairs may use complete painted figures.
 // Each row has three keys at one fixed scale, anchored at the soles.
@@ -325,6 +326,7 @@ export function paintedGearDirections(loadout,weapon){
  return key ? (profiles[key] ? Object.keys(profiles[key].rows) : Object.keys(directionColumns)) : [];
 }
 export function warmPaintedGear(loadout,weapon){
+ warmStarSwordSide(loadout,weapon);
  const key=profile(loadout,weapon);
  if(!key||images.has(key))return;
  const image=new Image();images.set(key,image);

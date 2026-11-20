@@ -7,3 +7,6 @@
 .coinForm input,.coinForm button{min-height:44px;padding:6px 12px;border:1px solid #b0a485;border-radius:9px;background:#293b33;color:inherit}
 .coinForm input{width:7ch;margin-inline-start:6px}
 .coinForm :disabled{opacity:.65}
+.coinForm .accountEmail{width:min(26ch,100%);max-width:100%}
+.coinSection{border-top:1px solid #898064;padding-block:10px;margin-top:12px}
+.coinSection h3,.coinSection h4{margin-block:4px}

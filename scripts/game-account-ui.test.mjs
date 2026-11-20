@@ -18,7 +18,7 @@ const publicSourceFiles=()=>[...sourceFiles(path.join(root,'src/app/parents')),.
 const retiredPages=['game-login','game-signup','game-recover'].map(name=>'src/app/parents/'+name+'/page.tsx');
 const forbidden=/nicolas|\bGM\b|game-account-names|<datalist|\/parents\/game-(?:login|signup|recover)|兩組(?:遊戲)?帳號/iu;
 
-function fixture(access={configured:true,status:'signed-out',active:false}){
+function fixture(access={configured:true,status:'signed-out',active:false},{usernames=false,ownName={available:true,username:null}}={}){
  const cache=new Map(),calls=[];
  function resolve(name,owner){
   const base=name.startsWith('@/')?path.join(root,'src',name.slice(2)):path.resolve(path.dirname(owner),name);
@@ -38,6 +38,8 @@ function fixture(access={configured:true,status:'signed-out',active:false}){
    if(name==='next/link')return{__esModule:true,default:({prefetch,replace,scroll,...props})=>React.createElement('a',props)};
    if(name.endsWith('.module.css'))return{__esModule:true,default:new Proxy({},{get:(_,name)=>String(name)})};
    if(name==='@/modules/ParentAccess/server'||name==='./server')return{async getParentAccess(){calls.push('getParentAccess');return access;}};
+   if(name.endsWith('/player-login')||name==='./player-login')return{playerLoginConfigured:()=>usernames};
+   if(name.endsWith('/username-account')||name==='./username-account')return{async getOwnPlayerUsername(){calls.push('getOwnPlayerUsername');return ownName;}};
    if(name.endsWith('/ParentAuthSignal')||name==='./ParentAuthSignal')return{ParentAuthSignal:()=>null};
    if(name==='next/navigation')return{redirect(destination){const error=Error('Synthetic Next redirect');error.destination=destination;throw error;}};
    if(name.endsWith('policy.mjs'))return policy;
@@ -101,6 +103,18 @@ test('generic player login retains the real email auth flow and password protect
  assert.match(html,/name="next"[^>]*value="\/island\/\?slot=1"/);
  for(const href of ['/signup','/forgot-password'])assert.ok(html.includes('href="'+href+'"'));
  assert.doesNotMatch(html,/admin|administrator|管理員登入|GM入口|測試帳號/iu);
+});
+
+test('enabled username UI uses generic account input, keeps parent recovery and does not reflect query identities',async()=>{
+ const f=fixture(undefined,{usernames:true}),html=await f.render('src/app/login/page.tsx',{identifier:'PRIVATE_NAME',email:'private@example.test'});
+ assert.match(html,/<input\b(?=[^>]*name="identifier")(?=[^>]*type="text")(?=[^>]*autoComplete="username")[^>]*>/i);assert.doesNotMatch(html,/PRIVATE_NAME|private@example|nicolas|\bGM\b/i);assert.match(html,/家長信箱/);assert.match(html,/href="\/forgot-password"/);assert.deepEqual(f.calls,['getParentAccess']);
+});
+test('only verified own-account screen offers a one-time username with distinct persistence disclosure',async()=>{
+ const access={configured:true,status:'inactive',active:false,userId:'11111111-2222-4333-8444-555555555555'};
+ const f=fixture(access,{usernames:true}),html=await f.render('src/app/account/page.tsx');assert.match(html,/name="action" value="claim-username"/);assert.match(html,/name="username"/);assert.match(html,/不能自行更改/);assert.match(html,/保存於伺服器/);assert.match(html,/不是人物暱稱/);assert.deepEqual(f.calls,['getParentAccess','getOwnPlayerUsername']);
+ const saved=await fixture(access,{usernames:true,ownName:{available:true,username:'adventurer_7'}}).render('src/app/account/page.tsx');assert.match(saved,/adventurer_7/);assert.doesNotMatch(saved,/name="action" value="claim-username"/);
+ const unverified=fixture({...access,status:'unverified'},{usernames:true}),closed=await unverified.render('src/app/account/page.tsx');assert.doesNotMatch(closed,/name="username"/);assert.deepEqual(unverified.calls,['getParentAccess']);
+ const outage=await fixture(access,{usernames:true,ownName:{available:false,username:null}}).render('src/app/account/page.tsx');assert.doesNotMatch(outage,/name="username"/);assert.match(outage,/原有家長信箱登入仍可使用/);
 });
 
 test('retired named page sources contain redirect-only compatibility, not a hidden form or credential handler',()=>{

@@ -93,9 +93,17 @@ test('server component requirement gives a real 404 without trusting headers, a 
  const allowed=fixture();assert.equal(await allowed.load('src/modules/ParentAccess/speakingAccess.ts').requireSpeakingAccess(),undefined);
  const dirs=['speaking-questions','speaking-settings','mission-scene','cave-rescue','companion-help','companion-motion'];
  for(const dir of dirs)assert.match(read('src/app/labs/'+dir+'/layout.tsx'),['cave-rescue','companion-help'].includes(dir)?/<SpeakingOnlyLayout coinMission>/:/<SpeakingOnlyLayout>/,dir);
- for(const dir of ['hero-equipment','speech-preview','speaking-motion','transaction-check'])assert.throws(()=>read('src/app/labs/'+dir+'/page.tsx'),{code:'ENOENT'},dir+' is absent from the production package');
  assert.match(read('src/app/labs/cave-rescue/layout.tsx'),/export const metadata/,'preserve existing cave metadata');
  assert.doesNotMatch(read('src/app/labs/layout.tsx'),/SpeakingOnlyLayout/,'ordinary game/equipment/sync/phrase pages remain available');
+});
+test('production rejects removed review pages before checking the account',async()=>{
+ const f=fixture(),proxy=f.load('src/proxy.ts').proxy;
+ for(const path of ['/labs/speech-preview','/labs/speaking-motion','/labs/hero-equipment','/labs/transaction-check/integration']){
+  const reply=await proxy(f.request(path));
+  assert.equal(reply.status,404,path);
+  assert.match(reply.headers.get('cache-control'),/no-store/,path);
+ }
+ assert.deepEqual(f.calls,[]);
 });
 test('the dedicated coin pilot can see live game missions without expanding the legacy API allowlist',async()=>{
  const env={SPEAKING_ALLOWED_USER_IDS:OTHER,SKYSPRIG_SPEAKING_COIN_ENABLED:'1',SKYSPRIG_SPEAKING_COIN_PILOT_USER_ID:UID,SKYSPRIG_OPERATOR_ENABLED:'1',SKYSPRIG_OPERATOR_USER_ID:UID};

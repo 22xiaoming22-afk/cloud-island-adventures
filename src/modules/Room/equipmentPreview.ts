@@ -1,4 +1,5 @@
 import { ROOM_ACCESSORIES, ROOM_AVATARS, type RoomAccessorySlot } from "./catalog";
+import { isReleasedGear } from "./archivedGear";
 
 export type EquipmentPreview = Partial<Record<"outfit" | RoomAccessorySlot, string>>;
 export function previewSlot(id: string) {
@@ -7,7 +8,7 @@ export function previewSlot(id: string) {
 }
 export function toggleEquipmentPreview(current: EquipmentPreview, id: string): EquipmentPreview {
   const slot = previewSlot(id);
-  if (!slot) return current;
+  if (!slot || !isReleasedGear(id, slot)) return current;
   const next = { ...current };
   if (next[slot] === id) delete next[slot];
   else next[slot] = id;

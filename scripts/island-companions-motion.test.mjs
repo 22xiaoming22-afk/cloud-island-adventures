@@ -1,11 +1,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {statSync} from 'node:fs';
 import {followerTrail} from '../outputs/sky-island-preview/rig/followerTrail.mjs';
-import {createIslandTaskNpcView,registerNpcScene,islandTaskNpcPosition} from '../outputs/sky-island-preview/rig/islandTaskNpcView.mjs';
+import {createIslandTaskNpcView,registerNpcScene,islandTaskNpcPosition,islandTaskNpcArt} from '../outputs/sky-island-preview/rig/islandTaskNpcView.mjs';
 import {fresh,blocked} from '../outputs/sky-island-preview/world.mjs';
 import {HELP_PLACES} from '../outputs/sky-island-preview/cave/companionHelp.mjs';
 import {ISLAND_TASKS} from '../outputs/sky-island-preview/rig/islandTasks.mjs';
 import {islandTaskFriend} from '../outputs/sky-island-preview/cave/islandTaskFriends.mjs';
+test('Wind Crane paints four ground poses and rests in the same sheet at the same size',()=>{
+ const friend=islandTaskFriend('shade'),place=HELP_PLACES.find(p=>p.id==='shade');
+ const spec=islandTaskNpcArt(friend);
+ assert.deepEqual(spec,{url:'/assets/cultivation/wind-crane-walk-v1.webp',sheet:true});
+ assert.ok(statSync(new URL('../public'+spec.url,import.meta.url)).size>0);
+ const image={naturalWidth:448,naturalHeight:576},makeCanvas=()=>{const canvas={};canvas.getContext=()=>({
+  drawImage(){},getImageData(){const pixels=new Uint8ClampedArray(canvas.width*canvas.height*4);for(let i=1;i<canvas.width*canvas.height-1;i++)pixels[i*4+3]=255;
+   // Leave transparent margins so this is treated as a sprite, not a portrait.
+   pixels.fill(0,0,canvas.width*8);return{data:pixels};},
+ });return canvas;};
+ const s=fresh(),view=createIslandTaskNpcView(islandTaskFriend,{get:url=>{assert.equal(url,spec.url);return image;},makeCanvas,reduced:()=>false});
+ s.hero={x:1,y:1};s.fox={x:2,y:2};
+ const drawn=new Set(),steps=new Set(),sizes=new Set();let idle=false,current=null;
+ const c={canvas:{width:400,height:400},save(){},restore(){},beginPath(){},ellipse(){},fill(){},translate(){},scale(){},rotate(){},drawImage(frame){current=frame;}};
+ for(let i=0;i<180;i++){
+  view.step(.04,s,()=>false,[place]);
+  const [actor]=view.actors(c,()=>({x:200,y:200}),1,[place]);actor.draw();
+  const {moving,frame,width,height,painted}=actor.npc;
+  assert.ok(painted);sizes.add(width+'x'+height);
+  if(moving){steps.add(frame);drawn.add(current);}else{assert.equal(frame,1);idle=true;}
+ }
+ assert.ok(idle);
+ assert.deepEqual([...steps].sort(),[0,1,2,3]);
+ assert.equal(drawn.size,4);
+ assert.equal(sizes.size,1);
+});
 test('Leaf Deer, Peach Panda and Moon Bunny can move away from a player standing at their real quest anchors',()=>{
  for(const [id,places] of [['garden',ISLAND_TASKS],['home',HELP_PLACES],['cub',ISLAND_TASKS]]){
   const s=fresh(),session={},view=createIslandTaskNpcView(islandTaskFriend,{reduced:()=>false});

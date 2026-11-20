@@ -172,7 +172,7 @@ function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState
   if(opening||resetCombat){impactLayer.reset();cloudTarget=null;swingUntil=0;}
   impactLayer.observe(run.enemies,performance.now()/1000,caveWeapon(),(e,w)=>{if(caveSight(run.hero,e)&&Math.hypot(e.x-run.hero.x,e.y-run.hero.y)<5)playCombatContact(sounds,e,w);});
   if(cloudTarget&&!run.enemies.some(e=>e.id===cloudTarget&&e.hp>0))cloudTarget=null;
-  cloudHero={...run.hero,id:'hero',hp:run.hp,moveSpeed:run.moveSpeed||3.1,walk:run.walk,face:run.face,facing:run.facing};
+  cloudHero={...run.hero,id:'hero',hp:run.hp,moveSpeed:run.moveSpeed||caveEngine.CAVE_WALK_SPEED,walk:run.walk,face:run.face,facing:run.facing};
   if(opening){overlay.hidden=false;resize();canvas.focus();preparing=true;const visit=++visitToken;void Promise.all([warmArtwork(),sharedHero?Promise.resolve():prepareRig(drawHero,rareArmorLoadout(getState()),getState().weapon||'practice',()=>!open||visit!==visitToken,'entry')]).then(()=>{if(cloudSource&&visitToken===visit)preparing=false;}).catch(()=>hint('Pictures could not load. Leave the cave and try again.'));}
   hint(run.enemies.some(e=>e.boss&&e.hp<=0)?'Crystal King defeated! Your cloud progress is saved.':'Follow the lights. Move with the arrows and tap Attack.');overlay.querySelector('.cave-talk').disabled=true;
  }

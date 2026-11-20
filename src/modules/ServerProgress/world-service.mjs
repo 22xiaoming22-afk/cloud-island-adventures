@@ -3,7 +3,7 @@
 import {applyWorldIntent,freshServerWorld} from './world-engine.mjs';
 import {decodeSave,encodeSave,validateSaveSnapshot} from '../../../outputs/sky-island-preview/persistence.mjs';
 import {realmLayout} from '../../../outputs/sky-island-preview/rig/realmState.mjs';
-import {caveLayout} from '../../../outputs/sky-island-preview/cave/caveEngine.mjs';
+import {caveLayout,CAVE_WALK_SPEED} from '../../../outputs/sky-island-preview/cave/caveEngine.mjs';
 import {gearCatalog,syncRoomWeapon,normalizeBackpack} from '../../../outputs/sky-island-preview/equipment.mjs';
 import {makeWorldDelta} from '../../../outputs/sky-island-preview/rig/worldDelta.mjs';
 
@@ -27,7 +27,7 @@ export function unpackWorld(snapshot){
  const state={...w,tiles:new Map(w.tiles),freeParts:new Set(w.freeParts),gardenTimers:new Map(w.gardenTimers)};
  const actors=new Map(w.objects.map(o=>[o.id,o]));
  const defense={...d,cooldowns:new Map(d.cooldowns),damage:new Map(d.damage),shots:d.shots.map(p=>({...p,target:actors.get(p.target)})).filter(p=>p.target)};
- return {version,last,nextStep,nextHit,...(Array.isArray(snapshot.buildHistory)?{buildHistory:snapshot.buildHistory}:{}),...(snapshot.flight?{flight:snapshot.flight}:{}),combat:snapshot.combat??{immune:0,shots:[]},state,defense,cave:cave?{...cave,run:{...cave.run,layout:cave.realm?realmLayout(cave.id):caveLayout(cave.id),discovered:new Set(cave.run.discovered)}}:null};
+ return {version,last,nextStep,nextHit,...(Array.isArray(snapshot.buildHistory)?{buildHistory:snapshot.buildHistory}:{}),...(snapshot.flight?{flight:snapshot.flight}:{}),combat:snapshot.combat??{immune:0,shots:[]},state,defense,cave:cave?{...cave,run:{...cave.run,moveSpeed:CAVE_WALK_SPEED,layout:cave.realm?realmLayout(cave.id):caveLayout(cave.id),discovered:new Set(cave.run.discovered)}}:null};
 }
 export function bindWorldRoom(s,room){
  const previous=s.backpack,accessories=(room.unlockedAccessoryIds||[]).filter(id=>gearCatalog.has(id)).map(id=>({...gearCatalog.get(id),id}));

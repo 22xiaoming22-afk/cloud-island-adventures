@@ -37,7 +37,8 @@ let equipmentQueue=null;
 import {weaponFeel,strikeEvents} from './rig/weaponFeel.mjs';
 import {weaponCue,drawWeaponImpact,effectFor} from './rig/weaponEffects.mjs';
 import {attackMovement,createAttackBuffer,interruptAttack,advancePath} from './rig/combatControl.mjs';
-import {attackAim,chooseAttackTarget} from './cave/combatAim.mjs';
+import {attackAim,chooseAttackTarget,updateStrikeAim} from './cave/combatAim.mjs';
+import {HERO_PACE,TILE_STEP_MS} from './rig/steering.mjs';
 import {combatParticipants,attackPreparation} from './rig/combatPressure.mjs';
 import {stepWildBehavior} from './rig/wildBehavior.mjs';
 import {GROUND_GAIT_ART,groundGaitFrame,prepareGroundGait} from './rig/groundCreatureGait.mjs';
@@ -85,7 +86,7 @@ import {mountWorldInput} from './rig/worldInput.mjs';
 import {CAVES as onlineCaves} from './cave/caveContent.mjs';
 const cloudWorld=activeOnlineWorld();
 if(!cloudWorld&&!await prepareLocalOrigin())await new Promise(()=>{});
-import {weapons,gearCatalog,syncRoomWeapon,currentWeapon,makeProjectile,stepProjectile,inRange,canEquip,canWear,equipGear,normalizeLoadout} from './equipment.mjs';
+import {weapons,weaponMenuEntries,gearCatalog,syncRoomWeapon,currentWeapon,makeProjectile,stepProjectile,inRange,canEquip,canWear,equipGear,normalizeLoadout} from './equipment.mjs';
 import {isActiveGear,isReleasedGear} from './rig/archivedGear.mjs';
 import {createAdventureRig} from './rig/adventureRig.mjs';
 import {prepareRig} from './rig/rigPreparation.mjs';
@@ -179,6 +180,7 @@ import {combatFrame,atlasRect,creatureKinds,usesEquipmentRig,drawIceFlight,drawI
 import {walkingFrame} from './rig/adventureMotion.mjs';
 import {warmWoodenSwordFrames,woodenSwordArtworkMatches} from './rig/woodenSwordFrames.mjs';
 import {drawPaintedGear,warmPaintedGear} from './rig/paintedGearFrames.mjs';
+import {usesSharedSwordAction} from './rig/starSwordSide.mjs';
 import {createAttackRenderMode} from './rig/attackRenderMode.mjs';
 import {fresh,land,blocked,collisionSnapshot,route,routeToAny,hit,terrain,destinations,defenseState,readyForNight,advanceDefense,WORLD_WIDTH,WORLD_HEIGHT,landmarks,regionAt,regionColors,nearestLandmark,inspectLandmark,normalizeExploration,scenery} from './world.mjs';
 const canvas=document.querySelector('#world'),$=id=>document.getElementById(id);let ctx=canvas.getContext('2d');
@@ -216,12 +218,18 @@ let drawEquipment=createAdventureRig();
 const swingPresentation=createAttackRenderMode();
 function drawCombatEquipment(context,p,size,loadout,weapon,moving,face,time,attack,hurt,walk,idleSide,motion){
  context.canvas.dataset.equipmentAttackFrame='';
+ delete context.canvas.dataset.sharedWeaponWalk;
+ delete context.canvas.dataset.sharedWeaponWalkPending;
+ delete context.canvas.dataset.sharedSwordAction;
  if(context.canvas.dataset.equipmentPaintedSet)delete context.canvas.dataset.equipmentPaintedSet;
  if(context.canvas.dataset.woodenSwordFrame)delete context.canvas.dataset.woodenSwordFrame;
  const walkingSwing=swingPresentation(context.canvas,attack,moving);
+ // The supported swords must reach the same ready/windup renderer as the
+ // shared walking cels. Do not let baked weapon paintings replace them first.
+ const supported=motion&&!motion.airborne&&usesSharedSwordAction(loadout,weapon);
  // These full-body poses include the planted feet and the weapon. A held
  // direction still moves the actor; do not composite walking legs over them.
- if((weapon==='practice'||weapon==='jade-training-axe'||weapon==='bamboo-butterfly-net'||weapon==='jade-flute')&&
+ if(!supported&&(weapon==='practice'||weapon==='jade-training-axe'||weapon==='bamboo-butterfly-net'||weapon==='jade-flute')&&
   drawPaintedGear(context,p,size,loadout,weapon,attack,hurt,motion,false))return true;
  // A freeze holds the same rig and clock as the current attack, never jumps
  // to unrelated full-body artwork. Keep the approved trident preview intact.
@@ -443,7 +451,7 @@ bindAttackButton($('attack'),canvas,requestAttack);
 
 function requestAttack(){if(interactionModalOpen())return;if(islandFlight.active){if(defense.paused)return;const foe=requestSkyAttack(islandFlight,s.hero);if(foe){attackFlyingCreature(foe);if(Math.hypot(foe.x-s.hero.x,foe.y-s.hero.y)>3)message('Flying closer to attack!');}else if(!islandFlight.cooldown){islandFlight.cooldown=.8;attackTime=.7;sounds.play(weaponCue(currentWeapon(s),'release'));message('Fly closer to a sky creature.');}return;}if(defense.paused||mode!=='explore'||homesUI?.isOpen()||hurt>1.6)return;const obj=target?.type==='slime'?target:null;if(needsAttackApproach(obj,reachableEnemy)){goTo(obj,true);return;}if(cooldown>0){attackBuffer.request('slime',obj,cooldown,clock);return;}act('slime',obj);}
 function act(kind,obj){if(kind==='slime'&&!starterTools(s).fight){target=null;path=[];message('Let’s help a friend first.');return;}if(defense.paused||hurt>1.6||cooldown>0||mode==='build')return;gathering?.cancel();if(kind==='slime')provokeGathering(s);const weapon=kind==='slime'?currentWeapon(s):null,range=weapon?.range||1.85;obj=chooseAttackTarget(s.hero,obj,s.objects.filter(o=>kind==='slime'?o.type==='slime':o.type!=='slime'),range);const aim=attackAim(s.hero,obj,heroLocomotion.facing,face);cooldown=weapon?.cooldown||.8;attackTime=.7;strike={obj,weapon,aim,elapsed:0,resolved:false,sounded:false};face=aim.face;heroLocomotion.facing=aim.facing;}
-function resolveStrike(){const {obj,weapon}=strike;if(obj?.hp>0)strike.aim=attackAim(s.hero,obj,strike.aim.facing,strike.aim.face);face=strike.aim.face;if(weapon&&weapon.kind!=='sword'){const aim=strike.aim;spells.push(makeProjectile(s.hero,{x:s.hero.x+aim.dx,y:s.hero.y+aim.dy},weapon));return;}if(obj&&(obj.type==='slime'?reachableEnemy(obj,weapon?.range||1.85):inRange(s.hero,obj,1.85)))impact(obj,false,weapon);}
+function resolveStrike(){const {obj,weapon}=strike;if(obj?.hp>0)strike.aim=updateStrikeAim(s.hero,obj,strike.aim,weapon?.id);face=strike.aim.face;if(weapon&&weapon.kind!=='sword'){const aim=strike.aim;spells.push(makeProjectile(s.hero,{x:s.hero.x+aim.dx,y:s.hero.y+aim.dy},weapon));return;}if(obj&&(obj.type==='slime'?reachableEnemy(obj,weapon?.range||1.85):inRange(s.hero,obj,1.85)))impact(obj,false,weapon);}
 function baseImpact(obj,ice=false,weapon=null){if(!obj||obj.hp<=0)return;if(retreatProtected(s,obj,encounterFor(obj))){message('Step into the wild to fight.');return;}if(shielded(obj)){sounds.play('shield');message('Shield up! Wait for it to open.');rings.push({x:obj.x,y:obj.y,life:.5,color:'#e6ddb0'});return;}const feel=weaponFeel(weapon);if(ice&&obj.type!=='slime')sounds.play('iceHit');else if(obj.type!=='slime')sounds.play('gather');message(hit(s,obj,weapon?.id));obj.hitTime=.22;if(!ice){burst(obj.x,obj.y,obj.type==='slime'?(weapon?.color||'#b5ecdd'):'#edd68f',obj.type==='slime'?feel.particles:8);rings.push({x:obj.x,y:obj.y,life:.5,color:'#fff2bd'});}labels.push({x:obj.x,y:obj.y,life:1,text:obj.type==='slime'?'HIT!':'+2'});if(obj.type==='slime'){const reaction=enemyHitReaction(obj,weapon,clock),dx=obj.x-s.hero.x,dy=obj.y-s.hero.y,d=Math.hypot(dx,dy)||1,nx=obj.x+dx/d*reaction.recoil,ny=obj.y+dy/d*reaction.recoil;if(reaction.recoil&&!(obj.isSummoned&&obj.summonedWake>0)&&!blocked(s,Math.round(nx),Math.round(ny))){startRecoil(obj,dx,dy,reaction.recoil);}}if(obj.hp===0){obj.fade=.75;if(target===obj)target=null;burst(obj.x,obj.y,'#f6d889',30);labels.push({x:obj.x,y:obj.y,life:1.5,text:obj.type==='slime'?(obj.isSummoned?'Summon faded!':encounterFor(obj)?'Mist cleared!':'+3 crystals'):'Collected!'});}updateUI();}
 const weaponImpacts=[];
 function impact(obj,ice=false,weapon=null){const contact=obj?.hp>0&&!shielded(obj);if(contact&&weapon&&obj.type==='slime'){sounds.play(weaponCue(weapon,'hit'),{gain:.8});weaponImpacts.push({x:obj.x,y:obj.y,weapon,life:.3});}baseImpact(obj,ice,weapon);}
@@ -691,7 +699,7 @@ function onlineWindup(actor,kind){
  if(kind==='cave_attack'){(cloudView?.cave?.realm?realmUI:caveUI)?.previewSwing(actor);return;}
  const aim=attackAim(s.hero,actor,heroLocomotion.facing,face);attackTime=.7;strike={aim,obj:actor,weapon};face=aim.face;
 }
-function animateGroundStep(end,duration=310){const before={...s.hero};s.hero.moving=true;cloudTween={start:performance.now(),before,end,duration};heroLocomotion.facing=locomotionFacing(end.x-before.x,end.y-before.y,heroLocomotion.facing);face=stableFacing(end.x-before.x,end.y-before.y,face);}
+function animateGroundStep(end,duration=TILE_STEP_MS){const before={...s.hero};s.hero.moving=true;cloudTween={start:performance.now(),before,end,duration};heroLocomotion.facing=locomotionFacing(end.x-before.x,end.y-before.y,heroLocomotion.facing);face=stableFacing(end.x-before.x,end.y-before.y,face);}
 function acceptOnlineWorld(envelope,keepMotion=false){
  const next=displayCheckpoint(envelope),before={...s.hero};cloudView=next;s=next.state;registerNpcScene(s,cloudWorld);enemyFrames.accept([...s.objects.filter(o=>o.type==='slime'&&o.hp>0),...(next.flight?.active?next.flight.foes:[])],performance.now());defense=next.defense;bindDefense(s,defense);
  const frameKey=envelope.epoch?envelope.epoch+':'+envelope.sequence:envelope.revision;
@@ -728,7 +736,7 @@ function tickOnlineDisplay(dt,ms,frameMs){
   stepTaskFriends(dt,true);spiritsUI?.update(dt);
  }
  for(let i=weaponImpacts.length-1;i>=0;i--){weaponImpacts[i].life-=dt;if(weaponImpacts[i].life<=0)weaponImpacts.splice(i,1);}
- clock+=dt;attackTime=Math.max(0,attackTime-dt);if(!attackTime)strike=null;if(cloudTween){const f=Math.max(0,Math.min(1,(ms-cloudTween.start)/(cloudTween.duration||180)));s.hero.x=cloudTween.before.x+(cloudTween.end.x-cloudTween.before.x)*f;s.hero.y=cloudTween.before.y+(cloudTween.end.y-cloudTween.before.y)*f;s.hero.moving=f<1;heroWalk+=dt*7;if(f===1)cloudTween=null;}
+ clock+=dt;attackTime=Math.max(0,attackTime-dt);if(!attackTime)strike=null;if(cloudTween){const f=Math.max(0,Math.min(1,(ms-cloudTween.start)/(cloudTween.duration||180)));s.hero.x=cloudTween.before.x+(cloudTween.end.x-cloudTween.before.x)*f;s.hero.y=cloudTween.before.y+(cloudTween.end.y-cloudTween.before.y)*f;s.hero.moving=f<1;heroWalk+=dt*7*HERO_PACE;if(f===1)cloudTween=null;}
  if(!cloudView?.cave&&!islandFlight.active)followerDisplay.step(s.hero,s.fox,dt);else followerDisplay.reset();
  // Sample input before drawing so a held direction never flashes an idle frame between steps.
  if(entryGate.ready){cloudActions?.pump(ms);warmNearbyArtwork(ms);if(!cloudView?.cave&&!cloudView?.flight?.active)caveUI?.warmApproach(s.hero);
@@ -952,6 +960,9 @@ if(tourPoint&&new URLSearchParams(location.search).get('stress')==='attack-aim')
   const loadout=rareArmorLoadout(s);warmPaintedGear(loadout,weapon);
   if(woodenSwordArtworkMatches(loadout,weapon))void warmWoodenSwordFrames(undefined,loadout.heroGender);
  }
+ const previewWeapons=weaponMenuEntries().map(([id,item])=>[id,item.name]);
+ const initialOutfit=woodenChopTour?'waterfall-jade-armor':'cloud-robes',initialWeapon=previewWeapons[0]?.[0];
+ if(initialWeapon)equipPreview({heroGender:'boy',outfit:initialOutfit,weapon:initialWeapon,accessories:{}});
  mountAttackAimPreview(document,({direction,freeze,...gear})=>{
   if(!entryGate.ready)return;
   equipPreview(gear);s.hero={x:18,y:18};s.fox={x:17,y:18};camera={...s.hero};
@@ -963,9 +974,9 @@ if(tourPoint&&new URLSearchParams(location.search).get('stress')==='attack-aim')
   aimPreviewFrozen=freeze;if(freeze)attackTime=.36;
   toastUntil=0;$('toast').style.opacity='0';resize();
  },gear=>{if(!entryGate.ready||caveUI.isOpen())return false;aimPreviewFrozen=false;equipPreview(gear);caveUI.open();},{
-  initialOutfit:woodenChopTour?'waterfall-jade-armor':'cloud-robes',
+  initialOutfit,initialWeapon,
   outfits:Array.from(gearCatalog.values()).filter(item=>item.slot==='outfit'&&item.ready&&isReleasedGear(item.id,item.slot)).map(item=>[item.id,item.name]),
-  weapons:Object.entries(weapons).filter(([id])=>isActiveGear(id)).map(([id,item])=>[id,id==='practice'?'Wooden Sword':item.name]),
+  weapons:previewWeapons,
   accessories:Object.fromEntries(['head','aura'].map(slot=>[slot,Array.from(gearCatalog.values()).filter(item=>item.slot===slot&&item.ready&&isReleasedGear(item.id,item.slot)).map(item=>[item.id,item.name])])),
   onEquip(gear){if(entryGate.ready&&!caveUI.isOpen()){aimPreviewFrozen=false;strike=null;attackTime=0;equipPreview(gear);}},
  });

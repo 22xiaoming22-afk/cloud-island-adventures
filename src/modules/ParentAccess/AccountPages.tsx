@@ -1,22 +1,26 @@
 import Link from "next/link";
 import {redirect} from 'next/navigation';
 import {getParentAccess} from './server';
-import {ParentScreen,ParentForm,ParentEmail,ParentPassword,ParentConsent,ParentSubmit,ParentLinks,ServiceNotReady,parentPageParams,type ParentSearchParams} from './ParentForm';
+import {ParentScreen,ParentForm,ParentEmail,ParentPassword,ParentConsent,ParentSubmit,ParentLinks,ServiceNotReady,PlayerIdentifier,PlayerUsername,UsernameConsent,parentPageParams,type ParentSearchParams} from './ParentForm';
+import {playerLoginConfigured} from './player-login';
+import {getOwnPlayerUsername} from './username-account';
 import styles from './ParentForm.module.css';
 
 type Props={searchParams:ParentSearchParams};
 
 export async function PlayerLogin({searchParams}:Props){
  const [access,params]=await Promise.all([getParentAccess(),parentPageParams(searchParams)]);
- return <ParentScreen audience="player" title="玩家登入" intro="目前請使用家長驗證過的信箱登入。首次註冊與密碼協助請由家長操作。" message={params.message}>
-  {!access.configured?<ServiceNotReady/>:<ParentForm action="login" next={params.next}><ParentEmail/><ParentPassword/><ParentSubmit>登入遊戲</ParentSubmit></ParentForm>}
+ const usernames=playerLoginConfigured();
+ return <ParentScreen audience="player" title="玩家登入" intro={usernames?'使用帳號名稱與密碼登入。首次註冊與密碼協助請由家長操作。':'目前請使用家長驗證過的信箱登入。首次註冊與密碼協助請由家長操作。'} message={params.message}>
+  {!access.configured?<ServiceNotReady/>:<ParentForm action="login" next={params.next}>{usernames?<PlayerIdentifier/>:<ParentEmail/>}<ParentPassword/><ParentSubmit>登入遊戲</ParentSubmit></ParentForm>}
   <ParentLinks><Link prefetch={false} href="/signup">註冊（家長協助）</Link><Link prefetch={false} href="/forgot-password">忘記密碼</Link><Link prefetch={false} href="/">返回首頁</Link></ParentLinks>
  </ParentScreen>;
 }
 
 export async function ParentSignup({searchParams}:Props){
  const [access,params]=await Promise.all([getParentAccess(),parentPageParams(searchParams)]);
- return <ParentScreen title="建立家長帳號" intro="請使用成年家長自己的電子郵件。註冊後必須先驗證信箱，再登入並兌換邀請；註冊本身不會開放遊戲。" message={params.message}><p>收到驗證信後，請在提出申請的同一台裝置、同一個瀏覽器使用者設定檔中開啟最新的郵件連結。</p>{!access.configured?<ServiceNotReady/>:<ParentForm action="signup" next={params.next}><ParentEmail/><ParentPassword fresh/><ParentConsent/><ParentSubmit>建立帳號並寄送驗證信</ParentSubmit></ParentForm>}<ParentLinks><Link prefetch={false} href="/login">已有帳號，前往登入</Link><Link prefetch={false} href="/parents/check-email">查看郵件驗證說明</Link><Link prefetch={false} href="/">返回首頁</Link></ParentLinks></ParentScreen>;
+ const setupIntro=playerLoginConfigured()?'每個玩家帳號使用一個不同的家長信箱。請先驗證成年家長自己的信箱，再到帳號設定選擇登入帳號名稱並兌換邀請；註冊本身不會開放遊戲。':'每個玩家帳號使用一個不同的家長信箱。請先驗證成年家長自己的信箱，再登入並兌換邀請；帳號名稱服務仍待啟用，目前先以家長信箱登入。';
+ return <ParentScreen title="建立玩家帳號（家長協助）" intro={setupIntro} message={params.message}><p>收到驗證信後，請在提出申請的同一台裝置、同一個瀏覽器使用者設定檔中開啟最新的郵件連結。登入帳號名稱與人物暱稱不同，請勿使用孩子真名。</p>{!access.configured?<ServiceNotReady/>:<ParentForm action="signup" next={params.next}><ParentEmail/><ParentPassword fresh/><ParentConsent/><ParentSubmit>建立帳號並寄送驗證信</ParentSubmit></ParentForm>}<ParentLinks><Link prefetch={false} href="/login">已有帳號，前往登入</Link><Link prefetch={false} href="/parents/check-email">查看郵件驗證說明</Link><Link prefetch={false} href="/">返回首頁</Link></ParentLinks></ParentScreen>;
 }
 
 export async function ParentRecover({searchParams}:Props){
@@ -29,7 +33,9 @@ export async function ParentAccount({searchParams}:Props){
  // Account assistance must remain usable by an inactive/revoked user and by a
  // different device owner. It never mounts the game or reads local progress.
  if(access.configured&&!access.userId)redirect('/login?next=%2Faccount');
+ const namesReady=playerLoginConfigured(),ownName=namesReady&&access.userId&&access.status!=='unverified'?await getOwnPlayerUsername():null;
  return <ParentScreen title="帳號設定" intro="管理登入與遊戲資格。" message={params.message}>
+  {namesReady&&access.userId&&access.status!=='unverified'&&<section aria-label="登入帳號設定"><h2>登入帳號</h2>{!ownName?.available?<p role="status">目前無法讀取登入帳號，請稍後再試。原有家長信箱登入仍可使用。</p>:ownName.username?<p>你的登入帳號：<strong>{ownName.username}</strong>。密碼與原本相同。</p>:<><p>先設定一個帳號名稱。這不是遊戲中人物頭頂顯示的暱稱，也不會授予管理權限。</p><ParentForm action="claim-username" next="/account"><PlayerUsername/><UsernameConsent/><ParentSubmit>設定登入帳號</ParentSubmit></ParentForm></>}</section>}
   {!access.configured?<ServiceNotReady/>:access.active?<><p>家長信箱已驗證，邀請資格已開通。</p><div className={styles.actions}><a className={styles.button} href={'/parents/device?next='+encodeURIComponent(params.next==='/account'?'/play':params.next)}>確認裝置並繼續遊戲</a></div></>:<><p>{access.status==='unavailable'?'目前無法確認資格，遊戲仍保持關閉。請稍後再試。':'已登入，尚需完成信箱驗證與邀請兌換。'}</p><ParentLinks><Link prefetch={false} href="/parents/invite">兌換邀請</Link><Link prefetch={false} href="/login">重新登入</Link></ParentLinks></>}
   {access.userId&&<><ParentLinks><Link prefetch={false} href="/forgot-password">密碼協助</Link><Link prefetch={false} href="/">返回首頁</Link></ParentLinks><ParentForm action="logout"><ParentSubmit>登出家長帳號</ParentSubmit></ParentForm></>}
   {access.userId&&!access.active&&<ParentLinks><Link prefetch={false} href="/parents/game-access">啟用已核准的遊戲資格</Link></ParentLinks>}

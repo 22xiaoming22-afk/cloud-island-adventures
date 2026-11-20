@@ -84,7 +84,7 @@ export function applyWorldIntent(prior,c,now,{liveClock=false}={}){
   if(!shape(c,['kind','fromX','fromY','dirs'])||!Number.isSafeInteger(c.fromX)||!Number.isSafeInteger(c.fromY)||typeof c.dirs!=='string'||!/^[NESW]{1,4}$/.test(c.dirs))return fail('invalid_command');
   if(prior.cave||prior.flight?.active)return fail('wrong_scene');
   if(c.fromX!==Math.round(prior.state.hero.x)||c.fromY!==Math.round(prior.state.hero.y))return fail('blocked');
-  const first=now-(c.dirs.length-1)*300;
+  const first=now-(c.dirs.length-1)*TILE_STEP_MS;
   if(first<Math.max(liveClock?0:prior.last,prior.nextStep))return fail('cooldown');
   if(liveClock){
    // Autonomous combat has already advanced the clock. Consume movement credit
@@ -94,10 +94,10 @@ export function applyWorldIntent(prior,c,now,{liveClock=false}={}){
     result=applyWorldIntent({...result.next,nextStep:0},{kind:'step',x,y},now);
     if(!result.ok)return result;
    }
-   result.next.nextStep=now+300;return result;
+   result.next.nextStep=now+TILE_STEP_MS;return result;
   }
   let result={ok:true,next:prior},t=first;
-  for(const d of c.dirs){const [x,y]={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}[d];result=applyWorldIntent(result.next,{kind:'step',x,y},t);if(!result.ok)return result;t+=300;}
+  for(const d of c.dirs){const [x,y]={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}[d];result=applyWorldIntent(result.next,{kind:'step',x,y},t);if(!result.ok)return result;t+=TILE_STEP_MS;}
   return result;
  }
  const bindings={takeoff:[],land:[],flight_input:['x','y'],sky_attack:['target'],outdoor_tick:[],start_night:[],undo_build:[],blueprint:['plan','x','y','turn'],move_building:['x','y','toX','toY','whole'],rotate_building:['x','y'],harvest_garden:['x','y'],step:['x','y'],gather:['target'],attack:['target'],build:['x','y','piece','turn'],remove:['x','y','piece'],equip_realm:['id','wear'],realm_enter:['id'],realm_begin:[],realm_answer:['question','choice'],realm_work:['step'],realm_claim:[],realm_walk:['x','y'],cave_enter:['id'],cave_input:['x','y'],cave_attack:['target'],cave_phrase_begin:[],cave_phrase_rescue:['question','answer'],cave_leave:[]};
@@ -184,7 +184,7 @@ export function applyWorldIntent(prior,c,now,{liveClock=false}={}){
   if(now<next.nextStep)return fail('cooldown');
   const x=Math.round(s.hero.x)+c.x,y=Math.round(s.hero.y)+c.y;
   if(blocked(s,x,y))return fail('blocked');
-  if(!blocked(s,Math.round(s.hero.x),Math.round(s.hero.y)))Object.assign(s.fox,{x:s.hero.x,y:s.hero.y});Object.assign(s.hero,{x,y});next.nextStep=now+300;
+  if(!blocked(s,Math.round(s.hero.x),Math.round(s.hero.y)))Object.assign(s.fox,{x:s.hero.x,y:s.hero.y});Object.assign(s.hero,{x,y});next.nextStep=now+TILE_STEP_MS;
  }else if(c.kind==='gather'||c.kind==='attack'){
   if(!id(c.target))return fail('invalid_command');
   const o=s.objects.find(a=>a.id===c.target&&a.hp>0);
@@ -234,4 +234,4 @@ export function applyWorldIntent(prior,c,now,{liveClock=false}={}){
  }else return fail('wrong_scene');
  next.last=now;return {ok:true,next};
 }
-import {steerPoint,STEP_MS,MAX_STEER_BATCH} from '../../../outputs/sky-island-preview/rig/steering.mjs';
+import {steerPoint,STEP_MS,TILE_STEP_MS,MAX_STEER_BATCH} from '../../../outputs/sky-island-preview/rig/steering.mjs';

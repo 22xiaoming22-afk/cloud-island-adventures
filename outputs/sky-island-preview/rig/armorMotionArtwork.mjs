@@ -90,7 +90,7 @@ export function drawArmorArtwork(c, image, index, identity) {
     const key = `${index}:${identity?.id || ''}:${identity?.view ?? ''}:${identity?.gender || 'boy'}`, cached = bank.get(key);
     if (cached && cached.identityImage === identity?.image) {
         c.drawImage(cached.layer, 0, 0);
-        return { hand: { ...cached.hand }, head: { ...cached.head } };
+        return { hand: { ...cached.hand }, head: { ...cached.head }, leftHand: cached.leftHand };
     }
     // Paint each decoded/registered pose only once. Scale/filtering the full
     // atlas and replacing its head at every animation tick caused first-use spikes.
@@ -103,7 +103,7 @@ export function drawArmorArtwork(c, image, index, identity) {
     c.drawImage(layer, 0, 0);
     if (bank.size >= 24)
         bank.delete(bank.keys().next().value);
-    bank.set(key, { layer, hand: { ...anchors.hand }, head: { ...anchors.head }, identityImage: identity?.image });
+    bank.set(key, { layer, hand: { ...anchors.hand }, head: { ...anchors.head }, leftHand: anchors.leftHand, identityImage: identity?.image });
     return anchors;
 }
 function paintArmorArtwork(c, image, index, identity) {
@@ -112,5 +112,7 @@ function paintArmorArtwork(c, image, index, identity) {
     const region = DERIVED_HEADS[identitySourceName(image)]?.[index], gutter = image.naturalWidth / 4 - frame.w;
     const head = identity && region ? drawCharacterIdentity(c, identity, mappedIdentityRegion(region, left - gutter * scale, top, scale), index >= 4) : undefined;
     const map = (p) => ({ x: left + p.x * scale, y: top + p.y * scale });
-    return { hand: map(frame.hand), head: head || map(frame.head) };
+    const leftFist = identitySourceName(image) === 'waterward-armor-motion-v3.png' ? [[286,433],[271,433],[220,395],[232,433]][index] : undefined;
+    const leftHand = leftFist ? map({x:leftFist[0], y:leftFist[1]}) : undefined;
+    return { hand: map(frame.hand), head: head || map(frame.head), leftHand };
 }

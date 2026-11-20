@@ -1,4 +1,4 @@
-import {caveRoute,caveWalkable} from '../cave/caveEngine.mjs';
+import {caveRoute,caveWalkable,CAVE_WALK_SPEED} from '../cave/caveEngine.mjs';
 import {REALMS} from '../cave/realmContent.mjs';
 
 const FOREST=REALMS.find(realm=>realm.id==='mist-trail');
@@ -97,7 +97,7 @@ export function createRealmFollower(){
   if(paused||blocked||!elapsed||heroTravel<=EPSILON)return snapshot();
   let length=0,previous=position;
   for(const point of trail){length+=distance(previous,point);previous=point;}
-  const walkingSpeed=Number(run.moveSpeed)||3.1;
+  const walkingSpeed=Number(run.moveSpeed)||CAVE_WALK_SPEED;
   const speed=Math.max(walkingSpeed*1.2,Math.min(heroTravel/elapsed,walkingSpeed*1.65)*1.12);
   let budget=Math.min(Math.max(0,length-FOLLOW_GAP),speed*elapsed),travel=0;
   while(budget>EPSILON&&trail.length){

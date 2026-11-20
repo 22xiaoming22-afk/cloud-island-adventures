@@ -11,7 +11,7 @@ import {isActiveGear,isReleasedGear} from './rig/archivedGear.mjs';
 export const gearCatalog=new Map(adventureEquipment.map(item=>[item.id,item]));
 export function isShopMessage(event,source,nonce){return !!source&&!!nonce&&isAppOrigin(event.origin)&&event.source===source&&event.data?.type==='cloudhaven-room-link'&&event.data.nonce===nonce;}
 export const weapons={
- practice:{name:'Practice blade',range:1.85,cooldown:.8,damage:1,kind:'sword',art:'combat',color:'#b5ecdd'},
+ practice:{name:gearCatalog.get('wooden-spirit-sword').name,range:1.85,cooldown:.8,damage:1,kind:'sword',art:'combat',color:'#b5ecdd'},
  'cloud-folding-fan':{name:'Cloud Fan',range:4,cooldown:1,damage:1,kind:'wind',art:'fan',color:'#d7f5bc',push:1.1,speed:7},
  'snow-crystal-wand':{name:'Snow Crystal Wand',range:5,cooldown:1.35,damage:1,kind:'ice',art:'ice',color:'#a9e7ff',slow:3,speed:6},
 };
@@ -39,9 +39,12 @@ export function normalizeBackpack(raw){
  if(Number.isSafeInteger(raw.speakingReturnVisits)&&raw.speakingReturnVisits>=0)result.speakingReturnVisits=Math.min(100000,raw.speakingReturnVisits);
  return result;
 }
-export const backpackCategories={all:'All',outfit:'Outfits',hand:'Weapons',head:'Headwear',aura:'Spirit charms',other:'Older items'};
-export function backpackItems(raw){if(!raw)return [];const bp=normalizeBackpack(raw);return [...bp.avatars.map(i=>({...i,category:'outfit'})),...bp.accessories.map(i=>({...i,category:i.slot||(weapons[i.id]?'hand':'other')}))].filter(i=>isReleasedGear(i.id,gearCatalog.get(i.id)?.slot||i.category));}
-export function canEquip(state,id){return id==='practice'||isActiveGear(id)&&!!weapons[id]&&(state.creative||state.rareGear?.owned?.includes(id)||state.backpack?.accessories.some(item=>item.id===id));}
+export const backpackCategories={all:'All',outfit:'Outfits',hand:'Weapons',head:'Headwear',other:'Older items'};
+export function backpackItems(raw){if(!raw)return [];const bp=normalizeBackpack(raw);return [...bp.avatars.map(i=>({...i,category:'outfit'})),...bp.accessories.map(i=>({...i,name:i.id==='wooden-spirit-sword'?weapons.practice.name:i.name,category:i.slot||(weapons[i.id]?'hand':'other')}))].filter(i=>isReleasedGear(i.id,gearCatalog.get(i.id)?.slot||i.category));}
+export const isWoodenSwordWeapon=id=>id==='practice'||id==='wooden-spirit-sword';
+// Both IDs remain valid in saves, but a picker should show only one Wooden Sword.
+export const weaponMenuEntries=(woodenId='practice')=>Object.entries(weapons).filter(([id])=>isActiveGear(id)&&(!isWoodenSwordWeapon(id)||id===woodenId));
+export function canEquip(state,id){return isActiveGear(id)&&!!weapons[id]&&(id==='practice'||state.creative||state.rareGear?.owned?.includes(id)||state.backpack?.accessories.some(item=>item.id===id));}
 export function syncRoomWeapon(state,previous,next){
  if(!Object.hasOwn(next,'equippedWeapon'))return;
  if(previous?.slot===next.slot&&Object.hasOwn(previous,'equippedWeapon')&&previous.equippedWeapon===next.equippedWeapon&&isActiveGear(state.weapon))return;

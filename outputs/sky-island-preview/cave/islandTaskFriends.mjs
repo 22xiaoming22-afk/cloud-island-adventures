@@ -7,7 +7,7 @@ export const ISLAND_TASK_FRIENDS = Object.freeze({
     garden: Object.freeze({ id: 'island-leaf-deer', name: 'Leaf Deer', image: '/assets/cultivation/leaf-deer.png', sheet: '/assets/cultivation/leaf-deer-motion-v1.png' }),
     cub: Object.freeze({ id: 'island-moon-bunny', name: 'Moon Bunny', image: '/assets/cultivation/moon-bunny.png', sheet: '/assets/cultivation/moon-bunny-motion-v1.png' }),
     water: Object.freeze({ id: 'island-snow-lamb', name: 'Snow Lamb', image: '/assets/cultivation/snow-lamb.png', sheet: '/assets/cultivation/snow-lamb-motion-v1.png' }),
-    shade: Object.freeze({ id: 'island-wind-crane', name: 'Wind Crane', image: '/assets/cultivation/wind-crane.png', mapImage: '/assets/cultivation/wind-crane-task-v1.png' }),
+    shade: Object.freeze({ id: 'island-wind-crane', name: 'Wind Crane', image: '/assets/cultivation/wind-crane.png', sheet: '/assets/cultivation/wind-crane-walk-v1.webp', idleFrame: 1 }),
     home: Object.freeze({ id: 'island-peach-panda', name: 'Peach Panda', image: '/assets/cultivation/peach-panda.png', sheet: '/assets/cultivation/peach-panda-motion-v1.png' }),
 });
 export function islandTaskFriend(placeId) {

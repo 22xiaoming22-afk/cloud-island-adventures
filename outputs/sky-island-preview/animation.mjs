@@ -1,5 +1,6 @@
 // Explicit authored poses: guard, anticipation, strike, follow-through,
 import {sceneryCell} from './rig/scenerySprites.mjs';
+import {HERO_PACE} from './rig/steering.mjs';
 export async function prepareCreatureCombatArt(art){
  if(typeof document==='undefined'||!art?.naturalWidth)return;
  const layer=document.createElement('canvas');layer.width=layer.height=256;const brush=layer.getContext('2d');
@@ -8,8 +9,8 @@ export async function prepareCreatureCombatArt(art){
 // recovery, hurt, and two alternating running contacts.
 // Keep the strike planted; allow movement during its recovery without extra hits.
 export function movementAllowed(attack,hurt){return attack<=.34&&hurt<=1.6;}
-export const WALK_SPEED=2.8;
-export function locomotionSpeed(previous,wantsMove,dt,running=false){return wantsMove?Math.min(WALK_SPEED*(running?1.65:1),Math.max(0,previous)+Math.max(0,Math.min(.1,dt))*14):0;}
+export const WALK_SPEED=2.8*HERO_PACE;
+export function locomotionSpeed(previous,wantsMove,dt,running=false){return wantsMove?Math.min(WALK_SPEED*(running?1.65:1),Math.max(0,previous)+Math.max(0,Math.min(.1,dt))*14*HERO_PACE):0;}
 export function gaitContact(before,after){return Math.floor(after/2)>Math.floor(before/2);}
 export function stableFacing(dx,dy,previous){return Math.abs(dx-dy)<.001?previous:dx-dy>0?1:-1;}
 // A planted neutral pose separates opposite side poses; never squash or

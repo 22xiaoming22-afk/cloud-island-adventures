@@ -32,7 +32,7 @@ test('continuous steering does not run out of predicted steps across repeated 12
  for(let ms=0;ms<=10000;ms+=50){
   if(ack&&ms>=ack.at){assert(m.ack(ack.end));confirmed++;ack=null;}
   assert(m.steer(1,0,ms),'walk stopped at '+ms);
-  if(!ack){const batch=m.next(ms,false);if(batch)ack={at:ms+1200,end:{x:batch.fromX+batch.dirs.length*160/1024,y:9}};}
+  if(!ack){const batch=m.next(ms,false);if(batch){const end=[...batch.dirs].reduce((p,code)=>steerPoint(p,+code,()=>false),{x:batch.fromX,y:batch.fromY});ack={at:ms+1200,end};}}
  }
  assert(confirmed>=7);
 });

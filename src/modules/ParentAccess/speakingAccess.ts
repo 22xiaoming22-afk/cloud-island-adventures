@@ -2,10 +2,10 @@ import 'server-only';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {NextRequest} from 'next/server';
 import {notFound} from 'next/navigation';
-import {getParentAccess,type ParentEnvironment} from './server';
+import {createParentServerClient,getParentAccess,type ParentEnvironment} from './server';
 import {parentRequestContext,privateParentResponse} from './requests';
 import {speakingUserAllowed} from './speakingPolicy.mjs';
-import {isSpeakingCoinPilot,speakingCoinPilotId} from '@/modules/Operations/speakingCoins';
+import {canUseGameSpeakingCoins,speakingCoinManagementEnabled,speakingCoinPilotId} from '@/modules/Operations/speakingCoins';
 
 /** A grant is an operator-bound verified Auth UUID, never an editable nickname. */
 export async function getSpeakingAccess(client?:SupabaseClient|null,env:ParentEnvironment=process.env,includeCoinPilot=false):Promise<boolean>{
@@ -13,8 +13,12 @@ export async function getSpeakingAccess(client?:SupabaseClient|null,env:ParentEn
  // No provider client/session work when no usable allowlist is configured.
  if(!speakingUserAllowed(raw?.split(',')[0]?.trim(),raw)&&!(includeCoinPilot&&speakingCoinPilotId(env)))return false;
  try{
-  const access=await getParentAccess(client,env);
-  return access.configured&&access.active&&access.status==='active'&&(speakingUserAllowed(access.userId,raw)||includeCoinPilot&&isSpeakingCoinPilot(access.userId,env));
+  const scoped=client??await createParentServerClient(undefined,env);
+  if(!scoped)return false;
+  const access=await getParentAccess(scoped,env);
+  if(!access.configured||!access.active||access.status!=='active')return false;
+  if(includeCoinPilot&&speakingCoinManagementEnabled(env))return await canUseGameSpeakingCoins(scoped,access.userId,env);
+  return speakingUserAllowed(access.userId,raw)||includeCoinPilot&&await canUseGameSpeakingCoins(scoped,access.userId,env);
  }catch{return false;}
 }
 
