@@ -13,9 +13,12 @@ const root=fs.existsSync(path.join(adjacent,'src/modules/ParentAccess/server.ts'
 const require=createRequire(path.join(root,'package.json')),ts=require('typescript');
 const policySource=fs.readFileSync(path.join(root,'src/modules/ParentAccess/username-policy.mjs'),'utf8');
 const source=fs.readFileSync(path.join(root,'src/modules/ParentAccess/player-login.ts'),'utf8');
+const caSource=fs.readFileSync(path.join(root,'src/modules/Speaking/coinSupabaseCA.ts'),'utf8');
 function compiled(text,filename){return ts.transpileModule(text,{fileName:filename,reportDiagnostics:true,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;}
 const policyModule={exports:{}};
 vm.runInNewContext(compiled(policySource,'username-policy.ts'),{module:policyModule,exports:policyModule.exports,Set});
+const caModule={exports:{}};
+vm.runInNewContext(compiled(caSource,'coinSupabaseCA.ts'),{module:caModule,exports:caModule.exports});
 const policy=policyModule.exports,project='a'.repeat(20),UID='11111111-2222-4333-8444-555555555555';
 const password='Synthetic-only-fixture-password-123456';
 // Built from synthetic pieces so no credential-shaped connection URI is stored.
@@ -36,6 +39,7 @@ function fixture({result={ok:true,user_id:UID,email:'synthetic-parent@example.te
   if(name==='node:crypto')return crypto;
   if(name==='node:net')return net;
   if(name==='./username-policy.mjs')return policy;
+  if(name==='../Speaking/coinSupabaseCA')return caModule.exports;
   if(name==='postgres')return{__esModule:true,default:driver};
   throw Error('Unexpected server dependency '+name);
  }},{filename:'player-login.ts'});
@@ -71,6 +75,8 @@ test('lookup uses parameter binding and strict TLS, bounded resources and no bro
  assert.deepEqual(JSON.parse(JSON.stringify(result)),{userId:UID,email:'synthetic-parent@example.test'});
  const config=f.calls.find(call=>call[0]==='driver')[1];
  assert.equal(config.username,'skysprig_login.'+project);assert.equal(config.password,password);
+ assert.equal(config.ssl.ca,caModule.exports.speakingCoinSupabaseCA);
+ assert.match(config.ssl.ca,/^-----BEGIN CERTIFICATE-----/);
  assert.equal(config.ssl.rejectUnauthorized,true);assert.equal(config.prepare,false);assert.equal(config.max,1);assert.equal(config.connect_timeout,5);assert.equal(config.queue_timeout,2);assert.equal(config.connection.statement_timeout,3000);assert.equal(config.connection.lock_timeout,1500);assert.equal(config.debug,false);assert.equal(config.fetch_types,false);
  const query=f.calls.find(call=>call[0]==='query');assert.match(query[1].join(''),/^select private\.resolve_player_login\(::text,::text\) as result$/);
  assert.equal(query[2][0],'player12');assert.match(query[2][1],/^[a-f0-9]{64}$/);assert.ok(!JSON.stringify(query).includes('198.51.100.20'));

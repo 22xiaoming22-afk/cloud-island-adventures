@@ -4,6 +4,7 @@ import {isIP} from 'node:net';
 import type {Sql} from 'postgres';
 import type {ParentEnvironment} from './server';
 import {normalizePlayerUsername} from './username-policy.mjs';
+import {speakingCoinSupabaseCA} from '../Speaking/coinSupabaseCA';
 
 type LoginDatabase={host:string;port:number;username:string;password:string;database:'postgres'};
 export type PlayerLoginIdentity={userId:string;email:string};
@@ -51,7 +52,7 @@ async function loginClient(config:LoginDatabase):Promise<Sql>{
  if(cached?.fingerprint===fingerprint)return cached.client;
  const previous=cached;
  const client=import('postgres').then(({default:postgres})=>postgres({
-  ...config,ssl:{rejectUnauthorized:true},prepare:false,max:1,
+  ...config,ssl:{ca:speakingCoinSupabaseCA,rejectUnauthorized:true},prepare:false,max:1,
   connect_timeout:5,queue_timeout:2,idle_timeout:20,max_lifetime:300,
   fetch_types:false,debug:false,onnotice:()=>{},
   connection:{application_name:'skysprig-login',statement_timeout:3000,lock_timeout:1500},
