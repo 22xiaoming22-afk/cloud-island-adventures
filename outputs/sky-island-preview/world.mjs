@@ -23,6 +23,7 @@ import {SNOW_GATE} from './cave/snowIsland.mjs';
 import {normalizeGuided} from './cave/guidedAdventure.mjs';
 import {clearHomeVisitors} from './rig/homeSafety.mjs';
 import {normalizeStarter} from './cave/starterJourney.mjs';
+import {isLiveIslandObject} from './rig/meadowTrees.mjs';
 export const key=(x,y)=>`${x},${y}`;
 export const WORLD_WIDTH=104,WORLD_HEIGHT=90;
 export const destinations={home:{x:7,y:9},forest:{x:18,y:12},ruins:{x:28,y:20},lake:{x:11,y:25},meadow:{x:18,y:18},highlands:{x:48,y:19},wildwood:{x:44,y:40},south:{x:26,y:46},east:{x:82,y:39},valley:{x:54,y:70}};
@@ -77,13 +78,13 @@ export function fresh(){const s={snowIsland:normalizeSnowProgress(),islandTasks:
 // always win, so loading an older island never buries a player structure.
 const scenerySites=[...landmarks.map(l=>({x:l.x+1,y:l.y-1,prop:l.prop,size:l.prop===7?170:l.prop<2?190:130})),...[[26,18],[30,18],[26,22],[30,22]].map(([x,y])=>({x,y,prop:y===18?8:2,size:y===18?112:64}))];
 const sceneryByTile=new Map(scenerySites.map(p=>[key(p.x,p.y),p]));
-const sceneryPresent=(s,p)=>!s.tiles.has(key(p.x,p.y))&&!s.objects.some(o=>o.hp>0&&o.type!=='slime'&&Math.hypot(o.x-p.x,o.y-p.y)<.6);
+const sceneryPresent=(s,p)=>!s.tiles.has(key(p.x,p.y))&&!s.objects.some(o=>o.type!=='slime'&&isLiveIslandObject(o)&&Math.hypot(o.x-p.x,o.y-p.y)<.6);
 export function scenery(s){return scenerySites.filter(p=>sceneryPresent(s,p));}
-export function blocked(s,x,y){const k=key(x,y),t=s.tiles.get(k),site=sceneryByTile.get(k);return !land(x,y)||(waterAt(x,y)&&!t?.floor)||structureBlocks(s,k)||!!(site&&sceneryPresent(s,site))||s.objects.some(o=>o.hp>0&&o.type!=='slime'&&o.x===x&&o.y===y);}
+export function blocked(s,x,y){const k=key(x,y),t=s.tiles.get(k),site=sceneryByTile.get(k);return !land(x,y)||(waterAt(x,y)&&!t?.floor)||structureBlocks(s,k)||!!(site&&sceneryPresent(s,site))||s.objects.some(o=>o.type!=='slime'&&o.x===x&&o.y===y&&isLiveIslandObject(o));}
 // A search-scoped snapshot avoids scanning every tree at every BFS neighbor.
 // Never persist or retain it across gameplay edits: the next search is fresh.
 export function collisionSnapshot(s){
- const occupied=new Set(s.objects.filter(o=>o.hp>0&&o.type!=='slime').map(o=>key(o.x,o.y)));
+ const occupied=new Set(s.objects.filter(o=>o.type!=='slime'&&isLiveIslandObject(o)).map(o=>key(o.x,o.y)));
  for(const p of scenery(s))occupied.add(key(p.x,p.y));
  return(x,y)=>{const k=key(x,y),t=s.tiles.get(k);return !land(x,y)||(waterAt(x,y)&&!t?.floor)||structureBlocks(s,k)||occupied.has(k);};
 }
@@ -99,7 +100,7 @@ export function routeToAny(s,start,ends,isBlocked=collisionSnapshot(s)){
  return {found:false,path:[]};
 }
 export function route(s,start,end){return routeToAny(s,start,[end]).path;}
-export function place(s,x,y,tool,rotation=0){if(!land(x,y))return 'Build on the grass.';const restriction=buildRestriction(x,y,tool);if(restriction)return restriction;if(tool!=='remove'&&s.objects.some(o=>o.hp>0&&Math.round(o.x)===x&&Math.round(o.y)===y))return 'This spot is busy.';const k=key(x,y),tile=s.tiles.get(k)||{};
+export function place(s,x,y,tool,rotation=0){if(!land(x,y))return 'Build on the grass.';const restriction=buildRestriction(x,y,tool);if(restriction)return restriction;if(tool!=='remove'&&s.objects.some(o=>Math.round(o.x)===x&&Math.round(o.y)===y&&isLiveIslandObject(o)))return 'This spot is busy.';const k=key(x,y),tile=s.tiles.get(k)||{};
  if(tool==='remove'&&tile.smallbridge&&waterAt(x,y)&&[s.hero,s.fox].some(o=>Math.round(o.x)===x&&Math.round(o.y)===y))return 'Step off the bridge first.';
  if(tool==='remove'){const decor=decorNames.find(id=>tile[id]);if(decor){const free=s.freeParts.has(`${k}:${decor}`);if(!free)for(const[m,n]of Object.entries(costs[decor]))s.materials[m]+=n;delete tile[decor];s.freeParts.delete(`${k}:${decor}`);if(decor==='smallbridge'&&s.freeParts.has(`${k}:floor`)){delete tile.floor;s.freeParts.delete(`${k}:floor`);}if(!Object.keys(tile).length)s.tiles.delete(k);return 'Removed. Materials returned.';}}
  if(decorNames.includes(tool)){
@@ -120,7 +121,7 @@ export function place(s,x,y,tool,rotation=0){if(!land(x,y))return 'Build on the 
  if(s.creative){s.freeParts??=new Set();s.freeParts.add(`${k}:${tool}`);}else for(const[m,n]of Object.entries(cost))s.materials[m]-=n;tile[tool]=tool==='wall'?wallValue(edge):tool==='gate'?gateValue(placementGateDirection(s,x,y,rotation)):true;s.tiles.set(k,tile);if(tool==='gate'&&s.fortifications)s.fortifications={...s.fortifications,openGates:s.fortifications.openGates.filter(id=>id!==k)};s.built++;return tool==='gate'?'Lovely! Gate lined up and closed.':'Lovely! Keep building.';
 }
 function applyHit(s,obj,weaponId){if(!obj||obj.hp<=0)return null;if(shielded(obj))return 'Shield up! Wait for it to open.';obj.hp=Math.max(0,obj.hp-(obj.type==='slime'?rareDamage(s,weaponId):1));if(obj.type==='tree'){s.materials.wood+=2;s.gathered+=2;return '+2 wood';}if(obj.type==='rock'){s.materials.stone+=2;return '+2 stone';}if(obj.hp===0){if(obj.isSummoned===true)return 'Summon faded. No materials.';clearSummons(s,obj.id);s.defeated++;if(obj.raid)return 'Raider stopped!';const reward=encounterReward(s,obj);if(reward)return reward;s.materials.crystal+=3;s.materials.wood+=4;if(!obj.raid)countHunt(s);return '+3 crystals · +4 wood';}return 'Nice hit!';}
-export function hit(s,obj,weaponId=s.weapon){return runObservedHit(s,obj,()=>applyHit(s,obj,weaponId));}
+export function hit(s,obj,weaponId=s.weapon){return obj&&isLiveIslandObject(obj)?runObservedHit(s,obj,()=>applyHit(s,obj,weaponId)):null;}
 
 // This sandbox state never reads or writes the main game's saves.
 export function defenseState(){return {phase:'day',day:1,wave:0,time:0,hp:100,paused:false,shots:[],cooldowns:new Map(),damage:new Map(),wardCooldowns:{},won:false,foxCooldown:0};}

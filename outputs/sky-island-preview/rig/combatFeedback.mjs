@@ -1,4 +1,5 @@
 import {drawPlayerOverhead} from './playerOverhead.mjs';
+import {HERO_BASE_SIZE} from './heroSize.mjs';
 const recoils=new WeakMap();
 export function startRecoil(actor,dx,dy,distance=.7){
  const length=Math.hypot(dx,dy)||1;
@@ -15,5 +16,5 @@ export function stepRecoil(actor,dt,isBlocked){
 }
 export function drawHeroVitals(ctx,p,zoom,hp,creative,hurt,maxHp=5,heroName,viewport){
  // Body placement follows world zoom; labels stay 18 CSS-screen pixels.
- return drawPlayerOverhead(ctx,{x:p.x,y:p.y-139*zoom-8},{name:heroName,hp,maxHp,creative,hurt:hurt>1.6,viewport});
+ return drawPlayerOverhead(ctx,{x:p.x,y:p.y-(HERO_BASE_SIZE+7)*zoom-8},{name:heroName,hp,maxHp,creative,hurt:hurt>1.6,viewport});
 }

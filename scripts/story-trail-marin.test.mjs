@@ -52,7 +52,7 @@ test('every story line and clickable word across 40 levels has local, fixed play
  assert.doesNotMatch(source,/speechSynthesis|SpeechSynthesisUtterance/);
  assert.match(source,/marinWords\[key\]/);
  assert.match(source,/marinLines\[text\]/);
- assert.match(source,/speaker\(choice.word,true\)/);
+ assert.match(source,/speaker\(beat.word,true\)/);
 });
 
 test('all 349 newly recorded or reused Marin samples are separate valid local PCM clips',()=>{

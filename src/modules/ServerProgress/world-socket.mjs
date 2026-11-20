@@ -41,7 +41,12 @@ export function attachWorldSocket(server,{origin,authorize,createActor,responseH
    if(++record.messages>32||binary){ws.close(1008,'Invalid request');return;}
    let message;try{message=JSON.parse(bytes.toString());}catch{ws.close(1008,'Invalid request');return;}
    try{
-    if(message?.type==='presence'&&Object.keys(message).length===2){record.actor.presence(message.active);return;}
+    if(message?.type==='presence'){
+     const fields=Object.keys(message);
+     if(fields.length===2&&Object.hasOwn(message,'active')){record.actor.presence(message.active);return;}
+     if(fields.length===3&&message.active===true&&message.background===true){record.actor.presence(true,true);return;}
+     throw Object.assign(Error(),{code:'invalid_command'});
+    }
     if(message?.type!=='command'||Object.keys(message).length!==2)throw Object.assign(Error(),{code:'invalid_command'});
     const result=record.actor.accept(message.value);send(ws,{type:'ack',...result});
    }catch(error){send(ws,{type:'error',error:safeError(error)});}
@@ -62,7 +67,7 @@ export function attachWorldSocket(server,{origin,authorize,createActor,responseH
    });
    if(ws.readyState!==WebSocket.OPEN||stopping){await release(record);return;}
    record.actor.presence(false); // No unattended combat while artwork is loading.
-   record.frame=record.actor.current();send(ws,{type:'ready',value:record.frame});
+   record.frame=record.actor.current();send(ws,{type:'ready',backgroundPresence:true,value:record.frame});
   });}catch{send(ws,{type:'error',error:'unavailable'});ws.close(1013,'Try again');await release(record);}
  }
  function upgrade(req,socket,head){
@@ -79,7 +84,7 @@ export function attachWorldSocket(server,{origin,authorize,createActor,responseH
  }
  server.on('upgrade',upgrade);
  const timer=setInterval(()=>{for(const record of actors.values()){
-  if(record.release||!record.actor)continue;
+  if(record.release||!record.actor||record.ws.readyState!==WebSocket.OPEN)continue;
   if(clock()>=record.identity.expiresAt){record.ws.close(1008,'Sign in again');continue;}
   try{record.actor.tick();}catch{record.ws.close(1011,'Reconnect');}
  }},tickMs);timer.unref?.();

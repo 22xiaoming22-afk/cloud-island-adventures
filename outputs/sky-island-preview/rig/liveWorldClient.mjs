@@ -4,7 +4,7 @@ import {applyWorldDelta} from './worldDelta.mjs';
 const error=code=>Object.assign(Error(code),{code});
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
 export function createLiveWorldClient({accountId,url,Socket=WebSocket,guard=()=>{},makeId=()=>crypto.randomUUID(),timeoutMs=12000}){
- let socket=null,value=null,closed=false,intent=0,pending=null,opening=null,heartbeat=null,playing=false,lastPresence=-Infinity;
+ let socket=null,value=null,closed=false,intent=0,pending=null,opening=null,heartbeat=null,playing=false,away=false,backgroundPresence=false,lastPresence=-Infinity;
  const listeners=new Set(),failures=new Set(),durability=new Set();
  function rejectDurability(e){for(const wait of durability)wait.reject(e);durability.clear();}
  function emit(){for(const fn of listeners)fn(structuredClone(value));}
@@ -23,13 +23,19 @@ export function createLiveWorldClient({accountId,url,Socket=WebSocket,guard=()=>
   if(frame.delta){if(initial||!value)throw error('invalid_response');next.snapshot=applyWorldDelta(value.snapshot,frame.delta,value.sequence);delete next.delta;}
   if(next.snapshot?.version!==1||!next.snapshot.island?.world)throw error('invalid_response');value=next;emit();
  }
- function presence(active){const changed=playing!==!!active;playing=!!active;
+ const connected=()=>!opening&&socket?.readyState===1&&!!value;
+ function presence(active){const changed=away||playing!==!!active;away=false;playing=!!active;
   if(!opening&&socket?.readyState===1&&(changed||Date.now()-lastPresence>=800)){lastPresence=Date.now();socket.send(JSON.stringify({type:'presence',active:playing}));}
+ }
+ function background(){
+  if(away||!connected()||!playing)return;
+  if(!backgroundPresence){presence(false);return;}
+  away=true;socket.send(JSON.stringify({type:'presence',active:true,background:true}));
  }
  function connect(){
   guard();if(closed)return Promise.reject(error('closed'));if(opening)return opening.promise;
   if(socket?.readyState===1&&value)return Promise.resolve(structuredClone(value));
-  value=null;intent=0;playing=false;lastPresence=-Infinity;const ws=new Socket(url);socket=ws;
+  value=null;intent=0;playing=false;away=false;backgroundPresence=false;lastPresence=-Infinity;const ws=new Socket(url);socket=ws;
   let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});
   const timer=setTimeout(()=>disconnect(ws,'unavailable'),timeoutMs);
   opening={promise,resolve:v=>{clearTimeout(timer);resolve(v);},reject:e=>{clearTimeout(timer);reject(e);}};
@@ -37,9 +43,9 @@ export function createLiveWorldClient({accountId,url,Socket=WebSocket,guard=()=>
    if(socket!==ws||closed)return;
    try{const message=JSON.parse(event.data);
     if(message.type==='ready'){
-     if(!opening||value)throw error('invalid_response');guard();accept(message.value,true);
+     if(!opening||value)throw error('invalid_response');guard();backgroundPresence=message.backgroundPresence===true;accept(message.value,true);
      const done=opening;opening=null;done.resolve(structuredClone(value));
-     presence(false);heartbeat=setInterval(()=>{try{guard();presence(playing);}catch{presence(false);}},1000);return;
+     presence(false);heartbeat=setInterval(()=>{if(away)return;try{guard();presence(playing);}catch{presence(false);}},1000);return;
     }
     if(!value)throw error('invalid_response');
     if(message.type==='state'){accept(message.value);return;}
@@ -64,7 +70,7 @@ export function createLiveWorldClient({accountId,url,Socket=WebSocket,guard=()=>
   ws.addEventListener('error',()=>disconnect(ws,'unavailable'));
   return promise;
  }
- return {live:true,current:()=>value?structuredClone(value):null,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);},onFailure(fn){failures.add(fn);return ()=>failures.delete(fn);},presence,
+ return {live:true,connected,background,current:()=>value?structuredClone(value):null,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);},onFailure(fn){failures.add(fn);return ()=>failures.delete(fn);},presence,
   confirm(sequence){
    if(closed||!value||socket?.readyState!==1)return Promise.reject(error('unavailable'));
    if(!integer(sequence)||sequence>value.sequence)return Promise.reject(error('invalid_response'));
@@ -78,7 +84,7 @@ export function createLiveWorldClient({accountId,url,Socket=WebSocket,guard=()=>
   refresh(){if(closed)return Promise.reject(error('closed'));if(opening)return opening.promise;
    if(pending)return Promise.reject(error('busy'));rejectDurability(error('unavailable'));if(socket){const old=socket;socket=null;old.close();}clearInterval(heartbeat);return connect();
   },
-  submit(command){try{guard();if(closed||socket?.readyState!==1||!value)throw error('unavailable');if(pending)throw error('busy');
+  submit(command){try{guard();if(closed||socket?.readyState!==1||!value)throw error('unavailable');if(away)throw error('world_paused');if(pending)throw error('busy');
    const packet={intent:intent+1,requestId:makeId(),command};if(new TextEncoder().encode(JSON.stringify(packet)).length>1024)throw error('invalid_command');
    intent++;return new Promise((resolve,reject)=>{
     const ws=socket;

@@ -9,16 +9,16 @@ import {freshServerWorld} from '../src/modules/ServerProgress/world-engine.mjs';
 import {packWorld} from '../src/modules/ServerProgress/world-service.mjs';
 import {createLiveWorldClient} from '../outputs/sky-island-preview/rig/liveWorldClient.mjs';
 const uid='11111111-1111-4111-8111-111111111111',sid='22222222-2222-4222-8222-222222222222';
-async function fixture(t){
+async function fixture(t,{initial=freshServerWorld(1000),guard}={}){
  const server=http.createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
- let now=1000,actor;const row={revision:1,roomRevision:1,room:{},snapshot:packWorld(freshServerWorld(now)),nowMs:now};
+ let now=1000,actor;const row={revision:1,roomRevision:1,room:{},snapshot:packWorld(initial),nowMs:now};
  const transport=attachWorldSocket(server,{origin,clock:()=>now,tickMs:100000,authorize:async()=>({accountId:uid,sessionId:sid,expiresAt:1000000}),createActor:async(identity,onEvent)=>{
   actor=await openLiveWorld({...identity,onEvent,clock:()=>now,io:{load:async()=>structuredClone(row),commit:async(id,base,room,command,snapshot)=>{
    if(row.revision!==base)return {error:'conflict'};row.revision++;row.snapshot=structuredClone(snapshot);return {ok:true,replayed:false,revision:row.revision};
   }}});return actor;
  }});
  const sockets=[];class Socket extends WebSocket{constructor(url){super(url,{headers:{origin}});sockets.push(this);}}
- const clients=[];const client=(accountId=uid)=>{const c=createLiveWorldClient({accountId,url:origin.replace('http:','ws:')+'/api/game-world/live',Socket,makeId:randomUUID,timeoutMs:1500});clients.push(c);return c;};
+ const clients=[];const client=(accountId=uid)=>{const c=createLiveWorldClient({accountId,url:origin.replace('http:','ws:')+'/api/game-world/live',Socket,guard,makeId:randomUUID,timeoutMs:1500});clients.push(c);return c;};
  t.after(async()=>{clients.forEach(c=>c.close());await transport.close();await new Promise(resolve=>server.close(resolve));});
  return {client,actor:()=>actor,setTime:n=>{now=n;},row,sockets};
 }
@@ -31,6 +31,28 @@ test('live browser client applies full and delta frames, keeping acceptance sepa
 test('a client cannot accept a different account and cannot continue after close',async t=>{
  const f=await fixture(t),c=f.client('33333333-3333-4333-8333-333333333333');await assert.rejects(c.refresh(),{code:'invalid_response'});c.close();
  await assert.rejects(c.submit({kind:'step',x:1,y:0}));
+});
+test('an outdoor monster can hit an away player, who can resume on the same socket',async t=>{
+ const initial=freshServerWorld(1000),foe=initial.state.objects.find(o=>o.id==='wild-slime0');initial.state.objects=[foe];
+ initial.state.hero={x:foe.x+.5,y:foe.y};
+ let allowed=true;const f=await fixture(t,{initial,guard:()=>{if(!allowed)throw Error('session_blocked');}}),c=f.client(),start=await c.refresh();
+ const actor=f.actor(),sent=[],failures=[];c.onFailure(e=>failures.push(e.code));
+ const ws=f.sockets[0],send=ws.send.bind(ws);ws.send=value=>{sent.push(JSON.parse(value));return send(value);};
+ c.presence(true);await new Promise(resolve=>setTimeout(resolve,15));
+ allowed=false;c.background();c.background();await new Promise(resolve=>setTimeout(resolve,15));
+ assert.deepEqual(sent,[{type:'presence',active:true},{type:'presence',active:true,background:true}]);
+ await assert.rejects(c.submit({kind:'step',x:1,y:0}),/session_blocked/);
+ for(let now=1200;now<=5000;now+=200){f.setTime(now);actor.tick();await new Promise(resolve=>setImmediate(resolve));}
+ const away=actor.current();
+ assert.equal(away.snapshot.last,5000,'regular outdoor ticks continue beyond the old 3s presence timeout');
+ assert.ok(away.snapshot.island.world.hp<start.snapshot.island.world.hp,'the enemy landed a hit');
+ assert.deepEqual(away.snapshot.island.world.hero,start.snapshot.island.world.hero);
+ assert.equal(away.snapshot.island.world.objects[0].hp,start.snapshot.island.world.objects[0].hp,'no unattended player strike');
+ assert.throws(()=>actor.accept({intent:1,requestId:randomUUID(),command:{kind:'step',x:1,y:0}}),{code:'world_paused'});
+ allowed=true;c.presence(true);f.setTime(5400);
+ const resumed=await c.submit({kind:'step',x:-1,y:0});
+ assert.equal(resumed.snapshot.island.world.hero.x,initial.state.hero.x-.5);
+ assert.equal(resumed.epoch,start.epoch);assert.equal(f.sockets.length,1);assert.deepEqual(failures,[]);
 });
 test('a definitive cooldown rejection does not poison the next command or duplicate damage',async t=>{
  const f=await fixture(t),c=f.client();await c.refresh();c.presence(true);f.setTime(1400);await c.submit({kind:'step',x:1,y:0});

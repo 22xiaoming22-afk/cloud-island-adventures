@@ -25,7 +25,7 @@ export async function openLiveWorld({accountId,sessionId,io,clock=Date.now,makeI
  world.last=now;clearControls(world);
  const epoch=makeId();if(!uuid(epoch))throw err('invalid_scope');
  let revision=row.revision,sequence=0,durableSequence=0,lastIntent=0;
- let phase='active',active=true,lastInput=now,lastPulse=now,lastSaved=now,dirtySince=null;
+ let phase='active',active=true,background=false,lastInput=now,lastPulse=now,lastSaved=now,dirtySince=null;
  let inFlight=null,pending=null,reward=null,lastError=null,closing=false,retryAt=0;
  const receipts=new Map(),requestIds=new Map();
  const publish=value=>{try{onEvent(value);}catch{/* A failed consumer cannot corrupt persistence. */}};
@@ -83,7 +83,7 @@ export async function openLiveWorld({accountId,sessionId,io,clock=Date.now,makeI
   if(previous){if(previous.signature!==signature)throw err('request_reused');return {...previous.result,replayed:true};}
   if(packet.intent!==lastIntent+1)throw err('intent_out_of_order');
   if(requestIds.has(packet.requestId))throw err('request_reused');
-  if(!active)throw err('world_paused');
+  if(!active||background)throw err('world_paused');
   // Continuous movement/control has its own deadline; an attack packet does not
   // renew a stale held direction after a tab switch or lost connection.
   const result=applyWorldIntent(world,packet.command,now,{liveClock:true});
@@ -103,16 +103,22 @@ export async function openLiveWorld({accountId,sessionId,io,clock=Date.now,makeI
   while(receipts.size>receiptLimit){const first=receipts.keys().next().value;receipts.delete(first);for(const [id,n] of requestIds)if(n===first)requestIds.delete(id);}
   return answer;
  }
- function presence(value){
+ function presence(value,away=false){
   checkClock();if(closing||phase==='stopped')return;
-  if(typeof value!=='boolean')throw err('invalid_command');
-  const wasActive=active;active=value&&phase==='active';lastPulse=now;
+  if(typeof value!=='boolean'||typeof away!=='boolean'||away&&!value)throw err('invalid_command');
+  const wasActive=active;
+  // Only the outdoor island keeps simulating. An away socket cannot start
+  // an adventure or send gameplay commands; the native socket heartbeat
+  // and expiry check, not a throttled browser timer, establish liveness.
+  background=away&&wasActive&&!world.cave&&!world.flight?.active;
+  active=value&&phase==='active'&&(!away||background);lastPulse=now;
+  if(background)clearControls(world);
   if(!active){clearControls(world);world.last=now;}else if(!wasActive)world.last=now;
  }
  function tick(){
   checkClock();if(closing||phase==='stopped')return;
   if(dirtySince!==null&&now-dirtySince>=maxUnsavedMs){if(phase!=='saving')publish({type:'save_pending',error:'save_timeout'});phase='saving';active=false;clearControls(world);}
-  if(now-lastPulse>3000){active=false;clearControls(world);}
+  if(!background&&now-lastPulse>3000){active=false;clearControls(world);}
   if(active&&phase==='active'&&now-world.last>=200){
    // Flight direction is refreshed by ordered network intents. Give it room
    // for a delayed reply without extending cave controls or tab/disconnect safety.

@@ -39,7 +39,7 @@ import {createFrameLoop} from './rig/frameLoop.mjs';
 import {createPausePainting} from './rig/pausePainting.mjs';
 import {createSpritePicker} from './rig/spritePicking.mjs';
 import {prepareRig} from './rig/rigPreparation.mjs';
-import {heroDrawSize} from './rig/heroSize.mjs';
+import {heroDrawSize,HERO_BASE_SIZE} from './rig/heroSize.mjs';
 import {prepareCreatureFrames} from './rig/creatureFrameIsolation.mjs';
 import {caveLightSettings,mountCaveHealthHUD,drawCavePlayerHealth,caveHurtTime} from './rig/caveCombatUI.mjs';
 function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState,getWorldScale=()=>1,blocked,route,notify,save,onOpen,onClose,onSpoken=()=>{},onDefeat=()=>{},beforeNavigate=()=>{},sounds,preview=false,getSpeakingAllowed=()=>true,verifySpeakingAllowed=getSpeakingAllowed}){
@@ -157,7 +157,7 @@ function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState
  impactLayer.draw(ctx,point,scale,fxTime,p=>caveSight(run.hero,p)&&Math.hypot(p.x-run.hero.x,p.y-run.hero.y)<5);
  // Health belongs above fog and scenery, so a dark room cannot hide combat feedback.
  for(const e of run.enemies)if(e.hp>0&&caveSight(run.hero,e)&&Math.hypot(e.x-run.hero.x,e.y-run.hero.y)<5){const p=point(e.x,e.y),size=(e.boss?PRISMROOT_BOSS.size:PRISMROOT_MONSTERS.find(item=>item.kind===e.vaultType)?.size||creatureKinds[e.kind]?.size||80)*scale;drawEnemyHealth(ctx,{x:p.x,y:Math.max(p.y,size+26*scale)},size,(e.boss?2.2:1.4)*scale,e.hp,e.maxHp||3);}
- drawCavePlayerHealth(ctx,point(run.hero.x,run.hero.y,143+jump.height),scale,run.hp,run.maxHp,getState().backpack?.heroName,{width:W,height:H});
+ drawCavePlayerHealth(ctx,point(run.hero.x,run.hero.y,HERO_BASE_SIZE+11+jump.height),scale,run.hp,run.maxHp,getState().backpack?.heroName,{width:W,height:H});
  if(!dungeon&&!caveRescueFinished(progress(),CAVE_ID)&&caveSight(run.hero,CAVE_FRIEND)&&Math.hypot(run.hero.x-CAVE_FRIEND.x,run.hero.y-CAVE_FRIEND.y)<5)drawTaskMarker(ctx,point(CAVE_FRIEND.x,CAVE_FRIEND.y),scale,{label:'Talk to '+CAVE_SPIRIT.name,near:nearFriend(),time:run.clock});
  const boss=run.enemies.find(e=>e.boss);combatHUD.update(run.hp,boss,!!boss&&caveSight(run.hero,boss)&&Math.hypot(boss.x-run.hero.x,boss.y-run.hero.y)<5,run.maxHp);
  const caption=panel.querySelector('p'),captionText=dungeon?(progress().clearedDungeons.includes(CAVE_ID)?'You beat the boss! Play again.':'Defeat the guardians and Crystal King.'):caveRescueFinished(progress(),CAVE_ID)?CAVE_SPIRIT.name+' is safe with your friends.':CAVE_SPIRIT.name+' needs your help.';if(caption.textContent!==captionText)caption.textContent=captionText;const near=nearFriend();overlay.querySelector(".cave-talk").hidden=!getSpeakingAllowed()||dungeon||caveRescueFinished(progress(),CAVE_ID);overlay.querySelector('.cave-talk').disabled=!near||talking;if(getSpeakingAllowed()&&near&&!talking)hint(progress().rescued.includes(CAVE_ID)?'Glowtail remembers you. Visit your friend!':'A little voice! Talk to Glowtail to help.');

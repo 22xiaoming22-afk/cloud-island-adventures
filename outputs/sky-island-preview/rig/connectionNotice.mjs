@@ -11,10 +11,11 @@ export function mountConnectionNotice({document:doc=globalThis.document,window:w
  const text=doc.createElement('p'),button=doc.createElement('button');
  text.setAttribute('role','status');button.type='button';button.textContent='Reconnect';
  notice.append(text,button);doc.body.append(notice);
- let busy=false,disposed=false,timer=null,attempts=0,generation=0,terminal=null,conflict=false;
+ let busy=false,disposed=false,timer=null,attempts=0,generation=0,terminal=null,conflict=false,signIn=false;
+ const statusText=()=>signIn?'Checking your sign-in…':conflict?'Syncing your adventure…':'Reconnecting…';
  const available=()=>!doc.hidden&&win?.navigator?.onLine!==false;
  function stopTimer(){if(timer!==null)cancel(timer);timer=null;}
- function clear(){generation++;stopTimer();notice.hidden=true;terminal=null;conflict=false;attempts=0;}
+ function clear(){generation++;stopTimer();notice.hidden=true;terminal=null;conflict=false;signIn=false;attempts=0;}
  function block(status){generation++;stopTimer();terminal=status;
   button.hidden=true;
   text.textContent=status==='replaced'?'Your adventure is open somewhere else.':
@@ -27,14 +28,14 @@ export function mountConnectionNotice({document:doc=globalThis.document,window:w
    if(!doc.hidden)text.textContent='Waiting for your internet connection…';
    return;
   }
-  if(attempts>=delays.length){text.textContent='Could not reconnect. Try again.';return;}
-  text.textContent=conflict?'Syncing your adventure…':'Reconnecting…';
+  if(attempts>=delays.length){text.textContent=signIn?'Could not check your sign-in. Try again.':'Could not reconnect. Try again.';return;}
+  text.textContent=statusText();
   timer=schedule(()=>{timer=null;void run();},delays[attempts]);
  }
  async function run(){
   if(disposed||notice.hidden||terminal||busy||!available())return;
   const version=generation;attempts++;busy=true;button.disabled=true;button.hidden=true;
-  text.textContent=conflict?'Syncing your adventure…':'Reconnecting…';
+  text.textContent=statusText();
   try{if(await retry()!==false&&version===generation)clear();}
   catch(e){const status=terminalError(e);if(status&&version===generation)block(status);}
   finally{busy=false;button.disabled=false;queue();}
@@ -58,7 +59,8 @@ export function mountConnectionNotice({document:doc=globalThis.document,window:w
  doc.addEventListener?.('visibilitychange',visibility);doc.addEventListener?.('parent-session-state',session);
  return {show(error){if(disposed)return;notice.hidden=false;
   const status=terminalError(error);if(status){if(!terminal)block(status);return;}
-  conflict ||= error?.code==='conflict';queue();
+  signIn=error?.code==='session_check';button.textContent=signIn?'Try again':'Reconnect';
+  conflict ||= error?.code==='conflict';if(available())text.textContent=statusText();queue();
  },clear,destroy(){disposed=true;clear();win?.removeEventListener?.('online',online);win?.removeEventListener?.('offline',offline);
   doc.removeEventListener?.('visibilitychange',visibility);doc.removeEventListener?.('parent-session-state',session);notice.remove();},element:notice};
 }

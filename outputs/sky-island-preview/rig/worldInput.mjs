@@ -11,6 +11,7 @@ import {realmGuidance} from './realmGuidance.mjs';
 import {REALMS,realmLayout} from './realmState.mjs';
 import {besideRealmFriend} from './realmPhrases.mjs';
 import {nearbyRescue} from '../cave/phraseRescue.mjs';
+import {isLiveIslandObject} from './meadowTrees.mjs';
 // Drive the original canvas via server-acknowledged commands. The legacy
 // simulation/input handlers must not also award a hit under the same pointer.
 export function mountWorldInput({client,canvas,ready,world,air,edge,canFly,cave,nearCave,nearRealm,defense,planCave,pick,tile,arrival,apply,message,phase,routeTo,animateStep,windup=()=>{},pendingStrike=()=>{},selectGroundTarget=()=>{}}){
@@ -20,7 +21,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,canFly,cave,
  function touchMove(x,y){if(needsCheck||stopped)return;thumb=gridAxes(x,y);if(x||y){route=[];after=null;alt=false;}}
  function touchAttack(){if(!ready()||needsCheck||stopped||build)return;if(air()?.active)skySwing();else if(cave())caveSwing();else key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});}
  let plan=null,edit=null,selected=null,pendingBuild=null;
- let busy=false,needsCheck=false,stopped=false,build=false,piece='floor',turn=0,sequence=0;
+ let busy=false,needsCheck=false,checkSessionOnly=false,backgroundTab=document.hidden,stopped=false,build=false,piece='floor',turn=0,sequence=0;
  const back=document.createElement('a'),bar=document.createElement('div');
  bar.className='world-command-bar';back.href='/play';back.textContent='Main menu';bar.append(back);
  const connection=mountConnectionNotice({retry:retryConnection});
@@ -41,17 +42,26 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,canFly,cave,
  function preview(cmd,label){pendingBuild=cmd?{cmd,revision:buildingVersion()}:null;confirmBuild.hidden=cancelBuild.hidden=!cmd;if(cmd)message(label+' Tap Confirm or Cancel.');}
  confirmBuild.onclick=()=>{if(pendingBuild&&!busy&&ready()){const {cmd,revision}=pendingBuild;preview(null);if(revision===buildingVersion()&&!needsCheck)void send(cmd);else message('Your island changed. Choose a spot again.');}};cancelBuild.onclick=()=>preview(null);preview(null);
  const friendly={wrong_answer:'Try another phrase.',not_alive:'Return to your friend and try again.',protected:'Walk into the wild to fight.',out_of_range:'Move closer first.',blocked:'That path is blocked.',unknown_target:'That target is gone.',cooldown:'Almost ready. Try again.',invalid_construction:'That piece cannot go here.',conflict:'Your cloud progress changed. Check your connection to reload it.'};
- function show(envelope,keep=false){if(pendingBuild&&!client.live&&envelope.revision!==pendingBuild.revision)preview(null);if(!keep)motion.clear(envelope.snapshot.island.world.hero);apply(envelope,keep);if(pendingBuild&&client.live&&buildingVersion()!==pendingBuild.revision)preview(null);connection.clear();needsCheck=false;}
+ function show(envelope,keep=false){if(pendingBuild&&!client.live&&envelope.revision!==pendingBuild.revision)preview(null);if(!keep)motion.clear(envelope.snapshot.island.world.hero);apply(envelope,keep);if(pendingBuild&&client.live&&buildingVersion()!==pendingBuild.revision)preview(null);connection.clear();needsCheck=false;checkSessionOnly=false;}
  const unsubscribe=client.subscribe?.(envelope=>{if(stopped||busy||needsCheck)return;const hero=envelope.snapshot.island.world.hero;
   const keep=!!motion.pending()&&hero.x===motion.base().x&&hero.y===motion.base().y;
   show(envelope,keep);
  });
  function lost(error){
   if(stopped)return;
-  needsCheck=true;clearDirection();placements.length=0;pendingLand=false;preview(null);connection.show(error);
+  checkSessionOnly=error?.code==='session_unavailable'&&(!needsCheck||checkSessionOnly)&&(!client.live||client.connected?.()===true);
+  needsCheck=true;clearDirection();placements.length=0;pendingLand=false;preview(null);connection.show(checkSessionOnly?{code:'session_check'}:error);
  }
  const unwatch=client.onFailure?.(lost);
- const sessionState=event=>{if(event.detail?.status==='unavailable'&&!needsCheck)lost({code:'session_unavailable'});};
+ const sessionState=event=>{
+  const {status,reason}=event.detail||{};
+  if(status==='unavailable'){if(!needsCheck)lost({code:'session_unavailable'});return;}
+  if(reason==='auth-change'||['signed-out','inactive','replaced','different-user','auth-change','device-blocked'].includes(status)){clearDirection();return;}
+  if(status==='allowed'){
+   if(needsCheck&&checkSessionOnly&&!busy&&client.connected?.())show(client.current());
+   syncPresence();
+  }
+ };
  document.addEventListener('parent-session-state',sessionState);
  async function send(cmd,orderedStrike=false){
   const movement=cmd.kind==='walk_path'||cmd.kind==='steer_path';
@@ -76,7 +86,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,canFly,cave,
    else lost(e);return false;
   }finally{if(cmd.kind==='attack')pendingStrike(nearAction?.cmd.target??null);busy=false;activeKind='';}
  }
- async function retryConnection(){if(busy||stopped||(!needsCheck&&motion.pending()))return false;stopRoute();busy=true;try{const envelope=await client.refresh();if(stopped)return false;show(envelope);return true;}finally{busy=false;}}
+ async function retryConnection(){if(busy||stopped||(!needsCheck&&motion.pending()))return false;stopRoute();busy=true;try{const envelope=await client.refresh({keepConnected:checkSessionOnly});if(stopped)return false;show(envelope);syncPresence();return true;}finally{busy=false;}}
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  async function walk(goal,action,previewed=false,keepSteering=false){
   const planned=routeTo(goal,action,motion.end());
@@ -100,14 +110,22 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,canFly,cave,
   if(k==='r'&&build){e.preventDefault();turn=(turn+1)%4;}
   if(k===' '||k==='e'){
    e.preventDefault();if(e.repeat||build)return;const s=world(),direction=held.read(),steering=thumb.x||thumb.y||direction.x||direction.y;
-   const targets=s.objects.filter(o=>o.hp>0&&(k===' '?o.type==='slime':o.type!=='slime')).sort((a,b)=>Math.hypot(a.x-s.hero.x,a.y-s.hero.y)-Math.hypot(b.x-s.hero.x,b.y-s.hero.y));
+   const targets=s.objects.filter(o=>isLiveIslandObject(o)&&(k===' '?o.type==='slime':o.type!=='slime')).sort((a,b)=>Math.hypot(a.x-s.hero.x,a.y-s.hero.y)-Math.hypot(b.x-s.hero.x,b.y-s.hero.y));
    const target=k===' '&&steering?targets.find(o=>canAttackTarget(motion.end(),o,currentWeapon(s).range,(x,y)=>groundBlocked(s,x,y))):targets[0];
    if(k===' ')windup(target,'attack'); // Display only: no target means no damage command.
    if(target)void walk(target,{kind:k===' '?'attack':'gather',target:target.id},k===' ',k===' '&&!!steering);
   }
  }
  function keyup(e){const k=e.code==='Space'?' ':e.key.toLowerCase();if(held.has(k)){held.up(k);caveDir=held.read();if(cave()||air()?.active)e.stopImmediatePropagation();}}
- function clearDirection(){selectGroundTarget(null);client.presence?.(false);stopRoute();nearAction=null;pendingStrike(null);dayCombatUntil=0;swingTarget=null;caveDir={x:0,y:0};thumb={x:0,y:0};queuedSwing=null;sequence++;}
+ function clearDirection(keepWorld=false){selectGroundTarget(null);if(!keepWorld)client.presence?.(false);stopRoute();nearAction=null;pendingStrike(null);dayCombatUntil=0;swingTarget=null;caveDir={x:0,y:0};thumb={x:0,y:0};queuedSwing=null;sequence++;}
+ function leaveView(){
+  backgroundTab=true;
+  const keepWorld=client.live&&!needsCheck&&!cave()&&!air()?.active&&!defense().paused;
+  clearDirection(keepWorld);placements.length=0;pendingLand=false;motion.clear(motion.base());
+  if(keepWorld)client.background();
+ }
+ function returnToView(){if(document.hidden)return;backgroundTab=false;syncPresence();}
+ function visibility(){if(document.hidden)leaveView();else returnToView();}
  function skySwing(){const f=air();if(!f?.active)return;const o=f.foes.filter(o=>o.hp>0).sort((a,b)=>Math.hypot(a.x-f.position.x,a.y-f.position.y)-Math.hypot(b.x-f.position.x,b.y-f.position.y))[0];if(o)queueSwing('sky_attack',o.id);else windup(null,'sky_attack');}
  function caveSwing(){const r=cave()?.run;if(!r)return;const o=r.enemies.filter(a=>a.hp>0).sort((a,b)=>Math.hypot(a.x-r.hero.x,a.y-r.hero.y)-Math.hypot(b.x-r.hero.x,b.y-r.hero.y))[0];if(o)queueSwing('cave_attack',o.id);else windup(null,'cave_attack');}
  function pointer(e){
@@ -153,7 +171,7 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,canFly,cave,
   if(b.id==='attack'){key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});return;}
   if(b.id==='save-now'){void retryConnection().catch(lost);return;}message('This action is not connected to cloud play yet.');
  }
- window.addEventListener('keyup',keyup,true);window.addEventListener('blur',clearDirection);document.addEventListener('visibilitychange',clearDirection);window.addEventListener('keydown',key,true);window.addEventListener('pointerdown',pointer,true);window.addEventListener('click',click,true);
+ window.addEventListener('keyup',keyup,true);window.addEventListener('blur',leaveView);window.addEventListener('pagehide',leaveView);window.addEventListener('focus',returnToView);window.addEventListener('pageshow',returnToView);document.addEventListener('visibilitychange',visibility);window.addEventListener('keydown',key,true);window.addEventListener('pointerdown',pointer,true);window.addEventListener('click',click,true);
  const help=document.createElement('button'),dialog=document.createElement('dialog');
  help.className='cave-rescue-action';help.type='button';help.hidden=true;bar.append(help);
  dialog.className='cloud-rescue-question';dialog.setAttribute('aria-labelledby','cloud-rescue-title');
@@ -175,9 +193,14 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,canFly,cave,
   }dialog.showModal();
  };
  const realmCards=mountRealmCards({state:world,answer:async(id,question,choice)=>{if(cave()?.id!==id)return 'wrong_scene';return await send({kind:'realm_answer',question,choice})?null:lastError||'unavailable';}});
+ function syncPresence(){
+  if(!client.live||backgroundTab||document.hidden)return;
+  if(needsCheck||defense().paused||dialog.open||realmCards.active()||openingQuestion)client.presence(false);
+  else if(ready())client.presence(true);
+ }
  const livePulse=client.live?setInterval(()=>{
   if(stopped){clearInterval(livePulse);unsubscribe?.();unwatch?.();return;}
-  client.presence(ready()&&!needsCheck&&!dialog.open&&!realmCards.active()&&!openingQuestion);
+  syncPresence();
  },200):null;
  const more=document.createElement('button');more.textContent='Practise more phrases';more.type='button';more.hidden=true;bar.append(more);
  async function openRealmCards(){if(openingQuestion||!ready()||needsCheck)return;openingQuestion=true;clearDirection();try{while(busy&&ready()&&!stopped)await wait(25);const v=cave();if(v?.realm&&await send({kind:'realm_begin'}))realmCards.open(v.id);}finally{openingQuestion=false;}}
@@ -239,5 +262,5 @@ export function mountWorldInput({client,canvas,ready,world,air,edge,canFly,cave,
     pulseDue=ms+600;const s=world();
     if(!s.creative&&!defense().paused&&!nearHome(s,s.hero.x,s.hero.y)&&s.objects.some(o=>o.type==='slime'&&o.hp>0&&Math.hypot(s.hero.x-o.x,s.hero.y-o.y)<=8&&(Math.hypot(s.hero.x-o.x,s.hero.y-o.y)<5||o.kind==='stormhorn-guardian'&&o.home&&Math.hypot(s.hero.x-o.home.x,s.hero.y-o.home.y)<=9||ms<dayCombatUntil||o.cloudChase?.aware||o.windup>0||o.intent?.move)))void send({kind:'outdoor_tick'});
    }
-},flightDirection(){return pendingLand||activeKind==='land'||stopped||needsCheck||!ready()?{x:0,y:0}:thumb.x||thumb.y?thumb:held.read();},caveDirection(){return !stopped&&!needsCheck&&ready()&&!dialog.open&&!realmCards.active()?(thumb.x||thumb.y?thumb:held.read()):{x:0,y:0};},placements,touchMove,touchAttack,cancelTouch(){thumb={x:0,y:0};queuedSwing=null;},destroy(){window.removeEventListener('keyup',keyup,true);window.removeEventListener('blur',clearDirection);document.removeEventListener('visibilitychange',clearDirection);stopped=true;sequence++;window.removeEventListener('keydown',key,true);window.removeEventListener('pointerdown',pointer,true);window.removeEventListener('click',click,true);pocketFly.remove();dialog.remove();realmCards.destroy();document.removeEventListener('parent-session-state',sessionState);unsubscribe?.();unwatch?.();connection.destroy();bar.remove();client.close();}};
+},flightDirection(){return pendingLand||activeKind==='land'||stopped||needsCheck||!ready()?{x:0,y:0}:thumb.x||thumb.y?thumb:held.read();},caveDirection(){return !stopped&&!needsCheck&&ready()&&!dialog.open&&!realmCards.active()?(thumb.x||thumb.y?thumb:held.read()):{x:0,y:0};},placements,touchMove,touchAttack,cancelTouch(){thumb={x:0,y:0};queuedSwing=null;},destroy(){window.removeEventListener('keyup',keyup,true);window.removeEventListener('blur',leaveView);window.removeEventListener('pagehide',leaveView);window.removeEventListener('focus',returnToView);window.removeEventListener('pageshow',returnToView);document.removeEventListener('visibilitychange',visibility);stopped=true;sequence++;window.removeEventListener('keydown',key,true);window.removeEventListener('pointerdown',pointer,true);window.removeEventListener('click',click,true);pocketFly.remove();dialog.remove();realmCards.destroy();document.removeEventListener('parent-session-state',sessionState);unsubscribe?.();unwatch?.();connection.destroy();bar.remove();client.close();}};
 }

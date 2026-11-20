@@ -39,9 +39,12 @@ export async function connectOnlineWorld(accountId){
  // The retry button used to call refresh while the Auth lifecycle was still
  // paused after an offline check. Verify first; never replay pending actions.
  const refresh=client.refresh.bind(client);let reconnect=null;
- client.refresh=()=>{
+ client.refresh=({keepConnected=false}={})=>{
   if(reconnect)return reconnect;
-  reconnect=(async()=>{await confirmParentSession();guard();return refresh();})().finally(()=>{reconnect=null;});
+  reconnect=(async()=>{await confirmParentSession();guard();
+   if(keepConnected&&client.connected?.())return client.current();
+   return refresh();
+  })().finally(()=>{reconnect=null;});
   return reconnect;
  };
  active=client;return client;

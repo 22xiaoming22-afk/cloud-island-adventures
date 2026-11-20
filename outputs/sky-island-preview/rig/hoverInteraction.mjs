@@ -3,6 +3,7 @@ import {hitHomeGift,giftName} from './homeGathering.mjs';
 import {encounterFor} from './encounters.mjs';
 import {creatureKinds} from '../animation.mjs';
 import {summonedRenderSize} from './summonerView.mjs';
+import {isLiveIslandObject} from './meadowTrees.mjs';
 
 // One hit test serves both the pointer preview and the eventual click.
 export function pickInteraction(s,mx,my,tile,point,zoom,gift=null,enemyHits=null){
@@ -13,7 +14,7 @@ export function pickInteraction(s,mx,my,tile,point,zoom,gift=null,enemyHits=null
  const home=s.tiles.get(`${tile.x},${tile.y}`);
  if(home?.garden||home?.campfire)candidates.push({kind:'home',...tile,label:home.garden?'Garden':'Campfire',size:100,depth:tile.x+tile.y});
  for(const object of s.objects){
-  if(object.hp<=0)continue;
+  if(!isLiveIslandObject(object))continue;
   if(object.type==='slime'&&enemyHits?.has(object)){
    if(enemyHits.hit(mx,my,o=>o===object)){const d=encounterFor(object)||creatureKinds[object.kind];candidates.push({kind:'object',object,x:object.x,y:object.y,label:d?.name||'Monster',size:d?.size||76,depth:object.x+object.y});}
    continue;

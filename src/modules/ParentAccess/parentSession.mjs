@@ -30,7 +30,7 @@ export async function readParentSession(fetcher=globalThis.fetch,expectedUserId,
 /** Recheck before resumed interaction; an auth-change signal blocks until reload. */
 export function createParentSessionLifecycle({userId,fetcher=globalThis.fetch,window:win=globalThis.window,document:doc=globalThis.document,onState,recoverGame=false,initiallyVerified=false,timeoutMs=8000,channelFactory=name=>typeof BroadcastChannel==='function'?new BroadcastChannel(name):null}={}){
  let live=true,generation=0,request=null,changed=false,suspended=!!doc?.hidden,channel;
- let last='';const publish=status=>{if(live){last=status;onState?.(status);}};
+ let last='';const publish=(status,reason)=>{if(live){last=status;onState?.(status,reason);}};
  const cancel=()=>{generation++;request?.abort();request=null;};
  let pending='',terminal=false,reloading=false,recoveryTimer=null,startedAt=0,nextCheck=0;
  const stopTimer=()=>{win?.clearInterval?.(recoveryTimer);recoveryTimer=null;};
@@ -67,7 +67,7 @@ export function createParentSessionLifecycle({userId,fetcher=globalThis.fetch,wi
   if(changed&&id&&pending===id)return;
   const overlap=changed&&pending&&pending!==id;
   changed=true;cancel();stopTimer();startedAt=Date.now();nextCheck=0;
-  publish(recoverGame&&uuid(id)&&!overlap?'checking':'auth-change');
+  publish(recoverGame&&uuid(id)&&!overlap?'checking':'auth-change','auth-change');
   // Multiple overlapping submissions may finish out of order. Never auto-resume those.
   if(overlap){terminal=true;return;}pending=uuid(id)?id:'';
   if(recoverGame&&pending){recoveryTimer=win?.setInterval?.(recover,1500);void recover();}

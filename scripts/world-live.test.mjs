@@ -117,6 +117,22 @@ test('hidden/disconnected clients do not continue held cave movement or attack t
  assert.equal(actor.current().snapshot.cave.input,null);
  f.setTime(5000);actor.presence(true);assert.equal(actor.current().snapshot.last,5000);
 });
+test('background presence cannot activate a paused island or keep an indoor or flight scene running',async()=>{
+ const ground=fixture(),open=await ground.open();
+ open.presence(false);open.presence(true,true);ground.setTime(1400);open.tick();assert.equal(open.current().sequence,0);
+ const room=freshServerWorld(1000),def=CAVES[0];room.state.hero={x:def.x,y:def.y};
+ const entered=applyWorldIntent(room,{kind:'cave_enter',id:def.id},1000).next;
+ const inside=fixture(entered),cave=await inside.open();
+ cave.accept(packet(1,{kind:'cave_input',x:1,y:0}));cave.presence(true,true);
+ const before=cave.current();inside.setTime(3000);cave.tick();
+ assert.equal(cave.current().sequence,before.sequence);assert.equal(cave.current().snapshot.cave.input,null);
+ const initial=freshServerWorld(1000);
+ initial.flight={...flightState(),active:true,position:{x:-1,y:5},anchor:{x:3,y:6},input:{x:0,y:0}};
+ const flight=fixture(initial),sky=await flight.open();
+ sky.accept(packet(1,{kind:'flight_input',x:-1,y:0}));sky.presence(true,true);
+ flight.setTime(3000);sky.tick();assert.deepEqual(sky.current().snapshot.flight.position,{x:-1,y:5});
+ assert.deepEqual(sky.current().snapshot.flight.input,{x:0,y:0});
+});
 test('public snapshots cannot mutate authoritative state or disclose construction undo data',async()=>{
  const f=fixture(),actor=await f.open(),s=actor.current();s.snapshot.island.world.objects[0].hp=9999;
  assert.notEqual(actor.current().snapshot.island.world.objects[0].hp,9999);

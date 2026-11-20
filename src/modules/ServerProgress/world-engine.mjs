@@ -29,6 +29,7 @@ import {claimPrismrootVault,populatePrismrootVault} from '../../../outputs/sky-i
 import {maxHeroHp} from '../../../outputs/sky-island-preview/rig/speakingHealth.mjs';
 import {rareDamage,rareGuard} from '../../../outputs/sky-island-preview/rig/realmState.mjs';
 import {weaponFeel} from '../../../outputs/sky-island-preview/rig/weaponFeel.mjs';
+import {isLiveIslandObject} from '../../../outputs/sky-island-preview/rig/meadowTrees.mjs';
 
 const shape=(c,keys)=>!!c&&typeof c==='object'&&!Array.isArray(c)&&Object.keys(c).length===keys.length&&keys.every(k=>Object.hasOwn(c,k));
 const id=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(v);
@@ -187,7 +188,7 @@ export function applyWorldIntent(prior,c,now,{liveClock=false}={}){
   if(!blocked(s,Math.round(s.hero.x),Math.round(s.hero.y)))Object.assign(s.fox,{x:s.hero.x,y:s.hero.y});Object.assign(s.hero,{x,y});next.nextStep=now+TILE_STEP_MS;
  }else if(c.kind==='gather'||c.kind==='attack'){
   if(!id(c.target))return fail('invalid_command');
-  const o=s.objects.find(a=>a.id===c.target&&a.hp>0);
+  const o=s.objects.find(a=>a.id===c.target&&isLiveIslandObject(a));
   if(!o||(c.kind==='gather'?!['tree','rock'].includes(o.type):o.type!=='slime'))return fail('unknown_target');
   if(now<next.nextHit)return fail('cooldown');
   if(c.kind==='attack'&&(!tool.fight||retreatProtected(s,o,encounterFor(o))||shielded(o)))return fail('protected');

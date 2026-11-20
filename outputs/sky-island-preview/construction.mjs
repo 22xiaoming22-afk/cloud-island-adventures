@@ -2,6 +2,7 @@ import {land,waterAt,costs,place,buildRestriction} from './world.mjs';
 import {homeGroup,rotateWall,wallDirections} from './house-layout.mjs';
 import {captureBuildingSafety,buildingSafetyChange} from './rig/buildingSafety.mjs';
 import {buildingCapacityChange} from './rig/buildingCapacity.mjs';
+import {isLiveIslandObject} from './rig/meadowTrees.mjs';
 const history=new WeakMap(),clone=v=>structuredClone(v);
 const snapshot=(s,d)=>({tiles:clone([...s.tiles]),free:clone([...s.freeParts]),gardens:clone([...s.gardenTimers]),fort:clone(s.fortifications),homes:clone(s.homestead),party:clone(s.spiritParty),storyHome:s.homeAdventure?.homeId,buddyHomes:clone(s.buddyRequests?.homes||{}),damage:clone([...d.damage]),cooldowns:clone([...d.cooldowns]),built:s.built});
 // Postgres JSONB reorders object keys. Compare structure, not insertion order.
@@ -44,7 +45,7 @@ export function moveConstruction(s,d,from,to,whole=false){
  const keys=whole?homeGroup(s,from):s.tiles.has(from)?[from]:[];if(!keys.length)return {ok:false,message:'Choose a building first.'};
  if(!whole&&keys.some(k=>s.homestead?.homes?.[k]))return {ok:false,message:'Use Move home to keep rooms and furniture together.'};
  const[a,b]=from.split(',').map(Number),[x,y]=to.split(',').map(Number),dx=x-a,dy=y-b,set=new Set(keys),mapped=new Map(keys.map(k=>{const[p,q]=k.split(',').map(Number);return[k,`${p+dx},${q+dy}`];}));
- for(const[k,next]of mapped){const[px,py]=next.split(',').map(Number),restriction=buildRestriction(px,py,s.tiles.get(k)?.smallbridge?'smallbridge':'floor');if(restriction)return {ok:false,message:restriction};if(!land(px,py)||(!set.has(next)&&s.tiles.has(next))||waterAt(px,py)||[s.hero,s.fox,...s.objects.filter(o=>o.hp>0)].some(o=>Math.hypot(o.x-px,o.y-py)<.8))return {ok:false,message:'That spot is busy. Try clear grass.'};if(!s.tiles.get(k)?.floor)return {ok:false,message:'Choose a floor or house.'};}
+ for(const[k,next]of mapped){const[px,py]=next.split(',').map(Number),restriction=buildRestriction(px,py,s.tiles.get(k)?.smallbridge?'smallbridge':'floor');if(restriction)return {ok:false,message:restriction};if(!land(px,py)||(!set.has(next)&&s.tiles.has(next))||waterAt(px,py)||[s.hero,s.fox,...s.objects.filter(isLiveIslandObject)].some(o=>Math.hypot(o.x-px,o.y-py)<.8))return {ok:false,message:'That spot is busy. Try clear grass.'};if(!s.tiles.get(k)?.floor)return {ok:false,message:'Choose a floor or house.'};}
  const tiles=keys.map(k=>[mapped.get(k),s.tiles.get(k)]);keys.forEach(k=>s.tiles.delete(k));tiles.forEach(([k,t])=>s.tiles.set(k,t));
  s.freeParts=new Set([...s.freeParts].map(p=>{const[k,t]=p.split(':');return `${mapped.get(k)||k}:${t}`;}));
  for(const map of [s.gardenTimers,d.damage,d.cooldowns]){const entries=keys.filter(k=>map.has(k)).map(k=>[mapped.get(k),map.get(k)]);keys.forEach(k=>map.delete(k));entries.forEach(([k,v])=>map.set(k,v));}

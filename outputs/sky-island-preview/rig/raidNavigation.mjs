@@ -1,6 +1,7 @@
 // One reverse distance field is shared by every raider. Routes are transient:
 // rebuilding or reloading never writes pathfinding internals into saved worlds.
 import {structureBlocks} from './fortifications.mjs';
+import {isLiveIslandObject} from './meadowTrees.mjs';
 const fields=new WeakMap(),waypoints=new WeakMap();
 export const raidBarrier=(tile,damage=0)=>!!tile&&(tile.wall!==undefined||!!tile.gate||!!tile.tower||!!tile.frost)&&damage<12;
 class Heap{
@@ -12,7 +13,7 @@ export function createRaidNavigator({width,height,land,water,scenery}){
  const cell=(x,y)=>y*width+x,key=(x,y)=>`${x},${y}`,breachCost=width*height+1;
  function field(s,d){
   // Damage only invalidates the field when a barrier actually falls.
-  const occupied=s.objects.filter(o=>o.hp>0&&o.type!=='slime').map(o=>cell(Math.round(o.x),Math.round(o.y)));
+  const occupied=s.objects.filter(o=>o.type!=='slime'&&isLiveIslandObject(o)).map(o=>cell(Math.round(o.x),Math.round(o.y)));
   for(const p of scenery(s))occupied.push(cell(p.x,p.y));
   const signature=occupied.join(',')+'|'+[...s.tiles].map(([k,t])=>`${k}:${t.floor?1:0}:${structureBlocks(s,k,d.damage.get(k)||0)?1:0}`).join(';');
   let f=fields.get(s);if(f?.signature===signature)return f;
@@ -31,7 +32,7 @@ export function createRaidNavigator({width,height,land,water,scenery}){
   prepare:field,
   spawn(s,d,preferred){const f=field(s,d);for(let r=0;r<15;r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){
    if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=preferred.x+dx,y=preferred.y+dy;if(x<0||x>=width||y<0||y>=height||Math.hypot(x-7,y-7)<5)continue;
-   const id=cell(x,y);if(f.valid[id]&&!f.walls[id]&&Number.isFinite(f.cost[id])&&!s.tiles.has(key(x,y))&&!s.objects.some(o=>o.hp>0&&Math.hypot(o.x-x,o.y-y)<.8))return{x,y};
+   const id=cell(x,y);if(f.valid[id]&&!f.walls[id]&&Number.isFinite(f.cost[id])&&!s.tiles.has(key(x,y))&&!s.objects.some(o=>Math.hypot(o.x-x,o.y-y)<.8&&isLiveIslandObject(o)))return{x,y};
   }return null;},
   intent(s,d,o,prepared){const f=prepared||field(s,d),x=Math.round(o.x),y=Math.round(o.y);if(x<0||x>=width||y<0||y>=height)return null;
    const current=cell(x,y);if(!Number.isFinite(f.cost[current]))return null;

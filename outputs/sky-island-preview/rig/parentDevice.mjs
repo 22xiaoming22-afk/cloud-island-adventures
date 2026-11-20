@@ -62,14 +62,14 @@ export function mountParentIslandLifecycle({document:doc=globalThis.document,win
  };
  const cancel=event=>event.preventDefault();curtain.addEventListener('cancel',cancel);
  for(const type of inputEvents)win.addEventListener(type,prevent,{capture:true,passive:false});
- const setPaused=(paused,status)=>{
+ const setPaused=(paused,status,reason)=>{
   blocked=paused;doc.documentElement.dataset.parentSessionPaused=String(paused);
   if(paused&&status!=='checking'&&status!=='suspended'&&!(worldMode&&status==='unavailable')){curtain.hidden=false;curtain.style.display='grid';if(!curtain.open){try{curtain.showModal();}catch{curtain.setAttribute('open','');}}}
   else{if(curtain.open)curtain.close();curtain.hidden=true;curtain.style.display='none';}
   const EventClass=win.CustomEvent??globalThis.CustomEvent;
-  if(EventClass)doc.dispatchEvent(new EventClass('parent-session-state',{detail:{paused,status}}));
+  if(EventClass)doc.dispatchEvent(new EventClass('parent-session-state',{detail:{paused,status,reason}}));
  };
- const lifecycle=createParentSessionLifecycle({userId,fetcher,window:win,document:doc,initiallyVerified:true,recoverGame:true,...(channelFactory?{channelFactory}:{}),onState(status){
+ const lifecycle=createParentSessionLifecycle({userId,fetcher,window:win,document:doc,initiallyVerified:true,recoverGame:true,...(channelFactory?{channelFactory}:{}),onState(status,reason){
   currentStatus=status;
   if(status==='allowed'){
    let owner;try{owner=checkDeviceAccount(storage(),userId);}catch{owner={status:'storage-unavailable'};}
@@ -82,7 +82,7 @@ export function mountParentIslandLifecycle({document:doc=globalThis.document,win
   curtain.style.background=offline?'rgba(23,25,27,.35)':'#17191b';
   note.textContent=status==='replaced'?'帳號已在另一台裝置登入，此處遊戲已停止。請重新登入才能換回這台。':waiting?'正在確認原本的家長登入。確認完成前，遊戲已暫停，不能操作。':status==='auth-change'?'另一個頁面正在進行家長帳號操作。請完成後重新載入；原有進度沒有被清除。':'原本的家長登入或邀請資格已改變，或目前無法確認。請重新載入或回家長中心，原有進度沒有被清除。';
   if(offline)note.textContent='遊戲已暫停，進度沒有重設。網路恢復後會重新確認連線，也可以按「重新連線」。';
-  retry.hidden=waiting;center.hidden=waiting||offline;setPaused(status!=='allowed',status);
+  retry.hidden=waiting;center.hidden=waiting||offline;setPaused(status!=='allowed',status,reason);
  }});
  return {verify:lifecycle.verify,destroy(){lifecycle.destroy();for(const type of inputEvents)win.removeEventListener(type,prevent,{capture:true});curtain.removeEventListener('cancel',cancel);curtain.remove();}};
 }
