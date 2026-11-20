@@ -195,7 +195,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
  .toolbox-top{gap:8px}
  .stage:has(#tools.picture-tools:not([hidden])) #toast{bottom:228px}
 }
-.scene-top .night-shortcut{display:block;margin-top:7px;padding:6px 12px;font-size:12px;line-height:1.3;min-height:32px;border:1px solid #acbaad;background:#fff9df;color:#284b42;pointer-events:auto}
+.scene-top .night-shortcut{display:block;align-self:flex-start;padding:6px 12px;font-size:12px;line-height:1.3;min-height:32px;border:1px solid #acbaad;background:#fff9df;color:#284b42;pointer-events:auto}
 .scene-top .night-shortcut:disabled{opacity:.55;cursor:default}
 .touch-realm-attack{display:none}
 @media(pointer:coarse){button{min-height:44px;touch-action:manipulation}.touch-realm-attack{display:block}.travel button,.scene-top .night-shortcut{min-height:44px}.realm-overlay header{height:auto;min-height:76px;flex-wrap:wrap;gap:8px;padding:12px}.realm-overlay canvas{touch-action:none}.realm-question{max-height:85svh;overflow-y:auto}.realm-question button{min-height:48px}}
@@ -215,20 +215,16 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .cave-directory .cave-panel h3{font-size:17px;margin:0 0 6px}
 .cave-directory .cave-panel p{font-size:13px;margin:0 0 10px}
 .cave-directory button{min-height:44px;font-size:13px}
-.travel-drawer{position:absolute;top:150px;left:22px;z-index:5;width:max-content;max-width:260px}
-.travel-drawer>summary{list-style:none;cursor:pointer;background:#fffceded;border:1px solid #c8d5c6;border-radius:13px;padding:10px 14px;min-height:44px;font-size:12px;font-weight:650;box-shadow:0 3px 16px #244a3f12}
-.travel-drawer>summary:after{content:' +';padding-left:12px;color:#778b72}
-.travel-drawer[open]>summary:after{content:' −'}
-.travel-drawer .travel{position:static;max-width:260px;margin-top:6px;box-shadow:0 8px 25px #244a3f25}
+.places-directory .travel{position:static;max-width:none;margin:0 12px 12px}
 body>header .audio-drawer{position:relative;margin-left:0;font-size:12px;flex-shrink:0}
 .audio-drawer summary{cursor:pointer;min-height:44px;padding:13px 16px;list-style:none;border:1px solid #cbd7c7;border-radius:12px;background:#fffdf4}
 .audio-options{position:absolute;right:0;top:52px;width:245px;z-index:50;display:grid;grid-template-columns:1fr 90px;align-items:center;gap:12px;padding:16px;border:1px solid #c9d6c5;border-radius:16px;background:#fffdf4;box-shadow:0 12px 32px #183c3829}
 .audio-options input[type=range]{width:90px!important}
 @media(max-width:760px){body>header .audio-drawer .audio-options{position:fixed;top:max(60px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:auto;width:min(260px,calc(100vw - 24px));box-sizing:border-box}}
 .audio-options button{min-height:44px}
-.audio-drawer summary:focus-visible,.travel-drawer summary:focus-visible,.optional-activity summary:focus-visible{outline:3px solid #bb7d32;outline-offset:2px}
-@media(max-width:760px){.game-sidebar .workspace-tabs button{min-height:78px}.game-sidebar .workspace-tabs button img{width:36px;height:36px}.travel-drawer{top:147px;left:14px}.audio-options{width:235px}.game-sidebar .sidebar-heading{padding-top:12px}.stage{min-height:460px}}
-@media(pointer:coarse){.workspace-tabs button,.travel-drawer button{min-height:44px}}
+.audio-drawer summary:focus-visible,.optional-activity summary:focus-visible{outline:3px solid #bb7d32;outline-offset:2px}
+@media(max-width:760px){.game-sidebar .workspace-tabs button{min-height:78px}.game-sidebar .workspace-tabs button img{width:36px;height:36px}.audio-options{width:235px}.game-sidebar .sidebar-heading{padding-top:12px}.stage{min-height:460px}}
+@media(pointer:coarse){.workspace-tabs button{min-height:44px}}
 .owned-list>.gear-more{grid-column:1/-1;min-height:48px;background:#eef3e2;border:1px solid #becbb5;font-weight:650;margin-top:8px}
 .cave-panel.buddy-request h3{font:700 18px/1.4 system-ui;margin:8px 0 12px}.cave-panel.buddy-request p{font-size:16px;line-height:1.6}.buddy-request [data-preview]{font-size:12px;background:transparent;color:#647768}.buddy-request [data-preview][hidden]{display:none}
 
@@ -901,14 +897,6 @@ html[data-game-theme="ink-jade"] .optional-activity{
     background: #232529}
 html[data-game-theme="ink-jade"] .optional-activity>summary{
     font-family: var(--game-font) !important}
-html[data-game-theme="ink-jade"] .travel-drawer>summary{
-    background: #232529ed;
-    border: 1px solid #897650;
-    box-shadow: 0 3px 16px #00000012}
-html[data-game-theme="ink-jade"] .travel-drawer>summary:after{
-    color: #c5c5bf}
-html[data-game-theme="ink-jade"] .travel-drawer .travel{
-    box-shadow: 0 8px 25px #00000025}
 html[data-game-theme="ink-jade"] .audio-drawer summary{
     border: 1px solid #897650;
     background: #232529}
@@ -916,7 +904,7 @@ html[data-game-theme="ink-jade"] .audio-options{
     border: 1px solid #897650;
     background: #232529;
     box-shadow: 0 12px 32px #00000029}
-html[data-game-theme="ink-jade"] .audio-drawer summary:focus-visible,html[data-game-theme="ink-jade"] .travel-drawer summary:focus-visible,html[data-game-theme="ink-jade"] .optional-activity summary:focus-visible{
+html[data-game-theme="ink-jade"] .audio-drawer summary:focus-visible,html[data-game-theme="ink-jade"] .optional-activity summary:focus-visible{
     outline: 3px solid #897650}
 html[data-game-theme="ink-jade"] .owned-list>.gear-more{
     background: #232529;
@@ -1208,7 +1196,7 @@ html[data-game-theme="ink-jade"] .sky-guide-card strong{
  html[data-world-authority=server]:has(#world[data-entry-state=ready]) .island-pocket-menu{display:block!important;position:fixed;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:35;min-height:44px;padding:6px 16px;background:#202426;color:#fff9ec;border:1px solid #b79b69;border-radius:14px;font-size:17px}
  html[data-world-authority=server]:not(.pocket-open) body>header,
  html[data-world-authority=server]:not(.pocket-open) main>aside,
- html[data-world-authority=server]:not(.pocket-open) .stage>:is(.scene-top,.travel-drawer,.map-label,.child-symbol-key,.quest-stage-guide),
+ html[data-world-authority=server]:not(.pocket-open) .stage>:is(.scene-top,.map-label,.child-symbol-key,.quest-stage-guide),
  html[data-world-authority=server]:not(.pocket-open) .stage>.bottom:not(:has(#build[aria-pressed=true])){display:none!important}
  html[data-world-authority=server]:not(.pocket-open) body>main{display:block;padding:0!important;min-height:0!important;margin:0!important;width:100%}
  html[data-world-authority=server]:not(.pocket-open) main>.stage{height:100dvh!important;min-height:0!important;width:100%;border-radius:0}

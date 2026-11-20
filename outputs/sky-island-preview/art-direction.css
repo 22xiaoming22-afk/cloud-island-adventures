@@ -6,10 +6,6 @@
 .quest-home,.quest-suggestion,.backpack-panel,.rare-gear{border-color:var(--ui-line);box-shadow:0 2px 7px #183e380a}
 .quest-stage-guide{box-shadow:var(--ui-shadow);border:1px solid var(--ui-gold);background:linear-gradient(120deg,#fff6d9,#fffcef);border-radius:18px;max-width:min(390px,calc(100% - 260px));padding:12px 16px}
 .quest-stage-guide h3{font-size:18px;line-height:1.25}.quest-stage-guide p{font-size:14px;line-height:1.4}.quest-stage-guide>small{font-size:10px;letter-spacing:.14em}
-.stage:has(.quest-stage-guide:not([hidden])) .scene-top h1{font-size:20px}
-.stage:has(.quest-stage-guide:not([hidden])) .scene-top>div:first-child{padding:13px 16px}
-.stage .scene-top .snow-travel{display:flex;align-items:center;gap:7px;min-height:44px;margin-top:8px!important;padding:6px 10px!important}.stage .scene-top .snow-travel small{display:none}.stage .scene-top .snow-travel>span{font-size:22px}
-.stage .travel-drawer{top:220px}
 @media(min-width:950px){.quest-stage-guide p{display:none}.quest-stage-guide strong{font-size:16px}.quest-stage-guide{padding:10px 13px}}
 .quest-choice,.quest-choice-copy{min-width:0}.quest-home .quest-artwork{border-radius:16px;background:radial-gradient(ellipse at 50% 78%,#ccd8b540,transparent 65%)}
 .snow-island>header,.snow-island>footer{background:linear-gradient(115deg,#193f56,#294e63);box-shadow:0 3px 10px #0b26382a}
@@ -21,13 +17,11 @@
 .snow-boss{background:linear-gradient(110deg,#1e3e54f5,#244861f0);border:1px solid #e3c77a;box-shadow:var(--ui-shadow)}
 .snow-result article{box-shadow:0 16px 60px #0c273c70;background:linear-gradient(140deg,#fffcec,#eaf4f2);border-width:2px}
 .snow-island small{letter-spacing:.13em}.snow-island header small{font-size:10px}
-@media(max-width:850px){.quest-stage-guide{max-width:calc(100% - 38px);padding:9px 12px}.quest-stage-guide p{font-size:13px}.snow-hint,.realm-objective{font-size:16px;max-width:80vw}.stage .travel-drawer{top:205px}}
+@media(max-width:850px){.quest-stage-guide{max-width:calc(100% - 38px);padding:9px 12px}.quest-stage-guide p{font-size:13px}.snow-hint,.realm-objective{font-size:16px;max-width:80vw}}
 /* The one current task sits in the HUD's free top lane, not over the player. */
 @media(min-width:950px){.stage .quest-stage-guide{top:14px;left:225px;right:auto;width:290px;max-width:calc(100% - 450px);gap:8px;padding:8px 10px;border-radius:14px}.stage .quest-stage-guide small{display:none}.stage .quest-stage-guide strong{font-size:15px;margin:0}.stage .quest-stage-guide>span{width:25px;height:25px;font-size:20px}.stage .quest-stage-guide button{min-height:42px;padding:7px 10px;font-size:13px}}
 @media(min-width:650px) and (max-width:949px){
  .stage .scene-top{flex-direction:row;align-items:flex-start;gap:12px}
- .stage .scene-top>div:first-child{width:185px;max-width:185px;flex:none;padding:10px 12px}
- .stage .scene-top>div:first-child h1{font-size:18px!important;line-height:1.25;white-space:nowrap}
  .stage .scene-top .resources{position:static;margin-left:auto;gap:5px}
  .stage .scene-top .resources span{padding:7px 9px;font-size:13px}
  .stage .quest-stage-guide{top:76px;bottom:auto;left:215px;right:auto;width:min(290px,calc(100% - 240px));max-width:none;gap:8px;padding:8px 10px}

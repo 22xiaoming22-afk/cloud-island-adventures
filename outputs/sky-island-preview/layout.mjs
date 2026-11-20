@@ -2,10 +2,9 @@ import {islandURL} from './rig/siteRuntime.mjs';
 // Presentation only: existing controls, event handlers and save data are retained.
 export function organizeInterface(){
  const artDirection=document.createElement('link');artDirection.rel='stylesheet';artDirection.href=islandURL('/art-direction.css');document.head.append(artDirection);
- // Keep the existing night handler and disabled-state rules, but expose its
- // actual button beside the always-visible world title instead of a drawer.
+ // Move the actual button so its night handler and disabled state stay intact.
  const night=document.querySelector('#ready-night');
- if(night){night.classList.add('night-shortcut');night.textContent='🌙 Start night';night.title='Return home and begin the night';document.querySelector('.scene-top > div:first-child').append(night);}
+ if(night){night.classList.add('night-shortcut');night.textContent='🌙 Start night';night.title='Return home and begin the night';document.querySelector('.scene-top').prepend(night);}
  const sidebar=document.querySelector('main > aside'),header=document.querySelector('body > header');
  sidebar.classList.add('game-sidebar');
  const groups=[['adventure','Help friends',['.health','.learning-health','.charm-status','.home-adventure','.cave-panel','.quests','.field-guide','.exploration-panel','.defense-panel']],['build','Build',['.builder-panel','.homestead-panel']],['gear','My things',['.backpack-panel']],['spirits','Friends',['.spirits-panel','.friend']],['settings','⚙ Parent settings',['.fortification-panel','.save-panel:not(.backpack-panel):not(.homestead-panel):not(.spirits-panel)','.guide','.note']]];
@@ -34,7 +33,6 @@ new MutationObserver(()=>{if(document.querySelector('#build').getAttribute('aria
  // Keep optional controls reachable without covering the playfield.
  queueMicrotask(()=>{const audioControls=[...header.children].filter(e=>e.id==='sound-toggle'||e.matches('input[type=range]')||e.tagName==='BUTTON'&&e.textContent.startsWith('Music:'));
  if(audioControls.length){const drawer=document.createElement('details');drawer.className='audio-drawer';const summary=document.createElement('summary');summary.textContent='♪ Audio';const controls=document.createElement('div');controls.className='audio-options';controls.append(...audioControls);drawer.append(summary,controls);header.append(drawer);}});
- const travel=document.querySelector('.travel');if(travel){const drawer=document.createElement('details');drawer.className='travel-drawer';const summary=document.createElement('summary');summary.textContent='🧭 Places';travel.before(drawer);drawer.append(summary,travel);}
  const caves=[...panes.get('adventure').querySelectorAll('.cave-panel:not(.island-task)')].filter(panel=>!panel.querySelector('[data-talk]'));
  if(caves.length){const drawer=document.createElement('details');drawer.className='optional-activity cave-directory';const summary=document.createElement('summary');summary.textContent='⛰ Caves · '+caves.length;caves[0].before(drawer);drawer.append(summary,...caves);}
  // Coordinate-based tools remain available to parents, not in the play menu.
@@ -50,7 +48,13 @@ new MutationObserver(()=>{if(document.querySelector('#build').getAttribute('aria
   const element=sidebar.querySelector(selector);if(!element)continue;
   const drawer=document.createElement('details'),summary=document.createElement('summary');drawer.className='optional-activity';summary.textContent=label;element.before(drawer);drawer.append(summary,element);
   if(selector==='.quests')panes.get('settings').append(drawer);
-  else{more.append(drawer);if(selector==='.exploration-panel')drawer.classList.add('places-directory');}
+  else{
+   if(selector==='.exploration-panel'){
+    drawer.classList.add('places-directory');
+    drawer.append(document.querySelector('.travel'));
+   }
+   more.append(drawer);
+  }
  }
  if(more.children.length>1)panes.get('adventure').append(more);
  const village=sidebar.querySelector('.fortification-panel');if(village){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Manage buildings';village.before(drawer);drawer.append(summary,village);}

@@ -42,7 +42,7 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  bossHud.querySelector('progress').max=SNOW_BOSS_HP;bossHud.querySelector('progress').value=SNOW_BOSS_HP;
  const bossAttack=document.createElement('button');bossAttack.textContent='Tap to attack';bossHud.append(bossAttack);
  bossAttack.onclick=()=>{if(open&&ready&&!paused&&result.hidden){const boss=run.enemies.find(e=>e.boss&&e.hp>0);if(boss){run.target=boss.id;attack();}}};
- const entrance=document.createElement('button');entrance.className='snow-travel';entrance.innerHTML='<span>❄</span><b>Snow Island</b><small>A new island to explore</small>';entrance.onclick=()=>enter();document.querySelector('.scene-top > div:first-child').append(entrance);
+ const entrance=document.createElement('button');entrance.className='snow-travel';entrance.innerHTML='<span>❄</span><b>Snow Island</b><small>A new island to explore</small>';entrance.onclick=()=>enter();document.querySelector('.travel').append(entrance);
  let coast=null,hallCoast=null;let telemetry=performanceSession();let effects=[];let outsideRun=null;const inHall=()=>run?.layout.id==='snow-hall';
  const animation=createFrameLoop(frame),coasts=new Map(),terrainView=createTerrainViewport();let visit=0,warming=null;
  const pausePainting=createPausePainting();
