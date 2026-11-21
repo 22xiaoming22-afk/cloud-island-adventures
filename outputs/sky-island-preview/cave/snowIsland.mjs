@@ -173,10 +173,11 @@ export function stepSnow(run, dt, weapon, input = null) {
         run.pulse = Math.max(0, run.pulse - dt);
         if (!run.pulse && run.pulsePoint) {
             if (Math.hypot(run.hero.x - run.pulsePoint.x, run.hero.y - run.pulsePoint.y) < 2.5 && run.immune <= 0) {
-                if (!run.guard?.())
+                const guarded = run.guard?.() === true;
+                if (!guarded)
                     run.hp = Math.max(0, run.hp - 1);
                 run.immune = 1;
-                run.events.push({ name: 'hurt' });
+                run.events.push({ name: guarded ? 'shield' : 'hurt' });
             }
             run.events.push({ name: 'snow-burst' });
             run.pulsePoint = null;

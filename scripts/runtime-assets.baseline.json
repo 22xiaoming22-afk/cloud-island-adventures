@@ -55,8 +55,8 @@
     "/assets/ui/jade-v1/*.webp"
   ],
   "generators": {
-    "outputs/sky-island-preview/cave/snowIsland.mjs": "57e50d1cbad5b3aeed6b45d84e95153d8afeca274c8caa60378dd35db00f0fa7",
-    "outputs/sky-island-preview/game.mjs": "6af09f97d8ffa09ef37b881ffc0735ad9dd0fed20f81d372cd20cf760feeb7d1",
+    "outputs/sky-island-preview/cave/snowIsland.mjs": "54139887dca30f71272b5f533762dff08e85eb40126491cbd2c76b6f732ce78e",
+    "outputs/sky-island-preview/game.mjs": "ebf2288222b8d164f2f1b892ee772f1252cad21df16c20f89be39302c06eaa33",
     "outputs/sky-island-preview/homestead-ui.mjs": "9bff2bf68cee9ee259a27a59759fdc776c3ca0f79706e4caa1daff430fc54ca8",
     "outputs/sky-island-preview/layout.mjs": "d11aa923c0cbc7d828ceaf537ef4c78f0428b5eaeafdfab3c7faefb936a9c3e1",
     "outputs/sky-island-preview/rig/adventureMotion.mjs": "fc3ff787f0a19f0a85b10128ff19469bfb9d8c3da23c88390145371eeba440f0",
