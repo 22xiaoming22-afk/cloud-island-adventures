@@ -14,7 +14,9 @@ export function snowCell(frame,width,height,columns,rows){
  return{x,y,w:Math.round((column+1)*width/columns)-x,h:Math.round((row+1)*height/rows)-y};
 }
 export function snowMotionPlacement(e,p,size,time,images,fits){
- const pose=snowMotionFrame(e,time),im=pose.bank==='walk'?images[e.kind+'-walk']:images[e.kind],fit=fits[e.kind]?.[pose.bank];if(!im?.naturalWidth||!fit)return false;
+ let pose=snowMotionFrame(e,time),im=pose.bank==='walk'?images[e.kind+'-walk']:images[e.kind],fit=fits[e.kind]?.[pose.bank];
+ if(!im?.naturalWidth&&pose.bank==='walk'){pose={bank:'action',frame:0};im=images[e.kind];fit=fits[e.kind]?.action;}
+ if(!im?.naturalWidth||!fit)return false;
  const frame=fit.frames[pose.frame],rect=snowCell(pose.frame,im.naturalWidth,im.naturalHeight,fit.columns,fit.rows),scale=size*.9/fit.height;
  const anchorY=e.kind==='snow-bat'?fit.centerY+fit.height*.45:frame.floor;
  return{pose,im,fit,frame,rect,scale,anchorY,p,flip:e.facing===-1?-1:1};
@@ -43,7 +45,8 @@ export async function prepareSnowMotion(images,fits){
  const layer=document.createElement('canvas');layer.width=280;layer.height=280;const c=layer.getContext('2d');let poses=0;
  for(const kind of Object.keys(SNOW_WALK_ART))for(const bank of ['walk','action'])for(let frame=0;frame<(bank==='walk'?6:4);frame++){
   c.clearRect(0,0,280,280);
-  const fit=fits[kind][bank],im=images[kind+(bank==='walk'?'-walk':'')],rect=snowCell(frame,im.naturalWidth,im.naturalHeight,fit.columns,fit.rows);
+  const fit=fits[kind][bank],im=images[kind+(bank==='walk'?'-walk':'')];if(!im)continue;
+  const rect=snowCell(frame,im.naturalWidth,im.naturalHeight,fit.columns,fit.rows);
   c.drawImage(im,rect.x,rect.y,rect.w,rect.h,10,10,250,250);poses++;
   await new Promise(resolve=>requestAnimationFrame(resolve));
  }

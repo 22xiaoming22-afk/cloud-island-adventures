@@ -1,10 +1,10 @@
 "use client";
 import {AdventureLoading} from '@/modules/UI/AdventureLoading';
 import {useRouter} from 'next/navigation';
+import dynamic from 'next/dynamic';
 import {UiText} from "@/modules/UI/GameIcon";
 import { AdventureHome } from "./AdventureHome";
 import {bilingual,ChineseHintsSwitch} from './ChineseHints';
-import { PlayerSetup } from './PlayerSetup';
 import { normalizePlayerProfile } from '@/modules/Save/playerProfile';
 import {roomFriends} from './roomFriends';
 import { refillParentTestCoins } from "./parentTestCoins";
@@ -15,11 +15,10 @@ import {StoryTrailAdventure as PhraseAdventure} from '@/modules/PhraseAdventure/
 import {useSpeakingAccess} from '@/modules/ParentAccess/useSpeakingAccess';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { awardCoins, coins, COIN_KEY } from "@/modules/Save/coins";
-import { OriginalParentDashboard } from "@/modules/Dashboard/OriginalParentDashboard";
-import { CultivationWorld, type CultivationQuest } from "@/modules/Cultivation";
+import type { CultivationQuest } from "@/modules/Cultivation";
 import {SpeakingLevelControl} from '@/modules/Speaking/SpeakingLevelControl';
 import {mergeCaveExternalProgress} from './caveRescueSave';
-import { SharedRoom, type RoomAccessory, type RoomAvatar, type RoomDecoration } from "@/modules/Room/SharedRoom";
+import type { RoomAccessory, RoomAvatar, RoomDecoration } from "@/modules/Room/SharedRoom";
 import { purchaseBackground, purchaseDecoration } from "@/modules/Room/catalog";
 import { purchaseAccessory } from "@/modules/Room/purchaseAccessory";
 import { completeCultivationQuest, listSaveSlots, loadActiveSlot, loadSave, persistSave,
@@ -27,7 +26,12 @@ recordCultivationTurn, resetSave, selectSaveSlot, type SaveData, type SaveSlot,
 type SaveSlotSummary, type Settings } from "@/modules/Save/storage";
 import { setForestMusic } from "@/modules/UI/SoundController";
 import {useOnlineAccount} from '@/modules/ServerProgress/ProgressModeBoundary';
-import {OnlineAdventure} from '@/modules/ServerProgress/OnlineAdventure';
+const loading=()=> <AdventureLoading/>;
+const PlayerSetup=dynamic(()=>import('./PlayerSetup').then(m=>m.PlayerSetup),{loading});
+const OriginalParentDashboard=dynamic(()=>import('@/modules/Dashboard/OriginalParentDashboard').then(m=>m.OriginalParentDashboard),{loading});
+const CultivationWorld=dynamic(()=>import('@/modules/Cultivation/CultivationWorld').then(m=>m.CultivationWorld),{loading:()=> <AdventureLoading step="palace"/>});
+const SharedRoom=dynamic(()=>import('@/modules/Room/SharedRoom').then(m=>m.SharedRoom),{loading});
+const OnlineAdventure=dynamic(()=>import('@/modules/ServerProgress/OnlineAdventure').then(m=>m.OnlineAdventure),{loading});
 type Screen = "home" | "room" | "settings" | "dashboard" | "cultivation" | "phrases";
 const subscribeReady=()=>()=>{};
 export function OriginalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'phrases'|'cultivation'}={}) {

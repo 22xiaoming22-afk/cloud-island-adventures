@@ -364,7 +364,7 @@ travel.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setMode('explore'
 const trailMenu=document.createElement('details');trailMenu.innerHTML='<summary>Explore a secret</summary>';for(const t of ISLAND_TASKS.filter(t=>t.art)){const b=document.createElement('button');b.textContent=t.name;b.onclick=()=>enterRealm(t.id);trailMenu.append(b);}travel.append(trailMenu);
 const artworkRetries=new Map(),nearbyArtwork=new Map();let nextArtScan=0;
 function warmNearbyArtwork(ms){
- if(ms<nextArtScan||!nearbyArtwork.size||cloudView?.cave)return;nextArtScan=ms+200;
+ if(ms<nextArtScan||!nearbyArtwork.size||!optionalArtworkAllowed())return;nextArtScan=ms+200;
  const pos=islandFlight.active&&islandFlight.position||s.hero;
  let best=null,bestD=Infinity;
  for(const o of [...s.objects,...(islandFlight.foes||[])]){if(o.type!=='slime'||o.hp<=0)continue;
@@ -670,14 +670,15 @@ const hoveredObject=mode==='explore'&&!islandFlight.active&&pointerPosition&&!de
 async function warmFlightArt(){const flying=await prepareFlyingCreatures();let frames=0;for(const image of new Set(flying)){frames+=(await prepareCreatureFrames([image],layers=>enemyHits.prepare(layers))).frames;await new Promise(done=>setTimeout(done,0));}canvas.dataset.creaturePreparation=JSON.stringify({frames});}
 if(saved.flight?.active)sceneLoads.push(warmFlightArt());else if(!cloudWorld)backgroundSceneJobs.unshift(warmFlightArt); // Online wings load on sight, never all seven while fighting inland.
 backgroundSceneJobs.push(prepareIslandFlowers,prepareLostPup,async()=>{canvas.dataset.companionPreparation=JSON.stringify(await spiritsUI?.prepare());});
-let backgroundStarted=false;
+let backgroundStarted=false,optionalArtworkAfter=0;
+function optionalArtworkAllowed(){return !document.hidden&&!cloudView?.cave&&!caveUI?.isOpen()&&!realmUI?.isOpen()&&!snowUI?.isOpen();}
 async function warmDistantScene(){
  backgroundStarted=true;
  const idle=()=>new Promise(resolve=>{if(typeof requestIdleCallback==='function')requestIdleCallback(resolve,{timeout:180});else setTimeout(resolve,16);});
- async function worker(){while(backgroundSceneJobs.length){await idle();if(cloudView?.cave)return;const job=backgroundSceneJobs.shift();if(job)try{await job();}catch(error){console.warn('Optional island art:',error?.name);}}}
- await worker();if(cloudView?.cave){backgroundStarted=false;return;}await idle();
+ while(backgroundSceneJobs.length){await idle();if(!optionalArtworkAllowed()){backgroundStarted=false;return;}const job=backgroundSceneJobs.shift();if(job)try{await job();}catch(error){console.warn('Optional island art:',error?.name);}}
+ await idle();if(!optionalArtworkAllowed()){backgroundStarted=false;return;}
  // A bulk mask readback can stall input just after the island opens.
- for(const image of new Set(Object.values(art))){enemyHits.prepare([image]);await idle();}
+ for(const image of new Set(Object.values(art))){if(!optionalArtworkAllowed()){backgroundStarted=false;return;}enemyHits.prepare([image]);await idle();}
  canvas.dataset.spritePreparation=JSON.stringify(await prepareSceneSprites(art,sprite,idle));
  if(art.props)canvas.dataset.treePreparation=JSON.stringify(prepareLocalOcclusion(ctx,sceneryCell(art.props,atlasRect(art.props.width,art.props.height,3,3,0),151)));
 }
@@ -777,7 +778,7 @@ function attachCloudScene(){
 }
 function tick(ms){if(document.hidden||document.documentElement.dataset.parentSessionPaused==='true'||document.documentElement.dataset.cloudSyncPaused==='true'){last=ms;keys.clear();attackBuffer.clear();requestAnimationFrame(tick);return;}if(!frameReady(ms,last)){requestAnimationFrame(tick);return;}const cpuStart=performance.now(),frameMs=ms-last,dt=Math.min(frameMs/1000,.04)||.016;last=ms;
  if(!cloudView?.cave&&deferredGround.length)for(const start of deferredGround.splice(0))void start();
- if(entryGate.ready&&!cloudView?.cave&&!backgroundStarted)void warmDistantScene().catch(error=>console.warn('Optional island warm-up:',error?.name));
+ if(entryGate.ready){optionalArtworkAfter||=ms+700;if(ms>=optionalArtworkAfter&&!backgroundStarted&&optionalArtworkAllowed())void warmDistantScene().catch(error=>console.warn('Optional island warm-up:',error?.name));}
  if(cloudWorld){tickOnlineDisplay(Math.min(frameMs/1000,.1)||dt,ms,frameMs);requestAnimationFrame(tick);return;}
  if(aimPreviewFrozen&&entryGate.ready){render();requestAnimationFrame(tick);return;}
  if(returnPreparation){

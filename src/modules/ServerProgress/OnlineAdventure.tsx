@@ -1,14 +1,12 @@
 'use client';
 import {useMemo,useState} from 'react';
+import dynamic from 'next/dynamic';
 import {AdventureHome} from '@/modules/Adventure/AdventureHome';
 import {bilingual,ChineseHintsSwitch,useChineseHints} from '@/modules/Adventure/ChineseHints';
 import {useSpeakingAccess} from '@/modules/ParentAccess/useSpeakingAccess';
 import {AdventureLoading} from '@/modules/UI/AdventureLoading';
 import {useWorldAvailable} from './ProgressModeBoundary';
-import {OnlinePalace} from './OnlinePalace';
-import {HeroSetupForm} from '@/modules/Adventure/PlayerSetup';
 import {roomFriends} from '@/modules/Adventure/roomFriends';
-import {SharedRoom} from '@/modules/Room/SharedRoom';
 import {StoryTrailAdventure as PhraseAdventure} from '@/modules/PhraseAdventure/StoryTrailAdventure';
 import {allPhraseProgress} from '@/modules/PhraseAdventure/content.mjs';
 import {projectProgress,type OnlineView} from './projection';
@@ -16,6 +14,10 @@ import {roomCommand} from './roomCommands';
 import {useOnlineProgress} from './useOnlineProgress';
 import styles from './OnlineAdventure.module.css';
 
+const loading=()=> <AdventureLoading/>;
+const HeroSetupForm=dynamic(()=>import('@/modules/Adventure/PlayerSetup').then(m=>m.HeroSetupForm),{loading});
+const OnlinePalace=dynamic(()=>import('./OnlinePalace').then(m=>m.OnlinePalace),{loading:()=> <AdventureLoading step="palace"/>});
+const SharedRoom=dynamic(()=>import('@/modules/Room/SharedRoom').then(m=>m.SharedRoom),{loading});
 type Screen='home'|'room'|'phrases'|'settings'|'dashboard'|'cultivation'|'hero';
 type Session=ReturnType<typeof useOnlineProgress>;
 const explanation:Record<string,string>={

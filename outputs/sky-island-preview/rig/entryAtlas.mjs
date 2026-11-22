@@ -17,6 +17,19 @@ export const animationStems=Object.freeze([
  'room/cloudhaven-preview/creature-walk-v1','room/accessories/creature-combat-v2',
 ]);
 
+// Network-only copies of the exact atlases used by the standalone renderer.
+export const terrainDeliveryStems=Object.freeze([
+ 'cultivation/cave-ground-v1','cultivation/cave-rock-v1','cultivation/cave-lantern-v1',
+ 'cultivation/sky-cliff-v2','room/cloudhaven-preview/ground-materials-v1','room/cloudhaven-preview/village-props-v1',
+]);
+
+// Pixel-verified lossless copies for the opening rig sheets still served as
+// PNG by the standalone server. Leave its smaller fox/base-atlas variants alone.
+export const losslessRigDeliveryStems=Object.freeze([
+ 'room/avatars/motion-v2/cloud-robes',
+ 'room/avatars/cloud-robes-front-walk-v1','room/accessories/wooden-spirit-sword',
+]);
+
 // Delivery-only replacements; source URLs, frame geometry and saved IDs stay put.
 // Wearable/reward artwork is lossless. Distant backgrounds keep full dimensions.
 export const roomSceneStems=Object.freeze([

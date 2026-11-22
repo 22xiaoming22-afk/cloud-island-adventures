@@ -63,3 +63,9 @@ export function furnitureImage(theme: string, id: string) {
   const variant = ["forest", "bamboo", "snow", "maple"].includes(theme) ? "forest" : ["cloud", "starlight"].includes(theme) ? "moon" : "jade";
   return `/assets/room/decorations/${variant}-${id}-v8.png`;
 }
+
+// Shop cards use built thumbnails; the room scene still uses furnitureImage.
+export function furnitureThumbnail(source: string): string | null {
+  const asset = /^\/assets\/room\/decorations\/([\w/-]+)\.(?:png|webp|jpe?g)$/.exec(source);
+  return asset ? `/assets/room/furniture-preview-v1/${asset[1]}.webp` : null;
+}

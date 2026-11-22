@@ -1,4 +1,4 @@
-import {SNOW_ART,SNOW_CREATURES} from '../cave/snowIsland.mjs';
+import {SNOW_ART,SNOW_BUILDINGS,SNOW_CREATURES,newSnowHallRun} from '../cave/snowIsland.mjs';
 import {SNOW_WALK_ART} from './snowMotion.mjs';
 import {SNOW_LAKE_ART} from './snowLake.mjs';
 
@@ -14,6 +14,37 @@ export const SNOW_REQUIRED_ART=Object.freeze({
  ...Object.fromEntries(SNOW_CREATURES.map(d=>[d.id,`${SNOW_ART}/${d.id}-v1.png`])),
  ...Object.fromEntries(['pine','camp','portal','ground','rock'].map(id=>[id,`${SNOW_ART}/${id}-v1.png`])),
 });
+
+export const SNOW_ICE_GATE=SNOW_BUILDINGS.find(building=>building.name==='Ice Gate');
+export const snowDeliveryImages=Object.freeze(Object.fromEntries(Object.values(SNOW_REQUIRED_ART).map(url=>[
+ url,'/assets/island-entry-v1/'+url.slice('/assets/'.length).replaceAll('/','--').replace(/\.png$/,'.webp'),
+])));
+const shared=['cliff','rock','buildings'];
+const regular=SNOW_CREATURES.filter(d=>!('boss' in d)).map(d=>d.id);
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const bossArt=e=>[e.kind,e.kind+'-walk'];
+let hallEntry=null;
+// Keep normal enemies visible and targetable during optional gait downloads.
+// Only nearby full animations, not the opposite map, gate entry.
+export function snowEntryArtwork(run){
+ const hall=run.layout.id==='snow-hall';
+ return [...new Set([...shared,...(hall?['hall-ground']:['ground-soft','camp','pine','lake']),...regular,
+  ...run.enemies.filter(e=>e.hp>0&&distance(run.hero,e)<=21).flatMap(e=>e.boss?bossArt(e):[e.kind+'-walk']),
+  ...(!hall&&distance(run.hero,SNOW_ICE_GATE)<=11?['portal']:[]),
+ ])];
+}
+export function snowApproachArtwork(run){
+ const ids=new Set();
+ for(const e of run.enemies)if(e.hp>0&&distance(run.hero,e)<=(e.boss?34:26)){
+  for(const id of e.boss?bossArt(e):[e.kind+'-walk'])ids.add(id);
+ }
+ if(run.layout.id!=='snow-hall'&&distance(run.hero,SNOW_ICE_GATE)<=22){
+  hallEntry??=snowEntryArtwork(newSnowHallRun(5));
+  for(const id of hallEntry)ids.add(id);
+  ids.add('portal');
+ }
+ return [...ids];
+}
 
 export async function prepareSnowVisit({loadArt,prepareBody,cancelled=()=>false}){
  try{

@@ -148,6 +148,11 @@ function adventureFixture({profile=true,speaking=false,onlineAccount=null}={}){
  const deps={
   react:hooks,
   '@/modules/UI/AdventureLoading':{AdventureLoading:()=>null},
+  'next/dynamic':loader=>{
+   const target=String(loader).match(/\brequire\(["']([^"']+)["']\)/)?.[1];
+   assert.ok(target&&Object.hasOwn(deps,target),'Unknown deferred game screen: '+loader);
+   return Object.values(deps[target])[0];
+  },
   'next/navigation':{useRouter:()=>({push:target=>calls.push(['navigate',target])})},
   '@/modules/UI/GameIcon':{UiText:marker('ui')},'./AdventureHome':{AdventureHome:Home},'./PlayerSetup':{PlayerSetup:Setup},'./ChineseHints':{bilingual:(_enabled,en)=>en,ChineseHintsSwitch:marker('language')},
   '@/modules/Save/playerProfile':{normalizePlayerProfile:value=>value},'./roomCompanionMotion':{withRoomMotion:unchanged},'./parentTestCoins':{refillParentTestCoins:unchanged},
@@ -160,7 +165,7 @@ function adventureFixture({profile=true,speaking=false,onlineAccount=null}={}){
   '@/modules/Save/phraseAdventureProgress':{mergePhraseProgressSave:unchanged},
   '@/modules/Save/coins':{awardCoins:unchanged,coins:()=>0,COIN_KEY:'Poké Coin'},
   '@/modules/Dashboard/OriginalParentDashboard':{OriginalParentDashboard:marker('dashboard')},
-  '@/modules/Cultivation':{CULTIVATION_QUESTS:[],CultivationWorld:Palace},'@/modules/Speaking/SpeakingLevelControl':{SpeakingLevelControl:marker('levels')},
+  '@/modules/Cultivation/CultivationWorld':{CultivationWorld:Palace},'@/modules/Speaking/SpeakingLevelControl':{SpeakingLevelControl:marker('levels')},
   '@/modules/Cultivation/caveContent':{CAVE_QUESTS:[]},'./caveRescueSave':{mergeCaveExternalProgress:unchanged},
   '@/modules/Room/SharedRoom':{SharedRoom:Room},'@/modules/Room/catalog':{purchaseBackground:()=>null,purchaseDecoration:()=>null},'@/modules/Room/purchaseAccessory':{purchaseAccessory:()=>null},
   '@/modules/Save/storage':{
