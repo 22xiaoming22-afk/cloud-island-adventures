@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import type {useMissionRealtime} from '@/modules/Speaking/useMissionRealtime';
+import {SpeakingWordStudy} from '@/modules/Speaking/SpeakingWordStudy';
 import {CoinVoiceConsent} from '@/modules/Speaking/CoinVoiceConsent';
 import {loadFixedSpeech,playFixedSpeech} from '@/modules/Speaking/fixedSpeech';
 import {guidedIcon,guidedProp} from './guidedPresentation';
@@ -39,7 +40,7 @@ export function GuidedSpeaking({slot,lesson,voice,done,preview,volume,back,onMod
   <div className={storyIllustrated?storyStyles.scene:undefined}>{storyIllustrated&&!done?<MissionStoryArtwork sceneId={lesson.id} priority/>:<GuidedScene lesson={lesson} phase={done?'celebrate':'speak'}/>}</div>
   <div className={storyIllustrated?storyStyles.controls:undefined}>
   {healthSlot?<SavedSpeakingHealthProgress slot={healthSlot} level={1} preview={preview}/>:<SpeakingHealthProgress level={1}/>}
-  {done?<div className="guided-finish-card">{icon('check')}<h2>Let&apos;s help your friend!</h2><button className="guided-primary" onClick={back}>{icon('arrow')} Back to island</button></div>:<>
+  {done?<div className="guided-finish-card">{icon('check')}<h2>Let&apos;s help your friend!</h2><button className="guided-primary" onClick={back}>{icon('arrow')} Back to island</button></div>:<SpeakingWordStudy turnId={voice.currentTurn?.id??("help-"+lesson.id+"-g1-1")} slot={healthSlot??"test"} preview={preview||!healthSlot}>
    <p className="guided-caption">{lesson.prompt}</p>
    <ChineseMissionHelp slot={slot} preview={preview} prompt={lesson.prompt} opening={lesson.opening} voiceState={preview?undefined:voice.state} onPause={voice.cancelAttempt} onSupport={voice.markSupport} volume={volume}/>
    <button className="guided-model-card" disabled={!canModel||audio==='playing'} onClick={model} aria-label="Listen to an example">
@@ -55,7 +56,7 @@ export function GuidedSpeaking({slot,lesson,voice,done,preview,volume,back,onMod
    {(error||voice.error||audio==='error')&&<p className="guided-error" role="alert">{error||voice.error||'Sound did not play. Tap the speaker to try again.'}</p>}
    {preview&&<p className="guided-preview">Preview only · no microphone or saved progress.</p>}
    <details><summary>For parents</summary><p>A short greeting, offer, or request is enough. Clear meaning matters more than perfect words. Listening to the example counts as help, not independent speech.</p></details>
-  </>}
+  </SpeakingWordStudy>}
   </div></div>
  </section></main>;
 }

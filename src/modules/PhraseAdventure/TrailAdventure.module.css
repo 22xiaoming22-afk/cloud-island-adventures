@@ -32,3 +32,5 @@
 .answerReview .linePlay{margin:0 0 0 6px;padding:0;min-width:44px;min-height:44px}
 .audioStatus{padding:12px;border-left:3px solid #d9bd7d;color:#f0dfbb}
 @media(max-width:480px){.studyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.textChoices{grid-template-columns:1fr}.pictureChoices button{padding:4px}.card{flex-wrap:wrap}.exercise .lessonPicture{width:120px}}
+
+.phonicsSlot { display: grid; place-items: center; min-width: 3rem; min-height: 3rem; border: 1px dashed currentColor; border-radius: .5rem; }

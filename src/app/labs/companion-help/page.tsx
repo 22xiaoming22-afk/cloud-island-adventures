@@ -13,6 +13,7 @@ import {backpackFor} from '@/modules/Adventure/cloudhavenBackpack';
 import {islandURL,isIslandOrigin} from '@/modules/Network/siteRuntime.mjs';
 import styles from '../cave-rescue/rescue.module.css';
 import {VoiceControls} from '../cave-rescue/VoiceControls';
+import {SpeakingWordStudy} from '@/modules/Speaking/SpeakingWordStudy';
 import {SpeakingHelp} from '@/modules/Speaking/SpeakingHelp';
 import {retryMessage} from '@/modules/Speaking/retrySupport';
 import {QuestionReplay} from '@/modules/Speaking/QuestionReplay';
@@ -56,7 +57,7 @@ const voice=useMissionRealtime(link?{id:quest.id+'--'+link.friend.id,voiceIntro:
    <div className={styles.dialogue}>
     <SavedSpeakingHealthProgress slot={link.slot} level={tutorial||guided?1:link.level} preview={link.preview}/>
     {done?<><h2>{quest.turns.length===1?'Your friend heard your idea!':'Let us go together!'}</h2><p>{link.place.action}</p><button onClick={back}>Back to island</button></>:<>
-     <div className={styles.questionCard}>
+     <SpeakingWordStudy turnId={currentTurn.id} slot={link.slot} preview={link.preview}><div className={styles.questionCard}>
       <div className={styles.questionProgress}><span>Question {Math.min(questionIndex+1,quest.turns.length)} of {quest.turns.length}</span><ol aria-label="Conversation progress">{quest.turns.map((turn,i)=><li key={turn.id} data-current={i===questionIndex} data-done={i<questionIndex} aria-current={i===questionIndex?'step':undefined}><span className={styles.srOnly}>Question {i+1}{i<questionIndex?' finished':''}</span></li>)}</ol></div>
       <h2>{currentTurn.prompt}</h2>
       <QuestionReplay text={currentTurn.prompt} manifest="/assets/cultivation/speech-mini-v1/manifest.json" voice={link.preview?undefined:voice} volume={link.volume}/>
@@ -65,7 +66,7 @@ const voice=useMissionRealtime(link?{id:quest.id+'--'+link.friend.id,voiceIntro:
      {pictureFirst&&support}
      {link.preview?<div className={styles.previewControls}><p>Preview only. No microphone or saved progress.</p><div><button disabled={previewIndex===0} onClick={()=>setPreviewIndex(i=>i-1)}>Previous question</button><button disabled={previewIndex===quest.turns.length-1} onClick={()=>{setPreviewIndex(i=>i+1);setPreviewHelp(false);}}>Next question</button><button onClick={()=>setPreviewHelp(value=>!value)}>Show help example</button></div></div>:<VoiceControls voice={voice} friend={link.friend.name}/>}
      {error&&<p className={styles.feedback} role="status">{error}</p>}
-     {!pictureFirst&&support}
+     {!pictureFirst&&support}</SpeakingWordStudy>
     </>}
     <details className={styles.story}><summary>What happened?</summary><p>{quest.opening}</p></details>
     <small>{quest.turns.length===1?'One short answer. Then help your friend.':`${quest.turns.length} short answers. Then a little adventure.`}</small><details><summary>For parents · Level {tutorial?1:link.level}</summary><p>{tutorial?'Supported first rescue. Your saved level is unchanged.':'Game difficulty, not a school grade.'}</p></details>

@@ -264,7 +264,7 @@ test('all island combat frame entrances stop before simulation while parent sess
   const source=fs.readFileSync(new URL(relative,import.meta.url),'utf8'),start=source.indexOf('function '+name+'(ms){'),end=source.indexOf(boundary,start),prefix=source.slice(start,end);
   assert.ok(start>=0&&end>start);assert.match(prefix,/parentSessionPaused==='true'/);assert.doesNotMatch(prefix,/saveWorld\(|\.write\(|defense\.paused\s*=/);
   for(const paused of [true,false]){
-   const context={open:true,cloudSource:false,last:0,held:new Set(['w']),keys:new Set(['w']),attackBuffer:{clear(){}},telemetry:{suspend(){}},document:{hidden:false,documentElement:{dataset:{parentSessionPaused:String(paused)}}},requestAnimationFrame(){},advanced:0};
+   const context={open:true,cloudSource:false,cloudSend:null,last:0,held:new Set(['w']),keys:new Set(['w']),attackBuffer:{clear(){}},telemetry:{suspend(){}},document:{hidden:false,documentElement:{dataset:{parentSessionPaused:String(paused)}}},requestAnimationFrame(){},advanced:0};
    vm.runInNewContext(prefix+'advanced++;}\n'+name+'(100);',context);assert.equal(context.advanced,paused?0:1,relative);
   }
  }

@@ -1,5 +1,6 @@
 "use client";
 import {AdventureLoading} from '@/modules/UI/AdventureLoading';
+import {noteTrailPreview} from '@/modules/PhraseAdventure/trailExposure';
 import {useRouter} from 'next/navigation';
 import dynamic from 'next/dynamic';
 import {UiText} from "@/modules/UI/GameIcon";
@@ -85,7 +86,7 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
   if((!player||editingHero)&&screen!=='settings'&&screen!=='dashboard')return <PlayerSetup slot={activeSlot} onBack={player?()=>setEditingHero(false):undefined} onHelp={()=>setScreen('settings')} onComplete={(slot,next)=>{selectSaveSlot(slot);loadedSlotRef.current=slot;setActiveSlot(slot);setRawSave(next);setEditingHero(false);setScreen(initialScreen);}}/>;
   if (screen === "home") return <main className="game-shell adventure-home-screen"><ForestDecor /><AdventureHome chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} speakingAllowed={speakingAllowed} playerName={player?.name} onGo={setScreen} onSpiritRoom={goRoom} /></main>;
   if (screen === "dashboard") return <OriginalParentDashboard speakingAllowed={speakingAllowed} onSpeaking={()=>setScreen('cultivation')} onPhrases={()=>setScreen('phrases')} save={save} onBack={goHome} />;
-  if (screen === "phrases") return <PhraseAdventure key={String(activeSlot)} chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} progress={save.phraseAdventure} onBack={goHome} onProgress={progress=>{
+  if (screen === "phrases") return <PhraseAdventure key={String(activeSlot)} phonicsSaveKey={'local:'+String(activeSlot)} onStudyWords={words=>noteTrailPreview(String(activeSlot),words)} chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} progress={save.phraseAdventure} onBack={goHome} onProgress={progress=>{
     setSave(current=>{
       const next=mergePhraseProgressSave({...current,phraseAdventure:progress},current);
       persistSave(next,activeSlot);return next;
@@ -96,6 +97,7 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
     if(!speakingAllowed)return <main className="game-shell"><section className="settings-card"><h1>This mode is not available.</h1><button onClick={goHome}>Back to your adventure</button></section></main>;
     return (
       <CultivationWorld
+        saveSlot={activeSlot}
         speakingLevel={save.settings.speakingLevel??1}
         progress={save.cultivation}
         microphoneVolume={save.settings.microphoneVolume}

@@ -4,7 +4,7 @@
   "expected": {
     "deliveryMappings": 349,
     "tts": {
-      "public/assets/cultivation/speech-mini-v1/manifest.json": 2419,
+      "public/assets/cultivation/speech-mini-v1/manifest.json": 2424,
       "public/assets/cultivation/speech-zh-TW-v1/manifest.json": 1097
     },
     "fontUrls": 115
@@ -59,7 +59,7 @@
   ],
   "generators": {
     "outputs/sky-island-preview/cave/snowIsland.mjs": "54139887dca30f71272b5f533762dff08e85eb40126491cbd2c76b6f732ce78e",
-    "outputs/sky-island-preview/game.mjs": "b9ca1feb2cd24fda6df4b6997f2e8cfdab8715e8d08132a6b74a7733a27c17a5",
+    "outputs/sky-island-preview/game.mjs": "044d1e5072b47a187f50782f5a0592951c733826f20d5e7878947d49c6e7e57c",
     "outputs/sky-island-preview/homestead-ui.mjs": "9bff2bf68cee9ee259a27a59759fdc776c3ca0f79706e4caa1daff430fc54ca8",
     "outputs/sky-island-preview/layout.mjs": "d11aa923c0cbc7d828ceaf537ef4c78f0428b5eaeafdfab3c7faefb936a9c3e1",
     "outputs/sky-island-preview/rig/adventureMotion.mjs": "fc3ff787f0a19f0a85b10128ff19469bfb9d8c3da23c88390145371eeba440f0",
@@ -95,7 +95,7 @@
     "src/modules/Cultivation/cultivationNewFriends.ts": "a3ef65ba0445bf9ddb14fc7c96dd458f8c4c4b8340f5e2bfe2d2385c0911ff77",
     "src/modules/Cultivation/cultivationSceneArt.ts": "bf02eb8451ff1d1d760dac2a3cde04ad15f74bcf96fbdeda5c1beb26ded439be",
     "src/modules/Cultivation/storySpiritSources.ts": "de53ec7fcf0d79d027e9ea635007809e15f4fa4962dcee73c5a9ac909a6dae13",
-    "src/modules/PhraseAdventure/StoryTrailAdventure.tsx": "2ac8e2a075e433f07b2e7f2067cd5e1779db037a36ba60d26932d7a3afb94f54",
+    "src/modules/PhraseAdventure/StoryTrailAdventure.tsx": "cdfb4a0e94a3efaf2cc9f535d0883417a3ccb0ad71e2a8b2e0ffb8d4c69b24e8",
     "src/modules/Room/Room25D.tsx": "255bd7d5ee15db2b2778a708a8acc40271338ecb1be0a2e72650c63397645e9d",
     "src/modules/Room/adventureMotion.ts": "3d33ca48c478a48e89b0b5b4da5655419373acd7b5b411f0dfc25c3731b55aa1",
     "src/modules/Room/adventureRig.ts": "8d009a900904147d009f20f902c223a8638df888355d398b9c85e1e1b9278211",

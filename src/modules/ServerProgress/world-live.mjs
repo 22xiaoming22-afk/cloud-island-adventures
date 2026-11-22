@@ -124,7 +124,7 @@ export async function openLiveWorld({accountId,sessionId,io,clock=Date.now,makeI
    // for a delayed reply without extending cave controls or tab/disconnect safety.
    if(now-lastInput>(world.flight?.active?1600:800))clearControls(world);
    const command=world.cave?{kind:'cave_input',x:world.cave.input?.x||0,y:world.cave.input?.y||0}:world.flight?.active?{kind:'flight_input',x:world.flight.input?.x||0,y:world.flight.input?.y||0}:{kind:'outdoor_tick'};
-   const result=applyWorldIntent(world,command,now);if(result.ok)changed(result.next);
+   const result=applyWorldIntent(world,command,now,{trailActive:!background});if(result.ok)changed(result.next);
   }
   if(pending||(sequence>durableSequence&&(now-lastSaved>=saveEveryMs||phase==='saving')))void persist();
  }

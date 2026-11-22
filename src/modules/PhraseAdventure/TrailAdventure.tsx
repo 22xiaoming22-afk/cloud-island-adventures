@@ -11,7 +11,7 @@ import wordArt from './wordArt.json';
 import {normalizePhraseProgress,recordPhraseAnswer,type PhraseProgress} from './content.mjs';
 import styles from './TrailAdventure.module.css';
 
-export type TrailProps={chinese?:boolean;onChineseChange?:(value:boolean)=>void;progress?:unknown;onProgress?:(p:PhraseProgress)=>void;onAnswer?:(q:string,a:string)=>Promise<boolean>;onBack:()=>void};
+export type TrailProps={phonicsSaveKey?:string;chinese?:boolean;onChineseChange?:(value:boolean)=>void;progress?:unknown;onProgress?:(p:PhraseProgress)=>void;onAnswer?:(q:string,a:string)=>Promise<boolean>;onStudyWords?:(words:string[])=>void;onWordAnswer?:(word:string,correct:boolean)=>void;onBack:()=>void};
 type WordCue={url:string;start:number;end:number};
 const cues:Record<string,WordCue>={...extras,...recordings}, gloss:Record<string,string[]>={...extraGloss,...glossary};
 const pattern=/([A-Za-z]+(?:['’][A-Za-z]+)*)/g, english=/^[A-Za-z]/;
@@ -52,7 +52,7 @@ export function LegacyTrailAdventure(props:TrailProps){
  function listen(text:string,url?:string){return <button type="button" className={styles.linePlay} title={zh?'播放這段英文':'Play audio'} aria-label={'Listen: '+text} onClick={()=>playSentence(text,url)}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg></button>;}
  function lines(text:string){return <span className={styles.lineRow}>{reader(text)} {listen(text)}</span>;}
  function reader(text:string){return <WordReader text={text} focus={q.word} onHear={hear}/>;}
- async function choose(answer:string){if(lock.current||solved)return;lock.current=true;setBusy(true);stop();try{let ok=false;if(props.onAnswer)ok=await props.onAnswer(q.id,answer);else if(props.onProgress){props.onProgress(recordPhraseAnswer(progress,q.id,answer));ok=answer===q.answer;}else throw Error();setPicked(answer);setSolved(ok);setNotice(ok?'That fits the story.':q.clue);}catch{setNotice('Not saved yet. Check your connection and try again.');}finally{lock.current=false;setBusy(false);}}
+ async function choose(answer:string){if(lock.current||solved)return;lock.current=true;setBusy(true);stop();try{let ok=false;if(props.onAnswer)ok=await props.onAnswer(q.id,answer);else if(props.onProgress){props.onProgress(recordPhraseAnswer(progress,q.id,answer));ok=answer===q.answer;}else throw Error();props.onWordAnswer?.(q.word,ok);setPicked(answer);setSolved(ok);setNotice(ok?'That fits the story.':q.clue);}catch{setNotice('Not saved yet. Check your connection and try again.');}finally{lock.current=false;setBusy(false);}}
  function next(){if(!solved)return;reset();if(step<4)setStep(step+1);else setPage('end');}
  const currentWord=word||q.word.toLowerCase(),[meaning,icon]=gloss[currentWord]??[];
  const painting=paintedKinds[literalWordKinds[currentWord]||icon||''];

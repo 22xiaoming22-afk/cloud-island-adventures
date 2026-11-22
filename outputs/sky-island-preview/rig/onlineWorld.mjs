@@ -58,5 +58,5 @@ export function displayCheckpoint(envelope){
  const actors=new Map(w.objects.map(o=>[o.id,o]));
  d.shots=d.shots.map(p=>({...p,target:actors.get(p.target)})).filter(p=>p.target);
  if(envelope.snapshot.flight?.active)Object.assign(w.hero,envelope.snapshot.flight.position);
- syncParty(w);return {flight:envelope.snapshot.flight,state:w,defense:d,combat:envelope.snapshot.combat,cave:envelope.snapshot.cave};
+ syncParty(w);return {flight:envelope.snapshot.flight,state:w,defense:d,combat:envelope.snapshot.combat,trailFinds:envelope.snapshot.trailFinds,cave:envelope.snapshot.cave};
 }

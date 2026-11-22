@@ -95,6 +95,14 @@
   "choice-cultivation-g3-reed-ferret-falling-tools-8": [["Paint the pot a brighter color","Use a shorter pot with a wider base","Add more long brushes on top","Put a pebble under one edge"],1]
 },
 "openings": {
+  "cultivation-g1-fire-nest-problem-level-1": "The wind broke my nest.",
+  "cultivation-g1-fire-nest-problem-level-2": "The wind broke my nest.",
+  "choice-cultivation-g1-fire-bird-nest-1": "The wind broke my nest.",
+  "cultivation-g1-peach-basket-problem-level-1": "My basket is empty. Let's share peaches.",
+  "cultivation-g1-peach-basket-problem-level-2": "My basket is empty. Let's share peaches.",
+  "choice-cultivation-g1-peach-panda-basket-1": "My basket is empty. Let's share peaches.",
+  "help-shade-g1-1-level-1": "I'm hot. Let's rest in the shade.",
+  "help-shade-g1-1-level-2": "I'm hot. Let's rest in the shade.",
   "help-water-g1-1-level-1": "I'm thirsty. Here is some water.",
   "help-water-g1-1-level-2": "I'm thirsty. Here is some water.",
   "help-mist-trail-g1-1-level-1": "I am lost. Follow the blue flowers.",

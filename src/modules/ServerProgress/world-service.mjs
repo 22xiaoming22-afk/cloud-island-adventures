@@ -5,8 +5,19 @@ import {decodeSave,encodeSave,validateSaveSnapshot} from '../../../outputs/sky-i
 import {realmLayout} from '../../../outputs/sky-island-preview/rig/realmState.mjs';
 import {caveLayout,CAVE_WALK_SPEED} from '../../../outputs/sky-island-preview/cave/caveEngine.mjs';
 import {gearCatalog,syncRoomWeapon,normalizeBackpack} from '../../../outputs/sky-island-preview/equipment.mjs';
+import {snowLayout,newSnowHallRun} from '../../../outputs/sky-island-preview/cave/snowIsland.mjs';
 import {makeWorldDelta} from '../../../outputs/sky-island-preview/rig/worldDelta.mjs';
 
+function packSceneRun({layout,discovered,guard,damageRoll,...run}){
+ void layout;void guard;void damageRoll;
+ return {...run,discovered:[...discovered]};
+}
+function unpackScene(cave){
+ if(!cave)return null;
+ const layout=cave.snow?(cave.hall?newSnowHallRun().layout:snowLayout()):cave.realm?realmLayout(cave.id):caveLayout(cave.id);
+ return {...cave,run:{...cave.run,moveSpeed:CAVE_WALK_SPEED,layout,discovered:new Set(cave.run.discovered)},
+  ...(cave.outside?{outside:{...cave.outside,layout:snowLayout(),discovered:new Set(cave.outside.discovered)}}:{})};
+}
 export function packWorld(world){
  const {state,defense,cave,...meta}=world;
  const island=JSON.parse(encodeSave(state,defense,new Date(0)));
@@ -14,10 +25,7 @@ export function packWorld(world){
  // authoritative checkpoint must retain those and reconnect projectile targets.
  island.world.objects=state.objects;island.defense.shots=defense.shots.map(shot=>({...shot,target:shot.target.id}));
  let savedCave=null;
- if(cave){const {layout,discovered,guard,damageRoll,...run}=cave.run;
-  void layout;void guard;void damageRoll;
-  savedCave={id:cave.id,...(cave.realm?{realm:true}:{}),input:cave.input,run:{...run,discovered:[...discovered]}};
- }
+ if(cave){const {run,outside,...scene}=cave;savedCave={...scene,run:packSceneRun(run),...(outside?{outside:packSceneRun(outside)}:{})};}
  return {...meta,island,cave:savedCave};
 }
 export function unpackWorld(snapshot){
@@ -27,7 +35,7 @@ export function unpackWorld(snapshot){
  const state={...w,tiles:new Map(w.tiles),freeParts:new Set(w.freeParts),gardenTimers:new Map(w.gardenTimers)};
  const actors=new Map(w.objects.map(o=>[o.id,o]));
  const defense={...d,cooldowns:new Map(d.cooldowns),damage:new Map(d.damage),shots:d.shots.map(p=>({...p,target:actors.get(p.target)})).filter(p=>p.target)};
- return {version,last,nextStep,nextHit,...(Array.isArray(snapshot.buildHistory)?{buildHistory:snapshot.buildHistory}:{}),...(snapshot.flight?{flight:snapshot.flight}:{}),combat:snapshot.combat??{immune:0,shots:[]},state,defense,cave:cave?{...cave,run:{...cave.run,moveSpeed:CAVE_WALK_SPEED,layout:cave.realm?realmLayout(cave.id):caveLayout(cave.id),discovered:new Set(cave.run.discovered)}}:null};
+ return {version,last,nextStep,nextHit,...(Array.isArray(snapshot.buildHistory)?{buildHistory:snapshot.buildHistory}:{}),...(snapshot.flight?{flight:snapshot.flight}:{}),...(snapshot.trailFinds?{trailFinds:structuredClone(snapshot.trailFinds)}:{}),combat:snapshot.combat??{immune:0,shots:[]},state,defense,cave:unpackScene(cave)};
 }
 export function bindWorldRoom(s,room){
  const previous=s.backpack,accessories=(room.unlockedAccessoryIds||[]).filter(id=>gearCatalog.has(id)).map(id=>({...gearCatalog.get(id),id}));

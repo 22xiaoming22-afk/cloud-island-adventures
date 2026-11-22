@@ -4,12 +4,13 @@ import {CULTIVATION_QUESTS,type CultivationQuest} from '@/modules/Cultivation/cu
 import {palaceQuestsForLevel} from '@/modules/Cultivation/leveledContent';
 import {MissionStoryArtwork} from '@/modules/Cultivation/MissionStoryArtwork';
 import {CultivationBeastArt} from '@/modules/Cultivation/CultivationBeastArt';
+import {SpeakingWordStudy} from '@/modules/Speaking/SpeakingWordStudy';
 import {QuestionReplay} from '@/modules/Speaking/QuestionReplay';
 import {SPEAKING_LEVELS,type SpeakingLevel} from '@/modules/Speaking/speakingLevels';
 import {orderChoices} from '@/modules/UI/orderChoices';
 
 // The online palace can replay authored scenes, but has no write or microphone capability.
-export function OnlinePalace({completed,onBack}:{completed:Record<string,number>;onBack:()=>void}){
+export function OnlinePalace({completed,trailScope,phraseProgress,onBack}:{completed:Record<string,number>;trailScope?:string;phraseProgress?:unknown;onBack:()=>void}){
  const [level,setLevel]=useState<SpeakingLevel>(1);
  const [quest,setQuest]=useState<CultivationQuest|null>(null);
  const [step,setStep]=useState(0);
@@ -25,12 +26,13 @@ export function OnlinePalace({completed,onBack}:{completed:Record<string,number>
    </article>)}</div></section>:<section className="cultivation-stage"><button className="cultivation-back" onClick={()=>setQuest(null)}>Back to spirits</button>
    <article className="cultivation-story-card"><div className="cultivation-story-art"><MissionStoryArtwork sceneId={quest.id} turnId={turn?.id}/></div><div className="cultivation-story-copy">
     <small>{quest.beastName} · {step+1} / {quest.turns.length+1}</small>
-    {!turn&&<p>{quest.opening}</p>}<h2>{turn?.prompt??quest.choicePrompt}</h2>
+    <SpeakingWordStudy turnId={turn?.id??''} slot={1} trailScope={trailScope} phraseProgress={phraseProgress}>{!turn&&<p>{quest.opening}</p>}<h2>{turn?.prompt??quest.choicePrompt}</h2>
     <QuestionReplay key={step} manifest={manifest} text={turn?.prompt??(quest.opening+' '+quest.choicePrompt)}/>
     {!turn?<><div className="cultivation-choice-grid">{orderChoices(quest.id,quest.choices).map(choice=><button key={choice.label} onClick={()=>{setFeedback(choice.response);if(choice.correct)setStep(1);}}>{choice.label}</button>)}</div><p role="status">{feedback}</p></>:<>
      <p>{step===1&&feedback}</p><small>Listen and think. Microphone off.</small>
      <button className="cultivation-primary" onClick={()=>step===quest.turns.length?setQuest(null):setStep(step+1)}>{step===quest.turns.length?'Back to spirits':'Next part'}</button>
     </>}
+    </SpeakingWordStudy>
    </div></article></section>}
  </main>;
 }

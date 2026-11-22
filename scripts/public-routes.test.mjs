@@ -161,6 +161,7 @@ function adventureFixture({profile=true,speaking=false,onlineAccount=null}={}){
   '@/modules/ServerProgress/OnlineAdventure':{OnlineAdventure:Online},
   '@/modules/Save/adventureWallet':{mergeAdventureCredit:unchanged},'@/modules/Save/speakingHealth':{mergeSpeakingHealthSave:unchanged},
   '@/modules/ParentAccess/useSpeakingAccess':{useSpeakingAccess:()=>speaking},
+  '@/modules/PhraseAdventure/trailExposure':{noteTrailPreview:()=>{}},
   '@/modules/PhraseAdventure/StoryTrailAdventure':{StoryTrailAdventure:Phrase},
   '@/modules/Save/phraseAdventureProgress':{mergePhraseProgressSave:unchanged},
   '@/modules/Save/coins':{awardCoins:unchanged,coins:()=>0,COIN_KEY:'Poké Coin'},

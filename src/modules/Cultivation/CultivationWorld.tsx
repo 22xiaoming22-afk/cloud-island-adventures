@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useMissionRealtime } from "@/modules/Speaking/useMissionRealtime";
 import {coinMissionKey} from '@/modules/Speaking/coinMissionKey';
 import {CoinVoiceConsent} from '@/modules/Speaking/CoinVoiceConsent';
-import type { CultivationProgress, LearningAssessment } from "@/modules/Save/storage";
+import type { CultivationProgress, LearningAssessment, SaveSlot } from "@/modules/Save/storage";
 import { CULTIVATION_QUESTS, type CultivationQuest } from "@/modules/Cultivation/cultivationContent";
 import {palaceQuestsForLevel} from './leveledContent';
 import {cultivationHealthCredit} from './cultivationHealthCredit';
@@ -17,6 +17,7 @@ import {SpeakingHealthProgress} from '@/modules/UI/SpeakingHealthProgress';
 import { orderChoices } from "@/modules/UI/orderChoices";
 import { CultivationBeastArt } from "./CultivationBeastArt";
 import { PalaceMotion } from "./PalaceMotion";
+import {SpeakingWordStudy} from '@/modules/Speaking/SpeakingWordStudy';
 import {SpeakingHelp} from '@/modules/Speaking/SpeakingHelp';
 import {beginnerChoicePicture} from '@/modules/Speaking/beginnerPictures';
 import {QuestionReplay} from '@/modules/Speaking/QuestionReplay';
@@ -29,6 +30,7 @@ import {hasMissionStoryArt,missionStoryArt,missionStoryAfterArt} from './mission
 import storyStyles from './MissionStoryArtwork.module.css';
 
 type Props = {
+  saveSlot: SaveSlot;
   speakingLevel: SpeakingLevel;
   progress: CultivationProgress;
   microphoneVolume: number;
@@ -42,7 +44,7 @@ type Props = {
 
 type View = "home" | "trail" | "quest" | "house";
 
-export function CultivationWorld({ progress, speakingLevel, microphoneVolume, microphoneDeviceId, onMainMenu, onRoom, onDashboard, onAnswer, onComplete }: Props) {
+export function CultivationWorld({ saveSlot, progress, speakingLevel, microphoneVolume, microphoneDeviceId, onMainMenu, onRoom, onDashboard, onAnswer, onComplete }: Props) {
   const [view, setView] = useState<View>("home");
   const availableQuests=palaceQuestsForLevel(CULTIVATION_QUESTS,speakingLevel);
   const [quest, setQuest] = useState<CultivationQuest | null>(null);
@@ -210,6 +212,7 @@ export function CultivationWorld({ progress, speakingLevel, microphoneVolume, mi
           <section className="cultivation-talk-card">
             <div className={`cultivation-talk-art ${storyArt?storyStyles.panel:''}`}>{storyArt?<MissionStoryArtwork sceneId={quest.id} turnId={currentTurn.id} priority/>:<CultivationBeastArt name={quest.beastName} image={quest.beastImage} priority/>}<div>Let’s help together.</div></div>
             <div className="cultivation-talk-copy">
+              <SpeakingWordStudy turnId={currentTurn.id} slot={saveSlot}>
               <div className="cultivation-progress"><span style={{ width: `${((voice.turnIndex + 1) / quest.turns.length) * 100}%` }} /></div>
               <small>SPIRIT BOND {Math.min(voice.turnIndex + 1, quest.turns.length)} / {quest.turns.length}</small>
               <p className="cultivation-turn-context">{turnContext}</p>
@@ -229,6 +232,7 @@ export function CultivationWorld({ progress, speakingLevel, microphoneVolume, mi
                 {voice.state === "speaking" && <button className="rescue-listen-now" onClick={voice.startListeningNow}><UiText text={"🎙 "}/>{voice.speechActionLabel}</button>}
               </>}
               {typeof document!=='undefined'&&document.documentElement.dataset.voiceMode!=='disabled'&&<small className="mission-instruction">Speak in English, then tap Finished.</small>}
+              </SpeakingWordStudy>
             </div>
           </section>
         )}

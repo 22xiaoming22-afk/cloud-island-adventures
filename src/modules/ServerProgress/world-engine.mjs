@@ -18,11 +18,14 @@ import {REALMS,REALM_GEAR,newRealmRun,realmWork,realmPath} from '../../../output
 import {realmExitResult} from '../../../outputs/sky-island-preview/rig/realmExit.mjs';
 import {taskDefinition} from '../../../outputs/sky-island-preview/rig/islandTasks.mjs';
 import {beginRealmPhrase,answerRealmPhrase} from '../../../outputs/sky-island-preview/rig/realmPhrases.mjs';
+import {advanceTrailFinds,beginTrailReview,answerTrailReview} from './world-trail-finds.mjs';
 import {applyFlight} from './world-flight.mjs';
 import {bindDefense} from '../../../outputs/sky-island-preview/rig/fortifications.mjs';
 import {starterTools} from '../../../outputs/sky-island-preview/cave/starterJourney.mjs';
 import {CAVES} from '../../../outputs/sky-island-preview/cave/caveContent.mjs';
-import {newCaveRun,caveAttack,caveStep} from '../../../outputs/sky-island-preview/cave/caveEngine.mjs';
+import {newCaveRun,caveAttack,caveRoute,caveStep} from '../../../outputs/sky-island-preview/cave/caveEngine.mjs';
+import {SNOW_ID,SNOW_GATE,SNOW_HALL_START,newSnowRun,newSnowHallRun,normalizeSnowProgress,stepSnow,claimSnowVictory,claimSnowHallVictory} from '../../../outputs/sky-island-preview/cave/snowIsland.mjs';
+import {SNOW_ICE_GATE} from '../../../outputs/sky-island-preview/rig/snowPreparation.mjs';
 import {nearbyRescue} from '../../../outputs/sky-island-preview/cave/phraseRescue.mjs';
 import {settleRescuedCave} from '../../../outputs/sky-island-preview/cave/caveCompletion.mjs';
 import {claimPrismrootVault,populatePrismrootVault} from '../../../outputs/sky-island-preview/cave/dungeon.mjs';
@@ -68,7 +71,7 @@ export function freshServerWorld(now){
  if(!Number.isSafeInteger(now)||now<0)throw Error('invalid_clock');
  return {version:1,state:fresh(),defense:defenseState(),last:now,nextStep:now,nextHit:now,cave:null};
 }
-export function applyWorldIntent(prior,c,now,{liveClock=false}={}){
+export function applyWorldIntent(prior,c,now,{liveClock=false,trailActive=true}={}){
  if(!Number.isSafeInteger(now)||now<prior.last)return fail('invalid_clock');
  // A swing at the end of a predicted path uses ONE receipt and server clock.
  // Only legal movement survives a miss; the client can never supply damage.
@@ -101,7 +104,7 @@ export function applyWorldIntent(prior,c,now,{liveClock=false}={}){
   for(const d of c.dirs){const [x,y]={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}[d];result=applyWorldIntent(result.next,{kind:'step',x,y},t);if(!result.ok)return result;t+=TILE_STEP_MS;}
   return result;
  }
- const bindings={takeoff:[],land:[],flight_input:['x','y'],sky_attack:['target'],outdoor_tick:[],start_night:[],undo_build:[],blueprint:['plan','x','y','turn'],move_building:['x','y','toX','toY','whole'],rotate_building:['x','y'],harvest_garden:['x','y'],step:['x','y'],gather:['target'],attack:['target'],build:['x','y','piece','turn'],remove:['x','y','piece'],equip_realm:['id','wear'],realm_enter:['id'],realm_begin:[],realm_answer:['question','choice'],realm_work:['step'],realm_claim:[],realm_walk:['x','y'],cave_enter:['id'],cave_input:['x','y'],cave_attack:['target'],cave_phrase_begin:[],cave_phrase_rescue:['question','answer'],cave_leave:[]};
+ const bindings={takeoff:[],land:[],flight_input:['x','y'],sky_attack:['target'],outdoor_tick:[],start_night:[],undo_build:[],blueprint:['plan','x','y','turn'],move_building:['x','y','toX','toY','whole'],rotate_building:['x','y'],harvest_garden:['x','y'],step:['x','y'],gather:['target'],attack:['target'],build:['x','y','piece','turn'],remove:['x','y','piece'],equip_realm:['id','wear'],realm_enter:['id'],realm_begin:[],realm_answer:['question','choice'],realm_work:['step'],realm_claim:[],realm_walk:['x','y'],cave_enter:['id'],cave_input:['x','y'],cave_attack:['target'],trail_begin:['words','pileId'],trail_answer:['word','choice','pileId'],snow_hall:[],snow_walk:['x','y'],cave_phrase_begin:[],cave_phrase_rescue:['question','answer'],cave_leave:[]};
  bindings.steer_path=['fromX','fromY','dirs'];
  if(!c||!Object.hasOwn(bindings,c.kind)||!shape(c,['kind',...bindings[c.kind]]))return fail('invalid_command');
  if(c.kind==='steer_path'){
@@ -119,14 +122,32 @@ export function applyWorldIntent(prior,c,now,{liveClock=false}={}){
   const error=applyFlight(next,c,now,w);if(error)return fail(error);next.last=now;return {ok:true,next};
  }
  if(!next.cave)advanceOutdoorCombat(s,d,next.combat??={immune:0,shots:[]},now-prior.last);
+ if(c.kind==='trail_answer'||c.kind==='trail_begin'){
+  const error=(c.kind==='trail_begin'?beginTrailReview:answerTrailReview)(next,c);if(error)return fail(error);next.last=now;return {ok:true,next};
+ }
+ if(trailActive)advanceTrailFinds(next,now-prior.last);
  if(next.cave){
   const {run}=next.cave;for(const enemy of run.enemies)enemy.cloudRecovery??=null;
   const realm=next.cave.realm?REALMS.find(r=>r.id===next.cave.id):null;
-  if(!['cave_attack','cave_input','cave_leave',...(realm?['realm_begin','realm_answer','realm_work','realm_claim','realm_walk']:['cave_phrase_begin','cave_phrase_rescue'])].includes(c.kind))return fail('wrong_scene');
+  const snow=next.cave.snow===true;
+  if(!['cave_attack','cave_input','cave_leave',...(snow?['snow_hall','snow_walk']:realm?['realm_begin','realm_answer','realm_work','realm_claim','realm_walk']:['cave_phrase_begin','cave_phrase_rescue'])].includes(c.kind))return fail('wrong_scene');
   if(c.kind==='cave_input'&&!vec(c.x,c.y))return fail('invalid_command');
   if(c.kind==='cave_attack'&&(!id(c.target)||!run.enemies.some(e=>e.id===c.target&&e.hp>0)))return fail('unknown_target');
   // A reading prompt anchors the player at the acknowledged encounter; the
   // previous chase/path must not carry the child away while choosing an answer.
+  if(c.kind==='snow_walk'){
+   if(!Number.isInteger(c.x)||!Number.isInteger(c.y)||!run.layout.floor.has(c.x+','+c.y))return fail('blocked');
+   run.target=null;run.path=caveRoute(run.hero,{x:c.x,y:c.y},run.layout);next.cave.input=null;
+  }
+  if(c.kind==='snow_hall'){
+   const hall=next.cave.hall===true,gate=hall?SNOW_HALL_START:SNOW_ICE_GATE;
+   if(Math.hypot(run.hero.x-gate.x,run.hero.y-gate.y)>=3)return fail('out_of_range');
+   const active=hall?next.cave.outside:newSnowHallRun(run.hp,run.maxHp);
+   if(!active)return fail('wrong_scene');
+   active.hp=run.hp;active.maxHp=run.maxHp;active.target=null;active.path=[];active.moving=false;
+   next.cave={id:SNOW_ID,snow:true,hall:!hall,run:active,input:null,...(!hall?{outside:{...run,target:null,path:[],moving:false}}:{})};
+   next.last=now;return {ok:true,next};
+  }
   if(c.kind==='cave_phrase_begin'){
    if(!nearbyRescue(next.cave,s.caveAdventure))return fail('out_of_range');
    next.cave.input=null;run.path=[];run.target=null;run.moving=false;
@@ -139,12 +160,13 @@ export function applyWorldIntent(prior,c,now,{liveClock=false}={}){
   // back-date a swing. Idle/offline time never earns unattended progress.
   run.damageRoll=wid=>rareDamage(s,wid);run.guard=()=>rareGuard(s);
   let ms=Math.min(500,now-prior.last);
-  while(ms>0&&run.hp>0){const t=Math.min(ms,50);caveStep(run,t/1000,weapon,next.cave.input);ms-=t;}
+  while(ms>0&&run.hp>0){const t=Math.min(ms,50);(snow?stepSnow:caveStep)(run,t/1000,weapon,next.cave.input);ms-=t;}
   run.damageRoll=null;run.guard=null;
   const defeated=run.events.filter(e=>e.name.startsWith('death:')).length;
   run.events.length=0;
   if(defeated)s.defeated+=defeated;
-  if(run.enemies.some(e=>e.boss&&e.hp===0))claimPrismrootVault(s.caveAdventure,s.materials);
+  if(snow)(next.cave.hall?claimSnowHallVictory:claimSnowVictory)(s,run);
+  else if(run.enemies.some(e=>e.boss&&e.hp===0))claimPrismrootVault(s.caveAdventure,s.materials);
   if(c.kind==='cave_phrase_rescue'){
    if(run.hp<=0)return fail('not_alive');
    const q=nearbyRescue(next.cave,s.caveAdventure);
@@ -227,6 +249,10 @@ export function applyWorldIntent(prior,c,now,{liveClock=false}={}){
   const realm=REALMS.find(r=>r.id===c.id),portal=realm&&taskDefinition(realm.id);
   if(!portal||!tool.fight||Math.hypot(s.hero.x-portal.x,s.hero.y-portal.y)>=4)return fail('out_of_range');
   next.cave={id:realm.id,realm:true,input:null,run:newRealmRun(s,realm.id)};
+ }else if(c.kind==='cave_enter'&&c.id===SNOW_ID){
+  if(!tool.fight||Math.hypot(s.hero.x-SNOW_GATE.x,s.hero.y-SNOW_GATE.y)>2.5)return fail('out_of_range');
+  s.snowIsland=normalizeSnowProgress(s.snowIsland);s.snowIsland.visited=true;
+  next.cave={id:SNOW_ID,snow:true,hall:false,input:null,run:newSnowRun(s.hp,maxHeroHp(s))};
  }else if(c.kind==='cave_enter'){
   const cave=CAVES.find(e=>e.id===c.id);if(!cave||!tool.fight||Math.hypot(s.hero.x-cave.x,s.hero.y-cave.y)>2.5)return fail('out_of_range');
   const run=newCaveRun(s.hp,cave.id,maxHeroHp(s));

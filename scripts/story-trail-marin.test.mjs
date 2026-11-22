@@ -72,3 +72,27 @@ test('all 349 newly recorded or reused Marin samples are separate valid local PC
   assert.ok(wav.length>=9600,url);
  }
 });
+
+test('every story sentence and tappable word reuses or plays the verified Marin bank',()=>{
+ const extraAudio=JSON.parse(fs.readFileSync(new URL('../src/modules/PhraseAdventure/storyTrailCurriculumAudio.json',import.meta.url),'utf8'));
+ const bank=Object.values(JSON.parse(fs.readFileSync(new URL('../public/assets/cultivation/speech-mini-v1/manifest.json',import.meta.url),'utf8')).entries);
+ const valid=url=>url.startsWith('/assets/cultivation/story-trail-curriculum-marin-v1/')||bank.some(row=>row.url===url&&row.voice==='marin'&&row.model?.startsWith('gpt-'));
+ for(const url of [...Object.values(extraAudio.lines),...Object.values(extraAudio.words)]){assert.ok(valid(url),url);assert.ok(fs.statSync(file(url)).size>1000,url);}
+ for(const text of phrases)assert.ok(marin.lines[text]||reviewed[text]||extraAudio.lines[text],text);
+ for(const word of words)assert.ok(marin.words[word]||reviewed[word]||extraAudio.words[word],word);
+});
+
+test('story-time highlights use word timing from the actual narration file',()=>{
+ const marks=JSON.parse(fs.readFileSync(new URL('../src/modules/PhraseAdventure/storyTrailWordTimings.json',import.meta.url),'utf8'));
+ const curriculum=JSON.parse(fs.readFileSync(new URL('../src/modules/PhraseAdventure/storyTrailCurriculumAudio.json',import.meta.url),'utf8'));
+ for(const text of new Set(storyLevels.flatMap(level=>level.beats.map(beat=>beat.text)))){
+  const row=marks[text];
+  assert.equal(row.url,curriculum.lines[text]??marin.lines[text]??reviewed[text]);
+  assert.equal(row.times.length,text.match(/[A-Za-z]+(?:['’][A-Za-z]+)*/g).length,text);
+  const wav=read(row.url),duration=(wav.length-44)/48000;
+  for(const [i,[start,end]] of row.times.entries()){
+   assert.ok(start>=0&&end>start&&end<=duration+.12,text);
+   if(i)assert.ok(start>=row.times[i-1][1]-.011,text);
+  }
+ }
+});

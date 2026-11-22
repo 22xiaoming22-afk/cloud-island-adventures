@@ -75,6 +75,7 @@ test('active chapter hides vocabulary and answer recordings until the finish, in
   await f.click(caption(i===19?'Finish the story':'Next'));
   if(i===9){assert.ok(!hasReview(f.render()));await f.click(caption('Continue the story'));}
  }
+ await f.click(caption('Skip story'));
  const review=nodes(f.render(),n=>n.props?.className==='answerReview')[0];
  assert.ok(review);
  assert.equal(nodes(review,n=>n.type==='li').length,20);
