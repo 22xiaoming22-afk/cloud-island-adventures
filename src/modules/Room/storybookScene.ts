@@ -31,6 +31,7 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
   playerName();
   const heroArt = document.createElement("img"); heroArt.className = "storybook-body"; heroArt.alt = "Your hero";
   const sprite = createHeroSprite({roomEntry:true});
+  let nameAnchor = '50%';
   let activeGear: RoomProgress["accessories"] = { head: null, hand: null, back: null, aura: null }, spriteActive = true, currentZone: SanctuaryZone = "overview";
   let lastTime = 0, animation = 0;
   // My Room is a dressing display, not another movement scene. Keep the
@@ -139,7 +140,14 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
   function zoom(close: boolean) { zoomed = close; stage.classList.toggle("storybook-stage--close", zoomed); }
   function tick(time: number) {
     const delta = Math.min((time-lastTime)/1000,.05); lastTime=time;
+    sprite.canvas.dataset.roomNameAnchor ??= '';
     sprite.draw(0,false,1,activeGear,activeAvatar,savedRoom?.heroGender||'boy');
+    const x = sprite.canvas.dataset.roomNameAnchor;
+    const nextNameAnchor = spriteActive && x ? `${100 * Number(x) / sprite.canvas.width}%` : '50%';
+    if (nextNameAnchor !== nameAnchor) {
+      nameAnchor = nextNameAnchor;
+      nameplate.style.left = nameAnchor;
+    }
     movingFriend?.update(delta, currentZone === "overview" && !zoomed, matchMedia("(prefers-reduced-motion: reduce)").matches);
     animation=requestAnimationFrame(tick);
   }

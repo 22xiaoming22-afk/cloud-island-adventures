@@ -340,6 +340,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear
 window.addEventListener('storage',e=>{if(tourPoint||e.key!==activeSaveKey)return;blockExternalSave();});
 const defensePanel=document.createElement('section');defensePanel.className='defense-panel';defensePanel.innerHTML='<small>🛡 Protect the village</small><h3 id="day-status">Day 1 · Build and explore</h3><p id="village-status">Village 100 / 100 · Three waves tonight</p><progress id="village-health" max="100" value="100"></progress><p id="night-help">Build floors, then walls and towers. The night waits for you.</p><button id="ready-night">🌙 Start the night</button> <button id="pause-world" aria-pressed="false">⏸ Pause</button>';
 document.querySelector('aside').prepend(defensePanel);
+$('pause-world').hidden=!!cloudWorld;
 const routeHint=document.createElement('p');routeHint.className='quiet';routeHint.textContent='Leave a path to guide creatures past your towers. Block every path, and they will break a wall. Close gates to block creatures. Open gates let everyone through.';defensePanel.append(routeHint);
 const builderPanel=document.createElement('section');builderPanel.className='builder-panel';builderPanel.innerHTML='<small>LET US BUILD</small><h3>🏠 Build your village</h3><button id="creative" aria-pressed="false">🧱 Free Build: off</button><p id="builder-help">Gather wood and stone, or turn on Free Build.</p><button id="builder-meadow">🌿 Build in the meadow</button><div class="blueprints"></div><p id="build-selection">Tap Build to make your own home.</p>';
 document.querySelector('aside').prepend(builderPanel);
@@ -744,6 +745,7 @@ function acceptOnlineWorld(envelope,keepMotion=false){
  else if(keepMotion&&!resetCombat){Object.assign(s.hero,{x:before.x,y:before.y,moving:before.moving});}
  else if(!resetCombat&&diff>.01&&diff<=1.5){const end={...s.hero};cloudTween={start:performance.now(),before,end};heroLocomotion.facing=locomotionFacing(end.x-before.x,end.y-before.y,heroLocomotion.facing);face=stableFacing(end.x-before.x,end.y-before.y,face);}else cloudTween=null;
  const snow=next.cave?.snow?next.cave:null;snowUI?.applyCloudView(snow);
+ defenseUI();
  caveUI?.applyCloudView(next.cave?.realm||snow?null:next.cave,resetCombat);realmUI?.applyCloudView(snow?null:next.cave,resetCombat);updateRareGear();
 }
 function tickOnlineDisplay(dt,ms,frameMs){
@@ -930,6 +932,15 @@ questBoard=mountQuestBoard({getSpeakingAllowed:speakingAllowed,getState:()=>s,ca
  interfaceUI.open('adventure');setMode('explore');pendingRealm=null;caveUI.cancelNavigation();
  if(entry.kind==='task')return islandTasks.navigateTask(entry.id);
  if(entry.kind==='cave')return caveUI.navigate(entry.id);
+ if(entry.id==='snow-island'&&cloudWorld){
+  if(!cloudActions){message('Please wait for the island to connect.');return false;}
+  if(!starterTools(s).fight){message('Help your island friends first.');return false;}
+  if(islandFlight.active){message('Land on the island first.');return false;}
+  message('Heading to the Snow Island gate.');
+  canvas.focus();
+  void cloudActions.goTo(entry.target,{kind:'cave_enter',id:entry.id});
+  return true;
+ }
  if(entry.kind==='realm')return enterRealm(entry.id);
  if(entry.kind==='buddy'){const card=document.querySelector('.buddy-request');card?.scrollIntoView({block:'nearest'});card?.querySelector('button:not([hidden])')?.focus();return true;}
  return false;

@@ -208,7 +208,7 @@ export function createAdventureRig({auditReadbacks=false}={}){
  let cachedFrontAnchors:{hand:Point;head:Point}|undefined;
  // Equipment may extend beyond the body cell. Keep extra space on both sides
  // for long weapons, wing packs and floor charms; never resize the body to fit.
- const composite=document.createElement('canvas');composite.width=1536;composite.height=1024;const c=composite.getContext('2d',{willReadFrequently:auditReadbacks})!;let hasFrame=false,lastCompositeKey='',lastBodyKey='';
+ const composite=document.createElement('canvas');composite.width=1536;composite.height=1024;const c=composite.getContext('2d',{willReadFrequently:auditReadbacks})!;let hasFrame=false,lastCompositeKey='',lastBodyKey='',compositeHeadOffset=0;
  const posedBody=document.createElement('canvas');posedBody.width=posedBody.height=512;const posed=posedBody.getContext('2d')!;
  let lastTime=-1,armorMotion=0;
  const mixedGait=new WeakMap<HTMLCanvasElement,{owner:string;time:number;weight:number}>();
@@ -489,6 +489,7 @@ export function createAdventureRig({auditReadbacks=false}={}){
    const paintedHead=paintedAnchors?.head,registered=identity&&(nativeProfileHead?baseEquipmentHead(identity.id,armorCell)?.hair:registeredAccessoryHead(identity.id,identity.view,armorCell,(armorWorn&&armorCell>=3?ARMOR_WALK_BASELINE[armorView]:0)+(identity.gender==='girl'?GIRL_COLLAR_OVERLAP:0)));
    const center=paintedHead?(authoredAction||outfitAction||paintedArmorAttack||heldRearFlight||fittedRearStride||paintedFlute?paintedHead:gaitAnchor(jointPoint(paintedHead,pose))):registered?gaitAnchor(jointPoint(registered,pose)):gaitAnchor(headAnchor(frame,pose));
    if(hat&&hatArt){c.save();if((paintedArmorAttack||authoredAction||outfitAction)&&!frontLocomotion&&side){c.translate(center.x*2,0);c.scale(-1,1);}if(headProfile&&profileArt){const scale=Math.min(headProfile.width/profileArt.width,headProfile.height/profileArt.height),w=profileArt.width*scale,h=profileArt.height*scale;c.drawImage(profileArt,center.x+headProfile.offsetX-w/2,center.y+headProfile.bottom-h,w,h);}else if(hat.id==='leaf-headband'||hat.id==='cloud-crown'){const row=hat.id==='cloud-crown'?1:0;c.drawImage(hatArt,side?640:0,row*640,640,640,center.x-76,center.y-132,152,152);}else if(hat.id==='moon-tiara'||hat.id==='phoenix-circlet'){const w=hatArt.width/2,h=hatArt.height/2;c.drawImage(hatArt,side?w:0,hat.id==='moon-tiara'?0:h,w,h,center.x-71,center.y-66,142,71);}else headwear.draw(c,hat.id,center.x,center.y,138,side,Infinity,.12);c.restore();}
+   compositeHeadOffset=mirror*(center.x-bodyCenter);
    if(ctx.canvas.dataset.rigAudit==='true'){
     ctx.canvas.dataset.accessoryLayers=[hat?.id,back?.id,charm?.id,shoes?.id].filter(Boolean).join(',');
     ctx.canvas.dataset.accessoryHead=JSON.stringify(center);
@@ -512,6 +513,11 @@ export function createAdventureRig({auditReadbacks=false}={}){
   }
   ctx.drawImage(composite,-768,-baseline);
   ctx.restore();
+  const anchor=ctx.canvas.dataset.roomNameAnchor;
+  if(anchor!==undefined){
+   const x=String(p.x+compositeHeadOffset*scale);
+   if(anchor!==x)ctx.canvas.dataset.roomNameAnchor=x;
+  }
   lastTime=time;return true;
  };
 }
