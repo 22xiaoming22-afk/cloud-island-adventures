@@ -8,6 +8,7 @@ import { SPIRIT_CHARMS, createSpiritCharm } from "./spiritCharms";
 import { backEquipmentClass } from "./backEquipment";
 import { isAtlasOutfit } from "./outfitCollection";
 import { heroDisplayName } from "@/modules/Save/playerProfile";
+import {furnitureWord,type FurnitureWord} from './furnitureWords';
 
 export type SanctuaryZone = "overview" | "hero" | "wardrobe" | "weapons" | "accessories" | "shop" | "furniture" | "friends";
 export type SanctuaryController = ReturnType<typeof createSanctuary>;
@@ -15,7 +16,7 @@ const defaultShell="/assets/room/room-preview-v1/scene-jade-empty-v5.webp";
 
 // Each room is already painted with its view through the windows. Keep it
 // intact: an approximate mask cannot follow window frames and railings.
-export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZone) => void, onError: () => void) {
+export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZone) => void, onError: () => void, onFurniture?:(word:FurnitureWord)=>void, onFriend?:()=>void) {
   const stage = document.createElement("div"); stage.className = "storybook-stage";
   const shell = document.createElement("img"); shell.className = "storybook-shell";shell.alt="";shell.src=defaultShell; shell.fetchPriority="high";
   let savedRoom: RoomProgress | null = null;
@@ -83,10 +84,10 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
     movingFriend?.dispose(); movingFriend = null;
     stage.querySelectorAll(".storybook-friend").forEach(el => el.remove());
     renderDecorations();
-    if (companion) { movingFriend = createCompanion(companion, () => onZone("friends"), onError); stage.append(movingFriend.button); }
+    if (companion) { movingFriend = createCompanion(companion, () => onFriend?onFriend():onZone("friends"), onError); stage.append(movingFriend.button); }
   }
   function renderDecorations() {
-    stage.querySelectorAll(".storybook-decoration,.storybook-floor-spot").forEach(el => el.remove());
+    stage.querySelectorAll(".storybook-decoration,.storybook-floor-spot,.storybook-furniture-audio").forEach(el => el.remove());
     if (!savedRoom) return;
     const previewItem = ROOM_DECORATIONS.find(item => item.id === previewDecorationId);
     ROOM_SPOTS.forEach((_, index) => {
@@ -112,6 +113,18 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
       source.onerror = () => { if (!disposed) onError(); };
       source.src = furnitureImage(displayedTheme, item.id);
       el.append(art);
+      const word = !isPreview && furnitureWord(item.id);
+      if (word && onFurniture) {
+        const audio = document.createElement("button");
+        audio.type = "button";
+        audio.className = "storybook-furniture-audio";
+        audio.style.left = `${x}%`;
+        audio.style.top = `${y}%`;
+        audio.setAttribute("aria-label", `Hear ${word}`);
+        audio.textContent = "🔊";
+        audio.onclick = () => onFurniture(word);
+        stage.append(audio);
+      }
       el.dataset.itemId = item.id; el.dataset.slot = String(index);
       stage.append(el);
     });

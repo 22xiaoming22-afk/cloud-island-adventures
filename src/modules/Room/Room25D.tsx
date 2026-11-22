@@ -3,9 +3,7 @@
 
 import {UiText} from "@/modules/UI/GameIcon";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import {catalogueThumbnail} from "./catalogueThumbnail";
-import {thumbnailLoading,useShelfArt} from "./useShelfArt";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createSanctuary, type SanctuaryController, type SanctuaryZone } from "./storybookScene";
 import { EMPTY_ACCESSORIES, ROOM_ACCESSORIES, ROOM_AVATARS, ROOM_BACKGROUNDS, switchRoomTheme, ownedAppearance, type SharedRoomProps, type RoomAccessorySlot } from "./catalog";
 import { isReleasedGear } from "./archivedGear";
@@ -16,6 +14,12 @@ import { OutfitThumbnail } from "./OutfitThumbnail";
 import { SPIRIT_CHARMS, createSpiritCharm } from "./spiritCharms";
 import { toggleEquipmentPreview, clearEquipmentPreview, type EquipmentPreview } from "./equipmentPreview";
 import {confirmAction,type ConfirmableAction} from '@/modules/ServerProgress/acknowledgement.mjs';
+import { furnitureAudio } from './furnitureWords';
+import {RoomListening,roomOpeningPrompt} from './RoomListening';
+import type {FurnitureWord} from './furnitureWords';
+import lesson from './RoomListening.module.css';
+import {catalogueThumbnail} from "./catalogueThumbnail";
+import {thumbnailLoading,useShelfArt} from "./useShelfArt";
 
 const ZONES: { id: SanctuaryZone; name: string; icon: string; hint: string }[] = [
   { id: "wardrobe", name: "Wardrobe", icon: "👕", hint: "Choose your adventure outfit." },
@@ -68,13 +72,22 @@ function ItemArt({id,image,index}: {id:string;image:string;index:number}) {
   return <Image src={image} alt="" width={86} height={100} />;
 }
 
-export default function Room25D({ room, playerName, companions, coins, onBack, onChange, onBuyAvatar, onBuyAccessory, onBuyDecoration, onBuyBackground }: SharedRoomProps) {
-  const panelScroll=useRef<HTMLDivElement>(null);
+export default function Room25D({ room, playerName, companions, coins, onBack, onChange, onBuyAvatar, onBuyAccessory, onBuyDecoration, onBuyBackground, onVocabulary }: SharedRoomProps) {
   const host = useRef<HTMLDivElement>(null);
   const controller = useRef<SanctuaryController | null>(null);
   const sound = useRef<SanctuarySound | null>(null);
+  const [notice, setNotice] = useState("");
+  const voice=useRef<HTMLAudioElement|null>(null),furnitureTap=useRef<(word:FurnitureWord)=>void>(()=>{}),friendTap=useRef<()=>void>(()=>{});
+  const [visitorQuest,setVisitorQuest]=useState(false);
+  const stopVoice=useCallback(()=>{voice.current?.pause();voice.current=null;},[]);
+  const playVoice=useCallback((url:string)=>{
+    stopVoice();if(document.hidden||document.documentElement.dataset.parentSessionPaused==='true')return;
+    const player=new Audio(url);player.setAttribute('playsinline','');voice.current=player;
+    void player.play().catch(()=>{if(voice.current===player)setNotice('Tap again to hear it.');});
+  },[stopVoice]);
   const selectZone = useRef<(zone: SanctuaryZone) => void>(() => {});
   const closeButton = useRef<HTMLButtonElement>(null);
+  const panelScroll=useRef<HTMLDivElement>(null);
   const [zone, setZone] = useState<SanctuaryZone>("overview");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -84,7 +97,6 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   const previewId = Object.keys(equipmentPreview).length > 0;
   const isPreviewed = (id: string) => Object.values(equipmentPreview).includes(id);
   const [filter, setFilter] = useState<"all" | "outfits" | RoomAccessorySlot>("all");
-  const [notice, setNotice] = useState("");
   const actionPending=useRef(false);
   const [pending,setPending]=useState(false);
   const [decorationSlot, setDecorationSlot] = useState(0);
@@ -114,7 +126,7 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
     let mounted = true;
     sound.current = new SanctuarySound();
     try {
-      const instance = createSanctuary(host.current, value => selectZone.current(value), () => { if (mounted) setError(true); });
+      const instance = createSanctuary(host.current, value => selectZone.current(value), () => { if (mounted) setError(true); },word=>furnitureTap.current(word),()=>friendTap.current());
       controller.current = instance;
       instance.ready.then(() => { if (mounted) setLoading(false); }).catch(() => { if (mounted) { setLoading(false); setError(true); } });
     } catch { queueMicrotask(() => { if (mounted) { setLoading(false); setError(true); } }); }
@@ -125,6 +137,11 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   useEffect(() => { if (!notice) return; const timer = window.setTimeout(() => setNotice(""), 2600); return () => clearTimeout(timer); }, [notice]);
   useEffect(() => { const key = (event: KeyboardEvent) => { if (event.key === "Escape"&&!actionPending.current) selectZone.current("overview"); }; window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key); }, []);
   useEffect(() => { if (panelOpen) closeButton.current?.focus({ preventScroll: true }); }, [panelOpen]);
+  useEffect(()=>{
+    const hidden=()=>{if(document.hidden)stopVoice();};
+    document.addEventListener('visibilitychange',hidden);document.addEventListener('parent-session-state',stopVoice);
+    return()=>{stopVoice();document.removeEventListener('visibilitychange',hidden);document.removeEventListener('parent-session-state',stopVoice);};
+  },[stopVoice]);
 
   const tell = (text: string, purchase = false) => { setNotice(text); sound.current?.chime(purchase ? "buy" : "wear"); };
   async function commit(action:ConfirmableAction,success='',purchase=false){
@@ -148,6 +165,11 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   const showThumbnail=useShelfArt(panelScroll,shelfKey,"data-room-art");
   const heading = zone === "hero" ? "Your backpack" : ZONES.find(item => item.id === zone)?.name;
   const friend = companions.find(item => item.id === room.companionId);
+  const startQuest=()=>{if(!friend||actionPending.current)return;setVisitorQuest(true);playVoice(roomOpeningPrompt);};
+  useEffect(()=>{
+    furnitureTap.current=word=>{if(actionPending.current)return;setNotice(word);playVoice(furnitureAudio[word]);onVocabulary?.(word,'heard');};
+    friendTap.current=startQuest;
+  });
   useEffect(() => { controller.current?.room(room, friend, previewTheme); }, [room, friend, previewTheme, loading]);
   useEffect(() => { controller.current?.decorationPreview(decorPreview, decorationSlot, zone === "furniture" || (zone === "shop" && ["furniture", "toys"].includes(shopSection))); }, [decorPreview, decorationSlot, room, friend, previewTheme, loading, zone, shopSection]);
 
@@ -170,6 +192,7 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
             <button onClick={() => { setCloseUp(false); controller.current?.focus(panelOpen ? "hero" : "overview"); }}>Reset view</button>
           </div>
           <button className="sanctuary-backpack" onClick={() => open("hero")} aria-label="Open backpack">♧ <span>Backpack</span></button>
+          {friend&&!panelOpen&&!closeUp&&<button type="button" className={lesson.invite} onClick={startQuest}>Help {friend.name}</button>}
         </>}
         {(loading || error) && <div className="sanctuary-loading" role={error ? "alert" : "status"}><span className="sanctuary-seal"><UiText text={"☯"}/></span><h2>{error ? "Your sanctuary could not open" : "Opening your sanctuary…"}</h2><p>{error ? "Please try again, or return to the main menu." : "Preparing your hero, clothes, and room."}</p>{error && <button onClick={() => { setError(false); setLoading(true); setAttempt(value => value + 1); }}>Try again</button>}</div>}
       </section>
@@ -217,5 +240,6 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
     </div>
     <footer className="sanctuary-dock"><p>A living storybook <span>·</span> Tap your hero to dress up</p><nav aria-label="Room areas">{ZONES.map(item => <button key={item.id} disabled={loading || error || pending} className={zone === item.id ? "active" : ""} aria-pressed={zone === item.id} onClick={() => open(item.id)}><span><UiText text={item.icon}/></span>{item.name}</button>)}</nav></footer>
     {(notice||pending) && <div className="sanctuary-toast" role="status">{pending?'Saving…':notice}</div>}
+    {visitorQuest&&friend&&<RoomListening friend={friend.name} play={playVoice} stop={stopVoice} onPractice={onVocabulary} onClose={()=>setVisitorQuest(false)}/>}
   </main>;
 }

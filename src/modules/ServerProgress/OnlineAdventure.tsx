@@ -67,7 +67,7 @@ export function OnlineGameView({session,phonicsSaveKey,initialScreen='home',spea
    :screen==='cultivation'&&!speakingAllowed&&initialScreen==='cultivation'?<main><p>This adventure is not available.</p><a href="/play">Main menu</a></main>
    :screen==='home'||(screen==='cultivation'&&!speakingAllowed)?<main className="game-shell adventure-home-screen"><AdventureHome chinese={chinese} onChineseChange={setChinese} directIsland={directIsland} playerName={model.player.name} onGo={setScreen} onSpiritRoom={()=>setScreen('room')} speakingAllowed={speakingAllowed}/></main>
    :screen==='cultivation'?<OnlinePalace completed={model.completed} trailScope={phonicsSaveKey} phraseProgress={model.phraseAdventure} onBack={()=>{if(initialScreen==='cultivation')window.location.assign('/play');else setScreen('home');}}/>
-   :screen==='room'?<OnlineRoom model={model} submit={submit} onBack={()=>setScreen('home')}/>
+   :screen==='room'?<OnlineRoom model={model} submit={submit} onBack={()=>setScreen('home')} onVocabulary={(word,outcome)=>{if(phonicsSaveKey&&outcome!=='miss')noteTrailPreview(phonicsSaveKey,[word]);}}/>
    :screen==='phrases'?<PhraseAdventure phonicsSaveKey={phonicsSaveKey} onStudyWords={words=>{if(phonicsSaveKey)noteTrailPreview(phonicsSaveKey,words);}} chinese={chinese} onChineseChange={setChinese} progress={model.phraseAdventure} onBack={()=>setScreen('home')} onAnswer={async(questionId,answerId)=>{const reply=await submit({type:'phrase_answer',questionId,answerId});if(typeof reply.result?.correct!=='boolean')throw Error('invalid_response');return reply.result.correct;}}/>
    :screen==='settings'?<main className={styles.setup}><h1>{t('Settings','設定')}</h1><p>{t('Your progress saves automatically to your account.','遊戲進度會自動存到你的帳號。')}</p><ChineseHintsSwitch enabled={chinese} onChange={setChinese}/><button onClick={()=>setScreen('hero')}>{t('Change your hero','修改角色')}</button><Preference label="Music" zhLabel="音樂" chinese={chinese} enabled={model.settings.music} change={()=>submit({type:'preferences',music:!model.settings.music,soundEffects:model.settings.soundEffects})}/><Preference label="Sound effects" zhLabel="音效" chinese={chinese} enabled={model.settings.soundEffects} change={()=>submit({type:'preferences',music:model.settings.music,soundEffects:!model.settings.soundEffects})}/><button onClick={()=>setScreen('home')}>{t('Back to adventure','回冒險首頁')}</button></main>
    :screen==='dashboard'?<main className={styles.setup} lang="zh-Hant"><h1>學習進度</h1><p>此帳號已完成 {allPhraseProgress(model.phraseAdventure).correct} / {allPhraseProgress(model.phraseAdventure).total} 題情境片語練習。</p><p>這是遊戲練習紀錄，不是正式程度評量。沒有錄音、逐字稿或假造的口說成績。</p><button onClick={()=>setScreen('phrases')}>繼續情境練習</button><button onClick={()=>setScreen('home')}>回到冒險</button></main>
@@ -75,11 +75,11 @@ export function OnlineGameView({session,phonicsSaveKey,initialScreen='home',spea
   </div>
  </>;
 }
-function OnlineRoom({model,submit,onBack}:{model:OnlineView;submit:(command:Record<string,unknown>)=>ReturnType<Session['submit']>;onBack:()=>void}){
+function OnlineRoom({model,submit,onBack,onVocabulary}:{model:OnlineView;submit:(command:Record<string,unknown>)=>ReturnType<Session['submit']>;onBack:()=>void;onVocabulary:(word:string,outcome:"heard"|"right"|"miss")=>void}){
  const companions=useMemo(()=>roomFriends(model.completed,model.caveFriends),[model.completed,model.caveFriends]);
  const buy=async(kind:string,itemId:string,placement?:number)=>{await submit({type:'purchase',kind,itemId,...(placement!==undefined?{placement}:{})});return true;};
  const room={...model.room,heroGender:model.player?.gender??'boy'};
- return <SharedRoom room={room} playerName={model.player?.name} companions={companions} coins={model.coins} onBack={onBack}
+ return <SharedRoom room={room} playerName={model.player?.name} companions={companions} coins={model.coins} onBack={onBack} onVocabulary={onVocabulary}
   onBuyAvatar={item=>buy('avatar',item.id)} onBuyAccessory={item=>buy('accessory',item.id)} onBuyBackground={item=>buy('background',item.id)} onBuyDecoration={(item,placement)=>buy('decoration',item.id,placement)}
   onChange={async next=>{const command=roomCommand(room,next);if(command)await submit(command);return true;}}/>;
 }

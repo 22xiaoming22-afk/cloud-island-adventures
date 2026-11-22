@@ -124,7 +124,7 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
   }
 
   if (screen === "room") {
-    return <SharedRoom room={{...save.room,heroGender:player?.gender||'boy'}} playerName={player?.name} companions={roomCompanions} coins={coins(save)} onBack={goHome} onBuyAvatar={(avatar: RoomAvatar) => {
+    return <SharedRoom room={{...save.room,heroGender:player?.gender||'boy'}} playerName={player?.name} companions={roomCompanions} coins={coins(save)} onBack={goHome} onVocabulary={(word, outcome)=>{if(outcome!=="miss")noteTrailPreview(String(activeSlot),[word]);}} onBuyAvatar={(avatar: RoomAvatar) => {
       setSave((current) => {
         const unlockedAvatarIds = current.room.unlockedAvatarIds ?? ["forest-explorer"];
         if (unlockedAvatarIds.includes(avatar.id) || coins(current) < avatar.cost) return current;

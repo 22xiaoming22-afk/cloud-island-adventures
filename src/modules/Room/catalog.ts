@@ -145,4 +145,4 @@ export function ownedAppearance(room: RoomProgress) {
 }
 
 export type RoomActionResult = void | boolean | Promise<void | boolean>;
-export type SharedRoomProps = { room: RoomProgress; playerName?: string; companions: RoomCompanion[]; coins: number; onBack: () => void; onChange: (room: RoomProgress) => RoomActionResult; onBuyAvatar: (avatar: RoomAvatar) => RoomActionResult; onBuyAccessory: (accessory: RoomAccessory) => RoomActionResult; onBuyDecoration: (decoration: RoomDecoration, slot: number) => RoomActionResult; onBuyBackground: (background: RoomBackground) => RoomActionResult };
+export type SharedRoomProps = { room: RoomProgress; playerName?: string; companions: RoomCompanion[]; coins: number; onBack: () => void; onChange: (room: RoomProgress) => RoomActionResult; onBuyAvatar: (avatar: RoomAvatar) => RoomActionResult; onBuyAccessory: (accessory: RoomAccessory) => RoomActionResult; onBuyDecoration: (decoration: RoomDecoration, slot: number) => RoomActionResult; onBuyBackground: (background: RoomBackground) => RoomActionResult; onVocabulary?: (word: string, outcome: "heard" | "right" | "miss") => void };

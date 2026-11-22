@@ -1,8 +1,9 @@
+import { furnitureAudio } from '../Room/furnitureWords';
 import {speakingStudyPictures} from './speakingStudyPictures.mjs';
 import {storyLevels} from './storyTrail.mjs';
 
 type Exposure={words:Record<string,number>;sentences:string[]};
-const known=new Set([...storyLevels.flatMap(level=>level.beats.map(beat=>beat.word)),...Object.keys(speakingStudyPictures)]);
+const known=new Set([...storyLevels.flatMap(level=>level.beats.map(beat=>beat.word)),...Object.keys(speakingStudyPictures),...Object.keys(furnitureAudio)]);
 const validSlot=(slot:string)=>['1','2','3','test'].includes(slot)||/^online:[a-f0-9-]{36}:1$/i.test(slot);
 export const onlineTrailKey=(scope:string)=>'skysprig.online-trail.v1:'+scope;
 export const trailPreviewKey=(slot:string)=>'skysprig.lantern-review.preview.v1:'+slot;
