@@ -56,6 +56,65 @@ export function furnitureAnchor(theme: string, id: string, slot?: number): Ancho
   return (ANCHORS[theme] ?? ANCHORS.sunny)[FURNITURE_ORDER.indexOf(id)] ?? [18,75,12,18];
 }
 export function furnitureSlot(id: string) { return FURNITURE_ORDER.indexOf(id); }
+
+type FloorItem={id:string;slot:number;size?:'small'|'large'|'rug';preview:boolean;ratio?:number;interactive?:boolean};
+type Bounds={left:number;right:number;top:number;bottom:number};
+const bounds=([x,y,w,h]:Anchor):Bounds=>({left:x-w/2,right:x+w/2,top:y-h,bottom:y});
+const intersection=(a:Bounds,b:Bounds,gap=0)=>Math.max(0,Math.min(a.right+gap,b.right)-Math.max(a.left-gap,b.left))*Math.max(0,Math.min(a.bottom+gap,b.bottom)-Math.max(a.top-gap,b.top));
+export const roomFriendLane={left:65,right:74};
+
+// Pack the visible items, without migrating saved slots. Chosen floor
+// spots take priority; the usual spots are preferences, not fixed positions.
+export function roomFurnitureLayout(theme:string,items:FloorItem[],hasFriend:boolean,stageWidth:number,stageHeight:number){
+ const placements=new Map<number,Anchor>();
+ const occupied:Bounds[]=[{left:40,right:60,top:32,bottom:100},{left:0,right:16,top:84,bottom:100},{left:86,right:100,top:80,bottom:90}];
+ if(hasFriend)occupied.push({left:roomFriendLane.left-7,right:roomFriendLane.right+7,top:33,bottom:91});
+ const floor=theme==='forest'?61:theme==='cloud'||theme==='starlight'?65:68;
+ const usual=items.map(item=>{
+  const anchor:Anchor=[...furnitureAnchor(theme,item.id,item.slot)];
+  if(item.ratio&&stageWidth&&stageHeight&&item.size!=='rug'){
+   const ratio=item.ratio*stageHeight/stageWidth;
+   anchor[2]=Math.min(anchor[2],anchor[3]*ratio);
+   anchor[3]=Math.min(anchor[3],anchor[2]/ratio);
+  }
+  return {item,anchor};
+ });
+ usual.sort((a,b)=>Number(a.item.preview)-Number(b.item.preview)||Number(b.item.size==='large')-Number(a.item.size==='large')||Number(b.item.slot>=10)-Number(a.item.slot>=10)||b.anchor[2]*b.anchor[3]-a.anchor[2]*a.anchor[3]||a.item.slot-b.item.slot);
+ for(const {item,anchor} of usual){
+  if(item.size==='rug'){placements.set(item.slot,anchor);continue;}
+  const [preferredX,preferredY,width,height]=anchor;
+  const manual=item.slot>=10;
+  const centers=[preferredX,...Array.from({length:46},(_,i)=>5+i*2)];
+  const rows=[Math.max(floor,preferredY),...Array.from({length:1+Math.floor((95-floor)/2)},(_,i)=>floor+i*2)];
+  let best:Anchor=anchor,bestScore=Infinity,bestOverlap=Infinity;
+  const scales=item.size==='large'?[1,.9,.8,.7]:[1,.9,.8,.7,.6,.55];
+  function search(edgeAligned:boolean){
+   for(const scale of scales){
+    const w=Math.max(width*scale,item.interactive?3200/Math.max(stageWidth,320):0);
+    const h=Math.max(height*scale,item.interactive?4400/Math.max(stageHeight,300):0);
+    const candidatesX=edgeAligned?[...centers,...occupied.flatMap(area=>[area.left-w/2-.5,area.right+w/2+.5])]:centers;
+    const candidatesY=edgeAligned?[...rows,...occupied.flatMap(area=>[area.top-.5,area.bottom+h+.5]).filter(y=>y>=floor&&y<=95)]:rows;
+    for(const center of candidatesX)for(const y of candidatesY){
+     const edge=edgeAligned?2:3;
+     const x=Math.max(w/2+edge,Math.min(100-edge-w/2,center)),candidate:Anchor=[x,y,w,h];
+     const footprint=bounds(candidate);
+     const overlap=occupied.reduce((sum,area)=>sum+intersection(footprint,area),0);
+     const tight=occupied.reduce((sum,area)=>sum+intersection(footprint,area,1.2),0);
+     const score=tight*3+(1-scale)*185+Math.abs(x-preferredX)*(manual?2:1)+Math.abs(y-preferredY)*(manual?3:1.7);
+     if(overlap<bestOverlap-1e-6||(Math.abs(overlap-bestOverlap)<1e-6&&score<bestScore)){
+      best=candidate;bestScore=score;bestOverlap=overlap;
+     }
+    }
+   }
+  }
+  search(false);
+  if(bestOverlap>0)search(true);
+  placements.set(item.slot,best);
+  occupied.push(bounds(best));
+ }
+ return placements;
+}
+
 export function furnitureImage(theme: string, id: string) {
   const extra = TWENTY_DECORATIONS.find(item => item.id === id);
   if (extra) return extra.image;

@@ -12,9 +12,7 @@
 .pictures button{display:grid;justify-items:center;align-content:end;position:relative;min-width:0;padding:5px;overflow:hidden}
 .pictures button[data-picked=true]{border-color:#fff2bf;background:#556b4a}
 .pictures button[data-solved=true]{outline:3px solid #92e9bb;background:#315c47}
-.pictures button[data-moved=true]{visibility:hidden}
 .pictures img{width:100%;height:clamp(55px,15vw,115px);object-fit:contain;pointer-events:none}
-.pictures img.placedLamp{position:absolute;width:35%;height:40%;left:32%;top:4%}
 .feedback{min-height:1.4em;color:#b5efd1}
 .invite{position:absolute;right:14px;bottom:62px;z-index:7;font-size:14px;font-weight:700;white-space:nowrap;background:#263833}
 @media(max-width:600px){.invite{bottom:54px;right:9px;font-size:13px}}

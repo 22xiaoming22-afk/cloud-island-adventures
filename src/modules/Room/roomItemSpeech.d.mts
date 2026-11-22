@@ -1,0 +1,12 @@
+export type RoomWord='ball'|'basket'|'bed'|'blocks'|'boat'|'book'|'bowl'|'chair'|'desk'|'drum'|'duck'|'fox'|'lamp'|'map'|'mirror'|'piano'|'plant'|'rabbit'|'rug'|'shelf'|'sofa'|'table'|'train'|'turtle';
+export const ROOM_WORDS:Readonly<Record<RoomWord,readonly [string,string]>>;
+export const ROOM_TOY_QUIZ_WORDS:readonly ['train','fox','boat','ball','drum'];
+export const nameOnlyRoomItems:readonly string[];
+type Item={id:string;name:string};
+type Cue={text:string;url:string};
+type ItemCue=Cue&{word:RoomWord|undefined};
+type Turn={id:string;sentence:boolean};
+export function roomToyQuizCue(word:typeof ROOM_TOY_QUIZ_WORDS[number]):Cue;
+export function roomWordCue(word:RoomWord,sentence:boolean):Cue;
+export function roomItemCue(item:Item,sentence:boolean):ItemCue|null;
+export function roomSpeechTurn(item:Item,previous:Turn|null):{cue:ItemCue;next:Turn}|null;

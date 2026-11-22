@@ -2,7 +2,8 @@ import type { CompanionMotion, RoomCompanion } from "./catalog";
 import {drawIsolatedFrame,loadSpriteFrameRegistry,type SpriteFrameRegistry} from './spriteFrameIsolation';
 
 export type CompanionTravel = { x: number; direction: number; rest: number; elapsed: number };
-export function advanceCompanion(state: CompanionTravel, motion: CompanionMotion, delta: number, active: boolean) {
+const defaultLane={left:64,right:77};
+export function advanceCompanion(state: CompanionTravel, motion: CompanionMotion, delta: number, active: boolean, lane=defaultLane) {
   if (!active) return false;
   const step = Math.min(Math.max(delta, 0), .05);
   if (state.rest > 0) {
@@ -14,8 +15,8 @@ export function advanceCompanion(state: CompanionTravel, motion: CompanionMotion
   const hop = motion.kind !== "hop" || state.elapsed % 1.8 < .75;
   if (!hop) return false;
   state.x += state.direction * motion.speed * step;
-  if (state.x <= 64 || state.x >= 77) {
-    state.x = Math.max(64, Math.min(77, state.x));
+  if (state.x <= lane.left || state.x >= lane.right) {
+    state.x = Math.max(lane.left, Math.min(lane.right, state.x));
     state.direction *= -1;
     state.rest = motion.kind === "fly" || motion.kind === "swim" ? .5 : 2.2;
     if (motion.kind === "hop") state.elapsed = 0;
@@ -23,7 +24,7 @@ export function advanceCompanion(state: CompanionTravel, motion: CompanionMotion
   return true;
 }
 
-export function createCompanion(visitor: RoomCompanion, onClick: () => void, onError: () => void) {
+export function createCompanion(visitor: RoomCompanion, onClick: () => void, onError: () => void, lane?:typeof defaultLane) {
   const motion = visitor.motion ?? { kind: "walk", speed: 2 };
   const button = document.createElement("button");
   button.className = `storybook-friend storybook-friend--animated storybook-friend--${motion.kind}`;
@@ -35,7 +36,7 @@ export function createCompanion(visitor: RoomCompanion, onClick: () => void, onE
   const ctx = canvas.getContext("2d");
   const shadow = document.createElement("span"); shadow.className = "storybook-pet-shadow"; shadow.setAttribute("aria-hidden", "true");
   button.append(shadow, art);
-  const state: CompanionTravel = { x: 73, direction: -1, rest: .6, elapsed: 0 };
+  const state: CompanionTravel = { x: lane?(lane.left+lane.right)/2:73, direction: -1, rest: .6, elapsed: 0 };
   let sheet: HTMLImageElement | null = null, disposed = false, lastFrame = -1, lastFlip = false,frameRegistry:SpriteFrameRegistry={};
   if(visitor.frameFitRegistry)void loadSpriteFrameRegistry(visitor.frameFitRegistry).then(registry=>{if(!disposed){frameRegistry=registry;lastFrame=-1;}});
   if (visitor.motionSheet) {
@@ -45,7 +46,7 @@ export function createCompanion(visitor: RoomCompanion, onClick: () => void, onE
     image.src = visitor.motionSheet;
   }
   function update(delta: number, active: boolean, reduced: boolean) {
-    const moving = advanceCompanion(state, motion, delta, active && !reduced);
+    const moving = advanceCompanion(state, motion, delta, active && !reduced,lane);
     const t = state.elapsed, airborne = motion.kind === "fly" || motion.kind === "swim";
     const lift = reduced ? 0 : motion.kind === "fly" ? 3 * Math.sin(t * 2) : motion.kind === "swim" ? 2 * Math.sin(t * 1.5) : motion.kind === "hop" && moving ? Math.sin((t % 1.8) / .75 * Math.PI) * 8 : 0;
     button.style.left = `${state.x}%`;
