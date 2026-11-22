@@ -1,4 +1,4 @@
-import {newCaveRun,caveStep,caveRoute,caveSight,type CaveEnemy,type CaveLayout,type CavePoint,type CaveRun,type CaveWeapon} from './caveEngine';
+import {newCaveRun,caveStep,caveRoute,caveSight,caveStrikeDuration,type CaveEnemy,type CaveLayout,type CavePoint,type CaveRun,type CaveWeapon} from './caveEngine';
 
 export const SNOW_ID='snow-island';
 export const SNOW_GATE={x:27,y:11};
@@ -71,12 +71,18 @@ export function claimSnowVictory(state:{snowIsland?:SnowProgress;materials:{ston
  const first=!state.snowIsland.rewardClaimed;if(first){state.materials.stone+=10;state.materials.crystal+=20;state.snowIsland.rewardClaimed=true;}
  return{first,stone:first?10:0,crystal:first?20:0};
 }
+export function snowTravelPace(strike:CaveRun['strike']){
+ if(!strike)return 1;
+ // Ease in around windup and out during recovery without a change at impact.
+ const phase=Math.max(0,Math.min(1,strike.time/caveStrikeDuration(strike.weapon)));
+ return 1-.14*Math.sin(Math.PI*phase)**2;
+}
 export function stepSnow(run:SnowRun,dt:number,weapon:CaveWeapon,input:CavePoint|null=null){
  dt=Math.min(.05,Math.max(0,dt));const guard=run.guard,safe=Math.hypot(run.hero.x-run.layout.start.x,run.hero.y-run.layout.start.y)<(run.layout.id==='snow-hall'?2.5:5);
  const warnings=new Set(run.enemies.filter(e=>e.warn>0).map(e=>e.id));
  // A snow-only notice radius and recovery. Home-island/cave balance stays intact.
  if(!safe)for(const e of run.enemies)if(e.hp>0&&Math.hypot(e.x-run.hero.x,e.y-run.hero.y)<SNOW_PRESSURE.notice&&caveSight(e,run.hero,run.layout))e.memory=Math.max(e.memory,4);
- if(safe)run.guard=()=>true;caveStep(run,dt,weapon,input);run.guard=guard;
+ if(safe)run.guard=()=>true;caveStep(run,dt,weapon,input,snowTravelPace);run.guard=guard;
  for(const e of run.enemies){
   if(warnings.has(e.id)&&e.warn<=0&&e.leap) e.rest=snowCreature(e.kind).rest;
   if(e.hp<=0){

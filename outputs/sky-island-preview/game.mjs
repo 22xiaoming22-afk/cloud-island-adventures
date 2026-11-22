@@ -67,7 +67,7 @@ import {missingMaterials,missingText} from './rig/homeBuilding.mjs';
 import {drawSpell,spellStyle,drawMeleeTrace} from './rig/spellArt.mjs';
 import {drawRibbonFlight,drawTargetRing,isSelectedEnemy} from './rig/ribbonCombat.mjs';
 import {mountMusic,sceneMusicPhase} from './rig/music.mjs';
-import {heroDrawSize,HERO_BASE_SIZE,HERO_DISPLAY_MULTIPLIER,islandViewportZoom} from './rig/heroSize.mjs';
+import {heroDrawSize,ISLAND_HERO_BASE_SIZE,ISLAND_HERO_DISPLAY_MULTIPLIER,islandViewportZoom} from './rig/heroSize.mjs';
 import {isClearedMeadowTree,isLiveIslandObject} from './rig/meadowTrees.mjs';
 import {openHomeEscape} from './rig/homeExit.mjs';
 import {drawCampfire} from './rig/campfire.mjs';
@@ -501,7 +501,7 @@ function lantern(x,y){if(art.props){prop(8,x,y,88);const p=point(x+.1,y,51),g=ct
 function campfire(x,y){const p=point(x,y,5);drawCampfire(ctx,p.x,p.y,zoom,clock,x*7+y*13,reduced);}
 function garden(x,y,k){const growth=Math.min(1,(s.gardenTimers.get(k)||0)/25);box(x,y,7,'#6e6042','#947044','#ae8752',.44);material(1,[point(x-.4,y-.4,7.2),point(x+.4,y-.4,7.2),point(x+.4,y+.4,7.2),point(x-.4,y+.4,7.2)],.7);for(const[dx,dy]of [[-.2,-.18],[.2,.16]]){const p=point(x+dx,y+dy,7);sprite(art.props,1,3,3,p,(20+growth*29)*zoom);}if(growth===1){const p=point(x,y,58);ctx.fillStyle='#fff1a8';ctx.font='bold '+12*zoom+'px sans-serif';ctx.textAlign='center';ctx.fillText('READY · +5 wood',p.x,p.y);ctx.textAlign='start';}}
 function hero(moving){
- const heroSize=heroDrawSize(zoom);setCanvasDiagnostic('heroSize',String(heroSize));
+ const heroSize=heroDrawSize(zoom,ISLAND_HERO_BASE_SIZE);setCanvasDiagnostic('heroSize',String(heroSize));
  const flightPose=flightPresentation.sample(islandFlight.active,performance.now(),reduced);
  const inAir=flightPose.airborne;if(inAir)moving=false;
  const aim=attackTime>0?strike?.aim:null,renderFace=aim?.face??face,facing=aim?.facing||heroLocomotion.facing;
@@ -516,7 +516,7 @@ function hero(moving){
  const rigStarted=perfEnabled?performance.now():0;
  const sheet=art[weapon.art]||art.combat,drawn=custom&&drawCombatEquipment(ctx,p,heroSize,rareArmorLoadout(s),s.weapon||'practice',moving&&!jump.active,renderFace,clock,attackTime,hurt,heroWalk,idleSide,renderMotion);
  if(perfEnabled)heroFrameCost={rig:+(performance.now()-rigStarted).toFixed(1),attack:attackTime,moving,facing,authored:canvas.dataset.authoredCombat,outfit:canvas.dataset.outfitCombat,ready:canvas.dataset.rigReady};
- if(!drawn&&sheet){const frame=combatFrame({attackTime,hurt,moving,walk:heroWalk});if(!custom)sprite(sheet,frame,4,2,p,heroSize,renderFace<0,.94);}else if(!drawn&&art.hero){sprite(art.hero,0,3,2,p,112*HERO_DISPLAY_MULTIPLIER*zoom);}
+ if(!drawn&&sheet){const frame=combatFrame({attackTime,hurt,moving,walk:heroWalk});if(!custom)sprite(sheet,frame,4,2,p,heroSize,renderFace<0,.94);}else if(!drawn&&art.hero){sprite(art.hero,0,3,2,p,112*ISLAND_HERO_DISPLAY_MULTIPLIER*zoom);}
  drawRareEquipment(ctx,p,heroSize,s,renderMotion.facing,clock,attackTime,moving&&!jump.active,heroWalk,hurt,idleSide,renderFace,rearHand,!!drawn&&ctx.canvas.dataset.bodyAtlasSprite==='true',!!drawn&&ctx.canvas.dataset.rigHandAsset===s.weapon);
  if(perfEnabled)heroFrameCost.total=+(performance.now()-rigStarted).toFixed(1);
  if(weapon.kind==='sword'&&attackTime>0)drawMeleeTrace(ctx,p,zoom,renderFace,swing,weapon.family,aim?.screenAngle,weapon.id);ctx.restore();
@@ -655,12 +655,12 @@ const hoveredObject=mode==='explore'&&!islandFlight.active&&pointerPosition&&!de
  // Keep distant landmark names in Places. Nearby labels must not cover the
  // player's silhouette or HP, nor stack over another landmark name.
  const heroLabelPoint=point(s.hero.x,s.hero.y),placedLandmarkLabels=[];
- for(const {p,text}of landmarkLabels){if(Math.hypot(p.x-heroLabelPoint.x,p.y-heroLabelPoint.y)>210*zoom)continue;ctx.font=`600 ${11*zoom}px Inter, Noto Sans TC, sans-serif`;const width=ctx.measureText(text).width+20*zoom,y=p.y+23*zoom,box={x:p.x-width/2,y,w:width,h:22*zoom},heroHalfWidth=HERO_BASE_SIZE/3*zoom;if(box.x<heroLabelPoint.x+heroHalfWidth&&box.x+box.w>heroLabelPoint.x-heroHalfWidth&&box.y<heroLabelPoint.y+15*zoom&&box.y+box.h>heroLabelPoint.y-(HERO_BASE_SIZE+33)*zoom)continue;if(placedLandmarkLabels.some(b=>box.x<b.x+b.w+6&&box.x+box.w+6>b.x&&box.y<b.y+b.h+6&&box.y+box.h+6>b.y))continue;placedLandmarkLabels.push(box);ctx.fillStyle='#fffbeddd';ctx.beginPath();ctx.roundRect(box.x,y,width,box.h,8*zoom);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#254d43';ctx.fillText(text,p.x,y+15*zoom);ctx.textAlign='start';}
+ for(const {p,text}of landmarkLabels){if(Math.hypot(p.x-heroLabelPoint.x,p.y-heroLabelPoint.y)>210*zoom)continue;ctx.font=`600 ${11*zoom}px Inter, Noto Sans TC, sans-serif`;const width=ctx.measureText(text).width+20*zoom,y=p.y+23*zoom,box={x:p.x-width/2,y,w:width,h:22*zoom},heroHalfWidth=ISLAND_HERO_BASE_SIZE/3*zoom;if(box.x<heroLabelPoint.x+heroHalfWidth&&box.x+box.w>heroLabelPoint.x-heroHalfWidth&&box.y<heroLabelPoint.y+15*zoom&&box.y+box.h>heroLabelPoint.y-(ISLAND_HERO_BASE_SIZE+33)*zoom)continue;if(placedLandmarkLabels.some(b=>box.x<b.x+b.w+6&&box.x+box.w+6>b.x&&box.y<b.y+b.h+6&&box.y+box.h+6>b.y))continue;placedLandmarkLabels.push(box);ctx.fillStyle='#fffbeddd';ctx.beginPath();ctx.roundRect(box.x,y,width,box.h,8*zoom);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#254d43';ctx.fillText(text,p.x,y+15*zoom);ctx.textAlign='start';}
  drawSpells();if(cloudWorld||islandFlight.active)(islandFlight.active?flightImpact:groundImpact).draw(ctx,point,zoom,cloudWorld?performance.now()/1000:clock);drawEncounterWarnings(ctx,s,point,zoom,cloudWorld?cloudSpells:null,performance.now());drawSkyThreats(ctx,islandFlight,point,zoom,cloudWorld&&islandFlight.active?airSpells:null,performance.now());drawHeroVitals(ctx,point(s.hero.x,s.hero.y),zoom,s.hp,s.creative,hurt,maxHeroHp(s),s.backpack?.heroName,{width:W,height:H});
  for(const shot of defense.shots){const t=1-shot.life/shot.total,a=point(shot.x,shot.y,75),b=point(shot.target.x,shot.target.y,22),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;ctx.strokeStyle=shot.frost?'#d2fbff':'#ffde88';ctx.lineWidth=shot.frost?4:3;ctx.beginPath();ctx.moveTo(x-(b.x-a.x)*.09,y-(b.y-a.y)*.09);ctx.lineTo(x,y);ctx.stroke();ellipse(x,y,3,3,shot.frost?'#fff':'#ffebaa');}
  for(const r of rings){const p=point(r.x,r.y);ctx.globalAlpha=r.life*2;ctx.strokeStyle=r.color;ctx.lineWidth=4*zoom;ctx.beginPath();ctx.ellipse(p.x,p.y-22*zoom,(1-r.life)*55*zoom,(1-r.life)*35*zoom,0,0,Math.PI*2);ctx.stroke();}ctx.globalAlpha=1;
  for(const l of labels){const p=point(l.x,l.y,65+(1.5-l.life)*23);ctx.globalAlpha=Math.min(1,l.life*2);ctx.font=`bold ${14*zoom}px sans-serif`;ctx.textAlign='center';ctx.strokeStyle='#44665b';ctx.lineWidth=4;ctx.strokeText(l.text,p.x,p.y);ctx.fillStyle='#fff1c2';ctx.fillText(l.text,p.x,p.y);}ctx.globalAlpha=1;ctx.textAlign='start';
- if(heroHitPosition)heroHitFeedback.draw(ctx,heroHitPosition,heroDrawSize(zoom),hitTime(),{reduced,width:W,height:H});
+ if(heroHitPosition)heroHitFeedback.draw(ctx,heroHitPosition,heroDrawSize(zoom,ISLAND_HERO_BASE_SIZE),hitTime(),{reduced,width:W,height:H});
  // Map overview keeps the much larger world readable without shrinking it.
  if(!starterTools(s).simple){ctx.save();const mx=W-126,my=H-210,mxs=106/WORLD_WIDTH,mys=86/WORLD_HEIGHT;ctx.fillStyle='#fffbeddd';ctx.beginPath();ctx.roundRect(mx-8,my-8,122,102,12);ctx.fill();ctx.drawImage(minimap,mx,my);for(const t of islandTasks?.mapMarks()||[]){ellipse(mx+t.x*mxs,my+t.y*mys,3.5,3.5,'#705a2c');ellipse(mx+t.x*mxs,my+t.y*mys,2,2,'#ffdf81');}const bigBoss=s.objects.find(o=>o.kind===stormhornKind&&o.hp>0);if(bigBoss){ellipse(mx+bigBoss.home.x*mxs,my+bigBoss.home.y*mys,5,5,'#ad5b47');ctx.font='750 8px Inter, Noto Sans TC, sans-serif';ctx.fillStyle='#fff4d3';ctx.textAlign='center';ctx.fillText('B',mx+bigBoss.home.x*mxs,my+bigBoss.home.y*mys+3);}ellipse(mx+s.hero.x*mxs,my+s.hero.y*mys,3.5,3.5,'#244e41');ctx.restore();}
  for(const p of particles){const a=point(p.x,p.y,p.z);ctx.globalAlpha=Math.max(0,p.life);ellipse(a.x,a.y,2.5*zoom,2.5*zoom,p.color);}ctx.globalAlpha=1;

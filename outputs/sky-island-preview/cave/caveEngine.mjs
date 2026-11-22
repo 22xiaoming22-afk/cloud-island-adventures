@@ -112,22 +112,23 @@ export function caveAttack(run, weapon) { const caveTiles = run.layout.tiles, ca
     return false;
 } const aim = attackAim(run.hero, target, run.facing, run.face); run.cooldown = weapon.cooldown; run.attackTime = .7; run.strike = { weapon, target: target?.id || null, time: 0, resolved: false, aim }; run.face = aim.face; run.facing = aim.facing; return true; }
 function hit(run, enemy, weapon) { enemy.hp = Math.max(0, enemy.hp - (run.damageRoll?.(weapon.id) || 1)); enemy.hitTime = .25; enemy.lastHitAt = run.clock; enemy.regen = 0; enemy.memory = Math.max(enemy.memory, 5); enemyHitReaction(enemy, weapon, run.clock); run.events.push({ name: 'hit', weapon }); run.events.push({ name: (enemy.hp ? 'hurt:' : 'death:') + enemy.kind }); }
+export function caveStrikeDuration(weapon) { return weapon.duration || Math.min(weapon.cooldown, .76); }
 export function caveTravelPace(strike) {
     if (!strike)
         return 1;
-    const duration = strike.weapon.duration || Math.min(strike.weapon.cooldown, .76), phase = Math.max(0, Math.min(1, strike.time / duration)), recovery = Math.max(0, Math.min(1, (phase - .46) / .54));
+    const phase = Math.max(0, Math.min(1, strike.time / caveStrikeDuration(strike.weapon))), recovery = Math.max(0, Math.min(1, (phase - .46) / .54));
     // Damage delivery is not a locomotion state change. Ease out of the plant
     // instead of jumping from .55 straight to full speed on the release frame.
     return .55 + .45 * recovery * recovery * (3 - 2 * recovery);
 }
-export function caveStep(run, dt, weapon, input = null) {
+export function caveStep(run, dt, weapon, input = null, travelPace = caveTravelPace) {
     const caveTiles = run.layout.tiles, caveSight = (a, b) => sightInLayout(a, b, run.layout), caveRoute = (a, b) => routeInLayout(a, b, run.layout), caveWalkable = (x, y) => run.layout.floor.has(`${Math.round(x)},${Math.round(y)}`);
     dt = Math.min(.05, Math.max(0, dt));
     run.clock += dt;
     run.cooldown = Math.max(0, run.cooldown - dt);
     run.immune = Math.max(0, run.immune - dt);
     run.attackTime = Math.max(0, run.attackTime - dt);
-    const before = { ...run.hero }, speed = run.moveSpeed * caveTravelPace(run.strike);
+    const before = { ...run.hero }, speed = run.moveSpeed * travelPace(run.strike);
     if (input) {
         run.target = null;
         run.path = [];
@@ -146,7 +147,7 @@ export function caveStep(run, dt, weapon, input = null) {
     if (run.strike) {
         const strike = run.strike;
         strike.time += dt;
-        const duration = strike.weapon.duration || Math.min(strike.weapon.cooldown, .76);
+        const duration = caveStrikeDuration(strike.weapon);
         run.attackTime = .7 * Math.max(0, 1 - strike.time / duration);
         if (!strike.resolved && strike.time >= duration * .46) {
             strike.resolved = true;

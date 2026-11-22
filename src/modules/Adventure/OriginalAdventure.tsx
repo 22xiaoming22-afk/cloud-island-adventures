@@ -1,5 +1,6 @@
 "use client";
 import {AdventureLoading} from '@/modules/UI/AdventureLoading';
+import {notePlayWord} from '../../../outputs/sky-island-preview/rig/playVocabulary.mjs';
 import {noteTrailPreview} from '@/modules/PhraseAdventure/trailExposure';
 import {useRouter} from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -85,8 +86,8 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
   const player=normalizePlayerProfile(save.player);
   if((!player||editingHero)&&screen!=='settings'&&screen!=='dashboard')return <PlayerSetup slot={activeSlot} onBack={player?()=>setEditingHero(false):undefined} onHelp={()=>setScreen('settings')} onComplete={(slot,next)=>{selectSaveSlot(slot);loadedSlotRef.current=slot;setActiveSlot(slot);setRawSave(next);setEditingHero(false);setScreen(initialScreen);}}/>;
   if (screen === "home") return <main className="game-shell adventure-home-screen"><ForestDecor /><AdventureHome chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} speakingAllowed={speakingAllowed} playerName={player?.name} onGo={setScreen} onSpiritRoom={goRoom} /></main>;
-  if (screen === "dashboard") return <OriginalParentDashboard speakingAllowed={speakingAllowed} onSpeaking={()=>setScreen('cultivation')} onPhrases={()=>setScreen('phrases')} save={save} onBack={goHome} />;
-  if (screen === "phrases") return <PhraseAdventure key={String(activeSlot)} phonicsSaveKey={'local:'+String(activeSlot)} onStudyWords={words=>noteTrailPreview(String(activeSlot),words)} chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} progress={save.phraseAdventure} onBack={goHome} onProgress={progress=>{
+  if (screen === "dashboard") return <OriginalParentDashboard speakingAllowed={speakingAllowed} onSpeaking={()=>setScreen('cultivation')} onPhrases={()=>setScreen('phrases')} save={save} slot={String(activeSlot)} onBack={goHome} />;
+  if (screen === "phrases") return <PhraseAdventure key={String(activeSlot)} phonicsSaveKey={'local:'+String(activeSlot)} onStudyWords={words=>noteTrailPreview(String(activeSlot),words)} onWordAnswer={(word,ok)=>notePlayWord(String(activeSlot),word,ok?"right":"miss")} chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} progress={save.phraseAdventure} onBack={goHome} onProgress={progress=>{
     setSave(current=>{
       const next=mergePhraseProgressSave({...current,phraseAdventure:progress},current);
       persistSave(next,activeSlot);return next;
@@ -124,7 +125,7 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
   }
 
   if (screen === "room") {
-    return <SharedRoom room={{...save.room,heroGender:player?.gender||'boy'}} playerName={player?.name} companions={roomCompanions} coins={coins(save)} onBack={goHome} onVocabulary={(word, outcome)=>{if(outcome!=="miss")noteTrailPreview(String(activeSlot),[word]);}} onBuyAvatar={(avatar: RoomAvatar) => {
+    return <SharedRoom room={{...save.room,heroGender:player?.gender||'boy'}} playerName={player?.name} companions={roomCompanions} coins={coins(save)} onBack={goHome} onVocabulary={(word, outcome)=>{notePlayWord(String(activeSlot),word,outcome);if(outcome!=="miss")noteTrailPreview(String(activeSlot),[word]);}} onBuyAvatar={(avatar: RoomAvatar) => {
       setSave((current) => {
         const unlockedAvatarIds = current.room.unlockedAvatarIds ?? ["forest-explorer"];
         if (unlockedAvatarIds.includes(avatar.id) || coins(current) < avatar.cost) return current;
