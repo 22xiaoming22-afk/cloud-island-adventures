@@ -53,16 +53,6 @@ const vowelClips:Record<VowelWord,string>={
  ship:'/assets/cultivation/lantern-phonics-v1/ship.wav',
  sheep:'/assets/cultivation/lantern-phonics-v1/sheep.wav',
 };
-const vowelArt:Partial<Record<VowelWord,string>>={
- cap:phonicsArt.cap,
- pin:phonicsArt.pin,
- pen:'/assets/cultivation/lantern-phonics-v1/pen.svg',
- pan:'/assets/cultivation/lantern-phonics-v1/pan.svg',
- hat:'/assets/room/room-preview-v1/tiny-top-hat.webp',
- hot:'/assets/cultivation/lantern-phonics-v1/hot-steaming-cup.svg',
- ship:'/assets/cultivation/lantern-phonics-v1/ship.svg',
- sheep:'/assets/cultivation/lantern-phonics-v1/sheep.svg',
-};
 type PracticeState={chapter:number|null;returnTo:'map'|'finish'|'phonics';index:number;answer:string;retry:boolean};
 const emptyBadgeSnapshot=()=>'';
 function getBadgeSnapshot(key:string){
@@ -395,7 +385,7 @@ export function StoryTrailAdventure(props:TrailProps){
      <p>{t('Listen. Which word did you hear?','先聽一聽，你聽到哪個字？')}</p>
      <div className={styles.exercise}><button type="button" className={styles.listen} onClick={listenForVowel}>{t('Listen to the word','聽題目單字')}</button></div>
      <div className={`${styles.pictureChoices} ${styles.vowelChoices}`}>
-      {vowelRound.choices.map(choice=><button type="button" key={choice} disabled={!heardVowel||!!phonicsAnswer} data-result={phonicsAnswer===choice?'yes':undefined} onClick={()=>chooseVowel(choice)}>{picture(choice,112,'',vowelArt[choice])}<strong>{choice}</strong></button>)}
+      {vowelRound.choices.map(choice=><button type="button" key={choice} disabled={!heardVowel||!!phonicsAnswer} data-result={phonicsAnswer===choice?'yes':undefined} onClick={()=>chooseVowel(choice)}>{practicePicture(choice)}<strong>{choice}</strong></button>)}
      </div>
      {phonicsAnswer&&<><p role="status">{t('You found it!','答對了！')}</p><button type="button" className={styles.next} onClick={nextPhonics}>{round+1===vowelRounds.length?t('First sounds','接著練開頭音'):t('Next','下一題')} →</button></>}
     </>:firstSound?<>

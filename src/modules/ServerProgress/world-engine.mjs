@@ -1,3 +1,4 @@
+import {clearStormhornThreats} from '../../../outputs/sky-island-preview/rig/encounters.mjs';
 // Trusted rules only. The caller supplies a private server checkpoint and its clock;
 // never accept world, coordinates of actors, damage, inventory or elapsed time from a client.
 import {fresh,defenseState,blocked,land,costs,hit,collisionSnapshot,advanceDefense,readyForNight} from '../../../outputs/sky-island-preview/world.mjs';
@@ -8,7 +9,10 @@ import {canAttackTarget} from '../../../outputs/sky-island-preview/rig/targetApp
 import {stepWildBehavior} from '../../../outputs/sky-island-preview/rig/wildBehavior.mjs';
 import {stepCreatureLife} from '../../../outputs/sky-island-preview/creature-life.mjs';
 import {nearHome} from '../../../outputs/sky-island-preview/rig/homeSafety.mjs';
-import {homeGatheringSpot} from '../../../outputs/sky-island-preview/rig/homeAdventure.mjs';
+import {addFloor,changeFloor,craft,enterHome,homestead,insideRoute,placeFurniture} from '../../../outputs/sky-island-preview/homestead.mjs';
+import {homeExit,rescueExit} from '../../../outputs/sky-island-preview/rig/homeExit.mjs';
+import {craftStoryNest} from '../../../outputs/sky-island-preview/rig/homeBuilding.mjs';
+import {adventure,collectHomeGift,homeStage,stepHomeCare,welcomeFox,homeGatheringSpot} from '../../../outputs/sky-island-preview/rig/homeAdventure.mjs';
 import {combatParticipants,attackPreparation} from '../../../outputs/sky-island-preview/rig/combatPressure.mjs';
 import {firstNightUnlocked} from '../../../outputs/sky-island-preview/rig/playability.mjs';
 import {encounterFor,shielded,stepEncounters,encounterShots,restoreEncounterShots} from '../../../outputs/sky-island-preview/rig/encounters.mjs';
@@ -45,7 +49,9 @@ export function advanceOutdoorCombat(s,d,combat,elapsed){
  const tools=starterTools(s);let left=Math.max(0,Math.min(600,elapsed));
  while(left>0){
   const ms=Math.min(left,100),dt=ms/1000;left-=ms;combat.immune=Math.max(0,(combat.immune||0)-dt);
-  advanceDefense(s,d,dt);stepHomes(s,dt);
+  const indoors=s.homestead?.location?.kind==='house';
+  advanceDefense(s,d,dt,{heroAway:indoors});stepHomes(s,dt);stepHomeCare(s,d,dt);
+  if(indoors){clearStormhornThreats(s);continue;}
   const safe=nearHome(s,s.hero.x,s.hero.y)||!!homeGatheringSpot(s,d);
   const participants=tools.fight&&!safe&&d.phase==='day'?combatParticipants(s,encounterFor):new Set();
   let contact=false;
@@ -104,7 +110,7 @@ export function applyWorldIntent(prior,c,now,{liveClock=false,trailActive=true}=
   for(const d of c.dirs){const [x,y]={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}[d];result=applyWorldIntent(result.next,{kind:'step',x,y},t);if(!result.ok)return result;t+=TILE_STEP_MS;}
   return result;
  }
- const bindings={takeoff:[],land:[],flight_input:['x','y'],sky_attack:['target'],outdoor_tick:[],start_night:[],undo_build:[],blueprint:['plan','x','y','turn'],move_building:['x','y','toX','toY','whole'],rotate_building:['x','y'],harvest_garden:['x','y'],step:['x','y'],gather:['target'],attack:['target'],build:['x','y','piece','turn'],remove:['x','y','piece'],equip_realm:['id','wear'],realm_enter:['id'],realm_begin:[],realm_answer:['question','choice'],realm_work:['step'],realm_claim:[],realm_walk:['x','y'],cave_enter:['id'],cave_input:['x','y'],cave_attack:['target'],trail_begin:['words','pileId'],trail_answer:['word','choice','pileId'],snow_hall:[],snow_walk:['x','y'],cave_phrase_begin:[],cave_phrase_rescue:['question','answer'],cave_leave:[]};
+ const bindings={home_enter:['id'],home_leave:[],home_walk:['x','y'],home_craft:['recipe'],home_add_floor:[],home_change_floor:['direction'],home_place_nest:['x','y'],home_welcome:[],home_story_start:[],home_story_gift:['gift'],home_craft_nest:[],takeoff:[],land:[],flight_input:['x','y'],sky_attack:['target'],outdoor_tick:[],start_night:[],undo_build:[],blueprint:['plan','x','y','turn'],move_building:['x','y','toX','toY','whole'],rotate_building:['x','y'],harvest_garden:['x','y'],step:['x','y'],gather:['target'],attack:['target'],build:['x','y','piece','turn'],remove:['x','y','piece'],equip_realm:['id','wear'],realm_enter:['id'],realm_begin:[],realm_answer:['question','choice'],realm_work:['step'],realm_claim:[],realm_walk:['x','y'],cave_enter:['id'],cave_input:['x','y'],cave_attack:['target'],trail_begin:['words','pileId'],trail_answer:['word','choice','pileId'],snow_hall:[],snow_walk:['x','y'],cave_phrase_begin:[],cave_phrase_rescue:['question','answer'],cave_leave:[]};
  bindings.steer_path=['fromX','fromY','dirs'];
  if(!c||!Object.hasOwn(bindings,c.kind)||!shape(c,['kind',...bindings[c.kind]]))return fail('invalid_command');
  if(c.kind==='steer_path'){
@@ -118,6 +124,41 @@ export function applyWorldIntent(prior,c,now,{liveClock=false,trailActive=true}=
  if(s.creative||d.paused)return fail('world_paused');
  if(s.hp<=0)return fail('not_alive');
  const w=currentWeapon(s),tool=starterTools(s);
+ const room=s.homestead?.location;
+ if(c.kind.startsWith('home_')){
+  if(next.cave||next.flight?.active)return fail('wrong_scene');
+  if(c.kind==='home_enter'){
+   if(room||typeof c.id!=='string'||!/^\d{1,3},\d{1,3}$/.test(c.id)||enterHome(s,c.id))return fail('out_of_range');
+   s.fortifications.openGates=s.fortifications.openGates.filter(id=>id!==c.id);
+  }else if(c.kind==='home_leave'){
+   if(room?.kind!=='house')return fail('wrong_scene');
+   const exit=homeExit(s,room.id)||rescueExit(s);if(!exit)return fail('blocked');
+   s.hero={...exit};s.fox={...exit};homestead(s).location=null;
+  }else if(c.kind==='home_story_start'){
+   if(room||homeStage(s)!=='start')return fail('protected');
+   adventure(s).started=true;
+  }else if(c.kind==='home_story_gift'){
+   if(!collectHomeGift(s,c.gift))return fail('protected');
+  }else if(c.kind==='home_craft_nest'){
+   if(homeStage(s)!=='home'||!craftStoryNest(s).startsWith('Nest ready!'))return fail('protected');
+  }else{
+   if(room?.kind!=='house')return fail('wrong_scene');
+   if(c.kind==='home_walk'){
+    const path=insideRoute(s,c.x,c.y);if(!path.length)return fail('blocked');
+    Object.assign(room,path.at(-1));
+   }else if(c.kind==='home_craft'){
+    if(!['planks','stairs'].includes(c.recipe)||!craft(s,c.recipe).startsWith('Made '))return fail('protected');
+   }else if(c.kind==='home_add_floor'){
+    if(!addFloor(s).startsWith('Floor '))return fail('protected');
+   }else if(c.kind==='home_change_floor'){
+    if(![-1,1].includes(c.direction)||!changeFloor(s,c.direction))return fail('out_of_range');
+   }else if(c.kind==='home_place_nest'){
+    if(placeFurniture(s,'nest',c.x,c.y)!=='Placed!')return fail('protected');
+   }else if(c.kind==='home_welcome'&&!welcomeFox(s,room.id))return fail('protected');
+  }
+  return {ok:true,next};
+ }
+ if(room?.kind==='house'&&c.kind!=='outdoor_tick')return fail('wrong_scene');
  if(next.flight?.active||['takeoff','land','flight_input','sky_attack'].includes(c.kind)){
   const error=applyFlight(next,c,now,w);if(error)return fail(error);next.last=now;return {ok:true,next};
  }

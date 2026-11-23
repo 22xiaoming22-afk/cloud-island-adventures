@@ -31,3 +31,53 @@ test('harvesting uses actual distance and server-grown saplings; rewards cannot 
  const cmd={kind:'harvest_garden',x,y};assert.equal(applyWorldIntent(w,cmd,1).reason,'cooldown');const far=structuredClone(w);far.state.hero.x+=4;assert.equal(applyWorldIntent(far,cmd,501).reason,'out_of_range');
  const saved=roundtrip(applyWorldIntent(w,cmd,501).next);assert.equal(saved.state.materials.wood,29);assert.equal(applyWorldIntent(saved,cmd,502).reason,'cooldown');
 });
+
+test('a connected home saves entry, paid nest and Cloud Fox residency',()=>{
+ let w=freshServerWorld(1);
+ w.state.materials={wood:999,stone:999,crystal:0};
+ function apply(c){const result=applyWorldIntent(w,c,1);assert.ok(result.ok,JSON.stringify({c,reason:result.reason}));w=roundtrip(result.next);}
+ let plan;
+ for(let y=2;y<24&&!plan;y++)for(let x=2;x<35;x++){
+  const candidate={kind:'blueprint',plan:'family',x,y,turn:0};
+  if(applyWorldIntent(w,candidate,1).ok){plan=candidate;break;}
+ }
+ assert.ok(plan);apply(plan);
+ const gate=[...w.state.tiles].find(([,part])=>part.gate)[0];
+ assert.equal(applyWorldIntent(w,{kind:'home_enter',id:'99,99'},1).ok,false);
+ apply({kind:'home_story_start'});
+ w.state.hero={x:17,y:14};apply({kind:'home_story_gift',gift:'leaves'});
+ w.state.hero={x:27,y:22};apply({kind:'home_story_gift',gift:'stone'});
+ w.state.fieldGuide=['bramble-boar'];
+ apply({kind:'home_craft_nest'});
+ const [x,y]=gate.split(',').map(Number);
+ w.state.hero={x,y};apply({kind:'home_enter',id:gate});
+ assert.equal(w.state.homestead.location.id,gate);
+ assert.equal(applyWorldIntent(w,{kind:'home_welcome'},1).ok,false);
+ assert.equal(applyWorldIntent(w,{kind:'step',x:1,y:0},1).ok,false);
+ let placed;
+ for(let y=0;y<20&&!placed;y++)for(let x=0;x<20;x++){
+  const command={kind:'home_place_nest',x,y};
+  if(applyWorldIntent(w,command,1).ok){placed=command;break;}
+ }
+ assert.ok(placed);apply(placed);
+ apply({kind:'home_welcome'});
+ assert.equal(w.state.homeAdventure.homeId,gate);
+ assert.equal(w.state.homestead.inventory.nest??0,0);
+ assert.equal(applyWorldIntent(w,{kind:'home_add_floor'},1).ok,false);
+ assert.equal(applyWorldIntent(w,{kind:'home_change_floor',direction:1},1).ok,false);
+ for(let i=0;i<4;i++)apply({kind:'home_craft',recipe:'planks'});
+ apply({kind:'home_craft',recipe:'stairs'});
+ const planks=w.state.homestead.inventory.planks;
+ apply({kind:'home_add_floor'});
+ assert.equal(w.state.homestead.homes[gate].floors,2);
+ assert.equal(w.state.homestead.inventory.planks,planks-8);
+ const stairs=w.state.homestead.homes[gate].layout.stairs;
+ apply({kind:'home_walk',...stairs});
+ apply({kind:'home_change_floor',direction:1});
+ assert.equal(w.state.homestead.location.floor,1);
+ apply({kind:'home_change_floor',direction:-1});
+ assert.equal(w.state.homestead.location.floor,0);
+ apply({kind:'home_leave'});
+ assert.equal(w.state.homestead.location,null);
+ assert.equal(w.state.homeAdventure.homeId,gate);
+});

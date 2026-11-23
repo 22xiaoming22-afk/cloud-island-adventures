@@ -145,6 +145,10 @@ test('6A plays twelve prompts across six contrasts including pen/pin before choi
  for(const [index,[target,other]] of pairs.entries()){
   assert.ok(option(target).props.disabled);
   assert.ok(option(other).props.disabled);
+  for(const name of [target,other]){
+   assert.ok(phonics.phonicsArt[name],name);
+   assert.equal(nodes(option(name),node=>node.props?.src===phonics.phonicsArt[name]).length,1,name);
+  }
   assert.equal(nodes(f.render(),node=>node.type==='button'&&(node.props['aria-label']==='Listen: '+target||node.props['aria-label']==='Listen: '+other)).length,0);
   await f.click(caption('Listen to the word'));
   assert.equal(f.played.at(-1),clips[target]);
@@ -247,8 +251,14 @@ test('phonics banks cover five short vowels and six additional onsets, with exac
    const sound=phonics.phonicsLetterSound(letter);assert.ok(sound,letter);assets.add(sound);
   }
  }
- for(const word of [...phonics.spellRounds,...readings.flatMap(row=>[row.word,...row.choices])]){
-  const picture=phonics.phonicsArt[word]??trail.storyWords[word]?.image;assert.ok(picture,word);assets.add(picture);
+ const pictureWords=new Set([...phonics.spellRounds,...[...readings,...phonics.firstSounds].flatMap(row=>row.choices)]);
+ for(const word of pictureWords)assert.ok(phonics.phonicsArt[word],word);
+ for(const [word,picture] of Object.entries(phonics.phonicsArt)){
+  assert.match(picture,/^\/assets\/cultivation\/lantern-phonics-v1\/[a-z-]+\.svg$/,word);
+  const svg=fs.readFileSync(new URL('../public'+picture,import.meta.url),'utf8');
+  assert.ok(Buffer.byteLength(svg)<=1500,word+' picture budget');
+  assert.match(svg,/viewBox="0 0 112 112"/,word);
+  assets.add(picture);
  }
  for(const row of phonics.newWordReads)assert.ok(!trail.storyWords[row.word]&&!phonics.spellRounds.includes(row.word),row.word);
  const newTargets=new Set();

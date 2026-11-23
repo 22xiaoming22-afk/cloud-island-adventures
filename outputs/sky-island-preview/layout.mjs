@@ -7,7 +7,7 @@ export function organizeInterface({online=false}={}){
  if(night){night.classList.add('night-shortcut');night.textContent='🌙 Start night';night.title='Return home and begin the night';document.querySelector('.scene-top').prepend(night);}
  const sidebar=document.querySelector('main > aside'),header=document.querySelector('body > header');
  sidebar.classList.add('game-sidebar');
- const groups=[['adventure','Help friends',['.health','.learning-health','.charm-status','.home-adventure','.cave-panel','.quests','.field-guide','.exploration-panel','.defense-panel']],['build','Build',['.builder-panel','.homestead-panel']],['gear','My things',['.backpack-panel']],['spirits','Friends',['.spirits-panel','.friend']],['settings','⚙ Parent settings',['.fortification-panel','.save-panel:not(.backpack-panel):not(.homestead-panel):not(.spirits-panel)','.guide','.note']]];
+ const groups=[['adventure','Help friends',['.health','.learning-health','.charm-status',...(!online?['.home-adventure']:[]),'.cave-panel','.quests','.field-guide','.exploration-panel','.defense-panel']],['build','Build',['.builder-panel','.homestead-panel',...(online?['.home-adventure']:[])]],['gear','My things',['.backpack-panel']],['spirits','Friends',['.spirits-panel','.friend']],['settings','⚙ Parent settings',['.fortification-panel','.save-panel:not(.backpack-panel):not(.homestead-panel):not(.spirits-panel)','.guide','.note']]];
  const nav=document.createElement('nav');nav.className='workspace-tabs';nav.setAttribute('aria-label','Game menu');
  const panes=new Map(),buttons=new Map();
  const english={adventure:'Help a little friend',build:'Make a home',gear:'Choose clothes and weapons',spirits:'Meet your friends'};
@@ -57,7 +57,7 @@ new MutationObserver(()=>{if(document.querySelector('#build').getAttribute('aria
  if(more.children.length>1)panes.get('adventure').append(more);
  const village=sidebar.querySelector('.fortification-panel');if(village){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Manage buildings';village.before(drawer);drawer.append(summary,village);}
  const plans=sidebar.querySelector('.blueprints');if(plans){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent='More buildings';drawer.append(summary);for(const button of [...plans.children])if(button.dataset.blueprint!=='family')drawer.append(button);plans.append(drawer);}
- const workshop=sidebar.querySelector('.homestead-panel');if(workshop&&online)workshop.hidden=true;else if(workshop){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Crafting and mines';workshop.before(drawer);drawer.append(summary,workshop);}
+ const workshop=sidebar.querySelector('.homestead-panel');if(workshop){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent=online?'Your houses':'Crafting and mines';workshop.before(drawer);drawer.append(summary,workshop);}
  open('adventure');
  return{open};
 }

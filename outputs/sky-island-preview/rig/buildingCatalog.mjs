@@ -58,7 +58,7 @@ export function mountBuildingCatalog(getState,getSelection){
   capacity.dataset.full=String(usage.homes>=BUILDING_LIMITS.homes);capacity.dataset.legacy=String(usage.homes>BUILDING_LIMITS.homes);
   capacity.querySelector('strong').textContent=`Houses ${usage.homes} / ${BUILDING_LIMITS.homes}`;
   [...slots.children].forEach((slot,i)=>slot.dataset.used=String(i<usage.homes));
-  capacity.querySelector('p').textContent=usage.homes>BUILDING_LIMITS.homes?'Your old homes are safe. You can still move them.':usage.homes===BUILDING_LIMITS.homes?'All home spots are full. You can still move homes.':'Room for your next home. Moving is always free.';
+  capacity.querySelector('p').textContent=usage.homes>BUILDING_LIMITS.homes?'Your old homes are safe. You can still move them.':usage.homes===BUILDING_LIMITS.homes?'All home spots are full. You can still move homes.':'Space for another house. You can also move an existing house for free.';
   capacity.querySelector('.build-limit-info').textContent=`A joined roof is one house, even before its door is built. Roofs: up to 6 × 6 tiles. Floors: up to 3. Ground tiles: ${usage.ground} / ${BUILDING_LIMITS.ground}. Wall panels: ${usage.walls} / ${BUILDING_LIMITS.walls}. Towers: ${usage.towers} / ${BUILDING_LIMITS.towers}. Lamps: ${usage.lights} / ${BUILDING_LIMITS.lights}. Decorations: ${usage.decor} / ${BUILDING_LIMITS.decor}. Total pieces: ${usage.pieces} / ${BUILDING_LIMITS.pieces}. Old buildings are kept. Limits apply to Free build too.`;
   const creative=document.getElementById('creative');creative.className='free-build-toggle';creative.innerHTML='<span>Free build</span><span class="free-build-switch" aria-hidden="true"></span>';creative.setAttribute('aria-label',`Free build ${state.creative?'on':'off'}`);
   const cost=selection.blueprint?blueprintCost(selection.blueprint):null,missing=cost?Object.entries(cost).filter(([m,n])=>n>(state.materials[m]||0)).map(([m,n])=>`${n-(state.materials[m]||0)} ${m}`):[];
@@ -71,6 +71,6 @@ export function mountBuildingCatalog(getState,getSelection){
   for(const button of tools.querySelectorAll('[data-tool]'))button.setAttribute('aria-pressed',String(!selection.blueprint&&selection.tool===button.dataset.tool));
  }
  tools.addEventListener('click',()=>queueMicrotask(update));grid.addEventListener('click',()=>queueMicrotask(update));document.getElementById('build').addEventListener('click',()=>queueMicrotask(update));document.getElementById('explore').addEventListener('click',()=>queueMicrotask(update));
- const advanced=document.createElement('details');advanced.className='build-advanced';const summary=document.createElement('summary');summary.textContent='More tools';advanced.append(summary,tools);panel.append(advanced);
+ const advanced=document.createElement('details');advanced.className='build-advanced';const summary=document.createElement('summary');summary.textContent='Walls, towers & decorations';advanced.append(summary,tools);tools.hidden=false;panel.append(advanced);
  update();return update;
 }

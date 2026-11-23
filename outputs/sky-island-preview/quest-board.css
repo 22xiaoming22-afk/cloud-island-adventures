@@ -30,7 +30,7 @@
 .quest-open>span{display:grid;place-items:center;background:#f4d77b;color:#665222;border-radius:50%;width:26px;height:26px;font-size:20px}
 .quest-open small{font:700 12px system-ui;min-width:24px;padding:4px;border-radius:20px;background:#eef2e4}
 .quest-home-note{font:13px/1.5 system-ui;color:#7c683f;margin:10px 0 0}
-.game-sidebar[data-quest-guided] .home-adventure{display:none}
+.game-sidebar[data-quest-guided] #panel-adventure .home-adventure{display:none}
 .game-sidebar .island-task[data-task-phase=offer]{display:none}
 .game-sidebar .cave-panel .task-current-heading{display:flex;align-items:center;gap:12px;margin:12px 0}
 .game-sidebar .cave-panel .task-current-art{width:104px;height:auto;flex:none;border-radius:15px;align-self:flex-start}
