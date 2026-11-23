@@ -1,0 +1,17 @@
+{
+  "saved": {
+    "url": "/assets/cultivation/phrase-legacy-marin-v1/word-saved.wav",
+    "start": 0,
+    "end": 1.6
+  },
+  "yet": {
+    "url": "/assets/cultivation/phrase-legacy-marin-v1/word-yet.wav",
+    "start": 0,
+    "end": 0.9
+  },
+  "connection": {
+    "url": "/assets/cultivation/phrase-legacy-marin-v1/word-connection.wav",
+    "start": 0,
+    "end": 1
+  }
+}

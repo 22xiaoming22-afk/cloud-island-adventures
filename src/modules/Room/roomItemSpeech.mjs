@@ -28,8 +28,9 @@ export const ROOM_WORDS={
  turtle:['烏龜','A little turtle!'],
 };
 export const ROOM_TOY_QUIZ_WORDS=['train','fox','boat','ball','drum'];
+const roomVoice='/assets/room/room-item-audio-marin-v1';
 export function roomToyQuizCue(word){
- return {text:`Where is the ${word}?`,url:`/assets/room/room-item-audio-v1/find-${word}.wav`};
+ return {text:`Where is the ${word}?`,url:`${roomVoice}/find-${word}.wav`};
 }
 const teachingWords={
  'crescent-sofa':'sofa','bamboo-bunk-bed':'bed','lotus-petal-chair':'chair',
@@ -60,15 +61,15 @@ const names=new Set(nameOnlyRoomItems);
 const familiar={bed:PLAY_WORDS.bed.audio,chair:PLAY_WORDS.chair.audio,lamp:PLAY_WORDS.lamp.audio,table:PLAY_WORDS.table.audio};
 
 export function roomWordCue(word,sentence){
- if(sentence)return {text:ROOM_WORDS[word][1],url:`/assets/room/room-item-audio-v1/sentence-${word}.wav`};
+ if(sentence)return {text:ROOM_WORDS[word][1],url:`${roomVoice}/sentence-${word}.wav`};
  if(Object.hasOwn(familiar,word))return {text:word,url:familiar[word]};
- return {text:word,url:`/assets/room/room-item-audio-v1/word-${word}.wav`};
+ return {text:word,url:`${roomVoice}/word-${word}.wav`};
 }
 
 export function roomItemCue(item,sentence){
  const word=Object.hasOwn(teachingWords,item.id)?teachingWords[item.id]:undefined;
  if(word)return {...roomWordCue(word,sentence),word};
- if(names.has(item.id))return {text:item.name,url:`/assets/room/room-item-audio-v1/name-${item.id}.wav`,word:undefined};
+ if(names.has(item.id))return {text:item.name,url:`${roomVoice}/name-${item.id}.wav`,word:undefined};
  return null;
 }
 

@@ -3,6 +3,7 @@ import {pickupReward} from './trailMaterialDrop.mjs';
 import {REVIEW_TIMING as timing,normalizeTrailReview,normalizeTrailExposure,exposureCount,chooseTrailReview,pickupQuestions,recordTrailReview,applyTrailReward,newReviewInvitation,stepReviewInvitation} from './trailReview.mjs';
 
 const fox='/assets/room/companions/cloud-fox-v2.png';
+const chestIcon='/assets/room/decorations/cloud-coin-chest-v1.png';
 const picture=(word,alt='')=>{const image=new Image();image.src=catalog.words[word].image;image.alt=alt;return image;};
 const freshRound=()=>({asked:[],introduced:false});
 
@@ -35,7 +36,7 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
  const album=document.createElement('button');album.type='button';album.dataset.trailAlbum='';album.textContent='Word album';album.hidden=true;
  document.querySelector('#panel-adventure')?.append(album);
  const dialog=document.createElement('dialog');dialog.className='trail-review-dialog';dialog.setAttribute('aria-labelledby','trail-review-title');
- dialog.innerHTML='<div class="trail-review-page"><small>CLOUD FOX · LANTERN TRAIL</small><h2 id="trail-review-title"></h2><p data-instruction></p><button type="button" data-listen>🔊 Listen</button><div data-choices></div><div data-card hidden></div><p data-audio role="status"></p><p data-feedback role="status"></p><div class="trail-review-bottom"><button type="button" data-close>Back to island</button><button type="button" data-next hidden>Next</button></div></div>';
+ dialog.innerHTML='<div class="trail-review-page"><small>CLOUD FOX · LANTERN TRAIL</small><h2 id="trail-review-title"></h2><p data-instruction></p><button type="button" data-listen>🔊 Listen</button><div data-choices></div><div data-card hidden></div><p data-audio role="status"></p><p data-feedback role="status"></p><div class="trail-review-bottom"><button type="button" data-close><span aria-hidden="true" class="trail-review-action-icon">←</span>Back to island</button><button type="button" data-next hidden>Next</button></div></div>';
  document.body.append(dialog);
  const style=document.createElement('style');style.textContent=`
  .trail-review-friend[hidden],.trail-review-dialog [hidden]{display:none!important}
@@ -47,7 +48,9 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
  .trail-review-dialog::backdrop{background:#10161ab0}.trail-review-page{box-sizing:border-box;padding:20px;text-align:center}.trail-review-page h2{font-size:clamp(22px,5vw,28px);margin:.25em 0}.trail-review-page p{color:#eee5d5;margin:.5em 0}.trail-review-page small{color:#dfc691;letter-spacing:.09em}
  .trail-review-page button{touch-action:manipulation;min-height:46px;padding:6px 12px;color:inherit;background:#303f39;border:1px solid #ac9a6b;border-radius:10px;font:inherit;cursor:pointer}.trail-review-page button:disabled{cursor:default}
  .trail-review-page [data-choices],.trail-review-page [data-card].album{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.trail-review-page [data-choices][data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:330px;margin-inline:auto}.trail-review-page [data-choices] button{padding:5px}
- .trail-review-page img{display:block;width:min(100%,104px);height:clamp(54px,14vw,97px);object-fit:contain;margin:auto}.trail-review-page [data-correct=true]{outline:3px solid #a8e2b7;background:#315844}.trail-review-page [data-picked=true]:not([data-correct=true]){outline:2px solid #dda876}.trail-review-page [data-card]{margin:.5em auto}.trail-review-page [data-card]:not(.album) img{height:55px}.trail-review-bottom{display:flex;justify-content:center;gap:8px}.trail-review-page [data-audio]:empty{display:none}
+ .trail-review-page img{display:block;width:min(100%,104px);height:clamp(54px,14vw,97px);object-fit:contain;margin:auto}.trail-review-page [data-correct=true]{outline:3px solid #a8e2b7;background:#315844}.trail-review-page [data-picked=true]:not([data-correct=true]){outline:2px solid #dda876}.trail-review-page [data-card]{margin:.5em auto}.trail-review-page [data-card]:not(.album) img{height:55px}.trail-review-bottom{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+ .trail-review-bottom button{display:inline-flex;align-items:center;justify-content:center;gap:7px}.trail-review-bottom .trail-review-action-icon{width:24px;height:24px;flex:none;margin:0;object-fit:contain;font:bold 22px/24px system-ui;color:#dfc691}.trail-review-page [data-audio]:empty{display:none}
+ @media (max-width:480px){.trail-review-bottom button{gap:5px;padding-inline:8px;font-size:15px}.trail-review-bottom .trail-review-action-icon{width:22px;height:22px;line-height:22px}}
  @media (max-height:500px){.trail-review-page{padding:12px}.trail-review-page img{height:57px}}
  @media (prefers-reduced-motion:reduce){.trail-review-friend,.trail-review-spirit{transition:none!important;animation:none!important}}
  `;document.head.append(style);
@@ -109,9 +112,19 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
    pendingPlan=plan;question=null;title.textContent='Treasure chest';
    instruction.textContent='Want a challenge? Find 3 pictures to open it.';
    listen.hidden=true;choices.hidden=true;card.hidden=true;$('[data-audio]').textContent='';feedback.textContent='';
-   next.hidden=false;next.textContent='Open chest';next.focus();
+   const icon=new Image();icon.src=chestIcon;icon.alt='';icon.className='trail-review-action-icon';
+   delete next.dataset.actionIcon;next.replaceChildren(icon,'Open chest');next.hidden=false;next.focus();
   }else present(row,autoplay);
   return true;
+ }
+ function showNextAction(hasNext){
+  next.textContent=hasNext?'Next word':'Done';
+  next.dataset.actionIcon=hasNext?'next':'done';next.hidden=false;
+ }
+ function advancePickup(){
+  clearTimeout(advanceTimer);
+  const row=pickup.kind==='chest'?pickup.plan[pickup.index]:null;
+  if(row)present(row,true);else end();
  }
  function end(){
   if(busy)return;
@@ -153,21 +166,24 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
   if(pickup){
    const finished=pickup.kind!=='chest'||finishedChest;
    if(finished)claimPickup?.();
-   else{pickup.index++;pickup.retried=false;}
+   if(pickup.kind==='chest'){
+    pickup.index++;pickup.retried=false;
+    showNextAction(!finished);
+   }
    advanceTimer=setTimeout(()=>{
-    if(stamp!==openVersion)return;
-    if(finished)end();else present(pickup.plan[pickup.index],true);
+    if(stamp===openVersion)advancePickup();
    },finished?1450:1100);
    return;
   }
-  next.hidden=false;next.textContent=!pickup&&round.asked.length<3&&chooseTrailReview(state,trail,round)?'Next word':'Done';
+  showNextAction(round.asked.length<3&&chooseTrailReview(state,trail,round));
   album.hidden=false;
  }
  listen.onclick=playCurrent;close.onclick=end;dialog.oncancel=event=>{event.preventDefault();end();};
  next.onclick=()=>{
   if(pendingPlan&&pickup){pickup.plan=pendingPlan;pickup.index=0;pendingPlan=null;present(pickup.plan[0],true);return;}
   if(!result?.done||busy)return;
-  const row=!pickup&&round.asked.length<3?chooseTrailReview(state,trail,round):null;if(row)present(row,true);else end();
+  if(pickup){advancePickup();return;}
+  const row=round.asked.length<3?chooseTrailReview(state,trail,round):null;if(row)present(row,true);else end();
  };
  album.onclick=()=>{
   if(dialog.open)return;

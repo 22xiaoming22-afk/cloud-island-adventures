@@ -131,7 +131,8 @@ test('6A plays twelve prompts across six contrasts including pen/pin before choi
  const f=fixture();
  const clips=JSON.parse(fs.readFileSync(new URL('storyTrailCurriculumAudio.json',source),'utf8')).words;
  for(const item of ['cap','cup','pin','pen','pan','hat','hot','ship','sheep']){
-  clips[item]='/assets/cultivation/lantern-phonics-v1/'+item+'.wav';
+  clips[item]=phonics.phonicsVoice[item];
+  assert.match(clips[item],/^\/assets\/cultivation\/lantern-phonics-marin-v1\//,item);
   const wav=fs.readFileSync(new URL('../public'+clips[item],import.meta.url));
   assert.ok(wav.length>6000,item);
   assert.equal(wav.toString('ascii',0,4),'RIFF',item);

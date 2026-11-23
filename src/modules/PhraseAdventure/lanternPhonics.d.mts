@@ -7,6 +7,7 @@ export const phonicsReviews:Readonly<Partial<Record<number,readonly PhonicsPromp
 export const phonicsReviewLevels:readonly number[];
 export function phonicsBadgeLevels(raw:string):number[];
 export const phonicsArt:Readonly<Partial<Record<string,string>>>;
-export const phonicsVoice:Readonly<Partial<Record<string,string>>>;
+type RecordedPhonicsWord='cap'|'cup'|'pet'|'pit'|'pen'|'pan'|'hat'|'hot'|'ship'|'sheep'|'pig'|'lid'|'fan'|'hen'|'log'|'fin'|'mug'|'pin'|'mat'|'mud';
+export const phonicsVoice:Readonly<Record<RecordedPhonicsWord,string>&Partial<Record<string,string>>>;
 export function phonicsLetterSound(letter:string):string|undefined;
 export function practiceAnswer(row:PhonicsPrompt):string|undefined;

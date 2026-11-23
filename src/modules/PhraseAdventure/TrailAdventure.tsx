@@ -7,13 +7,14 @@ import glossary from './trailGloss.json';
 import extraGloss from './trailExtraGloss.json';
 import extras from './trailExtraAudio.json';
 import recordings from './trailWordAudio.json';
+import legacyMarinWords from './legacyMarinWords.json';
 import wordArt from './wordArt.json';
 import {normalizePhraseProgress,recordPhraseAnswer,type PhraseProgress} from './content.mjs';
 import styles from './TrailAdventure.module.css';
 
 export type TrailProps={phonicsSaveKey?:string;chinese?:boolean;onChineseChange?:(value:boolean)=>void;progress?:unknown;onProgress?:(p:PhraseProgress)=>void;onAnswer?:(q:string,a:string)=>Promise<boolean>;onStudyWords?:(words:string[])=>void;onWordAnswer?:(word:string,correct:boolean)=>void;onBack:()=>void};
 type WordCue={url:string;start:number;end:number};
-const cues:Record<string,WordCue>={...extras,...recordings}, gloss:Record<string,string[]>={...extraGloss,...glossary};
+const cues:Record<string,WordCue>={...extras,...recordings,...legacyMarinWords}, gloss:Record<string,string[]>={...extraGloss,...glossary};
 const pattern=/([A-Za-z]+(?:['’][A-Za-z]+)*)/g, english=/^[A-Za-z]/;
 // Use the illustration only for words it literally depicts, not every word sharing an old symbol.
 const paintedKinds:Record<string,string>=wordArt.kinds, literalWordKinds:Record<string,string>=wordArt.words;
@@ -34,7 +35,7 @@ export function LegacyTrailAdventure(props:TrailProps){
  const [picked,setPicked]=useState(''),[solved,setSolved]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[word,setWord]=useState('');
  const [audioNote,setAudioNote]=useState('');const lock=useRef(false),playId=useRef(0),ctx=useRef<AudioContext|null>(null),source=useRef<AudioBufferSourceNode|null>(null),whole=useRef<HTMLAudioElement|null>(null),cache=useRef(new Map<string,AudioBuffer>());
  const chapter=levels[level],q=chapter.questions[step],finished=(i:number)=>levels[i].questions.filter(v=>progress.questions[v.id]?.correct).length;
- function stop(){playId.current++;if(source.current){try{source.current.stop();}catch{}source.current=null;}whole.current?.pause();whole.current=null;if(typeof window!=='undefined'&&'speechSynthesis' in window)window.speechSynthesis.cancel();}
+ function stop(){playId.current++;if(source.current){try{source.current.stop();}catch{}source.current=null;}whole.current?.pause();whole.current=null;}
  useEffect(()=>()=>{stop();if(ctx.current)void ctx.current.close().catch(()=>{});ctx.current=null;},[]);
  function reset(){stop();setWord('');setAudioNote('');setPicked('');setSolved(false);setNotice('');}
  function start(i:number,replay=false){reset();setLevel(i);const first=levels[i].questions.findIndex(v=>!progress.questions[v.id]?.correct);setStep(replay||first<0?0:first);setPage('quest');}
@@ -46,8 +47,7 @@ export function LegacyTrailAdventure(props:TrailProps){
     if(!buffer){const res=await fetch(entry.url);if(!res.ok)throw Error();buffer=await ac.decodeAudioData(await res.arrayBuffer());if(cache.current.size>=12)cache.current.delete(cache.current.keys().next().value!);cache.current.set(entry.url,buffer);}
     if(id!==playId.current)return;const s=ac.createBufferSource();s.buffer=buffer;s.connect(ac.destination);source.current=s;s.start(0,entry.start,entry.end-entry.start);return;
    }catch{if(id!==playId.current)return;}}
-  if(!('speechSynthesis' in window)){setAudioNote('Word audio is unavailable.');return;}
-  const u=new SpeechSynthesisUtterance(raw);u.lang='en-US';u.rate=.82;u.onerror=()=>{if(id===playId.current)setAudioNote('This device has no English voice.');};window.speechSynthesis.speak(u);
+  if(id===playId.current)setAudioNote(entry?'Sound could not play. Please tap again.':'Word audio is unavailable.');
  }
  function listen(text:string,url?:string){return <button type="button" className={styles.linePlay} title={zh?'播放這段英文':'Play audio'} aria-label={'Listen: '+text} onClick={()=>playSentence(text,url)}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg></button>;}
  function lines(text:string){return <span className={styles.lineRow}>{reader(text)} {listen(text)}</span>;}

@@ -39,19 +39,11 @@ const vowelRounds=[
  {target:'ship',choices:['ship','sheep']},
 ] as const;
 type VowelWord=(typeof vowelRounds)[number]['target'];
-// New pairs use fixed offline macOS Samantha clips, with the same voice
-// within a pair so it cannot give away the answer. Other lessons are unchanged.
+// Keep both options in each listening pair in the same Marin voice.
 const vowelClips:Record<VowelWord,string>={
  cat:marinWords.cat,car:marinWords.car,
- cap:'/assets/cultivation/lantern-phonics-v1/cap.wav',
- cup:'/assets/cultivation/lantern-phonics-v1/cup.wav',
- pin:'/assets/cultivation/lantern-phonics-v1/pin.wav',
- pen:'/assets/cultivation/lantern-phonics-v1/pen.wav',
- pan:'/assets/cultivation/lantern-phonics-v1/pan.wav',
- hat:'/assets/cultivation/lantern-phonics-v1/hat.wav',
- hot:'/assets/cultivation/lantern-phonics-v1/hot.wav',
- ship:'/assets/cultivation/lantern-phonics-v1/ship.wav',
- sheep:'/assets/cultivation/lantern-phonics-v1/sheep.wav',
+ cap:phonicsVoice.cap,cup:phonicsVoice.cup,pin:phonicsVoice.pin,pen:phonicsVoice.pen,
+ pan:phonicsVoice.pan,hat:phonicsVoice.hat,hot:phonicsVoice.hot,ship:phonicsVoice.ship,sheep:phonicsVoice.sheep,
 };
 type PracticeState={chapter:number|null;returnTo:'map'|'finish'|'phonics';index:number;answer:string;retry:boolean};
 const emptyBadgeSnapshot=()=>'';
@@ -97,7 +89,7 @@ function OnsetPrompt({row,selected,zh,onChoose,onListen}:{row:PhonicsPrompt;sele
  const t=(en:string,cn:string)=>bilingual(zh,en,cn);
  return <>
   <p>{t('Listen. Which word starts the same way?','聽一聽，哪個字的開頭一樣？')}</p>
-  <button type="button" className={styles.listen} onClick={()=>onListen(row.word)}>{t('Listen to the first word','聽第一個字')}</button>
+  <button type="button" className={styles.listen} data-action-icon="listen" onClick={()=>onListen(row.word)}>{t('Listen to the first word','聽第一個字')}</button>
   <div className={phonicsChoiceClass(row.choices.length)}>
    {row.choices.map(choice=><div className={styles.listenChoice} key={choice}>
     <button type="button" onClick={()=>onListen(choice)} aria-label={'Listen: '+choice}>{practicePicture(choice)}{selected===choice?<><mark>{choice[0]}</mark>{choice.slice(1)}</>:choice}</button>
@@ -347,7 +339,7 @@ export function StoryTrailAdventure(props:TrailProps){
   <div><small>{word.image?t('WORD PICTURE','單字圖解'):t('EXAMPLE PICTURE','例句配圖')}</small><strong>{lookup}</strong><span>{word.en}</span>{zh&&<span lang="zh-Hant">{word.zh}</span>}</div>{speaker(lookup,true)}
  </aside>;
  return <main className={styles.shell} lang="en">
-  <header className={styles.top}><div><small>{t('SKYSPRIG / STORY ATLAS','故事地圖')}</small><h1>Lantern Trail {zh&&<span lang="zh-Hant">燈籠小徑</span>}</h1></div>{language}<button type="button" disabled={busy} onClick={page==='map'?()=>{stop();props.onBack();}:map}>{page==='map'?t('Back to adventure','回冒險首頁'):t('Story map','故事地圖')}</button></header>
+  <header className={styles.top}><div><small>{t('SKYSPRIG / STORY ATLAS','故事地圖')}</small><h1>Lantern Trail {zh&&<span lang="zh-Hant">燈籠小徑</span>}</h1></div>{language}<button type="button" disabled={busy} data-action-icon={page==='map'?undefined:'map'} onClick={page==='map'?()=>{stop();props.onBack();}:map}>{page==='map'?t('Back to adventure','回冒險首頁'):t('Story map','故事地圖')}</button></header>
   {page==='story'?<section className={styles.panel}>
    <h2>{t('Story time','故事時間')}</h2>
    {picture(chapter.beats[storyLine].word,224)}
@@ -365,7 +357,7 @@ export function StoryTrailAdventure(props:TrailProps){
       <div className={styles.soundLetters} role="group" aria-label={zh?'讀這個字':'Read the word'}>
        {[...practiceRow.word].map((letter,index)=><button type="button" key={index} aria-label={zh?'聽 '+letter+' 的聲音':'Hear the sound for '+letter} onClick={()=>playLetter(letter)}>{letter}</button>)}
       </div>
-      <button type="button" className={styles.listen} onClick={()=>void playPhonicsWord(practiceRow.word,.7)}>{t('Hear it slowly','慢慢聽')}</button>
+      <button type="button" className={styles.listen} data-action-icon="listen" onClick={()=>void playPhonicsWord(practiceRow.word,.7)}>{t('Hear it slowly','慢慢聽')}</button>
      </div>
      <div className={phonicsChoiceClass(practiceRow.choices.length)}>
       {practiceRow.choices.map((choice,index)=><button type="button" key={choice} aria-label={(zh?'圖片 ':'Picture ')+(index+1)} disabled={!!practice.answer} data-result={practice.answer===choice?'yes':undefined} onClick={()=>choosePractice(choice)}>{practicePicture(choice)}</button>)}
@@ -383,7 +375,7 @@ export function StoryTrailAdventure(props:TrailProps){
     vowelRound?<>
      <small>{round+1} / {vowelRounds.length}</small>
      <p>{t('Listen. Which word did you hear?','先聽一聽，你聽到哪個字？')}</p>
-     <div className={styles.exercise}><button type="button" className={styles.listen} onClick={listenForVowel}>{t('Listen to the word','聽題目單字')}</button></div>
+     <div className={styles.exercise}><button type="button" className={styles.listen} data-action-icon="listen" onClick={listenForVowel}>{t('Listen to the word','聽題目單字')}</button></div>
      <div className={`${styles.pictureChoices} ${styles.vowelChoices}`}>
       {vowelRound.choices.map(choice=><button type="button" key={choice} disabled={!heardVowel||!!phonicsAnswer} data-result={phonicsAnswer===choice?'yes':undefined} onClick={()=>chooseVowel(choice)}>{practicePicture(choice)}<strong>{choice}</strong></button>)}
      </div>
@@ -394,7 +386,7 @@ export function StoryTrailAdventure(props:TrailProps){
     </>:<>
      <small>{`${round+1} / ${spellRounds.length}`}</small>
      <p>{t('Put the letters in order.','把字母排好。')}</p>
-     {practicePicture(spellRounds[round],zh?'單字圖片':'Word picture')}<button type="button" className={styles.listen} onClick={()=>void playPhonicsWord(spellRounds[round])}>{t('Listen to the word','聽完整單字')}</button>
+     {practicePicture(spellRounds[round],zh?'單字圖片':'Word picture')}<button type="button" className={styles.listen} data-action-icon="listen" onClick={()=>void playPhonicsWord(spellRounds[round])}>{t('Listen to the word','聽完整單字')}</button>
      <div className={`${styles.textChoices} ${styles.spellChoices}`}>{[0,1,2].map(position=><span key={position} onDragOver={event=>event.preventDefault()} onDrop={event=>{
       event.preventDefault();const tile=event.dataTransfer.getData('text/plain');if(/^[0-2]$/.test(tile))spell(Number(tile),position);
      }} className={styles.phonicsSlot}>{position<placed.length?spellRounds[round][position]:'_'}</span>)}</div>
@@ -414,7 +406,7 @@ export function StoryTrailAdventure(props:TrailProps){
    </details>
    <nav className={styles.groupTabs} aria-label={zh?'Story level ranges · 故事分級':'Story level ranges'}>{ranges.map(([en,cn],i)=><button key={en} type="button" aria-pressed={i===group} onClick={()=>setGroup(i)}><small>{i*levelsPerGroup+1}–{Math.min((i+1)*levelsPerGroup,storyLevels.length)}</small>{t(en,cn)}</button>)}</nav>
    <div className={styles.grid}>{storyLevels.slice(group*levelsPerGroup,(group+1)*levelsPerGroup).map(l=><article key={l.catalogLevel}><button type="button" className={styles.tile} onClick={()=>open(l.level-1)}><span className={styles.tilePictures}>{l.beats.slice(0,3).map(beat=><Image key={beat.word} src={`/assets/cultivation/lantern-map-v1/${beat.word}.webp`} alt="" width={96} height={96} unoptimized/>)}</span><span className={styles.tileBody}><small>{t('LEVEL '+String(l.level).padStart(2,'0'),'第 '+l.level+' 級')}{l.level===1&&<> · {t('START HERE','零基礎起點')}</>}{l.catalogLevel>30&&<> · {t('BRIDGE','銜接關')}</>}</small><strong>{t(l.title,l.zh)}</strong><b>{finished(l.level-1)} / 20</b>{l.catalogLevel===27&&<span>{t('Side story: Help Glowtail Get Home','延伸故事：幫 Glowtail 回家')}</span>}</span></button>{finished(l.level-1)===l.questions.length&&<>
-    <button type="button" onClick={()=>{setLevel(l.level-1);playStory(l.level-1);}}>{t('Listen to the story','重聽故事')}</button>
+    <button type="button" data-action-icon="listen" onClick={()=>{setLevel(l.level-1);playStory(l.level-1);}}>{t('Listen to the story','重聽故事')}</button>
     {phonicsReviews[l.level]&&<button type="button" className={styles.listen} onClick={()=>openPractice(l.level,'map')}>{t('Level '+l.level+' · Sound review','第 '+l.level+' 關 · 拼讀小複習')}</button>}
    </>}</article>)}</div>
    {group>=3&&<div className={styles.sideStory}><div><small>{t('ADVANCED','進階')}</small><strong>{t('Earlier story review','早期故事回顧')}</strong>{!advancedOpen&&<span>{t('Finish Level 20 to open this review.','完成第 20 關後開放。')}</span>}</div><button type="button" disabled={!advancedOpen} onClick={()=>{reset();setPage('earlier');}}>{t('Revisit','重訪')} →</button></div>}
@@ -447,8 +439,8 @@ export function StoryTrailAdventure(props:TrailProps){
    </section>:<section className={styles.end}>
     <h2>{page==='finish'?t('Story complete!','故事完成！'):halfway?t('You finished 10 listening questions!','聽完 10 題了！'):t('Nice work!','完成一小段！')}</h2>
     <p>{page==='finish'?t('Play again or start the next story.','你可以重玩，也可以去下一級。'):halfway?t('Take a break. Come back to question 11 to read the words.','可以先回地圖休息。準備好了，再從第 11 題開始認單字。'):t('Take a break, or keep going.','你可以休息一下，也可以繼續。')}</p>
-    {page==='break'?<button type="button" className={styles.next} onClick={()=>showQuestion(level,step)}>{t('Continue the story','繼續故事')} →</button>:<><button type="button" onClick={()=>open(level,true)}>{t('Play again','再玩一次')}</button>{level<storyLevels.length-1&&<button type="button" className={styles.next} onClick={()=>chapter.level===6?openPhonics('6A'):open(level+1)}>{t('Next level','下一級')} →</button>}</>}
-    <button type="button" onClick={map}>{t('Back to story map','回故事地圖')}</button>
+    {page==='break'?<button type="button" className={styles.next} onClick={()=>showQuestion(level,step)}>{t('Continue the story','繼續故事')} →</button>:<><button type="button" data-action-icon="replay" onClick={()=>open(level,true)}>{t('Play again','再玩一次')}</button>{level<storyLevels.length-1&&<button type="button" className={styles.next} onClick={()=>chapter.level===6?openPhonics('6A'):open(level+1)}>{t('Next level','下一級')} →</button>}</>}
+    <button type="button" data-action-icon="map" onClick={map}>{t('Back to story map','回故事地圖')}</button>
     {page==='finish'&&levelPractice&&<div className={styles.sideStory}>
      <div><strong>{t('Sound review','拼讀小複習')}</strong><span>{t(levelPractice.length+' quick questions',levelPractice.length+' 題小複習')}</span><span className={styles.phonicsBadge}><PhonicsMedal/>{badgeLevels.has(chapter.level)?t('Badge collected','已收藏徽章'):t('Earn a phonics badge','完成可收集拼讀徽章')}</span></div>
      <button type="button" onClick={()=>openPractice(chapter.level,'finish')}>{t('Try the sound review','開始拼讀複習')}</button>

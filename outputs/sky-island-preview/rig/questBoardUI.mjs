@@ -10,7 +10,7 @@ export function mountQuestBoard({getState,choose,blockedReason=()=>'',onOpen=()=
  const feature=document.createElement('div');feature.className='quest-suggestion';const launcher=document.createElement('button');launcher.className='quest-open';launcher.type='button';launcher.innerHTML='<span aria-hidden="true">!</span> See tasks <small></small>';home.append(feature,launcher);
  const pane=document.querySelector('#panel-adventure');pane.querySelector('.health')?.after(home);if(!home.isConnected)pane.prepend(home);
  const guide=document.createElement('section');guide.className='quest-stage-guide';guide.hidden=true;guide.setAttribute('aria-label','One next step');
- guide.innerHTML='<span aria-hidden="true">!</span><div><small>YOUR NEXT STEP</small><strong></strong><p></p></div><button type="button">Show me</button>';
+ guide.innerHTML='<span aria-hidden="true">!</span><div><small>YOUR NEXT STEP</small><strong></strong><p></p></div><button type="button" data-action-icon="compass">Show me</button>';
  document.querySelector('.stage')?.append(guide);
  let featureVisible=!('IntersectionObserver' in window);
  if(!featureVisible){
@@ -73,7 +73,7 @@ export function mountQuestBoard({getState,choose,blockedReason=()=>'',onOpen=()=
   guideEntry=recommended;guide.hidden=!recommended||recommended.id==='snow-island'||!canOpen()||!!reason||dialog.open||!!external||!!(bossHealth&&!bossHealth.hidden);
   const task=activeTaskCard(),instruction=task?.querySelector('p')?.textContent||recommended?.description||'',action=task?.querySelector('[data-primary]')?.textContent||(recommended?.status==='new'?'Show me':'Go to goal');
   const nextKey=JSON.stringify([recommended?.id,recommended?.kind,recommended?.status,instruction,action]);
-  if(nextKey!==guideKey){guideKey=nextKey;guide.querySelector('strong').textContent=recommended?.name||'';guide.querySelector('p').textContent=instruction;guide.querySelector('span').textContent=recommended?.status==='reward'?'✓':recommended?.status==='doing'?'→':'!';guide.querySelector('button').textContent=action;}
+  if(nextKey!==guideKey){guideKey=nextKey;guide.querySelector('strong').textContent=recommended?.name||'';guide.querySelector('p').textContent=instruction;guide.querySelector('span').textContent=recommended?.status==='reward'?'✓':recommended?.status==='doing'?'→':'!';const button=guide.querySelector('button');button.textContent=action;if(action==='Show me'||action==='Go to goal')button.dataset.actionIcon='compass';else delete button.dataset.actionIcon;}
   if(signature!==homeKey){homeKey=signature;feature.replaceChildren();feature.hidden=short||!!external||!recommended;
    if(!feature.hidden&&featureVisible){const small=document.createElement('small');small.className='quest-next-label';small.textContent=recommended.status==='doing'?'YOUR NEXT STEP':recommended.status==='reward'?'A GIFT FOR YOU':'START HERE';feature.append(small,card(recommended,true,values,true));if(reason){const hint=document.createElement('p');hint.className='quest-home-note';hint.textContent=reason;feature.append(hint);}}
   }refresh();
