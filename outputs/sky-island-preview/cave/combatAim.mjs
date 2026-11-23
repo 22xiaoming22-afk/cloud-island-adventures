@@ -19,7 +19,7 @@ export function attackAim(from, target, previous = 'front', previousFace = 1) {
 // vectors still track the contact point.
 export function updateStrikeAim(from,target,initial,weapon) {
     const next=attackAim(from,target,initial.facing,initial.face);
-    return weapon==='practice'||weapon==='wooden-spirit-sword'||weapon==='mist-flower-sword'
+    return weapon==='practice'||weapon==='wooden-spirit-sword'||weapon==='bamboo-sheath-sword'||weapon==='mist-flower-sword'||weapon==='sky-seal-sword'
         ? {...next,facing:initial.facing,face:initial.face,screenAngle:initial.screenAngle}:next;
 }
 export function chooseAttackTarget(from, selected, candidates, range) {

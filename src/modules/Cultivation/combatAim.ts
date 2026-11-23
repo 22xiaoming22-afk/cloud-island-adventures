@@ -15,7 +15,7 @@ export function attackAim(from:Point,target:Point|null|undefined,previous:Combat
 // the painted direction/hand halfway through. Projectile vectors still track.
 export function updateStrikeAim(from:Point,target:Point,initial:ReturnType<typeof attackAim>,weapon?:string){
  const next=attackAim(from,target,initial.facing,initial.face);
- return weapon==='practice'||weapon==='wooden-spirit-sword'||weapon==='mist-flower-sword'
+ return weapon==='practice'||weapon==='wooden-spirit-sword'||weapon==='bamboo-sheath-sword'||weapon==='mist-flower-sword'||weapon==='sky-seal-sword'
   ?{...next,facing:initial.facing,face:initial.face,screenAngle:initial.screenAngle}:next;
 }
 export function chooseAttackTarget<T extends Point&{hp:number}>(from:Point,selected:T|null|undefined,candidates:T[],range:number){

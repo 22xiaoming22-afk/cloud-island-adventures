@@ -92,8 +92,9 @@ test('front/back Star Sword frames keep the same anatomical hand and land toward
     assert.deepEqual(body.slice(2,6),[384*frame,facing==='front'?0:512,384,512]);
     const {density}=sharedWeaponIdleProfile(loadout,STAR_SWORD_ID,facing);
     assert.deepEqual(ctx.ops.filter(([n])=>n==='scale'),[['scale',180/density,180/density]]);
+    const [,angle]=ctx.ops.find(([n])=>n==='rotate');
+    if(frame===3)assert.ok((facing==='front'?-1:1)*Math.cos(angle)>.75,'recovery stays in the direction of the strike');
     if(frame===2){
-     const [,angle]=ctx.ops.find(([n])=>n==='rotate');
      const tipLength=-blade[7];
      assert.ok((facing==='front'?-1:1)*Math.cos(angle)>.9);
      assert.ok(Math.abs(gripX+tipLength*Math.sin(angle)-origin)<1e-6,'tip reaches the centre lane rather than cutting sideways');

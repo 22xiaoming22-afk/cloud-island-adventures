@@ -28,8 +28,10 @@ export function starSwordDepthProfile(outfit, gender) {
  return profiles[`${outfit}:${gender}`];
 }
 
-const frontArc = [.27, .21, 0, .27];
-const backArc = [-.46, -.13, 0, -.46];
+// Keep the front follow-through pointed down until the renderer returns to
+// its idle pose. The rear lift and recovery stay outside the head silhouette.
+const frontArc = [.64, .46, 0, Math.PI - .38];
+const backArc = [-.46, -.62, 0, -.68];
 export function starSwordDepthAngle(facing, frame, bodyOriginX, gripX, gripToTip, laneLimit=.4) {
  if (frame !== 2) return (facing === 'front' ? frontArc : backArc)[frame];
  // Line up the painted contact pose with the centre of the attack lane, not

@@ -55,9 +55,15 @@ function swordBody(loadout) {
  if (!loadout.bodyAtlas && (loadout.outfit === 'cloud-robes' || (!loadout.outfit && gender === 'boy'))) return cloud[gender];
 }
 
-export function starSwordSideFrame(attack) {
+export function starSwordSideFrame(attack, facing) {
  const progress = Math.max(0, Math.min(1, 1 - attack / .7));
- return progress < .12 ? 0 : progress < .34 ? 1 : progress < .64 ? 2 : 3;
+ // Keep the existing contact window. The rear painting has a high fist, so
+ // show that brief lift closer to the strike rather than holding it in the air.
+ const liftStart = facing === 'back' ? .20 : .12;
+ if (progress < liftStart) return 0;
+ if (progress < .34) return 1;
+ if (progress < .64) return 2;
+ return 3;
 }
 
 const images = new Map();
@@ -108,6 +114,8 @@ function paintStarBlade(ctx,sword,scale,handX,handY,angle) {
 
 const wooden=HAND_EQUIPMENT.find(item=>item.id==='wooden-spirit-sword');
 const woodBlade={image:wooden.image,grip:[.429,.669],tip:[.908,.012],height:280,sheathed:true};
+const bambooBlade={image:'/assets/room/accessories/bamboo-sheath-sword-v1.png',grip:[.5,.84],tip:[.527,.015],height:265};
+const stockedBlades=new Map([['practice',woodBlade],['wooden-spirit-sword',woodBlade],['bamboo-sheath-sword',bambooBlade]]);
 const flowerBlade={image:STAR_SWORD_IMAGE,crop:[325,0,245,1182],grip:[119/245,862/1182],tip:[119/245,12/1182],height:465};
 export function swordGroundDensity(outfit,gender,facing){
  return sharedIdleRegistrations[outfit+':'+gender+':'+facing]?.density;
@@ -115,7 +123,7 @@ export function swordGroundDensity(outfit,gender,facing){
 function sharedSwordFit(loadout,weapon){
  if(loadout.back||loadout.shoes)return undefined;
  const blade=weapon==='mist-flower-sword'&&loadout.handAsset?.id===weapon&&loadout.handAsset.image===STAR_SWORD_IMAGE?flowerBlade:
-  (weapon==='practice'||weapon==='wooden-spirit-sword')&&!loadout.handAsset?woodBlade:undefined;
+  loadout.handAsset?undefined:stockedBlades.get(weapon);
  const side=blade&&swordBody(loadout);
  return side?{side,blade}:undefined;
 }
@@ -129,9 +137,10 @@ export function drawSharedSwordAction(ctx,point,size,loadout,weapon,attack,hurt,
  const depth=facing==='front'||facing==='back';
  if(!fit||hurt>1.6||motion?.airborne||(!depth&&!Object.hasOwn(VIEW,facing)))return 'unused';
  const {side,blade}=fit,profile=depth?depthProfile(side,loadout):side;
+ if(blade===bambooBlade&&!(attack>0))return 'unused';
  const body=sprite(profile.image),item=sprite(blade.image);
  if(body.naturalWidth!==1536||body.naturalHeight!==1024||!item.naturalWidth)return 'pending';
- const active=attack>0,frame=active?starSwordSideFrame(attack):0;
+ const active=attack>0,frame=active?starSwordSideFrame(attack,facing):0;
  const [x,sole,gx,gy,hx,hy]=profile[facing][frame];
  const gender=loadout.heroGender==='girl'?'girl':'boy',water=side===armor[gender];
  const density=swordGroundDensity(water?'water-armor':'cloud-robes',gender,facing),scale=size/density;
@@ -140,7 +149,7 @@ export function drawSharedSwordAction(ctx,point,size,loadout,weapon,attack,hurt,
  const src=blade.crop??[0,0,item.naturalWidth,item.naturalHeight];
  const h=blade.height*density/560,w=h*src[2]/src[3];
  const dx=(blade.tip[0]-blade.grip[0])*w,up=(blade.grip[1]-blade.tip[1])*h;
- const heading=depth?starSwordDepthAngle(facing,frame,x,gx,Math.hypot(dx,up),blade.sheathed?.62:.4):sign*(profile.arc?.[facing]||ARC)[frame];
+ const heading=depth?starSwordDepthAngle(facing,frame,x,gx,Math.hypot(dx,up),blade===flowerBlade?.4:.62):sign*(profile.arc?.[facing]||ARC)[frame];
  const angle=heading-Math.atan2(dx,up);
  const carry=blade.sheathed&&!active,inFront=carry?facing==='back':facing==='front';
  wear?.(point,size,head,false);
@@ -204,7 +213,7 @@ export function drawStarSwordSide(ctx, point, size, loadout, weapon, attack, hur
  if (!profile) return 'unused';
  const body = sprite(profile.image), sword = sprite(STAR_SWORD_IMAGE);
  if (body.naturalWidth !== 1536 || body.naturalHeight !== 1024 || !sword.naturalWidth) return 'pending';
- const frame = starSwordSideFrame(attack), [x, sole, handX, handY, headX, headY] = profile[facing][frame];
+ const frame = starSwordSideFrame(attack, facing), [x, sole, handX, handY, headX, headY] = profile[facing][frame];
  const gender=loadout.heroGender==='girl'?'girl':'boy',water=side===armor[gender];
  const density = swordGroundDensity(water?'water-armor':'cloud-robes',gender,facing);
  const scale = size / density, sign = facing === 'left' ? -1 : 1;
