@@ -38,7 +38,7 @@ export const phonicsArt={
  bed:'/assets/room/furniture-preview-v1/jade-jade-bed-v8.webp',
  pig:'/assets/cultivation/lantern-phonics-v1/pig.svg',
  lid:'/assets/cultivation/speaking-study-v1/lid.svg',
- fan:'/assets/room/room-preview-v1/cloud-folding-fan.webp',
+ fan:'/assets/cultivation/lantern-phonics-v1/electric-desk-fan.webp',
  hen:'/assets/cultivation/lantern-phonics-v1/hen.svg',
  log:'/assets/cultivation/lantern-phonics-v1/log.svg',
  fin:'/assets/cultivation/lantern-phonics-v1/fin.svg',
