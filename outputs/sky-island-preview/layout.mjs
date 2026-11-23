@@ -1,6 +1,6 @@
 import {islandURL} from './rig/siteRuntime.mjs';
 // Presentation only: existing controls, event handlers and save data are retained.
-export function organizeInterface(){
+export function organizeInterface({online=false}={}){
  const artDirection=document.createElement('link');artDirection.rel='stylesheet';artDirection.href=islandURL('/art-direction.css');document.head.append(artDirection);
  // Move the actual button so its night handler and disabled state stay intact.
  const night=document.querySelector('#ready-night');
@@ -35,10 +35,8 @@ new MutationObserver(()=>{if(document.querySelector('#build').getAttribute('aria
  if(audioControls.length){const drawer=document.createElement('details');drawer.className='audio-drawer';const summary=document.createElement('summary');summary.textContent='♪ Audio';const controls=document.createElement('div');controls.className='audio-options';controls.append(...audioControls);drawer.append(summary,controls);header.append(drawer);}});
  const caves=[...panes.get('adventure').querySelectorAll('.cave-panel:not(.island-task)')].filter(panel=>!panel.querySelector('[data-talk]'));
  if(caves.length){const drawer=document.createElement('details');drawer.className='optional-activity cave-directory';const summary=document.createElement('summary');summary.textContent='⛰ Caves · '+caves.length;caves[0].before(drawer);drawer.append(summary,...caves);}
- // Coordinate-based tools remain available to parents, not in the play menu.
- for(const selector of ['.house-list','.builder-panel .construction-editor']){
-  const element=sidebar.querySelector(selector);if(element){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=selector==='.house-list'?'House shortcuts':'Building tools';details.append(summary,element);panes.get('settings').append(details);}
- }
+ const houseList=sidebar.querySelector('.house-list');
+ if(houseList&&!online){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='House shortcuts';details.append(summary,houseList);panes.get('settings').append(details);}
  const instructions=sidebar.querySelector('.homestead-panel > p');if(instructions)instructions.textContent='Tap a door on the map to go inside.';
  // Keep the current story and travel destinations up front. Creature and
  // village management stay reachable in one quieter optional drawer.
@@ -59,7 +57,7 @@ new MutationObserver(()=>{if(document.querySelector('#build').getAttribute('aria
  if(more.children.length>1)panes.get('adventure').append(more);
  const village=sidebar.querySelector('.fortification-panel');if(village){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Manage buildings';village.before(drawer);drawer.append(summary,village);}
  const plans=sidebar.querySelector('.blueprints');if(plans){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent='More buildings';drawer.append(summary);for(const button of [...plans.children])if(button.dataset.blueprint!=='family')drawer.append(button);plans.append(drawer);}
- const workshop=sidebar.querySelector('.homestead-panel');if(workshop){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Crafting and mines';workshop.before(drawer);drawer.append(summary,workshop);}
+ const workshop=sidebar.querySelector('.homestead-panel');if(workshop&&online)workshop.hidden=true;else if(workshop){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Crafting and mines';workshop.before(drawer);drawer.append(summary,workshop);}
  open('adventure');
  return{open};
 }

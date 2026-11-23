@@ -14,6 +14,7 @@ export const PARENT_COPY=[
  ['先蓋一間有屋頂和門的房子！','Build a home with a roof and door first!'],['僅供預覽，不儲存任何資料。','Preview only. Nothing is saved.'],['新角色素材 · 開發測試中。','New sprite art · Work-in-progress playtest.'],
  ['家長設定','Parent settings'],['⚙ 家長設定','⚙ Parent settings'],['家長專區','FAMILY SETTINGS'],['介面語言','Interface language'],
  ['學習與語言','Learning & language'],['口說難度・中文輔助','Level · Language'],['遊玩輔助','Play support'],['帶路・操作提示','Guide · Controls'],['建築管理','Buildings'],['房屋・湖面清理','Homes · Lake'],['存檔與備份','Save & backups'],['儲存・匯出・還原','Save · Restore'],
+ ['存檔狀態','Save status'],['遊戲進度會儲存到你的帳號。','Game progress is saved to your account.'],
  ['家長設定分類','Parent settings categories'],['不儲存預覽','Unsaved preview'],['目前島嶼','Current island'],['選一個分類就好。切換頁面不會改變設定或進度。','Choose one category. Changing tabs does not change settings or progress.'],
  ['進階工具與數值','Advanced tools & numbers'],['商店連線、獎勵同步與裝備數字。平常不需要調整。','Shop connection, reward syncing, and equipment numbers. Usually no changes are needed.'],
  ['重新開始（請小心）','Start over — use with care'],['這不是清湖功能。會重設目前島嶼；請先匯出備份。','This is not lake cleanup. It resets the current island. Export a backup first.'],['重新開始目前島嶼','Start over on this island'],

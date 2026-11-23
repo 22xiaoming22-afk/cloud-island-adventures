@@ -14,7 +14,12 @@ const compiled=ts.transpileModule(fs.readFileSync(source,'utf8'),{
 }).outputText;
 
 function fixture(progress){
- const states=[],refs=[];let state=0,ref=0;
+ const states=[],refs=[],played=[];let state=0,ref=0;
+ class Audio {
+  constructor(src){this.src=src;}
+  play(){played.push(this.src);return Promise.resolve();}
+  pause(){}
+ }
  const react={
   useState(initial){const i=state++;if(!(i in states))states[i]=initial;return [states[i],next=>{states[i]=next;}];},
   useRef(initial){const i=ref++;return refs[i]??={current:initial};},
@@ -28,14 +33,14 @@ function fixture(progress){
   './TrailAdventure':{},'./PhraseAdventure':{},'next/image':{__esModule:true,default:()=>null},
   './TrailAdventure.module.css':{__esModule:true,default:new Proxy({},{get:(_,key)=>key})},
  };
- vm.runInNewContext(compiled,{exports:module.exports,require:name=>{
+ vm.runInNewContext(compiled,{Audio,exports:module.exports,require:name=>{
   if(Object.hasOwn(deps,name))return deps[name];
   if(name.endsWith('.json'))return {__esModule:true,default:JSON.parse(fs.readFileSync(new URL(name,source),'utf8'))};
   throw Error('Unexpected import: '+name);
  }});
  const render=()=>{state=ref=0;return module.exports.StoryTrailAdventure({progress,onProgress:next=>{progress=next;},onBack:()=>{}});};
  const button=(tree,predicate)=>nodes(tree,node=>node.type==='button'&&predicate(node))[0];
- return {render,async click(predicate){const selected=button(render(),predicate);assert.ok(selected);await selected.props.onClick();}};
+ return {render,played,async click(predicate){const selected=button(render(),predicate);assert.ok(selected);await selected.props.onClick();}};
 }
 
 function nodes(tree,predicate){
@@ -52,6 +57,26 @@ const speakers=tree=>nodes(tree,n=>n.props?.className==='linePlay');
 const choice=(tree,index)=>nodes(tree,n=>n.props?.['data-answer-choice']===true)[index];
 const hasReview=tree=>nodes(tree,n=>n.props?.className==='answerReview').length>0;
 const ready=trail.storyLevels.find(level=>level.title==='Ready for School');
+
+test('listening questions start audio on entry, next and resume, while a confirmed question stays quiet',async()=>{
+ const f=fixture();
+ const open=()=>f.click(caption(ready.title));
+ const first=ready.questions[0];
+ await open();
+ assert.equal(f.played.length,0);
+ await f.click(caption('Start the story'));
+ assert.equal(f.played.length,1);
+ assert.match(f.played[0],/\.(wav|mp3|m4a)$/);
+ await f.click(caption('Story map'));
+ await open();
+ assert.deepEqual(f.played,[f.played[0],f.played[0]]);
+ await choice(f.render(),Number(first.answer)-1).props.onClick();
+ await f.click(caption('Story map'));
+ await open();
+ assert.equal(f.played.length,2);
+ await f.click(caption('Next'));
+ assert.equal(f.played.length,3);
+});
 
 test('active chapter hides vocabulary and answer recordings until the finish, including after map navigation and replay',async()=>{
  const f=fixture();

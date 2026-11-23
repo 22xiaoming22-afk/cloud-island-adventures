@@ -4,7 +4,7 @@ import {getParentAccess} from '@/modules/ParentAccess/server';
 import {readCloudRequest,CloudRequestError} from '@/modules/CloudSave/request';
 import {serverProgressEnabled} from '@/modules/ServerProgress/policy';
 import {worldIO} from '@/modules/ServerProgress/world-worker.mjs';
-import {executeWorld} from '@/modules/ServerProgress/world-service.mjs';
+import {executeWorld,visibleWorldSnapshot} from '@/modules/ServerProgress/world-service.mjs';
 export const runtime='nodejs',dynamic='force-dynamic';
 const uuid=/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 async function handle(req:NextRequest,write:boolean){
@@ -24,8 +24,7 @@ async function handle(req:NextRequest,write:boolean){
   if(!write){
    const row=await io.load();if(row.error)return send({error:row.error},row.error==='access_required'?403:409);
    // Never return the unreviewed source backup or authentication/rollout metadata.
-   const snapshot=row.snapshot?{...row.snapshot}:null;
-   if(snapshot)delete snapshot.buildHistory; // undo data stays with the authoritative worker
+   const snapshot=row.snapshot?visibleWorldSnapshot(row.snapshot):null;
    return send({accountId:access.userId,revision:row.revision,snapshot,...(live?{transport:'websocket-v1'}:{})});
   }
   const body=await readCloudRequest(req,1024);

@@ -21,6 +21,7 @@ export function constructionEdit(s,d,run){
  if(fingerprint(before)!==fingerprint(after)){const list=history.get(s)||[];list.push({before,after,delta,creative:s.creative});if(list.length>30)list.shift();history.set(s,list);}
  return result;
 }
+export const hasConstructionUndo=s=>Boolean(history.get(s)?.length);
 export function undoConstruction(s,d){
  const list=history.get(s),entry=list?.at(-1);if(!entry)return {ok:false,message:'Nothing to undo yet.'};
  if(d.phase!=='day'||d.paused)return {ok:false,message:'Undo during the day. Tap Resume first.'};

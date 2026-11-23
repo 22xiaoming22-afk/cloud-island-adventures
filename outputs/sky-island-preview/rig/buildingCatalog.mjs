@@ -8,7 +8,7 @@ const homeNotes={family:'A first home for you and Cloud Fox.',cottage:'A little 
 const names={floor:'Floor',wall:'Wall',roof:'Roof',window:'Window',gate:'Gate',lantern:'Lamp',tower:'Arrow tower',frost:'Ice tower',campfire:'Campfire',garden:'Garden',...Object.fromEntries(Object.entries(villageDecor).map(([id,d])=>[id,d.name]))};
 const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10M17 7 7 17"/></svg>';
 const rotateIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 6M19 3v6h-6"/></svg>';
-const removeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 8-10 8 6-8 10H8zM11 20h10M8 10l8 6"/></svg>';
+
 
 function materialIcon(material){
  if(material==='stone'){const img=document.createElement('img');img.loading='lazy';img.src='/assets/room/cloudhaven-story/warm-stone-v1.png';img.alt='';img.draggable=false;return img;}
@@ -45,7 +45,7 @@ export function mountBuildingCatalog(getState,getSelection){
  top.append(tabs,actions);tools.prepend(top);
  function showGroup(id){for(const[key,group]of Object.entries(groups))group.hidden=key!==id;for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.pieceGroup===id));}
  for(const button of [...tools.querySelectorAll('[data-tool]')]){
-  const id=button.dataset.tool;if(id==='remove'){button.className='build-action';button.innerHTML=removeIcon+'<span>Remove</span>';button.setAttribute('aria-label','Remove a piece and get materials back');actions.append(button);continue;}
+  const id=button.dataset.tool;if(id==='remove'){button.remove();continue;}
   button.className='piece-card';button.setAttribute('aria-label',`${names[id]}, ${Object.entries(costs[id]).map(([m,n])=>`${n} ${m}`).join(', ')}`);const title=document.createElement('strong');title.textContent=names[id];button.replaceChildren(preview(button,'piece',id,160,128),title,costLine(costs[id]));groups[decorNames.includes(id)?'village':['tower','frost','campfire','garden'].includes(id)?'defense':'house'].append(button);
  }
  const turn=document.getElementById('rotate');turn.className='build-action';turn.innerHTML=rotateIcon+'<span>Turn</span><small>R</small>';actions.prepend(turn);
@@ -62,13 +62,15 @@ export function mountBuildingCatalog(getState,getSelection){
   capacity.querySelector('.build-limit-info').textContent=`A joined roof is one house, even before its door is built. Roofs: up to 6 × 6 tiles. Floors: up to 3. Ground tiles: ${usage.ground} / ${BUILDING_LIMITS.ground}. Wall panels: ${usage.walls} / ${BUILDING_LIMITS.walls}. Towers: ${usage.towers} / ${BUILDING_LIMITS.towers}. Lamps: ${usage.lights} / ${BUILDING_LIMITS.lights}. Decorations: ${usage.decor} / ${BUILDING_LIMITS.decor}. Total pieces: ${usage.pieces} / ${BUILDING_LIMITS.pieces}. Old buildings are kept. Limits apply to Free build too.`;
   const creative=document.getElementById('creative');creative.className='free-build-toggle';creative.innerHTML='<span>Free build</span><span class="free-build-switch" aria-hidden="true"></span>';creative.setAttribute('aria-label',`Free build ${state.creative?'on':'off'}`);
   const cost=selection.blueprint?blueprintCost(selection.blueprint):null,missing=cost?Object.entries(cost).filter(([m,n])=>n>(state.materials[m]||0)).map(([m,n])=>`${n-(state.materials[m]||0)} ${m}`):[];
-  document.getElementById('builder-help').textContent=state.creative?'Free materials. The same village limits apply.':missing.length?'Gather '+missing.join(' and ')+'.':'Choose a home, or build piece by piece.';
+  document.getElementById('builder-help').textContent=state.creative?'Free materials. The same village limits apply.':missing.length?'Gather '+missing.join(' and ')+'.':'Pick a home, then tap the map.';
   for(const button of panel.querySelectorAll('[data-blueprint]')){const id=button.dataset.blueprint,cost=blueprintCost(id),missing=Object.entries(cost).filter(([m,n])=>n>(state.materials[m]||0));button.dataset.affordable=String(state.creative||missing.length===0);button.querySelector('.home-card-action').textContent=selection.blueprint===id?'Selected':'Choose';for(const chip of button.querySelectorAll('.material-chip'))chip.classList.toggle('material-short',!state.creative&&cost[chip.dataset.material]>(state.materials[chip.dataset.material]||0));}
-const name=selection.blueprint?blueprints[selection.blueprint].name:selection.mode==='build'?(names[selection.tool]||'Remove a piece'):'Pick a home';choice.querySelector('strong').textContent=name;choice.querySelector(':scope > div > span').textContent=selection.mode==='build'?(selection.blueprint?'Tap a spot. Then tap ✓.':selection.tool==='remove'?'Tap a piece to remove it.':'Tap a clear spot. Use Turn to face another way.'):'Then tap a clear spot on the map.';
+  const name=selection.blueprint?blueprints[selection.blueprint].name:names[selection.tool]||'Pick a home';
+  choice.querySelector('strong').textContent=name;
+  choice.querySelector(':scope > div > span').textContent=selection.blueprint?'Tap a clear spot. Then tap ✓.':selection.tool?'Tap a clear spot to place it.':'Tap a home on the map to change it.';
   turn.setAttribute('aria-label',`Turn building. Direction ${(selection.rotation%4)+1} of 4. Shortcut R`);
   for(const button of tools.querySelectorAll('[data-tool]'))button.setAttribute('aria-pressed',String(!selection.blueprint&&selection.tool===button.dataset.tool));
  }
  tools.addEventListener('click',()=>queueMicrotask(update));grid.addEventListener('click',()=>queueMicrotask(update));document.getElementById('build').addEventListener('click',()=>queueMicrotask(update));document.getElementById('explore').addEventListener('click',()=>queueMicrotask(update));
- const advanced=document.createElement('details');advanced.className='build-advanced';const summary=document.createElement('summary');summary.textContent='More tools';const editPanel=document.querySelector('.construction-editor');advanced.append(summary,tools);if(editPanel){advanced.append(editPanel);editPanel.querySelector('small').textContent='Undo: last 30 building changes in this visit. Reloading clears Undo.';}panel.append(advanced);
+ const advanced=document.createElement('details');advanced.className='build-advanced';const summary=document.createElement('summary');summary.textContent='More tools';advanced.append(summary,tools);panel.append(advanced);
  update();return update;
 }

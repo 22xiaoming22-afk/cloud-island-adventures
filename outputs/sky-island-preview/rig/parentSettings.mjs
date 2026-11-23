@@ -21,9 +21,32 @@ export function parentTabIndex(current,key,count=PARENT_SECTIONS.length){
  if(key==='ArrowLeft'||key==='ArrowUp')return (current+count-1)%count;
  return current;
 }
-export function mountParentSettings({slot=null,preview=false}={}){
+function mountOnlineParentSettings(root){
+ const roofToggle=root.querySelector('#roofs'),saveStatus=root.querySelector('#save-status');
+ const header=document.createElement('div');header.className='parent-hub-heading';
+ const title=document.createElement('h2');title.textContent='家長設定';header.append(title);
+ const content=document.createElement('div');content.className='parent-category-page';
+
+ const play=document.createElement('section');play.className='save-panel';
+ const playTitle=document.createElement('h3');playTitle.textContent='遊玩輔助';
+ play.append(playTitle,roofToggle);
+
+ const progress=document.createElement('section');progress.className='save-panel';
+ const progressTitle=document.createElement('h3');progressTitle.textContent='存檔狀態';
+ saveStatus.textContent='遊戲進度會儲存到你的帳號。';
+ progress.append(progressTitle,saveStatus);
+ content.append(play,progress);
+ root.replaceChildren(header,content);
+
+ const trigger=document.querySelector('.parent-settings-link');
+ if(trigger){trigger.textContent='⚙ 家長設定';trigger.setAttribute('aria-label','家長設定');}
+ const locale=mountParentLocale(root,header,trigger);
+ return {destroy(){locale.destroy();}};
+}
+export function mountParentSettings({slot=null,preview=false,online=false}={}){
  const root=document.querySelector('#panel-settings');if(!root||root.dataset.organized==='true')return null;
  root.dataset.organized='true';root.classList.add('parent-organized');root.lang='zh-Hant';root.setAttribute('aria-label','家長設定');
+ if(online)return mountOnlineParentSettings(root);
  const original=[...root.children],header=document.createElement('div');header.className='parent-hub-heading';
  const eyebrow=document.createElement('small');eyebrow.textContent='FAMILY SETTINGS';const title=document.createElement('h2');title.textContent='家長設定';
  const badge=document.createElement('span');badge.className='parent-slot-badge';badge.textContent=preview?'不儲存預覽':slot==='test'?'Parent Test':slot?`Slot ${slot}`:'目前島嶼';
@@ -57,7 +80,10 @@ export function mountParentSettings({slot=null,preview=false}={}){
  // Lake repair belongs with buildings; its archive download stays with backups.
  const clean=root.querySelector('#clean-lake'),confirm=root.querySelector('.lake-cleanup-confirm');
  if(clean){const card=document.createElement('section');card.className='parent-lake-card';const h=document.createElement('h3');h.textContent='湖面整理';const p=document.createElement('p');p.textContent='清除湖上的舊建材，房子安全搬到乾地。先保留備份，再由你確認。';card.append(h,p,clean);if(confirm)card.append(confirm);panes.get('building').prepend(card);}
- const removal=document.createElement('section');removal.className='parent-remove-card';const removalTitle=document.createElement('h3');removalTitle.textContent='拆除一塊建材';const removalNote=document.createElement('p');removalNote.textContent='建造 → More tools → Remove，再點要拆的地板。每次只拆一層，有屋頂或牆時先拆上層；可用 Undo 撤回。';const removalButton=document.createElement('button');removalButton.type='button';removalButton.textContent='前往拆除工具 →';removalButton.onclick=()=>{const build=document.getElementById('build');build?.click();if(build?.getAttribute('aria-pressed')!=='true')return;const drawer=document.querySelector('.build-advanced'),tool=document.querySelector('[data-tool="remove"]');if(drawer)drawer.open=true;tool?.click();tool?.scrollIntoView({block:'center'});};removal.append(removalTitle,removalNote,removalButton);panes.get('building').append(removal);
+ const removal=document.createElement('section');removal.className='parent-remove-card';
+ const removalTitle=document.createElement('h3');removalTitle.textContent='拆除一塊建材';
+ const removalNote=document.createElement('p');removalNote.textContent='進入建造後，點地圖上的建材，再按 Remove。每次只拆一層，可以用 Undo 撤回。';
+ removal.append(removalTitle,removalNote);panes.get('building').append(removal);
  const language=document.createElement('section');language.className='parent-language-card';const languageTitle=document.createElement('h3');languageTitle.textContent='中文語音輔助';const languageNote=document.createElement('p');languageNote.textContent='需要時讓孩子聽中文說明，不取代英文回答。';
  if(!preview&&['1','2','3','test'].includes(slot)){const link=document.createElement('a');link.href=appURL(`/labs/speaking-settings?slot=${encodeURIComponent(slot)}`);link.target='_blank';link.rel='noopener noreferrer';link.textContent='開啟這個 Slot 的中文輔助設定 →';language.append(languageTitle,languageNote,link);}else{const note=document.createElement('small');note.textContent='請從主選單選好存檔，再開啟中文輔助設定。';language.append(languageTitle,languageNote,note);}panes.get('learning').append(language);
  // Late-mounted modules keep their original nodes, values, hidden state and handlers.

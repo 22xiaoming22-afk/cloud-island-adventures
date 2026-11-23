@@ -1,8 +1,8 @@
-import {collisionSnapshot,land,buildRestriction,landmarks} from '../world.mjs';
+import {collisionSnapshot,land,landmarks} from '../world.mjs';
 import {CAVES} from '../cave/caveContent.mjs';
 import {SNOW_GATE} from '../cave/snowIsland.mjs';
 import {ISLAND_TASKS} from '../cave/islandTaskContent.mjs';
-import {connectedHomes,homeGroup} from '../house-layout.mjs';
+import {connectedHomes} from '../house-layout.mjs';
 
 const entrances=[...CAVES,SNOW_GATE,...ISLAND_TASKS.filter(t=>t.art)];
 export const buildingTargets=[...entrances,...landmarks,...ISLAND_TASKS.flatMap(t=>[t,t.to,...(t.checkpoints||[])].filter(Boolean))];
@@ -39,17 +39,4 @@ export function buildingSafetyChange(before,after){
  const oldHomes=new Map(connectedHomes(before).map(h=>[h.id,h]));
  for(const h of connectedHomes(after)){const old=oldHomes.get(h.id);if((!old||approach(old,was,1))&&!approach(h,now,1))return 'Leave a clear path to the front door.';}
  return null;
-}
-// Computed warnings only: old saves are never deleted or silently relocated.
-export function legacyBuildingIssues(s){
- const issues=[],seen=new Set();for(const[k,t]of s.tiles){const[x,y]=k.split(',').map(Number),reason=buildRestriction(x,y,t.smallbridge?'smallbridge':'floor')||roofObstruction(x,y,t);if(!reason||seen.has(k))continue;const group=homeGroup(s,k);(group.length?group:[k]).forEach(v=>seen.add(v));issues.push({key:k,x,y,reason});}
- const blocked=walkMap(s);if(!blocked(7,9)){
-  const reachable=flood(blocked,{x:7,y:9});for(const h of connectedHomes(s))if(!seen.has(h.id)&&!approach(h,reachable,1)){h.group.forEach(k=>seen.add(k));issues.push({key:h.id,x:h.x,y:h.y,reason:'This home needs a clear path to its door.'});}
-  const natural=walkMap({...s,tiles:new Map()}),originally=flood(natural,{x:7,y:9});
-  for(const p of buildingTargets)if(approach(p,originally)&&!approach(p,reachable)){
-   const nearest=[...s.tiles].filter(([,t])=>t.floor&&(t.wall!==undefined||t.gate||t.tower||t.frost)).map(([k])=>{const[x,y]=k.split(',').map(Number);return {key:k,x,y,d:Math.hypot(p.x-x,p.y-y)};}).sort((a,b)=>a.d-b.d)[0];
-   if(nearest&&!seen.has(nearest.key)){homeGroup(s,nearest.key).forEach(k=>seen.add(k));issues.push({...nearest,reason:'Keep a path to your friends and places.'});}
-  }
- }
- return issues;
 }

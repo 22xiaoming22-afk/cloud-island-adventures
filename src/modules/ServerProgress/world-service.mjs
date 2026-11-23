@@ -43,6 +43,10 @@ export function bindWorldRoom(s,room){
  const backpack=normalizeBackpack({...previous,format:'cloudhaven-room-link',version:1,slot:'1',coins:previous?.coins??0,accessories,avatars,equippedWeapon:room.accessories?.hand||null});
  s.backpack=backpack;syncRoomWeapon(s,previous,backpack);
 }
+// Undo history stays private; the HUD only needs to know if a change exists.
+export function visibleWorldSnapshot({buildHistory,live,...snapshot}){
+ void live;return {...snapshot,canUndoBuild:!!buildHistory?.length};
+}
 // io.load and io.commit are bound to a verified user and session outside this function.
 export async function executeWorld(io,{requestId,revision,command},{delta=false}={}){
  const row=await io.load();if(row.error)return row;
@@ -67,10 +71,9 @@ export async function executeWorld(io,{requestId,revision,command},{delta=false}
  const snapshot=packWorld(world),receipt=await commit(snapshot);
  if(receipt.ok&&receipt.replayed===false&&receipt.revision===revision+1){
   // This exact checkpoint committed. No extra authenticated HTTP round trip.
-  const {buildHistory,...visible}=snapshot;void buildHistory;
+  const visible=visibleWorldSnapshot(snapshot);
   if(delta&&row.snapshot){
-   const {buildHistory:history,...before}=row.snapshot;void history;
-   const patch=makeWorldDelta(before,visible,revision);
+   const patch=makeWorldDelta(visibleWorldSnapshot(row.snapshot),visible,revision);
    if(patch)return {...receipt,delta:patch};
   }
   return {...receipt,snapshot:visible};

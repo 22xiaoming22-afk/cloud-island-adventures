@@ -2,7 +2,7 @@ import {wallDirections} from '../house-layout.mjs';
 
 // Gameplay limits, not a promise of a particular frame rate on every device.
 // Roofless paths do not join house plots. Even an unfinished roof reserves a plot.
-export const BUILDING_LIMITS=Object.freeze({homes:8,roofCells:36,roofSide:6,floors:3,ground:600,walls:400,towers:16,lights:32,decor:96,pieces:1600});
+export const BUILDING_LIMITS=Object.freeze({homes:3,roofCells:36,roofSide:6,floors:3,ground:600,walls:400,towers:16,lights:32,decor:96,pieces:1600});
 const decorations=['stonepath','smallbridge','pavilion','spirithut','flowerbed','fruittree','garden','campfire'];
 const neighbors=[[1,0],[-1,0],[0,1],[0,-1]];
 export function buildingCapacity(s){
@@ -25,7 +25,7 @@ export function buildingCapacity(s){
  usage.homes=plots.length;return {...usage,plots};
 }
 const oversized=p=>p.cells.length>BUILDING_LIMITS.roofCells||p.width>BUILDING_LIMITS.roofSide||p.height>BUILDING_LIMITS.roofSide;
-const messages={homes:'Your village has 8 homes. Move a home, or remove a roof to make room.',ground:'Lots of paths! Move or remove some floor tiles first.',walls:'Lots of walls! Move or remove some walls first.',towers:'Your village has enough towers. Move one, or remove one first.',lights:'Your village has enough lamps. Move one, or remove one first.',decor:'Lots of decorations! Move or remove some first.',pieces:'Your village is full. Move or remove some pieces first.'};
+const messages={homes:'Your village is full. You can have up to 3 homes.',ground:'Lots of paths! Move or remove some floor tiles first.',walls:'Lots of walls! Move or remove some walls first.',towers:'Your village has enough towers. Move one, or remove one first.',lights:'Your village has enough lamps. Move one, or remove one first.',decor:'Lots of decorations! Move or remove some first.',pieces:'Your village is full. Move or remove some pieces first.'};
 export function buildingCapacityChange(before,after){
  // Removing a piece is always permitted by capacity, even if it splits a roof.
  // Accessibility and saved-room protection are still checked separately.

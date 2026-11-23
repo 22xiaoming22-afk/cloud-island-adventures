@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
 import {createIslandRequestHandler} from '../outputs/sky-island-preview/server.mjs';
 import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/world-engine.mjs';
-import {packWorld,executeWorld,unpackWorld} from '../src/modules/ServerProgress/world-service.mjs';
+import {packWorld,executeWorld,unpackWorld,visibleWorldSnapshot} from '../src/modules/ServerProgress/world-service.mjs';
 import {islandEntryImages} from './island-entry-images.mjs';
 import {CAVES} from '../outputs/sky-island-preview/cave/caveContent.mjs';
 import {REALMS} from '../outputs/sky-island-preview/rig/realmState.mjs';
@@ -55,7 +55,7 @@ const server=http.createServer(async(req,res)=>{
  if(path==='/parents/speaking-access')return reply(res,200,{allowed:false});
  if(path==='/api/game-progress')return reply(res,200,{accountId:uid,data:{enabled:true,worldPreview:true}});
  if(path==='/api/game-world'){
-  if(req.method==='GET'){const row=await io(session).load();return row.error?reply(res,403,{error:row.error}):reply(res,200,{accountId:uid,revision:row.revision,snapshot:row.snapshot,...(liveQA?{transport:'websocket-v1'}:{})});}
+  if(req.method==='GET'){const row=await io(session).load();return row.error?reply(res,403,{error:row.error}):reply(res,200,{accountId:uid,revision:row.revision,snapshot:row.snapshot?visibleWorldSnapshot(row.snapshot):null,...(liveQA?{transport:'websocket-v1'}:{})});}
   if(req.method!=='POST')return reply(res,405,{});let body='';for await(const b of req){body+=b;if(body.length>1024)return reply(res,413,{});}const cmd=JSON.parse(body);
   if(cmd.accountId!==uid)return reply(res,403,{});const result=await executeWorld(io(session),cmd,{delta:process.argv.includes('--delta')&&req.headers['x-skysprig-world-delta']==='1'});
   if(cmd.command.strike&&(result.snapshot||result.delta))writes.push({strikeReceipt:cmd});
@@ -165,6 +165,17 @@ try{
   await notice.waitFor({state:'hidden'});
   assert.equal(await a.locator('#wood').innerText(),'26','retry does not duplicate the harvest');
   assert.deepEqual(errors,[]);assert.deepEqual(net,[]);
+  await a.locator('.parent-settings-link').click();
+  const settings=a.locator('#panel-settings');
+  await settings.getByRole('heading',{name:'存檔狀態'}).waitFor();
+  assert.equal(await settings.locator('#save-now,#export-save,#import-save,#clean-lake,#reset,.parent-advanced-drawer,.parent-language-card,.parent-gear-stats,.quests').count(),0);
+  await settings.locator('#roofs').click();
+  await settings.getByRole('button',{name:'顯示屋頂'}).waitFor();
+  await settings.getByRole('button',{name:'English',exact:true}).click();
+  await settings.getByRole('heading',{name:'Save status'}).waitFor();
+  await settings.getByRole('button',{name:'Show roofs'}).click();
+  await settings.getByRole('button',{name:'Hide roofs'}).waitFor();
+  console.log('PASS online parent settings retain working roof and language controls');
   console.log('PASS removed Run / Jump / cloud status, inert J and Shift, compact recovery and single harvest:',phoneWebKit?'iPhone WebKit':'desktop Chromium');
  }else
  if(packedQA){const attempts=await a.evaluate(()=>performance.getEntriesByType('resource').map(x=>new URL(x.name)).filter(u=>u.pathname==='/island-client/engine.js').map(u=>u.search));
@@ -521,11 +532,16 @@ async function coords(el,id,dx=0,dy=0){await el.waitFor({state:'visible'});const
  await b.locator('.workspace-tabs [aria-controls="panel-build"]').click();
  const camp=b.locator('[data-blueprint="camp"]').first();if(!await camp.isVisible())await b.locator('.building-drawer > summary').click();await camp.click();
  const bb=await b.locator('#world').boundingBox(),bz=bb.width<600?.82:1;
- await b.mouse.click(bb.x+bb.width*.5+35*bz,bb.y+bb.height*.57+18*bz);await b.getByRole('button',{name:'Confirm building change'}).click();
+ const buildPreview=b.getByRole('dialog',{name:'Build here?'});
+ const tapSite=()=>b.mouse.click(bb.x+bb.width*.5+35*bz,bb.y+bb.height*.57+18*bz);
+ await tapSite();await buildPreview.getByRole('button',{name:'No',exact:true}).click();
+ await buildPreview.waitFor({state:'hidden'});
+ assert.equal((await io(sid[1]).load()).snapshot.island.world.materials.wood,500);
+ await tapSite();await buildPreview.getByRole('button',{name:'Yes',exact:true}).click();
  await b.waitForFunction(()=>document.querySelector('#wood').textContent!=='500');
  const builtRow=await io(sid[1]).load();assert.ok(builtRow.snapshot.island.world.tiles.some(([k,t])=>k===bp.x+','+bp.y&&t.garden));
- await b.reload();await b.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});await b.locator('.workspace-tabs [aria-controls="panel-build"]').click();const undo=b.locator('[data-edit="undo"]').first();if(!await undo.isVisible())await b.locator('details.build-advanced:not([open]) > summary').click();await undo.click();
- await b.getByRole('button',{name:'Confirm building change'}).click();await b.waitForFunction(()=>document.querySelector('#wood').textContent==='500');
+ await b.reload();await b.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});await b.locator('.workspace-tabs [aria-controls="panel-build"]').click();const undo=b.getByRole('button',{name:/Undo/});await undo.click();
+ await b.getByRole('dialog',{name:'Undo your last building change?'}).getByRole('button',{name:'Yes',exact:true}).click();await b.waitForFunction(()=>document.querySelector('#wood').textContent==='500');
  await positionFixture(w=>{for(let y=0;y<WORLD_HEIGHT;y++)for(let x=0;x<WORLD_WIDTH;x++)if(atFlightEdge({x,y})&&!blocked(w.state,x,y)){w.state.hero={x,y};return w;}throw Error('no clear shore');});
  await b.locator('.world-command-bar').getByRole('button',{name:'Ride a flying sword'}).click();await b.locator('.world-command-bar').getByRole('button',{name:'Land on island'}).waitFor();
  assert.equal((await io(sid[1]).load()).snapshot.flight.active,true);

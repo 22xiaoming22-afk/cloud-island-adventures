@@ -85,12 +85,25 @@ export function StoryTrailAdventure(props:TrailProps){
   if(source.current){try{source.current.stop();}catch{}source.current=null;}
  }
  useEffect(()=>()=>{stop();void ctx.current?.close().catch(()=>{});ctx.current=null;},[]);
- async function play(text:string,single=false){
+ async function play(text:string,single=false,followingLine?:string){
   stop();setAudioNote('');const id=playId.current;
   const key=wordKey(text);
   const clip=single?(marinWords[key]??clips[key]??clips[text]):(marinLines[text]??clips[text]);
   const cue=single?cues[key]:undefined;
-  if(clip){try{const player=new Audio(clip);audio.current=player;await player.play();return;}catch{if(id!==playId.current)return;}}
+  if(clip){
+   try{
+    const player=new Audio(clip);audio.current=player;
+    if(followingLine)player.onended=()=>{
+     if(id!==playId.current)return;
+     const followingClip=marinLines[followingLine]??clips[followingLine];
+     if(!followingClip){setAudioNote('sound');return;}
+     player.onended=null;
+     player.src=followingClip;
+     void player.play().catch(()=>{if(id===playId.current)setAudioNote('sound');});
+    };
+    await player.play();return;
+   }catch{if(id!==playId.current)return;}
+  }
   if(cue){
    try{const ac=ctx.current??(ctx.current=new AudioContext());await ac.resume();let buffer=buffers.current.get(cue.url);
     if(!buffer){const res=await fetch(cue.url);if(!res.ok)throw Error();buffer=await ac.decodeAudioData(await res.arrayBuffer());if(buffers.current.size>=10)buffers.current.delete(buffers.current.keys().next().value!);buffers.current.set(cue.url,buffer);}
@@ -122,6 +135,15 @@ export function StoryTrailAdventure(props:TrailProps){
  function speaker(text:string,single=false,label?:string){return <button type="button" className={styles.linePlay} aria-label={label??'Listen: '+text} onClick={()=>{if(page==='learn'&&single&&chapter.beats.some(beat=>beat.word===text))props.onStudyWords?.([text]);void play(text,single);}}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg></button>;}
  function hearWord(part:string){setLookup(wordKey(part));void play(part,true);}
  function reset(){stop();setLookup('');setAnswer('');setCorrect(false);setNotice('');setAudioNote('');}
+ function showQuestion(index:number,position:number){
+  const {catalogLevel,questions}=storyLevels[index];
+  const row=questions[position],kind=storyQuestionMode(catalogLevel,row.stage);
+  setPage('quiz');
+  // Start from the navigation click so browsers that require a gesture allow playback.
+  if(kind===0)void play(row.beat.word,true);
+  if(kind===4)void play(row.beat.text,false,row.beat.prompt);
+  if(kind===5&&row.listeningSentence)void play(row.listeningSentence.text);
+ }
  function open(index:number,replay=false){
   reset();const {questions}=storyLevels[index],first=questions.findIndex(q=>!progress.questions[q.id]?.correct);
   // A replay has its own position; lifetime completion cannot tell us where it paused.
@@ -133,9 +155,11 @@ export function StoryTrailAdventure(props:TrailProps){
    attempts.current.set(index,pending);
    if(pending.answer){setAnswer(pending.answer);setCorrect(true);setNotice('correct');}
   }
-  setPage(pending?'quiz':'learn');
+  if(!pending)setPage('learn');
+  else if(pending.answer)setPage('quiz');
+  else showQuestion(index,pending.step);
  }
- function beginQuiz(){props.onStudyWords?.(chapter.beats.map(beat=>beat.word));reset();attempts.current.set(level,{step,answer:''});setPage('quiz');}
+ function beginQuiz(){props.onStudyWords?.(chapter.beats.map(beat=>beat.word));reset();attempts.current.set(level,{step,answer:''});showQuestion(level,step);}
  function map(){reset();setPage('map');}
  async function choose(id:string){
   if(lock.current||correct)return;
@@ -198,7 +222,9 @@ export function StoryTrailAdventure(props:TrailProps){
   if(step===chapter.questions.length-1){attempts.current.delete(level);playStory(level);return;}
   const following=step+1;
   attempts.current.set(level,{step:following,answer:''});
-  setStep(following);if(storyCheckpointAfter(chapter.catalogLevel,following))setPage('break');
+  setStep(following);
+  if(storyCheckpointAfter(chapter.catalogLevel,following))setPage('break');
+  else showQuestion(level,following);
  }
  function picture(name:string,size=128,label=name){return <Image className={styles.lessonPicture} src={storyWords[name].image} alt={label} width={size} height={size} sizes={size+'px'}/>;}
  const audioStatus=audioNote&&<p className={styles.audioStatus} role="status">{t(...messages[audioNote])}</p>;
@@ -278,7 +304,7 @@ export function StoryTrailAdventure(props:TrailProps){
    </section>:<section className={styles.end}>
     <h2>{page==='finish'?t('Story complete!','故事完成！'):halfway?t('You finished 10 listening questions!','聽完 10 題了！'):t('Nice work!','完成一小段！')}</h2>
     <p>{page==='finish'?t('Play again or start the next story.','你可以重玩，也可以去下一級。'):halfway?t('Take a break. Come back to question 11 to read the words.','可以先回地圖休息。準備好了，再從第 11 題開始認單字。'):t('Take a break, or keep going.','你可以休息一下，也可以繼續。')}</p>
-    {page==='break'?<button type="button" className={styles.next} onClick={()=>setPage('quiz')}>{t('Continue the story','繼續故事')} →</button>:<><button type="button" onClick={()=>open(level,true)}>{t('Play again','再玩一次')}</button>{level<storyLevels.length-1&&<button type="button" className={styles.next} onClick={()=>chapter.level===6?openPhonics('6A'):open(level+1)}>{t('Next level','下一級')} →</button>}</>}
+    {page==='break'?<button type="button" className={styles.next} onClick={()=>showQuestion(level,step)}>{t('Continue the story','繼續故事')} →</button>:<><button type="button" onClick={()=>open(level,true)}>{t('Play again','再玩一次')}</button>{level<storyLevels.length-1&&<button type="button" className={styles.next} onClick={()=>chapter.level===6?openPhonics('6A'):open(level+1)}>{t('Next level','下一級')} →</button>}</>}
     <button type="button" onClick={map}>{t('Back to story map','回故事地圖')}</button>
     {page==='finish'&&<details className={styles.answerReview} onToggle={event=>{if(!event.currentTarget.open)stop();}}>
      <summary>{t('Review the answers','複習答案與發音')}</summary>

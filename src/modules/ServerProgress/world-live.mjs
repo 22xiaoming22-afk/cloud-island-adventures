@@ -3,7 +3,7 @@
 // The transport supplies a verified identity and an IO bound to that identity.
 import {randomUUID} from 'node:crypto';
 import {applyWorldIntent} from './world-engine.mjs';
-import {packWorld,unpackWorld,bindWorldRoom} from './world-service.mjs';
+import {packWorld,unpackWorld,bindWorldRoom,visibleWorldSnapshot} from './world-service.mjs';
 
 const uuid=value=>typeof value==='string'&&/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(value);
 const err=code=>Object.assign(Error(code),{code});
@@ -33,7 +33,7 @@ export async function openLiveWorld({accountId,sessionId,io,clock=Date.now,makeI
  const claim=await io.commit(makeId(),revision,row.roomRevision,{kind:'live_claim',epoch},checkpoint());
  if(!claim?.ok||claim.replayed!==false||claim.revision!==revision+1)throw err(claim?.error||'unavailable');
  revision=claim.revision;
- function envelope(){const {buildHistory,live,...snapshot}=checkpoint();void buildHistory;void live;
+ function envelope(){const snapshot=visibleWorldSnapshot(checkpoint());
   return {accountId,epoch,sequence,revision,durableSequence,saved:sequence===durableSequence,phase,snapshot:structuredClone(snapshot)};
  }
  function stop(code){phase='stopped';active=false;clearControls(world);lastError=code;publish({type:'stopped',error:code});}
