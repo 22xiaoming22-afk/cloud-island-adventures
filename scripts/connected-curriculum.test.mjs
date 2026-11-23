@@ -1,3 +1,4 @@
+import {normalizeTrailReview,normalizeTrailExposure,pickupQuestions,recordTrailReview} from '../outputs/sky-island-preview/rig/trailReview.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {applyWorldIntent,freshServerWorld} from '../src/modules/ServerProgress/world-engine.mjs';
@@ -55,4 +56,27 @@ test('connected finds require proximity and persist bounded rewards without repl
  const completed=answer(two,'cat').next;
  assert.equal(completed.state.materials.wood,original+5);
  assert.equal(answer(completed,'cat').reason,'invalid_command');
+});
+
+test('a new player can open chests and then unlock the next word group',()=>{
+ const state=normalizeTrailReview(),trail=normalizeTrailExposure();
+ const first=pickupQuestions(state,trail,'chest');
+ assert.deepEqual(first.map(row=>row.word),['apple','car','cat']);
+ for(const question of first){
+  assert.equal(question.intro,true);
+  assert.equal(question.choices.length,2);
+  assert.equal(recordTrailReview(state,question,question.choices.find(word=>word!==question.word),{pickup:true}).done,false);
+  assert.equal(recordTrailReview(state,question,question.word,{pickup:true}).correct,true);
+ }
+ const next=pickupQuestions(state,trail,'chest');
+ assert.deepEqual(next.map(row=>row.word),['apple','car','cat']);
+ for(const question of next){
+  assert.equal(question.intro,false);
+  assert.equal(question.choices.length,3);
+  assert.equal(recordTrailReview(state,question,question.word,{pickup:true}).correct,true);
+ }
+ const later=pickupQuestions(state,trail,'chest');
+ assert.deepEqual(later.map(row=>row.word),['banana','bread','cup']);
+ assert.ok(later.every(row=>row.intro));
+ assert.deepEqual(pickupQuestions(state,trail,'chest',['banana']).map(row=>row.word),['bread','cup']);
 });

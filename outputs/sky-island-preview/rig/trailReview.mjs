@@ -30,6 +30,10 @@ export function chooseTrailReview(state,trail,{asked=[],introduced=false,rng=Mat
  const word=ready[0]??teaching;
  if(!word)return null;
  const intro=!ready.length;
+ return reviewQuestion(state,trail,word,options,!ready.length,rng);
+}
+
+function reviewQuestion(state,trail,word,options,intro,rng){
  const near=catalog.groups.find(group=>group.includes(word))||catalog.starter;
  const alternatives=[...new Set([...near,...options,...catalog.starter])].filter(w=>w!==word&&own(catalog.words,w));
  const familiar=alternatives.filter(w=>exposureCount(state,trail,w)>0);
@@ -41,16 +45,39 @@ export function chooseTrailReview(state,trail,{asked=[],introduced=false,rng=Mat
  return {word,choices,intro,sentence,audio:sentence?.audio??catalog.words[word].audio};
 }
 
-// An optional treasure is reserved only when three distinct studied words
-// are due. A normal find may teach one new word, but never a second question.
-export function pickupQuestions(state,trail,kind,already=[]){
+// Unlock groups in story order using words first taught in each group.
+function chestWordGroups(){
+ const introduced=new Set();
+ return catalog.groups.map(group=>group.filter(word=>{
+  if(introduced.has(word))return false;
+  introduced.add(word);
+  return true;
+ })).filter(group=>group.length);
+}
+const chestGroups=chestWordGroups();
+
+function chestQuestions(state,trail,asked){
+ const learned=word=>(trail.words[word]||0)>=2||(state.rows[word]?.right||0)>0;
+ const level=chestGroups.findIndex(group=>group.filter(learned).length<Math.min(3,group.length));
+ const available=chestGroups.slice(0,level===-1?chestGroups.length:level+1).reverse().flat();
  const rows=[];
- for(let i=0;i<(kind==='chest'?3-already.length:1);i++){
-  const q=chooseTrailReview(state,trail,{asked:[...already,...rows.map(row=>row.word)],introduced:kind==='chest'});
-  if(!q)return [];
-  rows.push(q);
+ while(asked.length+rows.length<3){
+  const excluded=[...asked,...rows.map(row=>row.word)];
+  const due=chooseTrailReview(state,trail,{asked:excluded,introduced:true});
+  if(due){rows.push(due);continue;}
+  const remaining=available.filter(word=>!excluded.includes(word));
+  // A chest is always playable, even when its familiar words are on cooldown.
+  const word=remaining.find(word=>!learned(word))??remaining.sort((a,b)=>(state.rows[a]?.due||0)-(state.rows[b]?.due||0))[0];
+  if(!word)return [];
+  rows.push(reviewQuestion(state,trail,word,available,exposureCount(state,trail,word)===0,Math.random));
  }
  return rows;
+}
+
+export function pickupQuestions(state,trail,kind,already=[]){
+ if(kind==='chest')return chestQuestions(state,trail,already);
+ const row=chooseTrailReview(state,trail,{asked:already});
+ return row?[row]:[];
 }
 
 export function recordTrailReview(state,question,choice,{retried=false,night=false,pickup=false}={}){

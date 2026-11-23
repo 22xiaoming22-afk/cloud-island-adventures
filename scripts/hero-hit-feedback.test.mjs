@@ -48,3 +48,20 @@ test('Snow King area attack emits a shield instead of false damage when blocked'
   assert.equal(run.events.some(e=>e.name==='hurt'),!shield);
  }
 });
+
+test('one short red tint follows real damage only and respects reduced motion',()=>{
+ const fx=createHeroHitFeedback(),ctx={filter:'none'};
+ fx.observe(5,0,{reset:true});
+ assert.equal(fx.tint(ctx,0),false);
+ fx.observe(4,1);
+ assert.equal(fx.tint(ctx,1),true);
+ assert.match(ctx.filter,/sepia/);
+ fx.observe(4,1.1);
+ assert.equal(fx.tint(ctx,1.17),false);
+ fx.record(4,4,2,'shield');
+ assert.equal(fx.tint(ctx,2),false);
+ fx.record(4,4,3,'dodge');
+ assert.equal(fx.tint(ctx,3),false);
+ fx.record(4,3,4);
+ assert.equal(fx.tint(ctx,4,{reduced:true}),false);
+});

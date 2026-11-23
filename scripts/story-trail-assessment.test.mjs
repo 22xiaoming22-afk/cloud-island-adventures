@@ -14,7 +14,7 @@ const compiled=ts.transpileModule(fs.readFileSync(source,'utf8'),{
  compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022},
 }).outputText;
 
-function fixture(progress,chinese=true){
+function fixture(progress,chinese=true,phonicsSaveKey,storage=new Map()){
  const states=[],refs=[],played=[],rates=[];let state=0,ref=0;
  class Audio {
   constructor(src){this.src=src;}
@@ -25,6 +25,7 @@ function fixture(progress,chinese=true){
   useState(initial){const i=state++;if(!(i in states))states[i]=initial;return [states[i],next=>{states[i]=next;}];},
   useRef(initial){const i=ref++;return refs[i]??={current:initial};},
   useEffect(){},
+  useSyncExternalStore(_subscribe,getSnapshot){return getSnapshot();},
  };
  const module={exports:{}};
  const deps={
@@ -34,12 +35,13 @@ function fixture(progress,chinese=true){
   './TrailAdventure':{},'./PhraseAdventure':{},'next/image':{__esModule:true,default:()=>null},
   './TrailAdventure.module.css':{__esModule:true,default:new Proxy({},{get:(_,key)=>key})},
  };
- vm.runInNewContext(compiled,{Audio,exports:module.exports,require:name=>{
+ const localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)};
+ vm.runInNewContext(compiled,{Audio,localStorage,exports:module.exports,require:name=>{
   if(Object.hasOwn(deps,name))return deps[name];
   if(name.endsWith('.json'))return {__esModule:true,default:JSON.parse(fs.readFileSync(new URL(name,source),'utf8'))};
   throw Error('Unexpected import: '+name);
  }});
- const render=()=>{state=ref=0;return module.exports.StoryTrailAdventure({progress,chinese,onProgress:next=>{progress=next;},onBack:()=>{}});};
+ const render=()=>{state=ref=0;return module.exports.StoryTrailAdventure({progress,chinese,phonicsSaveKey,onProgress:next=>{progress=next;},onBack:()=>{}});};
  const button=(tree,predicate)=>nodes(tree,node=>node.type==='button'&&predicate(node))[0];
  return {render,played,rates,async click(predicate){const selected=button(render(),predicate);assert.ok(selected);await selected.props.onClick();}};
 }
@@ -125,10 +127,10 @@ test('resuming saved questions does not reopen the in-progress vocabulary',async
  }
 });
 
-test('6A plays twelve distinct words in six vowel contrasts before choices unlock, then keeps the original 6A and 6B exercises',async()=>{
+test('6A plays twelve prompts across six contrasts including pen/pin before choices unlock',async()=>{
  const f=fixture();
  const clips=JSON.parse(fs.readFileSync(new URL('storyTrailCurriculumAudio.json',source),'utf8')).words;
- for(const item of ['cap','cup','pet','pit','pen','pan','hat','hot','ship','sheep']){
+ for(const item of ['cap','cup','pin','pen','pan','hat','hot','ship','sheep']){
   clips[item]='/assets/cultivation/lantern-phonics-v1/'+item+'.wav';
   const wav=fs.readFileSync(new URL('../public'+clips[item],import.meta.url));
   assert.ok(wav.length>6000,item);
@@ -137,7 +139,7 @@ test('6A plays twelve distinct words in six vowel contrasts before choices unloc
  }
  const word=value=>node=>words(node)===value;
  const option=value=>nodes(f.render(),node=>node.type==='button'&&word(value)(node))[0];
- const pairs=[['cat','car'],['cup','cap'],['pet','pit'],['pan','pen'],['hat','hot'],['sheep','ship'],['car','cat'],['cap','cup'],['pit','pet'],['pen','pan'],['hot','hat'],['ship','sheep']];
+ const pairs=[['cat','car'],['cup','cap'],['pen','pin'],['pan','pen'],['hat','hot'],['sheep','ship'],['car','cat'],['cap','cup'],['pin','pen'],['pen','pan'],['hot','hat'],['ship','sheep']];
  await f.click(caption('6A · Vowels and first sounds'));
  assert.match(words(f.render()),/Vowel sounds/);
  for(const [index,[target,other]] of pairs.entries()){
@@ -180,7 +182,7 @@ test('6B has twelve different spellings and new-word reading is silent until the
  await f.click(caption('Read a new word'));
  assert.equal(f.played.length,before);
  assert.match(words(f.render()),/Read the word\. Pick a picture/);
- assert.doesNotMatch(words(f.render()),/cat|Listen to the word/);
+ assert.doesNotMatch(words(f.render()),/fin|Listen to the word/);
  await f.click(node=>node.props['aria-label']==='Hear the sound for f');
  assert.equal(f.played.at(-1),phonics.phonicsLetterSound('f'));
  await f.click(caption('Hear it slowly'));
@@ -197,28 +199,37 @@ test('6B has twelve different spellings and new-word reading is silent until the
  assert.equal(f.played.length,after);
 });
 
-test('later sound reviews unlock on completed stories without changing their original questions',async()=>{
+test('later reviews unlock on completed stories and award a scoped badge only after the full set',async()=>{
  const level=trail.storyLevels[6];
  const empty=fixture();
  await empty.click(caption('Small sentences'));
  assert.doesNotMatch(words(empty.render()),/Level 7 · Sound review/);
  let progress;
  for(const q of level.questions)progress=content.recordPhraseAnswer(progress,q.id,q.answer);
- const f=fixture(progress,false);
+ const badges=new Map();
+ const f=fixture(progress,false,'local:1',badges);
  await f.click(caption('Small sentences'));
  await f.click(caption('Level 7 · Sound review'));
  assert.match(words(f.render()),/1 \/ 3/);
  await f.click(node=>node.props['aria-label']==='Picture 2');
  await f.click(caption('Next'));
+ assert.equal(badges.size,0);
  await f.click(node=>node.props['aria-label']==='Picture 1');
  await f.click(caption('Next'));
  assert.match(words(f.render()),/Which word starts the same way/);
  const answers=nodes(f.render(),node=>node.type==='div'&&node.props.className==='listenChoice');
  const book=answers.find(item=>nodes(item,node=>node.props?.['aria-label']==='Listen: book').length===1);
  nodes(book,node=>node.type==='button'&&words(node)==='Choose')[0].props.onClick();
+ assert.equal(badges.size,0);
  await f.click(caption('Next'));
+ assert.match(words(f.render()),/Phonics badge collected/);
+ assert.deepEqual([...badges],[['skysprig.lantern-phonics-badges.v1:local:1','[7]']]);
  await f.click(caption('Done'));
  assert.match(words(f.render()),/Level 7 · Sound review/);
+ const collected=f=>nodes(f.render(),n=>n.type==='li'&&n.props['data-collected']).map(words);
+ assert.deepEqual(collected(fixture(progress,false,'local:1',badges)),['Level 7Collected']);
+ assert.deepEqual(collected(fixture(progress,false,'local:2',badges)),[]);
+ assert.deepEqual(phonics.phonicsBadgeLevels('[7,7,17,999,"8"]'),[7,17]);
 });
 
 test('phonics banks cover five short vowels and six additional onsets, with exactly one answer and local media',()=>{
@@ -229,9 +240,9 @@ test('phonics banks cover five short vowels and six additional onsets, with exac
  const assets=new Set(Object.values(phonics.phonicsVoice));
  for(const word of phonics.spellRounds)assert.match(word,/^[a-z][aeiou][a-z]$/);
  for(const row of [...readings,...phonics.firstSounds]){
-  assert.ok(row.choices.length>=2&&row.choices.length<=3,row.word);
-  assert.equal(new Set(row.choices).size,row.choices.length,row.word);
+  assert.equal(new Set(row.choices).size,row.choices.length);
   assert.equal(row.choices.filter(word=>row.kind==='read'?word===row.word:word[0]===row.word[0]).length,1,row.word);
+  if(row.kind==='read')assert.ok(row.choices.every(choice=>choice[0]===row.word[0]),row.word);
   if(row.kind==='read')for(const letter of row.word){
    const sound=phonics.phonicsLetterSound(letter);assert.ok(sound,letter);assets.add(sound);
   }
@@ -240,10 +251,16 @@ test('phonics banks cover five short vowels and six additional onsets, with exac
   const picture=phonics.phonicsArt[word]??trail.storyWords[word]?.image;assert.ok(picture,word);assets.add(picture);
  }
  for(const row of phonics.newWordReads)assert.ok(!trail.storyWords[row.word]&&!phonics.spellRounds.includes(row.word),row.word);
+ const newTargets=new Set();
  for(const [level,rows] of Object.entries(phonics.phonicsReviews)){
   assert.ok(rows.length>=3&&rows.length<=5);
+  assert.ok(rows.every(row=>row.choices.length===(Number(level)>=17?3:2)),level);
+  const novel=rows.filter(row=>row.newWord);
+  assert.equal(novel.length,1,level);
+  assert.equal(novel[0].kind,'read',level);
+  assert.ok(!newTargets.has(novel[0].word),level);
+  newTargets.add(novel[0].word);
   const taught=new Set(trail.storyLevels.slice(0,Number(level)).flatMap(level=>level.beats.map(beat=>beat.word)));
-  assert.equal(rows.filter(row=>row.newWord).length,1,level);
   for(const row of rows)assert.equal(taught.has(row.word),!row.newWord,level+': '+row.word);
  }
  for(const url of assets)assert.ok(fs.statSync(new URL('../public'+url,import.meta.url)).size>100,url);

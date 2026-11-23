@@ -67,6 +67,7 @@ return (req,res)=>{
   }
   if(/^\/assets\/room\/cloudhaven-audio\/(impact|rpg|music)\/[A-Za-z0-9_-]+\.ogg$/.test(url.pathname))requestAllowed.add(url.pathname);
   if(/^\/assets\/room\/cloudhaven-audio\/music\/[A-Za-z0-9_-]+\.mp3$/.test(url.pathname))requestAllowed.add(url.pathname);
+  if(url.pathname==='/assets/room/cloudhaven-audio/music/cloudrunner-battle-v1.wav')requestAllowed.add(url.pathname);
   if(/^\/assets\/room\/cloudhaven-audio\/creatures\/[A-Za-z0-9_-]+\.(wav|ogg|flac)$/.test(url.pathname))requestAllowed.add(url.pathname);
   if(/^\/assets\/cultivation\/snow-island\/[a-zA-Z0-9_-]+\.png$/.test(url.pathname))requestAllowed.add(url.pathname);
   if(/^\/assets\/cultivation\/guided-adventure\/[a-zA-Z0-9_-]+\.png$/.test(url.pathname))requestAllowed.add(url.pathname);

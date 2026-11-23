@@ -1,10 +1,19 @@
-// Local CC0 recordings. Author/source/license records live beside the assets.
+// Local CC0 scene recordings and an original battle score.
 import {isHintNarrationActive} from './hintNarration.mjs';
 import {isFixedSpeechActive} from './fixedHintSpeech.mjs';
-export const musicSceneGain={day:1,night:1,cave:.85,snow:.55};
-export const musicTracks={day:'/assets/room/cloudhaven-audio/music/town-village-v2.mp3',night:'/assets/room/cloudhaven-audio/music/harp-night-v2.mp3',cave:'/assets/room/cloudhaven-audio/music/glow-cave-v2.mp3',snow:'/assets/room/cloudhaven-audio/music/snow-garden-v2.mp3'};
+export const musicSceneGain={day:1,night:1,cave:.85,snow:.55,battle:.78};
+export const musicTracks={day:'/assets/room/cloudhaven-audio/music/town-village-v2.mp3',night:'/assets/room/cloudhaven-audio/music/harp-night-v2.mp3',cave:'/assets/room/cloudhaven-audio/music/glow-cave-v2.mp3',snow:'/assets/room/cloudhaven-audio/music/snow-garden-v2.mp3',battle:'/assets/room/cloudhaven-audio/music/cloudrunner-battle-v1.wav'};
 export function sceneMusicPhase({snow=false,indoor=false,cave=false,phase='day'}={}){
  return cave||snow&&indoor?'cave':snow?'snow':phase;
+}
+export function createCombatMusic(now=()=>performance.now()){
+ let scene=null,until=0;
+ return (nextScene,background,engaged)=>{
+  const time=now();
+  if(scene!==nextScene){scene=nextScene;until=0;}
+  if(engaged)until=time+5500;
+  return time<until?'battle':background;
+ };
 }
 export function mountMusic(win=window,doc=document,getPhase=()=> 'day',voiceActive=()=>isHintNarrationActive()||isFixedSpeechActive()){
  let enabled=true,volume=.22,armed=false,disposed=false,hasGesture=false,current=null,fading=null,away=doc.hasFocus?!doc.hasFocus():false;
@@ -13,7 +22,7 @@ export function mountMusic(win=window,doc=document,getPhase=()=> 'day',voiceActi
  const players=Object.fromEntries(Object.entries(musicTracks).map(([key,url])=>{const audio=new win.Audio(url);audio.loop=true;audio.preload='none';audio.volume=0;audio.playbackRate=1;audio.preservesPitch=true;return[key,audio];}));
  button.id='island-music-toggle';
  const states=Object.fromEntries(Object.keys(players).map(key=>[key,{version:0,started:false,pending:false,request:null}]));
- const scene=()=>{const phase=getPhase();return phase==='snow'?'snow':phase==='cave'?'cave':['dusk','night'].includes(phase)?'night':'day';};
+ const scene=()=>{const phase=getPhase();return Object.hasOwn(musicTracks,phase)?phase:phase==='dusk'?'night':'day';};
  if(enabled&&!doc.hidden)players[scene()].preload='metadata';
  const foreground=()=>!away&&!doc.hidden&&!disposed&&doc.documentElement?.dataset?.parentSessionPaused!=='true';
  const allowed=key=>armed&&enabled&&foreground()&&(key===current||key===fading?.key);

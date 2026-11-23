@@ -1,4 +1,5 @@
-const HIT_LIFE=.72, SHIELD_LIFE=.48;
+const HIT_LIFE=.72, SHIELD_LIFE=.48, FLASH_LIFE=.16;
+const damageRed='sepia(1) saturate(6) hue-rotate(315deg)';
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 
 // Presentation only. Never infer damage from immunity, a windup, or an enemy's hit animation.
@@ -58,5 +59,11 @@ export function createHeroHitFeedback(){
   }
   ctx.restore();return hit;
  }
- return {record,observe,draw,reset};
+ function tint(ctx,now,{reduced=false}={}){
+  const hit=sample(now);
+  if(hit?.kind!=='hurt'||hit.age>=FLASH_LIFE||reduced)return false;
+  ctx.filter=damageRed;
+  return true;
+ }
+ return {record,observe,draw,reset,sample,tint};
 }

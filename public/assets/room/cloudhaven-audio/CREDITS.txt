@@ -104,3 +104,8 @@ License: https://creativecommons.org/publicdomain/zero/1.0/
 Author labels this recording Public Domain. Verified 2026-10-20.
 Original MP3 retained unchanged: stereo, 44.1 kHz, 192 kbps, about 82 seconds.
 Playback loops at normal pitch/speed, with crossfades on scene changes.
+
+Original score
+music/cloudrunner-battle-v1.wav: Cloudrunner Battle, composed for SkySprig.
+The melody and percussion were synthesized from oscillators and generated noise.
+No third-party recordings, loops or samples were used.

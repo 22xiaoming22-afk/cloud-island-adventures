@@ -958,11 +958,13 @@ export function createAdventureRig({ auditReadbacks = false } = {}) {
                     fitArmorShoes(posed, shoeArt, 1, true);
                 posed.restore();
             }
-            const drawPosedBody = () => { if (pose.hurt)
-                c.filter = 'brightness(1.15)'; if (authoredAction && authoredArt && authoredKey)
+            const drawPosedBody = () => {
+                const inherited = c.filter;
+                if (pose.hurt && inherited === 'none')
+                    c.filter = 'brightness(1.15)'; if (authoredAction && authoredArt && authoredKey)
                 paintedAnchors = paintAuthoredCombat(c, authoredArt, authoredKey, authoredIndex, movingAttack, walk ?? time * 4, side, drawMeshTriangle, identity);
             else
-                c.drawImage(posedBody, 0, 0); c.filter = 'none'; };
+                c.drawImage(posedBody, 0, 0); c.filter = inherited; };
             // Facing north puts the held weapon on the far side of the body, not
             // across the visible back. Backpacks remain on the near side afterwards.
             if (!rearGround)

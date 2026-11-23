@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mountMusic} from '../outputs/sky-island-preview/rig/music.mjs';
+import {createCombatMusic,mountMusic} from '../outputs/sky-island-preview/rig/music.mjs';
 
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
-function fixture({enabled=true,pending=false,gesture=true}={}){
+function fixture({enabled=true,pending=false,gesture=true,getPhase=()=>'day'}={}){
  const win=new EventTarget(),doc=new EventTarget(),players=[],elements=[],timers=new Map();let focus=true,serial=0;
  doc.hidden=false;doc.hasFocus=()=>focus;doc.documentElement={dataset:{}};
  doc.createElement=()=>{const el={style:{},dataset:{},setAttribute(){}};elements.push(el);return el;};
@@ -16,7 +16,7 @@ function fixture({enabled=true,pending=false,gesture=true}={}){
   play(){this.calls++;if(pending)return new Promise(resolve=>{this.finish=()=>{this.paused=false;resolve();};});this.paused=false;return Promise.resolve();}
   pause(){this.paused=true;}
  };
- const music=mountMusic(win,doc,()=> 'day',()=>false);
+ const music=mountMusic(win,doc,getPhase,()=>false);
  return {win,doc,players,music,elements,timers,blur(){focus=false;win.dispatchEvent(new Event('blur'));},focus(){focus=true;win.dispatchEvent(new Event('focus'));},session(paused){doc.documentElement.dataset.parentSessionPaused=String(paused);doc.dispatchEvent(new Event('parent-session-state'));}};
 }
 test('switching windows pauses and resumes the same music position without changing the setting',async()=>{
@@ -37,4 +37,21 @@ test('late audio play promises cannot start sound in the background',async()=>{
 test('back-forward cache pauses music without permanently disposing its player',async()=>{
  const f=fixture();await settle();const event=new Event('pagehide');Object.defineProperty(event,'persisted',{value:true});f.win.dispatchEvent(event);assert.equal(f.players[0].paused,true);assert.equal(f.timers.size,1);
  f.win.dispatchEvent(new Event('pageshow'));await settle();assert.equal(f.players[0].paused,false);f.music.destroy();
+});
+
+test('a fight crossfades to the battle score and returns to the scene after a quiet interval',async()=>{
+ let time=0,scene='snow',ambience='snow',engaged=false;
+ const phase=createCombatMusic(()=>time);
+ const f=fixture({getPhase:()=>phase(scene,ambience,engaged)});
+ const tick=()=>[...f.timers.values()][0]();
+ await settle();
+ assert.equal(f.music.players.snow.paused,false);
+ time=100;engaged=true;tick();await settle();
+ assert.equal(f.music.players.battle.paused,false);
+ engaged=false;time=5200;tick();assert.equal(f.elements[0].dataset.musicScene,'battle');
+ time=5600;tick();await settle();assert.equal(f.elements[0].dataset.musicScene,'snow');
+ time=5700;engaged=true;tick();await settle();
+ scene='cave';ambience='cave';engaged=false;tick();await settle();
+ assert.equal(f.elements[0].dataset.musicScene,'cave','the previous scene does not keep the new one in combat');
+ f.music.destroy();
 });

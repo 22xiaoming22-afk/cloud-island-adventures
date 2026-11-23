@@ -32,19 +32,19 @@ export const phonicsReviews={
 };
 export const phonicsReviewLevels=Object.keys(phonicsReviews).map(Number);
 export const phonicsArt={
- cap:'/assets/room/room-preview-v1/garden-visored-cap.webp',
+ cap:'/assets/cultivation/lantern-phonics-v1/cap-baseball.svg',
  hat:'/assets/room/room-preview-v1/tiny-top-hat.webp',
  pen:'/assets/cultivation/lantern-phonics-v1/pen.svg',
  bed:'/assets/room/furniture-preview-v1/jade-jade-bed-v8.webp',
  pig:'/assets/cultivation/lantern-phonics-v1/pig.svg',
- lid:'/assets/cultivation/speaking-study-v1/lid.svg',
- fan:'/assets/cultivation/lantern-phonics-v1/electric-desk-fan.webp',
+ lid:'/assets/cultivation/lantern-phonics-v1/lid-on-cup.svg',
+ fan:'/assets/cultivation/lantern-phonics-v1/electric-desk-fan.svg',
  hen:'/assets/cultivation/lantern-phonics-v1/hen.svg',
  log:'/assets/cultivation/lantern-phonics-v1/log.svg',
  fin:'/assets/cultivation/lantern-phonics-v1/fin.svg',
  mug:'/assets/cultivation/lantern-phonics-v1/mug.svg',
  pin:'/assets/cultivation/lantern-phonics-v1/pin.svg',
- mat:'/assets/cultivation/lantern-phonics-v1/mat.svg',
+ mat:'/assets/cultivation/lantern-phonics-v1/mat-at-door.svg',
  mud:'/assets/cultivation/lantern-phonics-v1/mud.svg',
  nut:'/assets/cultivation/lantern-phonics-v1/nut.svg',
  pan:'/assets/cultivation/lantern-phonics-v1/pan.svg',

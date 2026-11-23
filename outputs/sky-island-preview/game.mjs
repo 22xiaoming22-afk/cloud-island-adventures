@@ -66,7 +66,7 @@ import {createHomeGathering,drawHomeGift,drawGatheringCalm,hitHomeGift,giftArt,g
 import {missingMaterials,missingText} from './rig/homeBuilding.mjs';
 import {drawSpell,spellStyle,drawMeleeTrace} from './rig/spellArt.mjs';
 import {drawRibbonFlight,drawTargetRing,isSelectedEnemy} from './rig/ribbonCombat.mjs';
-import {mountMusic,sceneMusicPhase} from './rig/music.mjs';
+import {createCombatMusic,mountMusic,sceneMusicPhase} from './rig/music.mjs';
 import {heroDrawSize,ISLAND_HERO_BASE_SIZE,ISLAND_HERO_DISPLAY_MULTIPLIER,islandViewportZoom} from './rig/heroSize.mjs';
 import {isClearedMeadowTree,isLiveIslandObject} from './rig/meadowTrees.mjs';
 import {openHomeEscape} from './rig/homeExit.mjs';
@@ -207,7 +207,22 @@ const attackBuffer=createAttackBuffer();
 let s=fresh(),mode='explore',tool=null,rotation=0,path=[],target=null,hover=null,keys=new Set(),last=0,clock=0,cooldown=0,hurt=0,attackTime=0,particles=[],hideRoofs=false,toastUntil=10,face=1,W=1100,H=800,zoom=1,ox=0,oy=0,aimPreviewFrozen=false;
 const jump=createJumpMotion(),heroHitFeedback=createHeroHitFeedback();
 const hitTime=()=>performance.now()/1000;
-let heroHitPosition=null;
+let heroHitPosition=null,strike=null,onlineBattleScene=null,onlineBattleUntil=0;
+const combatMusic=createCombatMusic();
+function musicScene(){
+ if(snowUI?.isOpen())return snowUI.isIndoor()?'snow-hall':'snow';
+ if(caveUI?.isOpen())return 'cave';
+ if(realmUI?.isOpen())return 'realm';
+ return islandFlight.active?'sky':'island';
+}
+function musicPhase(){
+ const scene=musicScene();
+ const background=sceneMusicPhase({snow:scene==='snow'||scene==='snow-hall',indoor:scene==='snow-hall',cave:scene==='cave',phase:defense.phase});
+ const inBattle=scene==='cave'?caveUI.fighting():scene==='realm'?realmUI.fighting():scene==='snow'||scene==='snow-hall'?snowUI.fighting():
+  (attackTime>0&&(strike?.obj?.type==='slime'||scene==='sky'&&!!islandFlight.target))||heroHitFeedback.sample(hitTime())?.kind==='hurt';
+ const onlineAttack=onlineBattleScene===scene&&performance.now()<onlineBattleUntil;
+ return combatMusic(scene,background,!defense.paused&&(inBattle||onlineAttack));
+}
 function applyIslandHit(guarded,dodged=false){
  const before=s.hp;if(!guarded)s.hp--;
  heroHitFeedback.record(before,s.hp,hitTime(),dodged?'dodge':guarded?'shield':undefined);
@@ -270,7 +285,7 @@ const mastheadBrand=document.querySelector('.island-masthead .brand'),mastheadBa
 mastheadBrand.setAttribute('aria-label','Reload your saved island');
 mastheadBadge.hidden=!!cloudWorld;
 if(saved.state){s=saved.state;defense=saved.defense;}
-mountMusic(window,document,()=>sceneMusicPhase({snow:snowUI?.isOpen(),indoor:snowUI?.isIndoor(),cave:caveUI?.isOpen(),phase:defense.phase}));
+mountMusic(window,document,musicPhase);
 prepareOutdoorSites(s);
 addWildPacks(s,(x,y)=>blocked(s,x,y));
 if(defense.phase==='day')clearHomeVisitors(s,blocked,encounterFor);
@@ -384,7 +399,7 @@ for(const [id,label]of [['gate','🚪 Gate · 🪵4'],['tower','🏹 Arrow tower
 $('ready-night').onclick=()=>{if(!tourPoint&&!firstNightUnlocked(s,defense)){const t=ISLAND_TASKS.find(t=>t.id==='bridge');path=routeToAny(s,s.hero,[{x:t.x-1,y:t.y},{x:t.x,y:t.y+1}]).path;target=null;message('Before your first night, help a friend. Follow the path to the bridge and make a plan.');canvas.focus();return;}if(!s.creative&&readyForNight(defense)){setMode('explore');s.hero={x:7,y:9};s.fox={x:6,y:10};camera={...s.hero};path=[];target=null;strike=null;keys.clear();message('Back home! Eight seconds until the first wave.');}};
 $('pause-world').onclick=()=>{defense.paused=!defense.paused;if(defense.paused)clearOutdoorThreats(s);keys.clear();$('pause-world').textContent=defense.paused?'▶ Resume':'⏸ Pause';$('pause-world').setAttribute('aria-pressed',String(defense.paused));updateExploration();updateStormhorn();};
 function defenseUI(){const d=defense;$('day-status').textContent=d.paused?'Paused':d.phase==='day'?`☀️ Day ${d.day} · Explore`:d.phase==='dusk'?`🌆 Night in ${Math.ceil(d.time)} seconds`:d.phase==='night'?`🌙 Night ${d.day} · Wave ${d.wave} / 3`:'🌤 Morning is here!';$('village-status').textContent=`Village ${d.hp} / 100 · ${s.objects.filter(o=>o.raid&&o.hp>0).length} creatures`;$('village-health').value=d.hp;$('ready-night').disabled=d.phase!=='day'||d.paused||s.creative;$('night-help').textContent=d.phase==='dawn'?(d.won?'You did it! +12 crystals, +10 wood, +6 stone. Check your walls for repairs.':'Cloud Fox kept everyone safe. Check your walls for repairs. Try more towers!'):d.phase==='night'?`${raidPlan(d.day,Math.max(1,d.wave)).name} wave${raidPlan(d.day,Math.max(1,d.wave)).elite?' · Elite incoming!':''}. Protect the village stone!`:`Next: ${raidPlan(d.day,Math.min(3,d.wave+1)).name}${raidPlan(d.day,Math.min(3,d.wave+1)).elite?' · Elite wave':''}. Close gates and check your towers.`;}
-let camera={...s.hero},strike=null,rings=[],labels=[];
+let camera={...s.hero},rings=[],labels=[];
 function resetTransient(){heroHitFeedback.reset();flightPresentation.reset();clearOutdoorThreats(s);summoningSuspended=false;questBoard?.close();bossOutcomeUI?.close();speakingInvitation?.reset();checkpointDefeats=0;speakingCheck?.reset();bindHitFeedback();questBoard?.clearTracking();caveUI?.cancelNavigation();pendingRealm=null;Object.assign(islandFlight,flightState());ensureSkyPatrols(islandFlight,s.hero,land,WORLD_WIDTH,WORLD_HEIGHT);addWildPacks(s,(x,y)=>blocked(s,x,y));bindDefense(s,defense);path=[];target=null;pendingHome=null;painting=false;keys.clear();strike=null;spells=[];weaponImpacts.length=0;particles=[];rings=[];labels=[];cooldown=0;hurt=0;attackTime=0;camera={...s.hero};$('pause-world').textContent=defense.paused?'▶ Resume':'⏸ Pause';$('pause-world').setAttribute('aria-pressed',String(defense.paused));setMode('explore');updateUI();updateBackpack();}
 const travel=document.createElement('div');travel.className='travel';travel.innerHTML='<span id="region-name">HOME MEADOW</span><div><button data-go="home">🏠 Home</button><button data-go="forest">🌳 Forest</button><button data-go="ruins">🏛 Ruins</button><button data-go="lake">💧 Lake</button><button data-go="highlands">⛰ Highlands</button><button data-go="wildwood">🌲 Wildwood</button><button data-go="south">🌼 Fields</button><button data-go="east">☀️ East</button><button data-go="valley">🌿 Valley</button></div><small id="map-position">Click a place to walk there</small>';document.querySelector('.stage').append(travel);
 travel.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setMode('explore');const p=destinations[b.dataset.go];path=route(s,s.hero,p);target=null;message(path.length?'Let’s explore! Click anywhere to change your path.':'You are here.');canvas.focus();});
@@ -540,7 +555,9 @@ function hero(moving){
  const renderMotion={...heroLocomotion,facing,airborne:inAir,running:inAir?false:heroLocomotion.running};
  setCanvasDiagnostic('attackAim',aim?JSON.stringify({target:strike.obj?.id||null,facing:aim.facing,face:aim.face,dx:aim.dx,dy:aim.dy,angle:aim.screenAngle}):'');
  if(flightPose.swordAlpha>0){ctx.save();ctx.globalAlpha=flightPose.swordAlpha;drawFlyingSword(ctx,p,heroSize,clock,face,islandFlight.angle);ctx.restore();}if(!inAir){shadow(ground,20);ellipse(ground.x,ground.y+zoom,13*zoom,3*zoom,'#23403255');}
- ctx.save();if(hurt>1.6)ctx.filter='brightness(1.15)';const custom=s.backpack?.heroGender==='girl'||hasWaterwardArmor(s)||usesEquipmentRig({loadout:s.loadout,weaponArt:weapon.art,attackTime,hurt});
+ ctx.save();
+ if(!heroHitFeedback.tint(ctx,hitTime(),{reduced})&&hurt>1.6)ctx.filter='brightness(1.15)';
+ const custom=s.backpack?.heroGender==='girl'||hasWaterwardArmor(s)||usesEquipmentRig({loadout:s.loadout,weaponArt:weapon.art,attackTime,hurt});
  const rearUrl=inAir&&renderMotion.facing==='back'?FLIGHT_REAR_OUTFITS[s.loadout?.outfit||'cloud-robes']:null,rearImage=rearUrl?adventureArtwork.get(rearUrl):null,rearHand=rearImage?registerIdleRear(rearImage)?.hand:null;
  setCanvasDiagnostic('heroMotion',JSON.stringify({moving,airborne:inAir,jumpHeight:jump.height,jumpDodging:jump.dodging,facing:renderMotion.facing,running:renderMotion.running,renderer:custom?'equipment':'combat',frame:rearHand?0:custom?(moving&&!attackTime&&hurt<=1.6?walkingFrame(heroWalk):actionPose(clock,moving,attackTime,hurt,s.weapon||'practice',idleSide||moving).frame):combatFrame({attackTime,hurt,moving,walk:heroWalk})}));
  const rigStarted=perfEnabled?performance.now():0;
@@ -744,6 +761,7 @@ function onlineWindup(actor,kind){
  const now=performance.now(),weapon=currentWeapon(s);
  if(now-lastWindup<Math.max(220,(weapon.cooldown||.5)*1000))return;
  lastWindup=now;sounds.play(weaponCue(weapon,'release'));
+ if(actor){onlineBattleScene=musicScene();onlineBattleUntil=now+500;}
  if(kind==='cave_attack'){if(!cloudView?.cave?.snow)(cloudView?.cave?.realm?realmUI:caveUI)?.previewSwing(actor);return;}
  const aim=attackAim(s.hero,actor,heroLocomotion.facing,face);attackTime=.7;strike={aim,obj:actor,weapon};face=aim.face;
 }

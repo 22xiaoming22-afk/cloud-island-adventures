@@ -1,12 +1,12 @@
 'use client';
 
 import Image from 'next/image';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {bilingual,ChineseHintsSwitch,useChineseHints} from '../Adventure/ChineseHints';
 import {normalizePhraseProgress,phraseLessonProgress,recordPhraseAnswer} from './content.mjs';
 import {storyCheckpointAfter,storyLevels,storyQuestionMode,storyStages,storyWords} from './storyTrail.mjs';
 import {storyGloss} from './storyTrailGloss.mjs';
-import {firstSounds,newWordReads,phonicsArt,phonicsLetterSound,phonicsReviews,phonicsVoice,practiceAnswer,spellLetters,spellRounds,type PhonicsPrompt} from './lanternPhonics.mjs';
+import {firstSounds,newWordReads,phonicsArt,phonicsBadgeLevels,phonicsLetterSound,phonicsReviewLevels,phonicsReviews,phonicsVoice,practiceAnswer,spellLetters,spellRounds,type PhonicsPrompt} from './lanternPhonics.mjs';
 import {LegacyTrailAdventure,type TrailProps} from './TrailAdventure';
 import {PhraseAdventure} from './PhraseAdventure';
 import recordings from './phraseLineAudio.json';
@@ -27,13 +27,13 @@ const marinLines:Record<string,string>={...marinAudio.lines,...curriculumAudio.l
 const vowelRounds=[
  {target:'cat',choices:['cat','car']},
  {target:'cup',choices:['cap','cup']},
- {target:'pet',choices:['pet','pit']},
+ {target:'pen',choices:['pen','pin']},
  {target:'pan',choices:['pen','pan']},
  {target:'hat',choices:['hat','hot']},
  {target:'sheep',choices:['ship','sheep']},
  {target:'car',choices:['cat','car']},
  {target:'cap',choices:['cap','cup']},
- {target:'pit',choices:['pet','pit']},
+ {target:'pin',choices:['pen','pin']},
  {target:'pen',choices:['pen','pan']},
  {target:'hot',choices:['hat','hot']},
  {target:'ship',choices:['ship','sheep']},
@@ -45,8 +45,7 @@ const vowelClips:Record<VowelWord,string>={
  cat:marinWords.cat,car:marinWords.car,
  cap:'/assets/cultivation/lantern-phonics-v1/cap.wav',
  cup:'/assets/cultivation/lantern-phonics-v1/cup.wav',
- pet:'/assets/cultivation/lantern-phonics-v1/pet.wav',
- pit:'/assets/cultivation/lantern-phonics-v1/pit.wav',
+ pin:'/assets/cultivation/lantern-phonics-v1/pin.wav',
  pen:'/assets/cultivation/lantern-phonics-v1/pen.wav',
  pan:'/assets/cultivation/lantern-phonics-v1/pan.wav',
  hat:'/assets/cultivation/lantern-phonics-v1/hat.wav',
@@ -55,17 +54,24 @@ const vowelClips:Record<VowelWord,string>={
  sheep:'/assets/cultivation/lantern-phonics-v1/sheep.wav',
 };
 const vowelArt:Partial<Record<VowelWord,string>>={
- cap:'/assets/room/accessories/garden-visored-cap-v1.png',
- pet:storyWords.dog.image,
- pit:'/assets/cultivation/lantern-phonics-v1/pit.svg',
+ cap:phonicsArt.cap,
+ pin:phonicsArt.pin,
  pen:'/assets/cultivation/lantern-phonics-v1/pen.svg',
  pan:'/assets/cultivation/lantern-phonics-v1/pan.svg',
  hat:'/assets/room/room-preview-v1/tiny-top-hat.webp',
- hot:'/assets/cultivation/speaking-study-v1/hot.svg',
+ hot:'/assets/cultivation/lantern-phonics-v1/hot-steaming-cup.svg',
  ship:'/assets/cultivation/lantern-phonics-v1/ship.svg',
  sheep:'/assets/cultivation/lantern-phonics-v1/sheep.svg',
 };
 type PracticeState={chapter:number|null;returnTo:'map'|'finish'|'phonics';index:number;answer:string;retry:boolean};
+const emptyBadgeSnapshot=()=>'';
+function getBadgeSnapshot(key:string){
+ try{return key?localStorage.getItem(key)??'':'';}catch{return '';}
+}
+function subscribePhonicsBadges(notify:()=>void){
+ window.addEventListener('storage',notify);
+ return ()=>window.removeEventListener('storage',notify);
+}
 const storyTimings:Record<string,{url:string;times:number[][]}>=wordTimings;
 const levelsPerGroup=6;
 const ranges=[['First words','認識生活單字'],['Small sentences','讀懂短句'],['Everyday questions','生活問句'],['Help a friend','幫朋友解決問題'],['Around the island','探索雲島'],['Find the clues','聽懂線索'],['Lantern stories','情境故事']];
@@ -89,12 +95,20 @@ function WordText({text,focus,onWord}:{text:string;focus?:string;onWord:(word:st
 function practicePicture(word:string,label=''){
  return <Image className={styles.lessonPicture} src={phonicsArt[word]??storyWords[word].image} alt={label} width={112} height={112} sizes="112px"/>;
 }
+function PhonicsMedal(){
+ return <svg aria-hidden="true" viewBox="0 0 32 34" width="26" height="28">
+  <path d="m9 17-4 14 7-3 4 4 3-12m4-3 4 14-7-3-4 4-3-12" fill="#a56645" stroke="#d59d67" strokeWidth="1.5"/>
+  <circle cx="16" cy="13" r="10" fill="#d6aa63" stroke="#f6d798" strokeWidth="2"/>
+  <path d="M16 6l2.1 4.6 5 .5-3.7 3.2 1.1 4.8-4.5-2.4-4.5 2.4 1.1-4.8-3.7-3.2 5-.5z" fill="#fff0ba"/>
+ </svg>;
+}
+const phonicsChoiceClass=(length:number)=>`${styles.pictureChoices} ${length===3?styles.phonicsThreeChoices:styles.vowelChoices}`;
 function OnsetPrompt({row,selected,zh,onChoose,onListen}:{row:PhonicsPrompt;selected:string;zh:boolean;onChoose:(word:string)=>void;onListen:(word:string)=>void}){
  const t=(en:string,cn:string)=>bilingual(zh,en,cn);
  return <>
   <p>{t('Listen. Which word starts the same way?','聽一聽，哪個字的開頭一樣？')}</p>
   <button type="button" className={styles.listen} onClick={()=>onListen(row.word)}>{t('Listen to the first word','聽第一個字')}</button>
-  <div className={`${styles.pictureChoices} ${styles.vowelChoices}`}>
+  <div className={phonicsChoiceClass(row.choices.length)}>
    {row.choices.map(choice=><div className={styles.listenChoice} key={choice}>
     <button type="button" onClick={()=>onListen(choice)} aria-label={'Listen: '+choice}>{practicePicture(choice)}{selected===choice?<><mark>{choice[0]}</mark>{choice.slice(1)}</>:choice}</button>
     <button type="button" disabled={!!selected} data-result={selected===choice?'yes':undefined} onClick={()=>onChoose(choice)}>{t('Choose','選這個')}</button>
@@ -115,6 +129,10 @@ export function StoryTrailAdventure(props:TrailProps){
  const [phonicsRetry,setPhonicsRetry]=useState(false),[phonicsDone,setPhonicsDone]=useState(false);
  const [heardVowel,setHeardVowel]=useState(false);
  const [practice,setPractice]=useState<PracticeState|null>(null);
+ const badgeKey=props.phonicsSaveKey?'skysprig.lantern-phonics-badges.v1:'+props.phonicsSaveKey:'';
+ const badgeSnapshot=useSyncExternalStore(subscribePhonicsBadges,()=>getBadgeSnapshot(badgeKey),emptyBadgeSnapshot);
+ const [sessionBadges,setSessionBadges]=useState<{key:string;levels:number[]}>({key:'',levels:[]});
+ const badgeLevels=new Set([...phonicsBadgeLevels(badgeSnapshot),...(sessionBadges.key===badgeKey?sessionBadges.levels:[])]);
  const [lookup,setLookup]=useState(''),[answer,setAnswer]=useState('');
  const [notice,setNotice]=useState<''|'correct'|'retry'|'connection'>(''),[audioNote,setAudioNote]=useState<''|'sound'>('');
  const [correct,setCorrect]=useState(false),[busy,setBusy]=useState(false);
@@ -221,6 +239,11 @@ export function StoryTrailAdventure(props:TrailProps){
  }
  function nextPractice(){
   if(!practice?.answer)return;
+  if(practice.chapter!==null&&practice.index+1===practiceRows.length){
+   const levels=[...new Set([...badgeLevels,...phonicsBadgeLevels(getBadgeSnapshot(badgeKey)),practice.chapter])];
+   setSessionBadges({key:badgeKey,levels});
+   if(badgeKey)try{localStorage.setItem(badgeKey,JSON.stringify(levels));}catch{/* Keep it for this visit when storage is blocked. */}
+  }
   stop();setAudioNote('');setPractice({...practice,index:practice.index+1,answer:'',retry:false});
  }
  function spell(index:number,position=placed.length){
@@ -354,14 +377,16 @@ export function StoryTrailAdventure(props:TrailProps){
       </div>
       <button type="button" className={styles.listen} onClick={()=>void playPhonicsWord(practiceRow.word,.7)}>{t('Hear it slowly','慢慢聽')}</button>
      </div>
-     <div className={`${styles.pictureChoices} ${styles.vowelChoices}`}>
+     <div className={phonicsChoiceClass(practiceRow.choices.length)}>
       {practiceRow.choices.map((choice,index)=><button type="button" key={choice} aria-label={(zh?'圖片 ':'Picture ')+(index+1)} disabled={!!practice.answer} data-result={practice.answer===choice?'yes':undefined} onClick={()=>choosePractice(choice)}>{practicePicture(choice)}</button>)}
      </div>
     </>}
     {practice.retry&&<p role="status">{practiceRow.kind==='read'?t('Tap a letter for a clue. Try again.','可以點字母聽一個音，再試試。'):t('Listen again and try once more.','再聽一次，試試看。')}</p>}
     {practice.answer&&<><p role="status">{t('You found it!','答對了！')}</p><button type="button" className={styles.next} onClick={nextPractice}>{t('Next','下一題')} →</button></>}
     <button type="button" className={styles.practiceBack} onClick={finishPractice}>{t('Back','返回')}</button>
-   </>:<><p>{t('Well done!','做得好！')}</p><button type="button" className={styles.next} onClick={finishPractice}>{practice.returnTo==='finish'?t('Back to story summary','回故事結尾'):t('Done','完成')}</button></>}
+   </>:<><p>{t('Well done!','做得好！')}</p>
+    {practice.chapter!==null&&badgeLevels.has(practice.chapter)&&<p className={styles.phonicsBadge} role="status"><PhonicsMedal/>{t('Phonics badge collected!','拼讀徽章已收藏！')}</p>}
+    <button type="button" className={styles.next} onClick={finishPractice}>{practice.returnTo==='finish'?t('Back to story summary','回故事結尾'):t('Done','完成')}</button></>}
   </section>:page==='phonics'?<section className={styles.panel}>
    <h2>{vowelRound?t('6A · Vowel sounds','6A · 聽母音'):phonics==='6A'?t('6A · First sounds','6A · 聽開頭的聲音'):t('6B · Build the word','6B · 拼拼看')}</h2>
    {phonicsDone?<><p>{t('Well done!','做得好！')}</p>{phonics==='6B'&&<button type="button" className={styles.listen} onClick={()=>openPractice(null,'phonics')}>{t('Read a new word','讀讀看')}</button>} <button type="button" className={styles.next} onClick={()=>phonics==='6A'?openPhonics('6B'):open(6)}>{phonics==='6A'?'6B':t('Level 7','第 7 關')} →</button></>:
@@ -390,6 +415,13 @@ export function StoryTrailAdventure(props:TrailProps){
   </section>:page==='map'?<>
    <p className={styles.lead}>{t('Start with your first words. Each story has 20 questions. Take a break whenever you like.','從第一個單字開始。每級一個故事，共 20 題。想休息時，可以先回地圖。')}</p>
    <p className={styles.lead}>{t('From Level 7, you will also read words and short sentences.','第 7 關起會讀單字和短句。還不會認字，可以先練第 1–6 關。')}</p>
+   <details className={styles.phonicsAlbum}>
+    <summary>{t('Phonics badge album','拼讀徽章圖鑑')} <span>{badgeLevels.size} / {phonicsReviewLevels.length}</span></summary>
+    <p>{t('Finish a sound review to collect its badge.','完成各關的拼讀小複習，就能收集徽章。')}</p>
+    <ul>{phonicsReviewLevels.map(chapter=><li className={styles.phonicsBadge} key={chapter} data-collected={badgeLevels.has(chapter)}>
+     <PhonicsMedal/><span>{t('Level '+chapter,'第 '+chapter+' 關')}<small>{badgeLevels.has(chapter)?t('Collected','已收藏'):t('Not yet','未收藏')}</small></span>
+    </li>)}</ul>
+   </details>
    <nav className={styles.groupTabs} aria-label={zh?'Story level ranges · 故事分級':'Story level ranges'}>{ranges.map(([en,cn],i)=><button key={en} type="button" aria-pressed={i===group} onClick={()=>setGroup(i)}><small>{i*levelsPerGroup+1}–{Math.min((i+1)*levelsPerGroup,storyLevels.length)}</small>{t(en,cn)}</button>)}</nav>
    <div className={styles.grid}>{storyLevels.slice(group*levelsPerGroup,(group+1)*levelsPerGroup).map(l=><article key={l.catalogLevel}><button type="button" className={styles.tile} onClick={()=>open(l.level-1)}><span className={styles.tilePictures}>{l.beats.slice(0,3).map(beat=><Image key={beat.word} src={`/assets/cultivation/lantern-map-v1/${beat.word}.webp`} alt="" width={96} height={96} unoptimized/>)}</span><span className={styles.tileBody}><small>{t('LEVEL '+String(l.level).padStart(2,'0'),'第 '+l.level+' 級')}{l.level===1&&<> · {t('START HERE','零基礎起點')}</>}{l.catalogLevel>30&&<> · {t('BRIDGE','銜接關')}</>}</small><strong>{t(l.title,l.zh)}</strong><b>{finished(l.level-1)} / 20</b>{l.catalogLevel===27&&<span>{t('Side story: Help Glowtail Get Home','延伸故事：幫 Glowtail 回家')}</span>}</span></button>{finished(l.level-1)===l.questions.length&&<>
     <button type="button" onClick={()=>{setLevel(l.level-1);playStory(l.level-1);}}>{t('Listen to the story','重聽故事')}</button>
@@ -428,7 +460,7 @@ export function StoryTrailAdventure(props:TrailProps){
     {page==='break'?<button type="button" className={styles.next} onClick={()=>showQuestion(level,step)}>{t('Continue the story','繼續故事')} →</button>:<><button type="button" onClick={()=>open(level,true)}>{t('Play again','再玩一次')}</button>{level<storyLevels.length-1&&<button type="button" className={styles.next} onClick={()=>chapter.level===6?openPhonics('6A'):open(level+1)}>{t('Next level','下一級')} →</button>}</>}
     <button type="button" onClick={map}>{t('Back to story map','回故事地圖')}</button>
     {page==='finish'&&levelPractice&&<div className={styles.sideStory}>
-     <div><strong>{t('Sound review','拼讀小複習')}</strong><span>{t(levelPractice.length+' quick questions',levelPractice.length+' 題小複習')}</span></div>
+     <div><strong>{t('Sound review','拼讀小複習')}</strong><span>{t(levelPractice.length+' quick questions',levelPractice.length+' 題小複習')}</span><span className={styles.phonicsBadge}><PhonicsMedal/>{badgeLevels.has(chapter.level)?t('Badge collected','已收藏徽章'):t('Earn a phonics badge','完成可收集拼讀徽章')}</span></div>
      <button type="button" onClick={()=>openPractice(chapter.level,'finish')}>{t('Try the sound review','開始拼讀複習')}</button>
     </div>}
     {page==='finish'&&<details className={styles.answerReview} onToggle={event=>{if(!event.currentTarget.open)stop();}}>

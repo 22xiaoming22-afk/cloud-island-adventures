@@ -87,13 +87,15 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
  function present(row,autoplay){
   question=row;retried=pickup?.retried===true;result=null;
   title.textContent=pickup?.kind==='chest'?'Treasure chest · '+((pickup.index||0)+1)+' / 3':pickup?'A little find':row.intro?'Meet a word':night?'A light for the night':'Listen and find';
-  instruction.textContent=row.intro?'Listen. Take a guess!':'Listen. Pick the picture.';
+  const chestIntro=pickup?.kind==='chest'&&row.intro;
+  instruction.textContent=chestIntro?'Listen. Find this picture.':row.intro?'Listen. Take a guess!':'Listen. Pick the picture.';
   listen.hidden=false;choices.hidden=false;next.hidden=true;feedback.textContent='';$('[data-audio]').textContent='';card.hidden=true;
   card.classList.remove('album');card.replaceChildren();choices.replaceChildren();choices.dataset.count=String(row.choices.length);
   for(const [index,word] of row.choices.entries()){
    const button=document.createElement('button');button.type='button';button.dataset.word=word;
    button.setAttribute('aria-label','Picture '+(index+1));button.append(picture(word));button.onclick=()=>void answer(word);choices.append(button);
   }
+  if(chestIntro&&!retried)showWord(row.word);
   if(retried){showWord(row.word);for(const option of choices.children)option.dataset.correct=String(option.dataset.word===row.word);}
   listen.focus();if(autoplay)playCurrent();
  }
