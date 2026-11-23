@@ -936,9 +936,9 @@ questBoard=mountQuestBoard({getSpeakingAllowed:speakingAllowed,getState:()=>s,ca
   if(!cloudActions){message('Please wait for the island to connect.');return false;}
   if(!starterTools(s).fight){message('Help your island friends first.');return false;}
   if(islandFlight.active){message('Land on the island first.');return false;}
+  if(!cloudActions.visitSnowGate(entry.target)){message('Wait for the island, then try again.');return false;}
   message('Heading to the Snow Island gate.');
   canvas.focus();
-  void cloudActions.goTo(entry.target,{kind:'cave_enter',id:entry.id});
   return true;
  }
  if(entry.kind==='realm')return enterRealm(entry.id);

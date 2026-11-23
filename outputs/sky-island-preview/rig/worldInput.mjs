@@ -19,7 +19,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  let caveDir={x:0,y:0},pulseDue=0,lastCaveId=null;
  let thumb={x:0,y:0},alt=false,queuedSwing=null;
  const sceneKey=()=>cave()?.id??(air()?.active?'flight':'island');
- function touchMove(x,y){if(needsCheck||stopped)return;thumb=gridAxes(x,y);if(x||y){route=[];after=null;alt=false;}}
+ function touchMove(x,y){if(needsCheck||stopped)return;thumb=gridAxes(x,y);if(x||y){route=[];after=null;snowTrip=null;alt=false;}}
  function touchAttack(){if(!ready()||needsCheck||stopped||build)return;if(air()?.active)skySwing();else if(cave())caveSwing();else key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});}
  let plan=null,edit=null,selected=null,pendingBuild=null;
  let busy=false,needsCheck=false,checkSessionOnly=false,backgroundTab=document.hidden,stopped=false,build=false,piece='floor',turn=0,sequence=0;
@@ -29,9 +29,24 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  document.querySelector('header').append(bar);bar.style.cssText='display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 12px;background:#202427;color:#fff;border:1px solid #776b4e;border-radius:12px;font:600 17px/1.3 inherit;position:relative;z-index:2';
  let lastError='',dayCombatUntil=0;
  const motion=createGroundMotion({start:client.current().snapshot.island.world.hero,blocked:(x,y)=>groundBlocked(world(),x,y),animate:animateStep});
- let route=[],after=null,nearAction=null,activeKind='',swingScene=null,swingTarget=null;
+ let route=[],after=null,nearAction=null,activeKind='',swingScene=null,swingTarget=null,snowTrip=null;
  const held=heldDirections(),placements=[];
- function stopRoute(){route=[];after=null;held.clear();}
+ function stopRoute(){route=[];after=null;snowTrip=null;held.clear();}
+ function retrySnowTrip(){
+  if(!snowTrip||snowTrip.retries>=2)return false;
+  snowTrip.retries++;
+  snowTrip.replan=true;
+  route=[];after=null;
+  return true;
+ }
+ function visitSnowGate(point){
+  if(stopped||needsCheck||!ready()||cave()||air()?.active)return false;
+  stopRoute();
+  build=false;plan=null;edit=null;preview(null);phase('explore');
+  nearAction=null;swingTarget=null;queuedSwing=null;thumb={x:0,y:0};pendingStrike(null);
+  snowTrip={point,retries:0,replan:true};
+  return true;
+ }
  function place(cmd){if(!ready()||needsCheck||stopped||placements.some(v=>v.x===cmd.x&&v.y===cmd.y))return;
   if(placements.length>=6){message('Let these pieces finish first.');return;}placements.push(cmd);}
  function queueSwing(kind,id){if(!ready()||needsCheck||stopped)return;
@@ -45,7 +60,9 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  const friendly={wrong_answer:'Try another phrase.',not_alive:'Return to your friend and try again.',protected:'Walk into the wild to fight.',out_of_range:'Move closer first.',blocked:'That path is blocked.',unknown_target:'That target is gone.',cooldown:'Almost ready. Try again.',invalid_construction:'That piece cannot go here.',conflict:'Your cloud progress changed. Check your connection to reload it.'};
  function show(envelope,keep=false){if(pendingBuild&&!client.live&&envelope.revision!==pendingBuild.revision)preview(null);if(!keep)motion.clear(envelope.snapshot.island.world.hero);apply(envelope,keep);if(pendingBuild&&client.live&&buildingVersion()!==pendingBuild.revision)preview(null);connection.clear();needsCheck=false;checkSessionOnly=false;}
  const unsubscribe=client.subscribe?.(envelope=>{if(stopped||busy||needsCheck)return;const hero=envelope.snapshot.island.world.hero;
-  const keep=!!motion.pending()&&hero.x===motion.base().x&&hero.y===motion.base().y;
+  const base=motion.base(),samePosition=hero.x===base.x&&hero.y===base.y;
+  if(snowTrip&&!samePosition&&!retrySnowTrip()){stopRoute();message("Could not reach the Snow Island gate.");}
+  const keep=!!motion.pending()&&samePosition;
   show(envelope,keep);
  });
  function lost(error){
@@ -72,7 +89,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
    // simulation action. Movement and combat keep their immediate live response.
    if(client.confirm&&['cave_phrase_rescue','realm_claim','realm_answer','cave_leave','trail_answer','snow_hall'].includes(cmd.kind))e=await client.confirm(e.sequence);
    if(stopped||needsCheck)return false;
-   const p=e.snapshot.island.world.hero,keep=movement?motion.ack(p):motion.pending()&&p.x===motion.base().x&&p.y===motion.base().y;if((movement||motion.pending())&&!keep){stopRoute();nearAction=null;pendingStrike(null);}show(e,keep);if(movement||cmd.kind==='attack'){dayCombatUntil=performance.now()+12000;pulseDue=Math.max(pulseDue,performance.now()+520);}return true;}
+   const p=e.snapshot.island.world.hero,keep=movement?motion.ack(p):motion.pending()&&p.x===motion.base().x&&p.y===motion.base().y;if((movement||motion.pending())&&!keep){if(!retrySnowTrip())stopRoute();nearAction=null;pendingStrike(null);}show(e,keep);if(movement||cmd.kind==='attack'){dayCombatUntil=performance.now()+12000;pulseDue=Math.max(pulseDue,performance.now()+520);}return true;}
   catch(e){lastError=e.code;if(stopped||needsCheck)return false;
    const known=client.current();
    if(['land','flight_input','sky_attack'].includes(cmd.kind)&&e.code==='wrong_scene'&&known?.snapshot?.flight?.active===false){show(known);return true;}
@@ -81,6 +98,10 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
    if(movement&&e.code==='cooldown'&&hero&&coord(hero.x)===cmd.fromX&&coord(hero.y)===cmd.fromY){motion.cooldown(performance.now());return false;}
    if(cmd.kind==='attack'&&['cooldown','out_of_range','unknown_target','protected'].includes(e.code)&&hero&&hero.x===motion.base().x&&hero.y===motion.base().y){
     show(known,!!motion.pending());if(e.code!=='cooldown')message(friendly[e.code]);return false;
+   }
+   if(known&&((movement&&e.code==='blocked')||(cmd.kind==='cave_enter'&&cmd.id==='snow-island'&&['cooldown','out_of_range'].includes(e.code)))&&retrySnowTrip()){
+    show(known);
+    return false;
    }
    stopRoute();placements.length=0;swingTarget=null;nearAction=null;queuedSwing=null;thumb={x:0,y:0};pendingStrike(null);if(known)show(known);
    if(friendly[e.code]&&e.code!=='conflict'&&known){message(friendly[e.code]);}
@@ -105,7 +126,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
   if(e.target.closest('dialog:not([hidden]),input,select,textarea,.audio-drawer,.world-connection-notice,.cave-menu-open,.realm-menu-open,.practice-mode-switch,.realm-pocket-toggle,.cave-pocket-toggle,.island-pocket-menu')||e.target===back)return;
   if(!ready()||stopped||needsCheck||reviewBlocking())return;e.stopImmediatePropagation();
   const k=e.key.toLowerCase();
-  if(held.has(k)&&!build){e.preventDefault();if(!e.repeat){held.down(k);caveDir=held.read();route=[];after=null;
+  if(held.has(k)&&!build){e.preventDefault();if(!e.repeat){held.down(k);caveDir=held.read();route=[];after=null;snowTrip=null;
    if(!air()?.active&&!cave()&&!needsCheck)motion.steer(caveDir.x,caveDir.y,performance.now());}return;}
   if(air()?.active||cave()){if(k===' '){e.preventDefault();if(!e.repeat)(air()?.active?skySwing:caveSwing)();}return;}
   if(k==='r'&&build){e.preventDefault();turn=(turn+1)%4;}
@@ -141,6 +162,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
    if(plan){preview({kind:'blueprint',plan,x:p.x,y:p.y,turn},'Build here?');return;}
    if(piece==='remove'){const layers=world().tiles.get(p.x+','+p.y);const layer=layers&&Object.keys(layers).at(-1);if(layer)void send({kind:'remove',...p,piece:layer});}
    else place({kind:'build',...p,piece,turn});return;}
+  snowTrip=null;
   const entrance=arrival(e);if(entrance){void walk(entrance,{kind:'cave_enter',id:entrance.id});return;}
   if(!actor&&world().tiles.get(p.x+','+p.y)?.garden){void walk(p,{kind:'harvest_garden',x:p.x,y:p.y});return;}
   if(actor)void walk(actor,{kind:actor.type==='slime'?'attack':'gather',target:actor.id});else void walk(p);
@@ -232,7 +254,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
    return await send(command);
   }finally{externalAction=false;}
  }
- return {send,sceneAction,attackInScene:caveSwing,goTo:(point,action=null)=>walk(point,action),stopForReview(){clearDirection();stopRoute();},pump(ms){const current=cave(),cid=current?.id??null;if(cid!==lastCaveId){lastCaveId=cid;const header=cid?document.querySelector(current.realm?'.realm-overlay:not([hidden]) header':'.cave-overlay:not([hidden]) header'):document.querySelector('body>header');header?.append(bar);caveDir={x:0,y:0};}const q=nearbyRescue(current,world().caveAdventure);help.hidden=!q;if(q&&help.textContent!=='Help '+q.name)help.textContent='Help '+q.name;more.hidden=!current?.realm||world().realmProgress?.runs?.[cid]?.phase==='talk'||!besideRealmFriend(cid,{...current?.run,layout:layouts.get(cid)});if(dialog.open||realmCards.active()||openingQuestion||reviewBlocking()||externalAction)return;const flying=!!air()?.active;fly.hidden=!!current||(!flying&&(build||!canFly()||!edge(motion.end())));const flyLabel=flying?'Land on island':'Ride a flying sword';if(fly.textContent!==flyLabel)fly.textContent=flyLabel;if(pocketFly.hidden!==fly.hidden)pocketFly.hidden=fly.hidden;if(pocketFly.textContent!==(flying?'Land':'Fly'))pocketFly.textContent=flying?'Land':'Fly';if(pendingLand&&!busy){pendingLand=false;if(flying)void send({kind:'land'});return;}const near=nearCave()||nearRealm();enter.hidden=!near||!!cave()||flying;if(near&&enter.textContent!=='Enter '+near.name)enter.textContent='Enter '+near.name;if(!ready()||needsCheck)return;
+ return {send,sceneAction,attackInScene:caveSwing,goTo:point=>walk(point,null),visitSnowGate,stopForReview(){clearDirection();stopRoute();},pump(ms){const current=cave(),cid=current?.id??null;if(cid!==lastCaveId){lastCaveId=cid;const header=cid?document.querySelector(current.realm?'.realm-overlay:not([hidden]) header':'.cave-overlay:not([hidden]) header'):document.querySelector('body>header');header?.append(bar);caveDir={x:0,y:0};}const q=nearbyRescue(current,world().caveAdventure);help.hidden=!q;if(q&&help.textContent!=='Help '+q.name)help.textContent='Help '+q.name;more.hidden=!current?.realm||world().realmProgress?.runs?.[cid]?.phase==='talk'||!besideRealmFriend(cid,{...current?.run,layout:layouts.get(cid)});if(dialog.open||realmCards.active()||openingQuestion||reviewBlocking()||externalAction)return;const flying=!!air()?.active;fly.hidden=!!current||(!flying&&(build||!canFly()||!edge(motion.end())));const flyLabel=flying?'Land on island':'Ride a flying sword';if(fly.textContent!==flyLabel)fly.textContent=flyLabel;if(pocketFly.hidden!==fly.hidden)pocketFly.hidden=fly.hidden;if(pocketFly.textContent!==(flying?'Land':'Fly'))pocketFly.textContent=flying?'Land':'Fly';if(pendingLand&&!busy){pendingLand=false;if(flying)void send({kind:'land'});return;}const near=nearCave()||nearRealm();enter.hidden=!near||!!cave()||flying;if(near&&enter.textContent!=='Enter '+near.name)enter.textContent='Enter '+near.name;if(!ready()||needsCheck)return;
 
    if(nearAction&&!busy){if(build||current||flying){nearAction=null;pendingStrike(null);}else{
     // Confirm only steps taken before this swing. Later steps keep animating.
@@ -251,8 +273,14 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
    if(!busy&&swingTarget){const action=swingTarget;swingTarget=null;if(swingScene===sceneKey()){void send(action);return;}}
    if(!current&&!flying&&!build){
     if(queuedSwing&&!busy){queuedSwing=null;key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});}
+    if(snowTrip?.replan&&!busy&&!motion.pending()){
+     const action={kind:'cave_enter',id:'snow-island'};
+     const planned=routeTo(snowTrip.point,action,motion.base());
+     if(!planned){stopRoute();message('There is no clear path to Snow Island.');return;}
+     route=planned;after=action;snowTrip.replan=false;
+    }
     const next=route[0],pos=motion.end(),dir=thumb.x||thumb.y?thumb:held.read(),manual=!after&&(dir.x||dir.y)?dir:null;
-    if(next&&groundBlocked(world(),next.x,next.y)){stopRoute();message('The path is blocked.');}
+    if(next&&groundBlocked(world(),next.x,next.y)){if(!retrySnowTrip()){stopRoute();message('The path is blocked.');}}
     else if(next&&motion.predict(next.x-Math.round(pos.x),next.y-Math.round(pos.y),ms)){
      route.shift();
      if(!route.length&&after?.kind==='attack'){
@@ -262,7 +290,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
     }
     else if(!next&&manual)motion.steer(manual.x,manual.y,ms);
     if(!busy&&!nearAction){const batch=motion.next(ms,!route.length&&!manual||!!next&&motion.microPending()||!!manual&&motion.tilesPending());if(batch){void send(batch);return;}}
-    if(!busy&&!motion.pending()&&!route.length&&after){const action=after;after=null;if(action.kind==='attack')windup(world().objects.find(o=>o.id===action.target),'attack');void send(action);return;}
+    if(!busy&&!motion.pending()&&!route.length&&after){const action=after;after=null;if(action.kind==='attack')windup(world().objects.find(o=>o.id===action.target),'attack');void send(action).then(ok=>{if(ok&&action.kind==='cave_enter'&&action.id==='snow-island')snowTrip=null;});return;}
    }else if(build){stopRoute();if(!busy){const batch=motion.next(ms,true);if(batch){void send(batch);return;}
     if(placements.length&&!motion.pending()){const cmd=placements[0];void send(cmd).finally(()=>{if(placements[0]===cmd)placements.shift();});return;}}}
    const wanted=thumb.x||thumb.y?thumb:caveDir,confirmedDirection=flying?air().input:current&&!current.realm?current.input:null;
