@@ -1,0 +1,12 @@
+export type PhonicsPrompt={kind:'read'|'onset';word:string;choices:readonly string[];newWord?:true};
+export const spellRounds:readonly string[];
+export function spellLetters(word:string,round:number):string[];
+export const newWordReads:readonly PhonicsPrompt[];
+export const firstSounds:readonly PhonicsPrompt[];
+export const phonicsReviews:Readonly<Partial<Record<number,readonly PhonicsPrompt[]>>>;
+export const phonicsReviewLevels:readonly number[];
+export function phonicsBadgeLevels(raw:string):number[];
+export const phonicsArt:Readonly<Partial<Record<string,string>>>;
+export const phonicsVoice:Readonly<Partial<Record<string,string>>>;
+export function phonicsLetterSound(letter:string):string|undefined;
+export function practiceAnswer(row:PhonicsPrompt):string|undefined;

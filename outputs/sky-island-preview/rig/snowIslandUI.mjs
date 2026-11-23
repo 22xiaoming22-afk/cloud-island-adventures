@@ -26,7 +26,7 @@ import {createTerrainViewport} from './terrainViewport.mjs';
 import {drawSnowMotion,snowMotionFrame,prepareSnowMotion,pickSnowCreature,SNOW_WALK_ART} from './snowMotion.mjs';
 import {SNOW_MOTION_FITS} from './snowMotionFits.mjs';
 import {drawSnowLake} from './snowLake.mjs';
-import {heroDrawSize,HERO_BASE_SIZE} from './heroSize.mjs';
+import {heroDrawSize} from './heroSize.mjs';
 import {createHeroHitFeedback} from './heroHitFeedback.mjs';
 import {snowMainTrail,snowTrailScenery} from './snowTrailScenery.mjs';
 import {SNOW_REQUIRED_ART,SNOW_ICE_GATE,snowEntryArtwork,snowApproachArtwork,prepareSnowVisit} from './snowPreparation.mjs';
@@ -158,7 +158,7 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  // Clear blue stepping stones lead from the safe camp to each new region.
  c.strokeStyle=inHall()?'#99f1ef99':'#527c96b3';c.lineWidth=10*z;c.setLineDash([3*z,22*z]);c.lineCap='round';c.beginPath();for(const[p,i]of (inHall()?run.layout.lamps:snowMainTrail).map((p,i)=>[p,i])){const q=point(p.x,p.y);if(!i)c.moveTo(q.x,q.y);else c.lineTo(q.x,q.y);}c.stroke();c.setLineDash([]);
  }
- function draw(){const heroSize=heroDrawSize(getWorldScale()),heroScale=heroSize/HERO_BASE_SIZE;const center=point(run.hero.x,run.hero.y);ox+=W/2-center.x;oy+=H*.58-center.y;c.clearRect(0,0,W,H);const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,inHall()?'#263f60':'#8eabc2');sky.addColorStop(.6,inHall()?'#52758c':'#b0c4d2');sky.addColorStop(1,inHall()?'#243d59':'#829fb9');c.fillStyle=sky;c.fillRect(0,0,W,H);
+ function draw(){const heroSize=heroDrawSize(getWorldScale()),heroScale=heroSize/198;const center=point(run.hero.x,run.hero.y);ox+=W/2-center.x;oy+=H*.58-center.y;c.clearRect(0,0,W,H);const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,inHall()?'#263f60':'#8eabc2');sky.addColorStop(.6,inHall()?'#52758c':'#b0c4d2');sky.addColorStop(1,inHall()?'#243d59':'#829fb9');c.fillStyle=sky;c.fillRect(0,0,W,H);
  if(!ready){label(canvas.dataset.snowLoadStatus==='failed'?'Tap Try loading again.':'Snow Island is loading…',W/2,H/2);return;}
  terrainView.draw(c,{key:run.layout,width:W,height:H,z,ratio:canvas.width/W,project:point,paint:drawTerrain});
  if(preview){canvas.dataset.snowTerrain=JSON.stringify(terrainView.stats());canvas.dataset.snowTarget=run.target||'';}

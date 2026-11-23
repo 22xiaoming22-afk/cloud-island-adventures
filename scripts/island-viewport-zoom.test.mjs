@@ -8,8 +8,8 @@ test('island scale keeps the narrow viewport threshold independent of the menu l
  assert.equal(heroDrawSize(islandViewportZoom(900),ISLAND_HERO_BASE_SIZE),ISLAND_HERO_BASE_SIZE);
 });
 
-test('only the outdoor island hero shrinks by 20% at every positive scene scale',()=>{
- for(const zoom of [.72,.82,1,1.15])assert.ok(Math.abs(heroDrawSize(zoom,ISLAND_HERO_BASE_SIZE)/heroDrawSize(zoom)-.8)<1e-10);
- for(const zoom of [.72,.82,1,1.15])assert.ok(Math.abs(heroDrawSize(zoom)/(132*zoom)-1.5)<1e-10);
- for(const zoom of [0,-1,NaN])assert.equal(heroDrawSize(zoom),198);
+test('the island and indoor scenes use the same display size at every positive scene scale',()=>{
+ for(const zoom of [.72,.82,1,1.15])assert.ok(Math.abs(heroDrawSize(zoom,ISLAND_HERO_BASE_SIZE)/heroDrawSize(zoom)-1)<1e-10);
+ for(const zoom of [.72,.82,1,1.15])assert.ok(Math.abs(heroDrawSize(zoom)/(132*zoom)-1.2)<1e-10);
+ for(const zoom of [0,-1,NaN])assert.equal(heroDrawSize(zoom),ISLAND_HERO_BASE_SIZE);
 });

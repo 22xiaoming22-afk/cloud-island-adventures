@@ -34,3 +34,10 @@
 @media(max-width:480px){.studyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.textChoices{grid-template-columns:1fr}.pictureChoices button{padding:4px}.card{flex-wrap:wrap}.exercise .lessonPicture{width:120px}}
 
 .phonicsSlot { display: grid; place-items: center; min-width: 3rem; min-height: 3rem; border: 1px dashed currentColor; border-radius: .5rem; }
+.vowelChoices{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px}
+.vowelChoices button:disabled:not([data-result=yes]){cursor:default}
+.soundLetters{display:flex;gap:5px}
+.soundLetters button{min-width:50px;min-height:54px;padding:3px 8px;border:1px solid #a08b61;border-radius:9px;background:#2d3836;font-size:clamp(27px,6vw,38px);font-weight:750}
+.spellChoices{grid-template-columns:repeat(3,minmax(0,1fr));max-width:255px;margin:9px 0}
+.spellChoices button{padding:6px}
+.panel .practiceBack{margin:14px 0 0 8px;min-height:44px;padding:6px 12px;border:1px solid #82765c;border-radius:10px;background:transparent}

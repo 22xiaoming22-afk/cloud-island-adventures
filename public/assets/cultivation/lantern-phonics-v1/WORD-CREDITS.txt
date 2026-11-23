@@ -1,0 +1,5 @@
+cap, cup, pet, pit, pen, pan, hat, hot, ship, and sheep:
+Offline American English Samantha voice (macOS), spoken as individual words.
+cat and car reuse their existing Lantern Trail curriculum recordings.
+pig, lid, fan, hen, log, fin, and mug also use the offline Samantha voice.
+pin, mat, and mud use the same offline Samantha voice.

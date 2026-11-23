@@ -266,7 +266,9 @@ let storageError='';
 if(!cloudWorld&&!tourPoint)try{islandStore=await openIslandStore({key:activeSaveKey,legacy:browserStorage,onConflict:blockExternalSave});}catch(error){storageError=error.message;}
 const saved=cloudWorld?displayCheckpoint(cloudWorld.current()):tourPoint?{status:'empty'}:islandStore?islandStore.read():{...readSave(browserStorage),error:storageError+' Export a backup before leaving.'};let saveBlocked=!!tourPoint||saved.status==='damaged'||!tourPoint&&!islandStore,lastSnapshot='',saveBusy=false;
 document.querySelector('.note').textContent='Private preview · Auto-saved on this browser. Export a backup before clearing browser data. Main-game saves are separate.';
-document.querySelector('.brand').setAttribute('aria-label','Reload your saved island');
+const mastheadBrand=document.querySelector('.island-masthead .brand'),mastheadBadge=document.querySelector('.island-preview-badge');
+mastheadBrand.setAttribute('aria-label','Reload your saved island');
+mastheadBadge.hidden=!!cloudWorld;
 if(saved.state){s=saved.state;defense=saved.defense;}
 mountMusic(window,document,()=>sceneMusicPhase({snow:snowUI?.isOpen(),indoor:snowUI?.isIndoor(),cave:caveUI?.isOpen(),phase:defense.phase}));
 prepareOutdoorSites(s);
@@ -274,7 +276,7 @@ addWildPacks(s,(x,y)=>blocked(s,x,y));
 if(defense.phase==='day')clearHomeVisitors(s,blocked,encounterFor);
 refillParentResources(s);
 bindDefense(s,defense);
-if(tourPoint){s.hero={...tourPoint};s.fox={x:tourPoint.x-1,y:tourPoint.y};s.creative=true;document.querySelector('.brand').textContent='Cloudhaven · Unsaved preview';document.querySelector('.note').textContent='Scenery tour only. Purchases and island progress are not saved.';}
+if(tourPoint){s.hero={...tourPoint};s.fox={x:tourPoint.x-1,y:tourPoint.y};s.creative=true;mastheadBrand.setAttribute('aria-label','Reload no-save island preview');mastheadBrand.href=location.pathname+location.search;mastheadBadge.textContent='No-save preview';mastheadBadge.title='Island progress is not saved in this preview.';document.querySelector('.note').textContent='Scenery tour only. Purchases and island progress are not saved.';}
 if(woodenChopTour){s.rareGear={owned:['waterfall-jade-armor'],armor:'waterfall-jade-armor',hits:0,guards:0};s.weapon='practice';}
 if(tourPoint&&new URLSearchParams(location.search).get('stress')==='rare-armor'){s.rareGear={owned:['waterfall-jade-armor'],armor:'waterfall-jade-armor',hits:0,guards:0};const previewWeapon=new URLSearchParams(location.search).get('weapon');if(Object.hasOwn(weapons,previewWeapon)&&isActiveGear(previewWeapon))s.weapon=previewWeapon;}
 if(tourPoint&&new URLSearchParams(location.search).get('stress')==='rare-gear'){const gear=new URLSearchParams(location.search).get('gear');if(['mist-flower-sword','sky-seal-sword'].includes(gear)){s.rareGear={owned:['waterfall-jade-armor',gear],armor:'waterfall-jade-armor',hits:0,guards:0};s.weapon=gear;}}

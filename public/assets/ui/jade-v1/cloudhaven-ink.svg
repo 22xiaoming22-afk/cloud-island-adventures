@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 72" fill="none" preserveAspectRatio="xMaxYMid slice">
+  <defs>
+    <linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff"/><stop offset=".82" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="edge"><path d="M0 0h760v72H0z" fill="url(#fade)"/></mask>
+    <linearGradient id="ridge" x1="0" y1="18" x2="0" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#648775" stop-opacity=".32"/><stop offset="1" stop-color="#98ad94" stop-opacity=".08"/></linearGradient>
+  </defs>
+  <g mask="url(#edge)">
+    <path d="M0 72V64c75-3 125-19 169-24s66-26 99-28c24 1 36 20 70 30 23-5 49-38 79-41 13 5 27 19 40 24 13 2 25-8 41-12 17 7 28 20 56 26 58 2 107 21 206 22v11Z" fill="url(#ridge)"/>
+    <path d="M0 72v-4c95-11 161-8 234-29 31-9 58-26 83-25 21 9 24 16 49 24 24 6 33 1 62-6 31 4 47 19 81 22 89-2 148 3 251 14v4Z" fill="#6f9280" opacity=".15"/>
+    <path d="M57 58c83-7 95-18 165-14 58 4 97 0 154-6m-170 21c55 4 75-9 127-8 43 2 50 9 112 4m-33 7c72 4 114-7 167-1 37 4 62 2 85-2" stroke="#b7baa1" stroke-opacity=".16" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+</svg>

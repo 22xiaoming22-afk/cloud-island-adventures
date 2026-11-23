@@ -6,6 +6,7 @@ import {createRequire} from 'node:module';
 import ts from 'typescript';
 import * as content from '../src/modules/PhraseAdventure/content.mjs';
 import * as trail from '../src/modules/PhraseAdventure/storyTrail.mjs';
+import * as phonics from '../src/modules/PhraseAdventure/lanternPhonics.mjs';
 
 const require=createRequire(import.meta.url);
 const source=new URL('../src/modules/PhraseAdventure/StoryTrailAdventure.tsx',import.meta.url);
@@ -13,11 +14,11 @@ const compiled=ts.transpileModule(fs.readFileSync(source,'utf8'),{
  compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022},
 }).outputText;
 
-function fixture(progress){
- const states=[],refs=[],played=[];let state=0,ref=0;
+function fixture(progress,chinese=true){
+ const states=[],refs=[],played=[],rates=[];let state=0,ref=0;
  class Audio {
   constructor(src){this.src=src;}
-  play(){played.push(this.src);return Promise.resolve();}
+  play(){played.push(this.src);rates.push(this.playbackRate);return Promise.resolve();}
   pause(){}
  }
  const react={
@@ -28,7 +29,7 @@ function fixture(progress){
  const module={exports:{}};
  const deps={
   react,'react/jsx-runtime':require('react/jsx-runtime'),
-  './content.mjs':content,'./storyTrail.mjs':trail,'./storyTrailGloss.mjs':{storyGloss:{}},
+  './content.mjs':content,'./storyTrail.mjs':trail,'./storyTrailGloss.mjs':{storyGloss:{}},'./lanternPhonics.mjs':phonics,
   '../Adventure/ChineseHints':{useChineseHints:()=>[true,()=>{}],bilingual:(_zh,en)=>en,ChineseHintsSwitch:()=>null},
   './TrailAdventure':{},'./PhraseAdventure':{},'next/image':{__esModule:true,default:()=>null},
   './TrailAdventure.module.css':{__esModule:true,default:new Proxy({},{get:(_,key)=>key})},
@@ -38,18 +39,20 @@ function fixture(progress){
   if(name.endsWith('.json'))return {__esModule:true,default:JSON.parse(fs.readFileSync(new URL(name,source),'utf8'))};
   throw Error('Unexpected import: '+name);
  }});
- const render=()=>{state=ref=0;return module.exports.StoryTrailAdventure({progress,onProgress:next=>{progress=next;},onBack:()=>{}});};
+ const render=()=>{state=ref=0;return module.exports.StoryTrailAdventure({progress,chinese,onProgress:next=>{progress=next;},onBack:()=>{}});};
  const button=(tree,predicate)=>nodes(tree,node=>node.type==='button'&&predicate(node))[0];
- return {render,played,async click(predicate){const selected=button(render(),predicate);assert.ok(selected);await selected.props.onClick();}};
+ return {render,played,rates,async click(predicate){const selected=button(render(),predicate);assert.ok(selected);await selected.props.onClick();}};
 }
 
 function nodes(tree,predicate){
  if(Array.isArray(tree))return tree.flatMap(node=>nodes(node,predicate));
  if(tree==null||typeof tree!=='object')return [];
+ if(tree.type?.name==='OnsetPrompt')return nodes(tree.type(tree.props),predicate);
  return [...(predicate(tree)?[tree]:[]),...nodes(tree.props?.children,predicate)];
 }
 function words(tree){
  if(Array.isArray(tree))return tree.map(words).join('');
+ if(tree?.type?.name==='OnsetPrompt')return words(tree.type(tree.props));
  return typeof tree==='string'?tree:tree?.props?words(tree.props.children):'';
 }
 const caption=value=>node=>words(node).includes(value);
@@ -120,4 +123,128 @@ test('resuming saved questions does not reopen the in-progress vocabulary',async
   assert.match(words(f.render()),markedCorrect?/2 \/ 10/:/1 \/ 10/);
   assert.doesNotMatch(words(f.render()),/Meet five words/);
  }
+});
+
+test('6A plays twelve distinct words in six vowel contrasts before choices unlock, then keeps the original 6A and 6B exercises',async()=>{
+ const f=fixture();
+ const clips=JSON.parse(fs.readFileSync(new URL('storyTrailCurriculumAudio.json',source),'utf8')).words;
+ for(const item of ['cap','cup','pet','pit','pen','pan','hat','hot','ship','sheep']){
+  clips[item]='/assets/cultivation/lantern-phonics-v1/'+item+'.wav';
+  const wav=fs.readFileSync(new URL('../public'+clips[item],import.meta.url));
+  assert.ok(wav.length>6000,item);
+  assert.equal(wav.toString('ascii',0,4),'RIFF',item);
+  assert.equal(wav.toString('ascii',8,12),'WAVE',item);
+ }
+ const word=value=>node=>words(node)===value;
+ const option=value=>nodes(f.render(),node=>node.type==='button'&&word(value)(node))[0];
+ const pairs=[['cat','car'],['cup','cap'],['pet','pit'],['pan','pen'],['hat','hot'],['sheep','ship'],['car','cat'],['cap','cup'],['pit','pet'],['pen','pan'],['hot','hat'],['ship','sheep']];
+ await f.click(caption('6A · Vowels and first sounds'));
+ assert.match(words(f.render()),/Vowel sounds/);
+ for(const [index,[target,other]] of pairs.entries()){
+  assert.ok(option(target).props.disabled);
+  assert.ok(option(other).props.disabled);
+  assert.equal(nodes(f.render(),node=>node.type==='button'&&(node.props['aria-label']==='Listen: '+target||node.props['aria-label']==='Listen: '+other)).length,0);
+  await f.click(caption('Listen to the word'));
+  assert.equal(f.played.at(-1),clips[target]);
+  assert.equal(option(target).props.disabled,false);
+  if(index===0){
+   await f.click(word(other));
+   assert.match(words(f.render()),/Listen again and try once more/);
+   assert.doesNotMatch(words(f.render()),/You found it!|Next →/);
+   await f.click(caption('Listen to the word'));
+   assert.equal(f.played.at(-1),clips[target]);
+  }
+  await f.click(word(target));
+  assert.equal(option(target).props['data-result'],'yes');
+  assert.equal(f.played.at(-1),clips[target]);
+  await f.click(caption(index===pairs.length-1?'First sounds':'Next'));
+ }
+ assert.match(words(f.render()),/Which word starts the same way/);
+ await f.click(caption('Story map'));
+ await f.click(caption('6B · Build the word'));
+ for(const letter of ['c','a','t'])await f.click(word(letter));
+ assert.match(words(f.render()),/Next →/);
+});
+
+test('6B has twelve different spellings and new-word reading is silent until the learner asks for help',async()=>{
+ const f=fixture(undefined,false),exact=value=>node=>words(node)===value;
+ await f.click(caption('6B · Build the word'));
+ for(const [index,word] of phonics.spellRounds.entries()){
+  assert.match(words(f.render()),new RegExp((index+1)+' / 12'));
+  await f.click(caption('Listen to the word'));
+  assert.ok(f.played.at(-1)?.startsWith('/assets/'),word);
+  for(const letter of word)await f.click(node=>!node.props.disabled&&exact(letter)(node));
+  await f.click(caption('Next'));
+ }
+ const before=f.played.length;
+ await f.click(caption('Read a new word'));
+ assert.equal(f.played.length,before);
+ assert.match(words(f.render()),/Read the word\. Pick a picture/);
+ assert.doesNotMatch(words(f.render()),/cat|Listen to the word/);
+ await f.click(node=>node.props['aria-label']==='Hear the sound for f');
+ assert.equal(f.played.at(-1),phonics.phonicsLetterSound('f'));
+ await f.click(caption('Hear it slowly'));
+ assert.equal(f.played.at(-1),phonics.phonicsVoice.fan);
+ assert.equal(f.rates.at(-1),.7);
+ await f.click(node=>node.props['aria-label']==='Picture 2');
+ assert.match(words(f.render()),/Tap a letter for a clue/);
+ assert.equal(f.rates.at(-1),.7);
+ await f.click(node=>node.props['aria-label']==='Picture 1');
+ assert.match(words(f.render()),/You found it!/);
+ assert.equal(f.rates.at(-1),1);
+ const after=f.played.length;
+ await f.click(caption('Next'));
+ assert.equal(f.played.length,after);
+});
+
+test('later sound reviews unlock on completed stories without changing their original questions',async()=>{
+ const level=trail.storyLevels[6];
+ const empty=fixture();
+ await empty.click(caption('Small sentences'));
+ assert.doesNotMatch(words(empty.render()),/Level 7 · Sound review/);
+ let progress;
+ for(const q of level.questions)progress=content.recordPhraseAnswer(progress,q.id,q.answer);
+ const f=fixture(progress,false);
+ await f.click(caption('Small sentences'));
+ await f.click(caption('Level 7 · Sound review'));
+ assert.match(words(f.render()),/1 \/ 3/);
+ await f.click(node=>node.props['aria-label']==='Picture 2');
+ await f.click(caption('Next'));
+ await f.click(node=>node.props['aria-label']==='Picture 1');
+ await f.click(caption('Next'));
+ assert.match(words(f.render()),/Which word starts the same way/);
+ const answers=nodes(f.render(),node=>node.type==='div'&&node.props.className==='listenChoice');
+ const book=answers.find(item=>nodes(item,node=>node.props?.['aria-label']==='Listen: book').length===1);
+ nodes(book,node=>node.type==='button'&&words(node)==='Choose')[0].props.onClick();
+ await f.click(caption('Next'));
+ await f.click(caption('Done'));
+ assert.match(words(f.render()),/Level 7 · Sound review/);
+});
+
+test('phonics banks cover five short vowels and six additional onsets, with exactly one answer and local media',()=>{
+ assert.equal(new Set(phonics.spellRounds).size,12);
+ assert.deepEqual([...new Set(phonics.spellRounds.map(word=>word[1]))].sort(),['a','e','i','o','u']);
+ const readings=[...phonics.newWordReads,...Object.values(phonics.phonicsReviews).flat()];
+ assert.deepEqual([...new Set(readings.filter(row=>row.kind==='onset').map(row=>row.word[0]))].sort(),['b','m','p','s','t','w']);
+ const assets=new Set(Object.values(phonics.phonicsVoice));
+ for(const word of phonics.spellRounds)assert.match(word,/^[a-z][aeiou][a-z]$/);
+ for(const row of [...readings,...phonics.firstSounds]){
+  assert.ok(row.choices.length>=2&&row.choices.length<=3,row.word);
+  assert.equal(new Set(row.choices).size,row.choices.length,row.word);
+  assert.equal(row.choices.filter(word=>row.kind==='read'?word===row.word:word[0]===row.word[0]).length,1,row.word);
+  if(row.kind==='read')for(const letter of row.word){
+   const sound=phonics.phonicsLetterSound(letter);assert.ok(sound,letter);assets.add(sound);
+  }
+ }
+ for(const word of [...phonics.spellRounds,...readings.flatMap(row=>[row.word,...row.choices])]){
+  const picture=phonics.phonicsArt[word]??trail.storyWords[word]?.image;assert.ok(picture,word);assets.add(picture);
+ }
+ for(const row of phonics.newWordReads)assert.ok(!trail.storyWords[row.word]&&!phonics.spellRounds.includes(row.word),row.word);
+ for(const [level,rows] of Object.entries(phonics.phonicsReviews)){
+  assert.ok(rows.length>=3&&rows.length<=5);
+  const taught=new Set(trail.storyLevels.slice(0,Number(level)).flatMap(level=>level.beats.map(beat=>beat.word)));
+  assert.equal(rows.filter(row=>row.newWord).length,1,level);
+  for(const row of rows)assert.equal(taught.has(row.word),!row.newWord,level+': '+row.word);
+ }
+ for(const url of assets)assert.ok(fs.statSync(new URL('../public'+url,import.meta.url)).size>100,url);
 });

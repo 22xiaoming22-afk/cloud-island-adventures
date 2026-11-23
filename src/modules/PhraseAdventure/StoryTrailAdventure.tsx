@@ -6,6 +6,7 @@ import {bilingual,ChineseHintsSwitch,useChineseHints} from '../Adventure/Chinese
 import {normalizePhraseProgress,phraseLessonProgress,recordPhraseAnswer} from './content.mjs';
 import {storyCheckpointAfter,storyLevels,storyQuestionMode,storyStages,storyWords} from './storyTrail.mjs';
 import {storyGloss} from './storyTrailGloss.mjs';
+import {firstSounds,newWordReads,phonicsArt,phonicsLetterSound,phonicsReviews,phonicsVoice,practiceAnswer,spellLetters,spellRounds,type PhonicsPrompt} from './lanternPhonics.mjs';
 import {LegacyTrailAdventure,type TrailProps} from './TrailAdventure';
 import {PhraseAdventure} from './PhraseAdventure';
 import recordings from './phraseLineAudio.json';
@@ -23,11 +24,48 @@ const cues:Record<string,Cue>={...extraRecordings,...wordRecordings};
 const clips:Record<string,string>={...existingAudio,...recordings,...reviewedAudio};
 const marinWords:Record<string,string>={...marinAudio.words,...curriculumAudio.words};
 const marinLines:Record<string,string>={...marinAudio.lines,...curriculumAudio.lines};
-const soundRounds=[
- ['cat','cup','dog'],['cup','dog','car'],['car','cat','dog'],['cat','dog','car'],
- ['cup','cat','dog'],['car','dog','cup'],['cat','cup','dog'],['cup','dog','cat'],
-];
-const spellRounds=['cat','dog','cup','dog','cup','cat'];
+const vowelRounds=[
+ {target:'cat',choices:['cat','car']},
+ {target:'cup',choices:['cap','cup']},
+ {target:'pet',choices:['pet','pit']},
+ {target:'pan',choices:['pen','pan']},
+ {target:'hat',choices:['hat','hot']},
+ {target:'sheep',choices:['ship','sheep']},
+ {target:'car',choices:['cat','car']},
+ {target:'cap',choices:['cap','cup']},
+ {target:'pit',choices:['pet','pit']},
+ {target:'pen',choices:['pen','pan']},
+ {target:'hot',choices:['hat','hot']},
+ {target:'ship',choices:['ship','sheep']},
+] as const;
+type VowelWord=(typeof vowelRounds)[number]['target'];
+// New pairs use fixed offline macOS Samantha clips, with the same voice
+// within a pair so it cannot give away the answer. Other lessons are unchanged.
+const vowelClips:Record<VowelWord,string>={
+ cat:marinWords.cat,car:marinWords.car,
+ cap:'/assets/cultivation/lantern-phonics-v1/cap.wav',
+ cup:'/assets/cultivation/lantern-phonics-v1/cup.wav',
+ pet:'/assets/cultivation/lantern-phonics-v1/pet.wav',
+ pit:'/assets/cultivation/lantern-phonics-v1/pit.wav',
+ pen:'/assets/cultivation/lantern-phonics-v1/pen.wav',
+ pan:'/assets/cultivation/lantern-phonics-v1/pan.wav',
+ hat:'/assets/cultivation/lantern-phonics-v1/hat.wav',
+ hot:'/assets/cultivation/lantern-phonics-v1/hot.wav',
+ ship:'/assets/cultivation/lantern-phonics-v1/ship.wav',
+ sheep:'/assets/cultivation/lantern-phonics-v1/sheep.wav',
+};
+const vowelArt:Partial<Record<VowelWord,string>>={
+ cap:'/assets/room/accessories/garden-visored-cap-v1.png',
+ pet:storyWords.dog.image,
+ pit:'/assets/cultivation/lantern-phonics-v1/pit.svg',
+ pen:'/assets/cultivation/lantern-phonics-v1/pen.svg',
+ pan:'/assets/cultivation/lantern-phonics-v1/pan.svg',
+ hat:'/assets/room/room-preview-v1/tiny-top-hat.webp',
+ hot:'/assets/cultivation/speaking-study-v1/hot.svg',
+ ship:'/assets/cultivation/lantern-phonics-v1/ship.svg',
+ sheep:'/assets/cultivation/lantern-phonics-v1/sheep.svg',
+};
+type PracticeState={chapter:number|null;returnTo:'map'|'finish'|'phonics';index:number;answer:string;retry:boolean};
 const storyTimings:Record<string,{url:string;times:number[][]}>=wordTimings;
 const levelsPerGroup=6;
 const ranges=[['First words','認識生活單字'],['Small sentences','讀懂短句'],['Everyday questions','生活問句'],['Help a friend','幫朋友解決問題'],['Around the island','探索雲島'],['Find the clues','聽懂線索'],['Lantern stories','情境故事']];
@@ -48,17 +86,35 @@ function WordText({text,focus,onWord}:{text:string;focus?:string;onWord:(word:st
   return selected?<mark className={styles.quizMark} key={i}>{control}</mark>:<span key={i}>{control}</span>;
  })}</>;
 }
+function practicePicture(word:string,label=''){
+ return <Image className={styles.lessonPicture} src={phonicsArt[word]??storyWords[word].image} alt={label} width={112} height={112} sizes="112px"/>;
+}
+function OnsetPrompt({row,selected,zh,onChoose,onListen}:{row:PhonicsPrompt;selected:string;zh:boolean;onChoose:(word:string)=>void;onListen:(word:string)=>void}){
+ const t=(en:string,cn:string)=>bilingual(zh,en,cn);
+ return <>
+  <p>{t('Listen. Which word starts the same way?','聽一聽，哪個字的開頭一樣？')}</p>
+  <button type="button" className={styles.listen} onClick={()=>onListen(row.word)}>{t('Listen to the first word','聽第一個字')}</button>
+  <div className={`${styles.pictureChoices} ${styles.vowelChoices}`}>
+   {row.choices.map(choice=><div className={styles.listenChoice} key={choice}>
+    <button type="button" onClick={()=>onListen(choice)} aria-label={'Listen: '+choice}>{practicePicture(choice)}{selected===choice?<><mark>{choice[0]}</mark>{choice.slice(1)}</>:choice}</button>
+    <button type="button" disabled={!!selected} data-result={selected===choice?'yes':undefined} onClick={()=>onChoose(choice)}>{t('Choose','選這個')}</button>
+   </div>)}
+  </div>
+ </>;
+}
 export function StoryTrailAdventure(props:TrailProps){
  const [preference,setPreference]=useChineseHints();
  const zh=props.chinese??preference;
  const t=(en:string,cn:string)=>bilingual(zh,en,cn);
  const [group,setGroup]=useState(0),[level,setLevel]=useState(0),[step,setStep]=useState(0);
- const [page,setPage]=useState<'map'|'learn'|'quiz'|'break'|'finish'|'glowtail'|'earlier'|'phonics'|'story'>('map');
+ const [page,setPage]=useState<'map'|'learn'|'quiz'|'break'|'finish'|'glowtail'|'earlier'|'phonics'|'phonicsPractice'|'story'>('map');
  const [storyLine,setStoryLine]=useState(0),[storyCharacter,setStoryCharacter]=useState(-1);
  const storyTimer=useRef<ReturnType<typeof setTimeout>|null>(null),storyFrame=useRef<number|null>(null);
  const [phonics,setPhonics]=useState<'6A'|'6B'>('6A'),[round,setRound]=useState(0);
  const [phonicsAnswer,setPhonicsAnswer]=useState(''),[placed,setPlaced]=useState<number[]>([]);
  const [phonicsRetry,setPhonicsRetry]=useState(false),[phonicsDone,setPhonicsDone]=useState(false);
+ const [heardVowel,setHeardVowel]=useState(false);
+ const [practice,setPractice]=useState<PracticeState|null>(null);
  const [lookup,setLookup]=useState(''),[answer,setAnswer]=useState('');
  const [notice,setNotice]=useState<''|'correct'|'retry'|'connection'>(''),[audioNote,setAudioNote]=useState<''|'sound'>('');
  const [correct,setCorrect]=useState(false),[busy,setBusy]=useState(false);
@@ -73,6 +129,11 @@ export function StoryTrailAdventure(props:TrailProps){
  const word=storyGloss[lookup],contextImage=word?.image||storyWords[question.beat.word].image;
  const finished=(index:number)=>storyLevels[index].questions.filter(row=>progress.questions[row.id]?.correct).length;
  const advancedOpen=finished(19)===storyLevels[19].questions.length;
+ const vowelRound=phonics==='6A'&&!phonicsDone?vowelRounds[round]:undefined;
+ const firstSound=phonics==='6A'&&!phonicsDone?firstSounds[round-vowelRounds.length]:undefined;
+ const practiceRows=practice?.chapter==null?newWordReads:phonicsReviews[practice.chapter]??[];
+ const practiceRow=practice?practiceRows[practice.index]:undefined;
+ const levelPractice=phonicsReviews[chapter.level];
  function setChinese(value:boolean){
   if(props.onChineseChange)props.onChineseChange(value);
   else setPreference(value);
@@ -85,14 +146,14 @@ export function StoryTrailAdventure(props:TrailProps){
   if(source.current){try{source.current.stop();}catch{}source.current=null;}
  }
  useEffect(()=>()=>{stop();void ctx.current?.close().catch(()=>{});ctx.current=null;},[]);
- async function play(text:string,single=false,followingLine?:string){
+ async function play(text:string,single=false,followingLine?:string,exactClip?:string,rate=1){
   stop();setAudioNote('');const id=playId.current;
   const key=wordKey(text);
-  const clip=single?(marinWords[key]??clips[key]??clips[text]):(marinLines[text]??clips[text]);
-  const cue=single?cues[key]:undefined;
+  const clip=exactClip??(single?(marinWords[key]??clips[key]??clips[text]):(marinLines[text]??clips[text]));
+  const cue=single&&!exactClip?cues[key]:undefined;
   if(clip){
    try{
-    const player=new Audio(clip);audio.current=player;
+    const player=new Audio(clip);player.playbackRate=rate;audio.current=player;
     if(followingLine)player.onended=()=>{
      if(id!==playId.current)return;
      const followingClip=marinLines[followingLine]??clips[followingLine];
@@ -101,36 +162,73 @@ export function StoryTrailAdventure(props:TrailProps){
      player.src=followingClip;
      void player.play().catch(()=>{if(id===playId.current)setAudioNote('sound');});
     };
-    await player.play();return;
+    await player.play();return id===playId.current;
    }catch{if(id!==playId.current)return;}
   }
   if(cue){
    try{const ac=ctx.current??(ctx.current=new AudioContext());await ac.resume();let buffer=buffers.current.get(cue.url);
     if(!buffer){const res=await fetch(cue.url);if(!res.ok)throw Error();buffer=await ac.decodeAudioData(await res.arrayBuffer());if(buffers.current.size>=10)buffers.current.delete(buffers.current.keys().next().value!);buffers.current.set(cue.url,buffer);}
     if(id!==playId.current)return;
-    const node=ac.createBufferSource();node.buffer=buffer;node.connect(ac.destination);source.current=node;node.start(0,cue.start,cue.end-cue.start);return;
+    const node=ac.createBufferSource();node.buffer=buffer;node.playbackRate.value=rate;node.connect(ac.destination);source.current=node;node.start(0,cue.start,cue.end-cue.start);return true;
    }catch{if(id!==playId.current)return;}
   }
   if(id!==playId.current)return;
   setAudioNote('sound');
  }
  function openPhonics(kind:'6A'|'6B'){
-  reset();setPhonics(kind);setRound(0);setPhonicsAnswer('');setPlaced([]);setPhonicsRetry(false);setPhonicsDone(false);setPage('phonics');
+  reset();setPhonics(kind);setRound(0);setPhonicsAnswer('');setPlaced([]);setPhonicsRetry(false);setPhonicsDone(false);setHeardVowel(false);setPage('phonics');
  }
  function nextPhonics(){
-  stop();
-  if(round+1===(phonics==='6A'?soundRounds.length:spellRounds.length)){
+  stop();setAudioNote('');setHeardVowel(false);
+  if(round+1===(phonics==='6A'?vowelRounds.length+firstSounds.length:spellRounds.length)){
    if(props.phonicsSaveKey)try{localStorage.setItem('skysprig.lantern-phonics.v1:'+props.phonicsSaveKey+':'+phonics,'done');}catch{/* Local practice continues when storage is disabled. */}
    setPhonicsDone(true);return;
   }
   setRound(round+1);setPlaced([]);setPhonicsAnswer('');setPhonicsRetry(false);
  }
+ async function listenForVowel(){
+  if(!vowelRound)return;
+  const playback=play(vowelRound.target,true,undefined,vowelClips[vowelRound.target]),id=playId.current;
+  if(await playback&&id===playId.current)setHeardVowel(true);
+ }
+ function chooseVowel(choice:VowelWord){
+  if(!vowelRound||!heardVowel||phonicsAnswer)return;
+  if(choice!==vowelRound.target){setPhonicsRetry(true);return;}
+  setPhonicsRetry(false);setPhonicsAnswer(choice);void play(choice,true,undefined,vowelClips[choice]);
+ }
+ function playPhonicsWord(word:string,rate=1){return play(word,true,undefined,phonicsVoice[word],rate);}
+ function chooseFirstSound(choice:string){
+  if(!firstSound||phonicsAnswer)return;
+  const matches=choice===practiceAnswer(firstSound);setPhonicsRetry(!matches);
+  if(matches){setPhonicsAnswer(choice);void playPhonicsWord(choice);}
+ }
+ function playLetter(letter:string){
+  const clip=phonicsLetterSound(letter);
+  if(clip)void play('',false,undefined,clip);
+ }
+ function openPractice(chapter:number|null,returnTo:PracticeState['returnTo']){
+  reset();setPractice({chapter,returnTo,index:0,answer:'',retry:false});setPage('phonicsPractice');
+ }
+ function finishPractice(){
+  if(!practice)return;
+  reset();setPage(practice.returnTo);setPractice(null);
+ }
+ function choosePractice(choice:string){
+  if(!practiceRow||!practice||practice.answer)return;
+  if(choice!==practiceAnswer(practiceRow)){setPractice({...practice,retry:true});return;}
+  setPractice({...practice,answer:choice,retry:false});
+  void playPhonicsWord(choice);
+ }
+ function nextPractice(){
+  if(!practice?.answer)return;
+  stop();setAudioNote('');setPractice({...practice,index:practice.index+1,answer:'',retry:false});
+ }
  function spell(index:number,position=placed.length){
-  const word=spellRounds[round],letters=[...word.slice(1),word[0]];
+  const word=spellRounds[round],letters=spellLetters(word,round);
   if(placed.includes(index)||position!==placed.length||placed.length===3)return;
   if(letters[index]!==word[position]){setPhonicsRetry(true);return;}
   setPhonicsRetry(false);setPlaced([...placed,index]);
-  if(position===2)void play(word,true);
+  if(position===2)void playPhonicsWord(word);
  }
  function speaker(text:string,single=false,label?:string){return <button type="button" className={styles.linePlay} aria-label={label??'Listen: '+text} onClick={()=>{if(page==='learn'&&single&&chapter.beats.some(beat=>beat.word===text))props.onStudyWords?.([text]);void play(text,single);}}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg></button>;}
  function hearWord(part:string){setLookup(wordKey(part));void play(part,true);}
@@ -160,7 +258,7 @@ export function StoryTrailAdventure(props:TrailProps){
   else showQuestion(index,pending.step);
  }
  function beginQuiz(){props.onStudyWords?.(chapter.beats.map(beat=>beat.word));reset();attempts.current.set(level,{step,answer:''});showQuestion(level,step);}
- function map(){reset();setPage('map');}
+ function map(){reset();setPractice(null);setPage('map');}
  async function choose(id:string){
   if(lock.current||correct)return;
   lock.current=true;setBusy(true);stop();
@@ -226,7 +324,7 @@ export function StoryTrailAdventure(props:TrailProps){
   if(storyCheckpointAfter(chapter.catalogLevel,following))setPage('break');
   else showQuestion(level,following);
  }
- function picture(name:string,size=128,label=name){return <Image className={styles.lessonPicture} src={storyWords[name].image} alt={label} width={size} height={size} sizes={size+'px'}/>;}
+ function picture(name:string,size=128,label=name,art=storyWords[name].image){return <Image className={styles.lessonPicture} src={art} alt={label} width={size} height={size} sizes={size+'px'}/>;}
  const audioStatus=audioNote&&<p className={styles.audioStatus} role="status">{t(...messages[audioNote])}</p>;
  const language=<ChineseHintsSwitch enabled={zh} onChange={setChinese}/>;
  if(page==='earlier'&&advancedOpen)return <LegacyTrailAdventure {...props} chinese={zh} onChineseChange={setChinese} onBack={map}/>;
@@ -245,37 +343,60 @@ export function StoryTrailAdventure(props:TrailProps){
     return storyCharacter>=offset&&storyCharacter<offset+part.length&&/^[A-Za-z]/.test(part)?<mark key={index}>{part}</mark>:<span key={index}>{part}</span>;
    })}</p>
    <button type="button" onClick={()=>{stop();setPage('finish');}}>{t('Skip story','跳過故事')}</button>
+  </section>:page==='phonicsPractice'&&practice?<section className={styles.panel}>
+   <h2>{practice.chapter===null?t('Read a new word','讀讀看'):t('Level '+practice.chapter+' · Sound review','第 '+practice.chapter+' 關 · 拼讀小複習')}</h2>
+   {practiceRow?<><small>{`${practice.index+1} / ${practiceRows.length}`}</small>
+    {practiceRow.kind==='onset'?<OnsetPrompt row={practiceRow} selected={practice.answer} zh={zh} onChoose={choosePractice} onListen={playPhonicsWord}/>:<>
+     <p>{t('Read the word. Pick a picture.','先讀單字，再選圖片。')}</p>
+     <div className={styles.exercise}>
+      <div className={styles.soundLetters} role="group" aria-label={zh?'讀這個字':'Read the word'}>
+       {[...practiceRow.word].map((letter,index)=><button type="button" key={index} aria-label={zh?'聽 '+letter+' 的聲音':'Hear the sound for '+letter} onClick={()=>playLetter(letter)}>{letter}</button>)}
+      </div>
+      <button type="button" className={styles.listen} onClick={()=>void playPhonicsWord(practiceRow.word,.7)}>{t('Hear it slowly','慢慢聽')}</button>
+     </div>
+     <div className={`${styles.pictureChoices} ${styles.vowelChoices}`}>
+      {practiceRow.choices.map((choice,index)=><button type="button" key={choice} aria-label={(zh?'圖片 ':'Picture ')+(index+1)} disabled={!!practice.answer} data-result={practice.answer===choice?'yes':undefined} onClick={()=>choosePractice(choice)}>{practicePicture(choice)}</button>)}
+     </div>
+    </>}
+    {practice.retry&&<p role="status">{practiceRow.kind==='read'?t('Tap a letter for a clue. Try again.','可以點字母聽一個音，再試試。'):t('Listen again and try once more.','再聽一次，試試看。')}</p>}
+    {practice.answer&&<><p role="status">{t('You found it!','答對了！')}</p><button type="button" className={styles.next} onClick={nextPractice}>{t('Next','下一題')} →</button></>}
+    <button type="button" className={styles.practiceBack} onClick={finishPractice}>{t('Back','返回')}</button>
+   </>:<><p>{t('Well done!','做得好！')}</p><button type="button" className={styles.next} onClick={finishPractice}>{practice.returnTo==='finish'?t('Back to story summary','回故事結尾'):t('Done','完成')}</button></>}
   </section>:page==='phonics'?<section className={styles.panel}>
-   <h2>{phonics==='6A'?t('6A · First sounds','6A · 聽開頭的聲音'):t('6B · Build the word','6B · 拼拼看')}</h2>
-   {phonicsDone?<><p>{t('Well done!','做得好！')}</p><button type="button" className={styles.next} onClick={()=>phonics==='6A'?openPhonics('6B'):open(6)}>{phonics==='6A'?'6B':t('Level 7','第 7 關')} →</button></>:
-    phonics==='6A'?<>
-     <p>{t('Listen. Which word starts the same way?','聽一聽，哪個字的開頭一樣？')}</p>
-     <button type="button" onClick={()=>void play(soundRounds[round][0],true)}>{t('Listen to the first word','聽第一個字')}</button>
-     <div className={styles.pictureChoices}>{soundRounds[round].slice(1).map(choice=><div className={styles.listenChoice} key={choice}>
-      <button type="button" onClick={()=>void play(choice,true)} aria-label={'Listen: '+choice}>{picture(choice)}{choice===phonicsAnswer?<><mark>{choice[0]}</mark>{choice.slice(1)}</>:choice}</button>
-      <button type="button" disabled={!!phonicsAnswer} onClick={()=>{
-       const correct=choice[0]===soundRounds[round][0][0];setPhonicsRetry(!correct);
-       if(correct){setPhonicsAnswer(choice);void play(choice,true);}
-      }}>{t('Choose','選這個')}</button>
-     </div>)}</div>
+   <h2>{vowelRound?t('6A · Vowel sounds','6A · 聽母音'):phonics==='6A'?t('6A · First sounds','6A · 聽開頭的聲音'):t('6B · Build the word','6B · 拼拼看')}</h2>
+   {phonicsDone?<><p>{t('Well done!','做得好！')}</p>{phonics==='6B'&&<button type="button" className={styles.listen} onClick={()=>openPractice(null,'phonics')}>{t('Read a new word','讀讀看')}</button>} <button type="button" className={styles.next} onClick={()=>phonics==='6A'?openPhonics('6B'):open(6)}>{phonics==='6A'?'6B':t('Level 7','第 7 關')} →</button></>:
+    vowelRound?<>
+     <small>{round+1} / {vowelRounds.length}</small>
+     <p>{t('Listen. Which word did you hear?','先聽一聽，你聽到哪個字？')}</p>
+     <div className={styles.exercise}><button type="button" className={styles.listen} onClick={listenForVowel}>{t('Listen to the word','聽題目單字')}</button></div>
+     <div className={`${styles.pictureChoices} ${styles.vowelChoices}`}>
+      {vowelRound.choices.map(choice=><button type="button" key={choice} disabled={!heardVowel||!!phonicsAnswer} data-result={phonicsAnswer===choice?'yes':undefined} onClick={()=>chooseVowel(choice)}>{picture(choice,112,'',vowelArt[choice])}<strong>{choice}</strong></button>)}
+     </div>
+     {phonicsAnswer&&<><p role="status">{t('You found it!','答對了！')}</p><button type="button" className={styles.next} onClick={nextPhonics}>{round+1===vowelRounds.length?t('First sounds','接著練開頭音'):t('Next','下一題')} →</button></>}
+    </>:firstSound?<>
+     <OnsetPrompt row={firstSound} selected={phonicsAnswer} zh={zh} onChoose={chooseFirstSound} onListen={playPhonicsWord}/>
      {phonicsAnswer&&<button type="button" className={styles.next} onClick={nextPhonics}>{t('Next','下一題')} →</button>}
     </>:<>
+     <small>{`${round+1} / ${spellRounds.length}`}</small>
      <p>{t('Put the letters in order.','把字母排好。')}</p>
-     {picture(spellRounds[round])}<button type="button" onClick={()=>void play(spellRounds[round],true)}>{t('Listen to the word','聽完整單字')}</button>
-     <div className={styles.textChoices}>{[0,1,2].map(position=><span key={position} onDragOver={event=>event.preventDefault()} onDrop={event=>{
+     {practicePicture(spellRounds[round],zh?'單字圖片':'Word picture')}<button type="button" className={styles.listen} onClick={()=>void playPhonicsWord(spellRounds[round])}>{t('Listen to the word','聽完整單字')}</button>
+     <div className={`${styles.textChoices} ${styles.spellChoices}`}>{[0,1,2].map(position=><span key={position} onDragOver={event=>event.preventDefault()} onDrop={event=>{
       event.preventDefault();const tile=event.dataTransfer.getData('text/plain');if(/^[0-2]$/.test(tile))spell(Number(tile),position);
      }} className={styles.phonicsSlot}>{position<placed.length?spellRounds[round][position]:'_'}</span>)}</div>
-     <div className={styles.textChoices}>{[...spellRounds[round].slice(1),spellRounds[round][0]].map((letter,index)=><button type="button" key={index} disabled={placed.includes(index)} draggable={!placed.includes(index)} data-result={phonicsRetry&&letter===spellRounds[round][placed.length]?'yes':undefined} onDragStart={event=>event.dataTransfer.setData('text/plain',String(index))} onClick={()=>spell(index)}>{letter}</button>)}</div>
+     <div className={`${styles.textChoices} ${styles.spellChoices}`}>{spellLetters(spellRounds[round],round).map((letter,index)=><button type="button" key={index} disabled={placed.includes(index)} draggable={!placed.includes(index)} data-result={phonicsRetry&&letter===spellRounds[round][placed.length]?'yes':undefined} onDragStart={event=>event.dataTransfer.setData('text/plain',String(index))} onClick={()=>spell(index)}>{letter}</button>)}</div>
      {placed.length===3&&<button type="button" className={styles.next} onClick={nextPhonics}>{t('Next','下一題')} →</button>}
     </>}
-   {phonicsRetry&&<p role="status">{t('Try another one.','換一個試試看。')}</p>}
+   {phonicsRetry&&<p role="status">{vowelRound?t('Listen again and try once more.','再聽一次，試試看。'):t('Try another one.','換一個試試看。')}</p>}
   </section>:page==='map'?<>
    <p className={styles.lead}>{t('Start with your first words. Each story has 20 questions. Take a break whenever you like.','從第一個單字開始。每級一個故事，共 20 題。想休息時，可以先回地圖。')}</p>
    <p className={styles.lead}>{t('From Level 7, you will also read words and short sentences.','第 7 關起會讀單字和短句。還不會認字，可以先練第 1–6 關。')}</p>
    <nav className={styles.groupTabs} aria-label={zh?'Story level ranges · 故事分級':'Story level ranges'}>{ranges.map(([en,cn],i)=><button key={en} type="button" aria-pressed={i===group} onClick={()=>setGroup(i)}><small>{i*levelsPerGroup+1}–{Math.min((i+1)*levelsPerGroup,storyLevels.length)}</small>{t(en,cn)}</button>)}</nav>
-   <div className={styles.grid}>{storyLevels.slice(group*levelsPerGroup,(group+1)*levelsPerGroup).map(l=><article key={l.catalogLevel}><button type="button" className={styles.tile} onClick={()=>open(l.level-1)}><span className={styles.tilePictures}>{l.beats.slice(0,3).map(beat=><Image key={beat.word} src={`/assets/cultivation/lantern-map-v1/${beat.word}.webp`} alt="" width={96} height={96} unoptimized/>)}</span><span className={styles.tileBody}><small>{t('LEVEL '+String(l.level).padStart(2,'0'),'第 '+l.level+' 級')}{l.level===1&&<> · {t('START HERE','零基礎起點')}</>}{l.catalogLevel>30&&<> · {t('BRIDGE','銜接關')}</>}</small><strong>{t(l.title,l.zh)}</strong><b>{finished(l.level-1)} / 20</b>{l.catalogLevel===27&&<span>{t('Side story: Help Glowtail Get Home','延伸故事：幫 Glowtail 回家')}</span>}</span></button>{finished(l.level-1)===l.questions.length&&<button type="button" onClick={()=>{setLevel(l.level-1);playStory(l.level-1);}}>{t('Listen to the story','重聽故事')}</button>}</article>)}</div>
+   <div className={styles.grid}>{storyLevels.slice(group*levelsPerGroup,(group+1)*levelsPerGroup).map(l=><article key={l.catalogLevel}><button type="button" className={styles.tile} onClick={()=>open(l.level-1)}><span className={styles.tilePictures}>{l.beats.slice(0,3).map(beat=><Image key={beat.word} src={`/assets/cultivation/lantern-map-v1/${beat.word}.webp`} alt="" width={96} height={96} unoptimized/>)}</span><span className={styles.tileBody}><small>{t('LEVEL '+String(l.level).padStart(2,'0'),'第 '+l.level+' 級')}{l.level===1&&<> · {t('START HERE','零基礎起點')}</>}{l.catalogLevel>30&&<> · {t('BRIDGE','銜接關')}</>}</small><strong>{t(l.title,l.zh)}</strong><b>{finished(l.level-1)} / 20</b>{l.catalogLevel===27&&<span>{t('Side story: Help Glowtail Get Home','延伸故事：幫 Glowtail 回家')}</span>}</span></button>{finished(l.level-1)===l.questions.length&&<>
+    <button type="button" onClick={()=>{setLevel(l.level-1);playStory(l.level-1);}}>{t('Listen to the story','重聽故事')}</button>
+    {phonicsReviews[l.level]&&<button type="button" className={styles.listen} onClick={()=>openPractice(l.level,'map')}>{t('Level '+l.level+' · Sound review','第 '+l.level+' 關 · 拼讀小複習')}</button>}
+   </>}</article>)}</div>
    {group>=3&&<div className={styles.sideStory}><div><small>{t('ADVANCED','進階')}</small><strong>{t('Earlier story review','早期故事回顧')}</strong>{!advancedOpen&&<span>{t('Finish Level 20 to open this review.','完成第 20 關後開放。')}</span>}</div><button type="button" disabled={!advancedOpen} onClick={()=>{reset();setPage('earlier');}}>{t('Revisit','重訪')} →</button></div>}
-   {group===0&&<div className={styles.sideStory}><button type="button" onClick={()=>openPhonics('6A')}>{t('6A · First sounds','6A · 聽開頭的聲音')}</button><button type="button" onClick={()=>openPhonics('6B')}>{t('6B · Build the word','6B · 拼拼看')}</button></div>}
+   {group===0&&<div className={styles.sideStory}><button type="button" onClick={()=>openPhonics('6A')}>{t('6A · Vowels and first sounds','6A · 聽母音和開頭音')}</button><button type="button" onClick={()=>openPhonics('6B')}>{t('6B · Build the word','6B · 拼拼看')}</button><button type="button" onClick={()=>openPractice(null,'map')}>{t('Read a new word','讀讀看')}</button></div>}
   </>:<>
    <div className={styles.strip}><strong>{t('Level '+chapter.level+' · '+chapter.title,'第 '+chapter.level+' 級 · '+chapter.zh)}</strong><span>{finished(level)} / 20</span></div>
    {page==='learn'?<section className={styles.panel}>
@@ -306,6 +427,10 @@ export function StoryTrailAdventure(props:TrailProps){
     <p>{page==='finish'?t('Play again or start the next story.','你可以重玩，也可以去下一級。'):halfway?t('Take a break. Come back to question 11 to read the words.','可以先回地圖休息。準備好了，再從第 11 題開始認單字。'):t('Take a break, or keep going.','你可以休息一下，也可以繼續。')}</p>
     {page==='break'?<button type="button" className={styles.next} onClick={()=>showQuestion(level,step)}>{t('Continue the story','繼續故事')} →</button>:<><button type="button" onClick={()=>open(level,true)}>{t('Play again','再玩一次')}</button>{level<storyLevels.length-1&&<button type="button" className={styles.next} onClick={()=>chapter.level===6?openPhonics('6A'):open(level+1)}>{t('Next level','下一級')} →</button>}</>}
     <button type="button" onClick={map}>{t('Back to story map','回故事地圖')}</button>
+    {page==='finish'&&levelPractice&&<div className={styles.sideStory}>
+     <div><strong>{t('Sound review','拼讀小複習')}</strong><span>{t(levelPractice.length+' quick questions',levelPractice.length+' 題小複習')}</span></div>
+     <button type="button" onClick={()=>openPractice(chapter.level,'finish')}>{t('Try the sound review','開始拼讀複習')}</button>
+    </div>}
     {page==='finish'&&<details className={styles.answerReview} onToggle={event=>{if(!event.currentTarget.open)stop();}}>
      <summary>{t('Review the answers','複習答案與發音')}</summary>
      <ol>{chapter.questions.map(row=>{

@@ -70,8 +70,14 @@ test('trident removes the long swing line and keeps a compact contact burst',()=
  assert.ok(calls.some(([action])=>action==='arc'));
  assert.ok(!calls.some(([action])=>action==='quadraticCurveTo'));
  const before=calls.length;
- drawMeleeTrace(ctx,point,1,1,.5,'sword',0,sword.id);
- assert.equal(calls.length,before,'wooden sword draws its trail on the blade, not at the target');
+ for(const id of ['practice','wooden-spirit-sword','mist-flower-sword']){
+  drawMeleeTrace(ctx,point,1,1,.5,'sword',0,id);
+  assert.equal(calls.length,before,`${id} skips the generic swing trail`);
+  const [hit,marks]=canvas();
+  drawWeaponImpact(hit,point,1,{id},.24);
+  assert.ok(marks.some(([action])=>action==='lineTo'),`${id} retains the contact sparks`);
+  assert.ok(!marks.some(([action])=>action==='quadraticCurveTo'),`${id} skips the second arc on contact`);
+ }
  drawMeleeTrace(ctx,point,1,1,.5,'sword',0,'moon-practice-sword');
  assert.ok(calls.some(([action])=>action==='bezierCurveTo'));
 });

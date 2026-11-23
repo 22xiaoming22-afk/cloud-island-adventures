@@ -1,6 +1,13 @@
 <!doctype html>
 <html data-game-theme="ink-jade" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cloudhaven · Private playtest</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./entry.css"><link rel="stylesheet" href="/fonts/game-fonts.css"><link rel="stylesheet" href="/jade-ui.css"></head>
-<body><header><a class="brand" href="./" aria-label="Reload preview"><span>☁</span><div>CLOUDHAVEN<small>A LITTLE WORLD OF YOUR OWN</small></div></a><div class="preview">Preview <span>· Separate island save</span></div><button id="reset">Start fresh ↺</button></header>
+<body><header class="island-masthead">
+  <a class="brand" href="./" aria-label="Reload island preview">
+    <img class="island-masthead-mark" src="/assets/ui/jade-v1/cloudhaven-mark.svg" width="48" height="48" alt="">
+    <span class="island-masthead-title">Cloudhaven</span>
+  </a>
+  <span class="preview island-preview-badge" title="This browser keeps a separate island save.">Local preview</span>
+  <button id="reset">Start fresh ↺</button>
+</header>
 <main><section class="stage"><div class="scene-top"></div>
 <canvas id="world" aria-label="Interactive island. Click to walk, click trees and rocks to gather, click a creature to attack. Use the building tools to place house pieces." tabindex="0"></canvas>
 <div id="toast" role="status" aria-live="polite" aria-atomic="true">Welcome home! Cloud Fox is ready to explore.</div>

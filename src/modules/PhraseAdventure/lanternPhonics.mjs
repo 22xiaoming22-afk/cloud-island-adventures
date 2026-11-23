@@ -1,0 +1,95 @@
+const read=(word,choices)=>({kind:'read',word,choices});
+const fresh=(word,choices)=>({...read(word,choices),newWord:true});
+const onset=(word,choices)=>({kind:'onset',word,choices});
+
+export const spellRounds=['cat','dog','cup','hat','box','bus','pen','pig','sun','bed','lid','net'];
+const letterOrders=[[1,2,0],[2,0,1],[1,0,2],[2,1,0],[0,2,1]];
+export function spellLetters(word,round){return letterOrders[round%letterOrders.length].map(index=>word[index]);}
+// Read unfamiliar CVC words before hearing them. No word here is used for 6B spelling.
+export const newWordReads=[
+ fresh('fan',['fan','fin']),fresh('hen',['hat','hen']),fresh('log',['log','lid']),fresh('fin',['fan','fin']),fresh('mug',['mug','map']),
+];
+export const firstSounds=[
+ onset('cat',['cup','dog']),
+ onset('book',['cat','basket']),
+ onset('pencil',['banana','paper']),
+ onset('banana',['book','paper']),
+];
+// One target not taught in the story in each set. Some have been available in
+// the optional phonics games. Other targets revisit words taught by this chapter.
+export const phonicsReviews={
+ 7:[read('bus',['box','bus']),fresh('cap',['cap','cup']),onset('bus',['paper','book'])],
+ 8:[read('cup',['cup','cat']),fresh('hat',['hen','hat']),onset('window',['water','book'])],
+ 9:[read('box',['box','bus']),read('dog',['door','dog']),fresh('bed',['bed','box'])],
+ 10:[read('box',['bed','box']),fresh('fin',['fin','fan']),onset('table',['window','towel'])],
+ 11:[read('sun',['seed','sun']),fresh('mug',['mug','map']),onset('path',['paper','sun'])],
+ 12:[read('sun',['sun','sand']),fresh('pen',['pan','pen']),onset('seed',['water','sun'])],
+ 17:[read('bag',['box','bed','bag']),read('sun',['sun','sand','seed']),fresh('pig',['pan','pig','pin'])],
+ 18:[read('fox',['fox','fin','fan']),read('bag',['box','bag','bed']),fresh('lid',['leaf','log','lid'])],
+ 19:[read('map',['mug','map','mat']),read('fox',['fan','fin','fox']),fresh('mud',['mud','mat','map'])],
+ 24:[read('net',['nest','nut','net']),read('map',['map','mat','mug']),fresh('mat',['mug','mat','map']),onset('sand',['paper','bag','seed'])],
+ 28:[read('map',['mat','map','mug']),fresh('log',['log','leaf','lid']),onset('moon',['sun','paper','map'])],
+};
+export const phonicsReviewLevels=Object.keys(phonicsReviews).map(Number);
+export const phonicsArt={
+ cap:'/assets/room/room-preview-v1/garden-visored-cap.webp',
+ hat:'/assets/room/room-preview-v1/tiny-top-hat.webp',
+ pen:'/assets/cultivation/lantern-phonics-v1/pen.svg',
+ bed:'/assets/room/furniture-preview-v1/jade-jade-bed-v8.webp',
+ pig:'/assets/cultivation/lantern-phonics-v1/pig.svg',
+ lid:'/assets/cultivation/speaking-study-v1/lid.svg',
+ fan:'/assets/room/room-preview-v1/cloud-folding-fan.webp',
+ hen:'/assets/cultivation/lantern-phonics-v1/hen.svg',
+ log:'/assets/cultivation/lantern-phonics-v1/log.svg',
+ fin:'/assets/cultivation/lantern-phonics-v1/fin.svg',
+ mug:'/assets/cultivation/lantern-phonics-v1/mug.svg',
+ pin:'/assets/cultivation/lantern-phonics-v1/pin.svg',
+ mat:'/assets/cultivation/lantern-phonics-v1/mat.svg',
+ mud:'/assets/cultivation/lantern-phonics-v1/mud.svg',
+ nut:'/assets/cultivation/lantern-phonics-v1/nut.svg',
+ pan:'/assets/cultivation/lantern-phonics-v1/pan.svg',
+};
+export const phonicsVoice={
+ cap:'/assets/cultivation/lantern-phonics-v1/cap.wav',
+ hat:'/assets/cultivation/lantern-phonics-v1/hat.wav',
+ pen:'/assets/cultivation/lantern-phonics-v1/pen.wav',
+ pig:'/assets/cultivation/lantern-phonics-v1/pig.wav',
+ lid:'/assets/cultivation/lantern-phonics-v1/lid.wav',
+ fan:'/assets/cultivation/lantern-phonics-v1/fan.wav',
+ hen:'/assets/cultivation/lantern-phonics-v1/hen.wav',
+ log:'/assets/cultivation/lantern-phonics-v1/log.wav',
+ fin:'/assets/cultivation/lantern-phonics-v1/fin.wav',
+ mug:'/assets/cultivation/lantern-phonics-v1/mug.wav',
+ pin:'/assets/cultivation/lantern-phonics-v1/pin.wav',
+ mat:'/assets/cultivation/lantern-phonics-v1/mat.wav',
+ mud:'/assets/cultivation/lantern-phonics-v1/mud.wav',
+};
+const sounds={
+ a:'/assets/cultivation/lantern-phonics-v1/ae.wav',
+ e:'/assets/cultivation/lantern-phonics-v1/eh.wav',
+ i:'/assets/cultivation/lantern-phonics-v1/ih.wav',
+ o:'/assets/cultivation/lantern-phonics-v1/ah.wav',
+ u:'/assets/cultivation/lantern-phonics-v1/uh.wav',
+ b:'/assets/cultivation/lantern-phonics-v1/b.wav',
+ c:'/assets/cultivation/lantern-phonics-v1/k.wav',
+ d:'/assets/cultivation/lantern-phonics-v1/d.wav',
+ f:'/assets/cultivation/lantern-phonics-v1/f.wav',
+ g:'/assets/cultivation/lantern-phonics-v1/g.wav',
+ h:'/assets/cultivation/lantern-phonics-v1/h.wav',
+ j:'/assets/cultivation/lantern-phonics-v1/j.wav',
+ l:'/assets/cultivation/lantern-phonics-v1/l.wav',
+ m:'/assets/cultivation/lantern-phonics-v1/m.wav',
+ n:'/assets/cultivation/lantern-phonics-v1/n.wav',
+ p:'/assets/cultivation/lantern-phonics-v1/p.wav',
+ s:'/assets/cultivation/lantern-phonics-v1/s.wav',
+ t:'/assets/cultivation/lantern-phonics-v1/t.wav',
+ x:'/assets/cultivation/lantern-phonics-v1/x.wav',
+};
+export function phonicsLetterSound(letter){return sounds[letter];}
+export function practiceAnswer(row){return row.kind==='read'?row.word:row.choices.find(choice=>choice[0]===row.word[0]);}
+export function phonicsBadgeLevels(raw){
+ try{
+  const parsed=JSON.parse(raw);
+  return Array.isArray(parsed)?phonicsReviewLevels.filter(level=>parsed.includes(level)):[];
+ }catch{return [];}
+}

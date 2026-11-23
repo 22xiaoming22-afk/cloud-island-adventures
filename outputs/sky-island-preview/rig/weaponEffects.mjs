@@ -21,6 +21,8 @@ export function drawWeaponImpact(ctx,p,zoom,weapon,life){
  const profile=effectFor(weapon),t=1-Math.max(0,Math.min(.3,life))/.3;
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(zoom,zoom);ctx.globalAlpha=(1-t)**2;ctx.strokeStyle=profile.light;ctx.lineWidth=1.3;
  for(let i=0;i<6;i++){const a=i*Math.PI/3+profile.variant*.17,r=7+t*23;ctx.beginPath();ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r*.7);ctx.lineTo(Math.cos(a)*(r+6*(1-t)),Math.sin(a)*(r+6*(1-t))*.7);ctx.stroke();}
+ // Keep the wooden sword's hit sparks without a second fading cut beside it.
+ if(weapon.id==='practice'||weapon.id==='wooden-spirit-sword'||weapon.id==='mist-flower-sword'){ctx.restore();return;}
  // Material-specific contact marks: a cut, stone chips, ice splinters or a spell.
  // Never draw copies of the actor/weapon or a full-screen hit flash.
  ctx.strokeStyle=profile.tint;ctx.lineWidth=1.6;

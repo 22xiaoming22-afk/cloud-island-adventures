@@ -23,7 +23,7 @@ export function mountBackpack(getState,onEquip,onImport,notify,save=()=>false){
  mountShopSync(getState,apply,save,text=>{if(syncStatus.textContent!==text)syncStatus.textContent=text;});
  const ticket=new URLSearchParams(location.hash.slice(1)).get('room-ticket');
  if(ticket&&/^[a-f0-9-]{36}$/.test(ticket)){history.replaceState(null,'',location.pathname+location.search);(gameUrls().legacy?fetch('/room-link/'+ticket,{cache:'no-store',credentials:'omit'}).then(r=>{if(!r.ok)throw Error('expired');return r.json();}):consumeBrowserTicket('room',ticket)).then(raw=>{if(!raw)throw Error('expired');return apply(raw);}).catch(()=>notify('Backpack link expired. Return to the main menu and try again.'));}
- const home=document.createElement('a');home.href=appURL('/play');home.textContent='← Main menu';home.className='preview-home';document.querySelector('header').append(home);
+ const home=document.createElement('a'),homeLabel=document.createElement('span');home.href=appURL('/play');home.setAttribute('aria-label','Main menu');homeLabel.textContent='Main menu';home.append(homeLabel);home.className='preview-home';document.querySelector('header').append(home);
  const input=panel.querySelector('input[type=file]');panel.querySelector('.import').onclick=()=>input.click();input.onchange=async()=>{const file=input.files[0];input.value='';if(!file)return;try{if(file.size>500000)throw Error('large');apply(JSON.parse(await file.text()));}catch{notify('Choose a My Room backpack export, not a world backup.');}};
  panel.querySelector('.gear-search').oninput=e=>{search=e.target.value.trim().toLowerCase();cardLimit=24;renderItems();};
  const thumbnails=createThumbnailLoader(url=>adventureArtwork.load(url,-2));

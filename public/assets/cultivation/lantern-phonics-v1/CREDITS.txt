@@ -1,0 +1,1 @@
+Isolated English phonemes synthesized with eSpeak NG, en-us. https://github.com/espeak-ng/espeak-ng

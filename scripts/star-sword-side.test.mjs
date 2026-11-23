@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {drawStarSwordSide, starSwordSideFrame, starSwordSideProfile, STAR_SWORD_ID, STAR_SWORD_IMAGE} from '../outputs/sky-island-preview/rig/starSwordSide.mjs';
+import {drawStarSwordSide, starSwordSideFrame, starSwordSideProfile, STAR_SWORD_ID, STAR_SWORD_IMAGE, THREE_SWORD_EDGES_IMAGE} from '../outputs/sky-island-preview/rig/starSwordSide.mjs';
 import {starSwordDepthProfile} from '../outputs/sky-island-preview/rig/starSwordDepth.mjs';
 import {sharedWeaponIdleProfile} from '../outputs/sky-island-preview/rig/sharedWeaponWalk.mjs';
 
@@ -67,8 +67,8 @@ test('shared side renderer uses exact left/right cells, one scale, and one sword
 test('front/back Star Sword frames keep the same anatomical hand and land toward the target lane', async () => {
  const OriginalImage = globalThis.Image;
  globalThis.Image = class {
-  get naturalWidth(){return this.src===STAR_SWORD_IMAGE?1330:1536;}
-  get naturalHeight(){return this.src===STAR_SWORD_IMAGE?1182:1024;}
+  get naturalWidth(){return this.src===STAR_SWORD_IMAGE?1330:this.src===THREE_SWORD_EDGES_IMAGE?384:1536;}
+  get naturalHeight(){return this.src===STAR_SWORD_IMAGE?1182:this.src===THREE_SWORD_EDGES_IMAGE?768:1024;}
   async decode(){}
  };
  try {
@@ -88,16 +88,20 @@ test('front/back Star Sword frames keep the same anatomical hand and land toward
     const paints=ctx.ops.filter(([n])=>n==='drawImage');
     const blade=paints[facing==='front'?1:0];
     const body=paints[facing==='front'?0:1];
-    assert.equal(blade[1].src,STAR_SWORD_IMAGE);
-    assert.deepEqual(body.slice(2,6),[384*frame,facing==='front'?0:512,384,512]);
+    const front=facing==='front';
+    assert.equal(blade[1].src,front?THREE_SWORD_EDGES_IMAGE:STAR_SWORD_IMAGE);
+    assert.deepEqual(blade.slice(2,6),front?[256,0,128,768]:[750,0,305,1182]);
+    assert.deepEqual(body.slice(2,6),[384*frame,front?0:512,384,512]);
     const {density}=sharedWeaponIdleProfile(loadout,STAR_SWORD_ID,facing);
     assert.deepEqual(ctx.ops.filter(([n])=>n==='scale'),[['scale',180/density,180/density]]);
     const [,angle]=ctx.ops.find(([n])=>n==='rotate');
     if(frame===3)assert.ok((facing==='front'?-1:1)*Math.cos(angle)>.75,'recovery stays in the direction of the strike');
     if(frame===2){
-     const tipLength=-blade[7];
-     assert.ok((facing==='front'?-1:1)*Math.cos(angle)>.9);
-     assert.ok(Math.abs(gripX+tipLength*Math.sin(angle)-origin)<1e-6,'tip reaches the centre lane rather than cutting sideways');
+     const xToTip=front?-2*blade[9]/768:0;
+     const yToTip=-blade[7]-(front?12*blade[9]/768:0);
+     assert.ok((front?-1:1)*Math.cos(angle)>.9);
+     const tipX=gripX+xToTip*Math.cos(angle)+yToTip*Math.sin(angle);
+     assert.ok(Math.abs(tipX-origin)<1e-6,'tip reaches the centre lane rather than cutting sideways');
     }
    }
   }
