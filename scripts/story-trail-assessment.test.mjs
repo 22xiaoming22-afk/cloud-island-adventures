@@ -15,9 +15,9 @@ const compiled=ts.transpileModule(fs.readFileSync(source,'utf8'),{
 }).outputText;
 
 function fixture(progress,chinese=true,phonicsSaveKey,storage=new Map()){
- const states=[],refs=[],played=[],rates=[];let state=0,ref=0;
+ const states=[],refs=[],played=[],rates=[];let state=0,ref=0,currentAudio;
  class Audio {
-  constructor(src){this.src=src;}
+  constructor(src){this.src=src;currentAudio=this;}
   play(){played.push(this.src);rates.push(this.playbackRate);return Promise.resolve();}
   pause(){}
  }
@@ -31,6 +31,7 @@ function fixture(progress,chinese=true,phonicsSaveKey,storage=new Map()){
  const deps={
   react,'react/jsx-runtime':require('react/jsx-runtime'),
   '@/modules/Operations/InsightsContext':{useInsights:()=>null},
+  '../../../outputs/sky-island-preview/rig/spiritVocabularyAudio.mjs':require('../outputs/sky-island-preview/rig/spiritVocabularyAudio.mjs'),
   './content.mjs':content,'./storyTrail.mjs':trail,'./storyTrailGloss.mjs':{storyGloss:{}},'./lanternPhonics.mjs':phonics,
   '../Adventure/ChineseHints':{useChineseHints:()=>[true,()=>{}],bilingual:(_zh,en)=>en,ChineseHintsSwitch:()=>null},
   './TrailAdventure':{},'./PhraseAdventure':{},'next/image':{__esModule:true,default:()=>null},
@@ -44,7 +45,7 @@ function fixture(progress,chinese=true,phonicsSaveKey,storage=new Map()){
  }});
  const render=()=>{state=ref=0;return module.exports.StoryTrailAdventure({progress,chinese,phonicsSaveKey,onProgress:next=>{progress=next;},onBack:()=>{}});};
  const button=(tree,predicate)=>nodes(tree,node=>node.type==='button'&&predicate(node))[0];
- return {render,played,rates,async click(predicate){const selected=button(render(),predicate);assert.ok(selected);await selected.props.onClick();}};
+ return {render,played,rates,finishAudio(){currentAudio?.onended?.();},async click(predicate){const selected=button(render(),predicate);assert.ok(selected);await selected.props.onClick();}};
 }
 
 function nodes(tree,predicate){
@@ -56,7 +57,7 @@ function nodes(tree,predicate){
 function words(tree){
  if(Array.isArray(tree))return tree.map(words).join('');
  if(tree?.type?.name==='OnsetPrompt')return words(tree.type(tree.props));
- return typeof tree==='string'?tree:tree?.props?words(tree.props.children):'';
+ return typeof tree==='string'||typeof tree==='number'?String(tree):tree?.props?words(tree.props.children):'';
 }
 const caption=value=>node=>words(node).includes(value);
 const speakers=tree=>nodes(tree,n=>n.props?.className==='linePlay');
@@ -91,7 +92,7 @@ test('active chapter hides vocabulary and answer recordings until the finish, in
  assert.equal(speakers(f.render()).filter(n=>n.props['aria-label']==='Listen: backpack').length,1);
  await f.click(caption('Start the story'));
  for(const [i,row] of ready.questions.entries()){
-  const kind=trail.storyQuestionMode(ready.catalogLevel,row.stage),expected=kind===1?0:1;
+  const kind=trail.storyQuestionMode(ready.id,row.stage),expected=kind===1?0:1;
   assert.equal(speakers(f.render()).length,expected,row.id);
   assert.equal(nodes(f.render(),n=>n.props?.['aria-label']?.startsWith('Hear ')).length,0,row.id);
   assert.equal(nodes(f.render(),n=>n.type==='details').length,0,row.id);
@@ -214,16 +215,16 @@ test('6B has twelve different spellings and new-word reading is silent until the
 });
 
 test('later reviews unlock on completed stories and award a scoped badge only after the full set',async()=>{
- const level=trail.storyLevels[6];
+ const level=trail.storyById.get('story-trail-4');
  const empty=fixture();
  await empty.click(caption('Small sentences'));
- assert.doesNotMatch(words(empty.render()),/Level 7 · Sound review/);
+ assert.doesNotMatch(words(empty.render()),/Level 9 · Sound review/);
  let progress;
  for(const q of level.questions)progress=content.recordPhraseAnswer(progress,q.id,q.answer);
  const badges=new Map();
  const f=fixture(progress,false,'local:1',badges);
  await f.click(caption('Small sentences'));
- await f.click(caption('Level 7 · Sound review'));
+ await f.click(caption('Level 9 · Sound review'));
  assert.match(words(f.render()),/1 \/ 3/);
  await f.click(node=>node.props['aria-label']==='Picture 2');
  await f.click(caption('Next'));
@@ -237,13 +238,13 @@ test('later reviews unlock on completed stories and award a scoped badge only af
  assert.equal(badges.size,0);
  await f.click(caption('Next'));
  assert.match(words(f.render()),/Phonics badge collected/);
- assert.deepEqual([...badges],[['skysprig.lantern-phonics-badges.v1:local:1','[7]']]);
+ assert.deepEqual([...badges],[['skysprig.lantern-phonics-badges.v2:local:1','["story-trail-4"]']]);
  await f.click(caption('Done'));
- assert.match(words(f.render()),/Level 7 · Sound review/);
+ assert.match(words(f.render()),/Level 9 · Sound review/);
  const collected=f=>nodes(f.render(),n=>n.type==='li'&&n.props['data-collected']).map(words);
- assert.deepEqual(collected(fixture(progress,false,'local:1',badges)),['Level 7Collected']);
+ assert.deepEqual(collected(fixture(progress,false,'local:1',badges)),['Level 9Collected']);
  assert.deepEqual(collected(fixture(progress,false,'local:2',badges)),[]);
- assert.deepEqual(phonics.phonicsBadgeLevels('[7,7,17,999,"8"]'),[7,17]);
+ assert.deepEqual(phonics.phonicsBadgeStories('[7,7,17,999,"8"]',{legacy:true}),['story-trail-4','story-trail-10']);
 });
 
 test('phonics banks cover five short vowels and six additional onsets, with exactly one answer and local media',()=>{
@@ -281,14 +282,111 @@ test('phonics banks cover five short vowels and six additional onsets, with exac
  const newTargets=new Set();
  for(const [level,rows] of Object.entries(phonics.phonicsReviews)){
   assert.ok(rows.length>=3&&rows.length<=5);
-  assert.ok(rows.every(row=>row.choices.length===(Number(level)>=17?3:2)),level);
+  const threeOptions=new Set(['story-trail-10','story-trail-11','story-trail-12','story-trail-17','story-trail-21']);
+  assert.ok(rows.every(row=>row.choices.length===(threeOptions.has(level)?3:2)),level);
   const novel=rows.filter(row=>row.newWord);
   assert.equal(novel.length,1,level);
   assert.equal(novel[0].kind,'read',level);
   assert.ok(!newTargets.has(novel[0].word),level);
   newTargets.add(novel[0].word);
-  const taught=new Set(trail.storyLevels.slice(0,Number(level)).flatMap(level=>level.beats.map(beat=>beat.word)));
+  const taught=new Set(trail.storyLevels.slice(0,trail.storyById.get(level).level).flatMap(level=>level.beats.map(beat=>beat.word)));
   for(const row of rows)assert.equal(taught.has(row.word),!row.newWord,level+': '+row.word);
  }
  for(const url of assets)assert.ok(fs.statSync(new URL('../public'+url,import.meta.url)).size>100,url);
+});
+
+const progressFor=(stories)=>{
+ let progress;
+ for(const [story,count] of stories)for(const q of story.questions.slice(0,count))progress=content.recordPhraseAnswer(progress,q.id,q.answer);
+ return progress;
+};
+const storyTile=(tree,id)=>nodes(tree,node=>node.type==='article'&&node.props['data-story-id']===id)[0];
+
+test('the beginner map ends with the two new listening stories, then all three phonics activities',async()=>{
+ const f=fixture();
+ const tree=f.render();
+ const displayed=words(tree);
+ assert.ok(displayed.indexOf('Count the Picnic')<displayed.indexOf('6A · Vowels'));
+ assert.match(displayed,/From Level 9/);
+ assert.ok(storyTile(tree,'story-trail-42'));
+ assert.equal(storyTile(tree,'story-trail-4'),undefined);
+ await f.click(caption('Small sentences'));
+ assert.ok(storyTile(f.render(),'story-trail-4'));
+ assert.doesNotMatch(words(f.render()),/6A · Vowels|6B · Build|Read a new word/);
+ for(const [id,count,kind] of [['story-trail-41',15,'Listen to a short sentence'],['story-trail-42',15,'Listen to a short sentence'],['story-trail-4',10,'Finish the sentence']]){
+  const story=trail.storyById.get(id);
+  const q=fixture(progressFor([[story,count]]));
+  if(story.readingHelp)await q.click(caption('Small sentences'));
+  await q.click(caption(story.title));
+  assert.ok(words(q.render()).includes(kind));
+  assert.equal(nodes(q.render(),node=>node.type?.name==='WordText').length>0,story.readingHelp);
+ }
+});
+
+test('all eleven reviews keep their story and legacy badges after reordering',async()=>{
+ const chapters=trail.storyLevels.filter(story=>phonics.phonicsReviewStories.includes(story.id));
+ const levels=[9,10,12,13,15,16,23,24,26,32,37];
+ assert.deepEqual(chapters.map(story=>story.level),levels);
+ const badges=new Map([['skysprig.lantern-phonics-badges.v1:local:1','[7,8,9,10,11,12,17,18,19,24,28]']]);
+ const f=fixture(progressFor(chapters.map(story=>[story,story.questions.length])),true,'local:1',badges);
+ const found=[];
+ for(const group of ['Small sentences','Everyday questions','Help a friend','Around the island']){
+  await f.click(caption(group));
+  for(const story of chapters){
+   const tile=storyTile(f.render(),story.id);
+   if(tile){assert.match(words(tile),new RegExp('Level '+story.level+' · Sound review'));found.push(story.level);}
+  }
+ }
+ assert.deepEqual(found,levels);
+ assert.deepEqual(nodes(f.render(),node=>node.type==='li'&&node.props['data-collected']).map(words),levels.map(level=>'Level '+level+'Collected'));
+});
+
+test('earlier review uses the original river story and recommendation respects the current saved frontier',async()=>{
+ const river=trail.storyById.get('story-trail-13');
+ const review=storyCount=>fixture(progressFor([[river,storyCount]]));
+ for(const [answered,disabled] of [[19,true],[20,false]]){
+  const f=review(answered);
+  await f.click(caption('Help a friend'));
+  const button=nodes(f.render(),node=>node.type==='button'&&words(node).includes('Revisit'))[0];
+  assert.equal(button.props.disabled,disabled);
+  if(disabled)assert.match(words(f.render()),/Finish Level 27/);
+  else assert.match(words(f.render()),/SUGGESTED NEXTThe Little Delivery/);
+ }
+ const old=trail.storyById.get('story-trail-4'),inserted=trail.storyById.get('story-trail-41');
+ const player=fixture(progressFor([[old,12]]));
+ assert.match(words(storyTile(player.render(),inserted.id)),/0 \/ 20/);
+ await player.click(caption('Small sentences'));
+ assert.match(words(storyTile(player.render(),old.id)),/12 \/ 20/);
+ await player.click(caption(old.title));
+ assert.match(words(player.render()),/Finish the sentence/);
+});
+
+test('new stories stay selectable and only the existing bridge stories show their bridge label',async()=>{
+ const f=fixture();
+ const visited=[];
+ for(const group of ['First words','Small sentences','Everyday questions','Help a friend','Around the island','Find the clues','Lantern stories']){
+  await f.click(caption(group));
+  for(const tile of nodes(f.render(),node=>node.type==='article'&&node.props['data-story-id'])){
+   const story=trail.storyById.get(tile.props['data-story-id']);
+   const button=nodes(tile,node=>node.type==='button')[0];
+   assert.ok(!button.props.disabled);
+   assert.equal(words(tile).includes('BRIDGE'),story.bridge);
+   visited.push(story.id);
+  }
+ }
+ assert.deepEqual(visited,trail.storyLevels.map(story=>story.id));
+});
+
+test('resuming question 38-17 and replaying its second clue use the new standalone recording',async()=>{
+ const chapter=trail.storyById.get('story-trail-38');
+ const audio=require('../outputs/sky-island-preview/rig/spiritVocabularyAudio.mjs').default;
+ const f=fixture(progressFor([[chapter,16]]),false);
+ await f.click(caption('Find the clues'));
+ await f.click(caption(chapter.title));
+ assert.ok(f.played[0]);
+ f.finishAudio();
+ assert.equal(f.played.at(-1),audio.prompts['story-trail-38-17']);
+ await f.click(node=>node.props['aria-label']==='Play clue 2');
+ assert.equal(f.played.at(-1),audio.prompts['story-trail-38-17']);
+ assert.ok(speakers(f.render()).length>=2);
 });

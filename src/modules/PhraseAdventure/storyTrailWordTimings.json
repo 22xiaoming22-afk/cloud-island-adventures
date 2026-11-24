@@ -5372,5 +5372,659 @@
         3.0199999809265137
       ]
     ]
+  },
+  "A blue car.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/30ec6a62f1ab1ac5184b91e5.wav",
+    "times": [
+      [
+        0,
+        0.2199999988079071
+      ],
+      [
+        0.2199999988079071,
+        0.5
+      ],
+      [
+        0.5,
+        0.9800000190734863
+      ]
+    ]
+  },
+  "A yellow banana.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/b6c7b13b79b53e47e3cd37f1.wav",
+    "times": [
+      [
+        0,
+        0.2199999988079071
+      ],
+      [
+        0.2199999988079071,
+        0.5
+      ],
+      [
+        0.5,
+        0.8799999952316284
+      ]
+    ]
+  },
+  "A red apple.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/08309379f151c85b92a414f5.wav",
+    "times": [
+      [
+        0,
+        0.23999999463558197
+      ],
+      [
+        0.23999999463558197,
+        0.5600000023841858
+      ],
+      [
+        0.5600000023841858,
+        0.8999999761581421
+      ]
+    ]
+  },
+  "A green backpack.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/6fc59a8d56126f15f883146f.wav",
+    "times": [
+      [
+        0,
+        0.36000001430511475
+      ],
+      [
+        0.36000001430511475,
+        0.8799999952316284
+      ],
+      [
+        0.8799999952316284,
+        1.440000057220459
+      ]
+    ]
+  },
+  "A white cat.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/0bde41c1345b739d4e8d811d.wav",
+    "times": [
+      [
+        0,
+        0.20000000298023224
+      ],
+      [
+        0.20000000298023224,
+        0.41999998688697815
+      ],
+      [
+        0.41999998688697815,
+        0.800000011920929
+      ]
+    ]
+  },
+  "Three cups.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/27236f8e929ad8096f4d2109.wav",
+    "times": [
+      [
+        0,
+        0.3799999952316284
+      ],
+      [
+        0.3799999952316284,
+        0.800000011920929
+      ]
+    ]
+  },
+  "Five bananas.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/afda25f2c004c95378215899.wav",
+    "times": [
+      [
+        0,
+        0.5199999809265137
+      ],
+      [
+        0.5199999809265137,
+        0.8600000143051147
+      ]
+    ]
+  },
+  "My brother.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/9a2fb6fa8609f060024c0a88.wav",
+    "times": [
+      [
+        0,
+        0.2199999988079071
+      ],
+      [
+        0.2199999988079071,
+        0.4399999976158142
+      ]
+    ]
+  },
+  "Four books.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/1e082153db304f8178f4fb8e.wav",
+    "times": [
+      [
+        0,
+        0.41999998688697815
+      ],
+      [
+        0.41999998688697815,
+        0.9200000166893005
+      ]
+    ]
+  },
+  "One cat.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/29a45e075d8d72d7b0fdc3af.wav",
+    "times": [
+      [
+        0,
+        0.41999998688697815
+      ],
+      [
+        0.41999998688697815,
+        0.7599999904632568
+      ]
+    ]
+  },
+  "My father.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/aa259ce006be4a4f41879bf3.wav",
+    "times": [
+      [
+        0,
+        0.4399999976158142
+      ],
+      [
+        0.4399999976158142,
+        0.8399999737739563
+      ]
+    ]
+  },
+  "My mother.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/129f139a2912b69ca9186cda.wav",
+    "times": [
+      [
+        0,
+        0.46000000834465027
+      ],
+      [
+        0.46000000834465027,
+        0.7799999713897705
+      ]
+    ]
+  },
+  "My sister.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/be29060e77fe4a459580f52e.wav",
+    "times": [
+      [
+        0,
+        0.36000001430511475
+      ],
+      [
+        0.36000001430511475,
+        0.7200000286102295
+      ]
+    ]
+  },
+  "My eyes.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/76de57f206afb0f85929c97b.wav",
+    "times": [
+      [
+        0,
+        0.46000000834465027
+      ],
+      [
+        0.46000000834465027,
+        1.100000023841858
+      ]
+    ]
+  },
+  "My mouth.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/a25f5ea4959b2d9842df61e1.wav",
+    "times": [
+      [
+        0,
+        0.4000000059604645
+      ],
+      [
+        0.4000000059604645,
+        0.8199999928474426
+      ]
+    ]
+  },
+  "My nose.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/dda78961f73373fbb1522977.wav",
+    "times": [
+      [
+        0,
+        0.3799999952316284
+      ],
+      [
+        0.3799999952316284,
+        0.9200000166893005
+      ]
+    ]
+  },
+  "My hair.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/95857d7b35bc0402e4d72553.wav",
+    "times": [
+      [
+        0,
+        0.3199999928474426
+      ],
+      [
+        0.3199999928474426,
+        0.6200000047683716
+      ]
+    ]
+  },
+  "A baby.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/2232130f031b1131b52239d9.wav",
+    "times": [
+      [
+        0,
+        0.3199999928474426
+      ],
+      [
+        0.3199999928474426,
+        0.6399999856948853
+      ]
+    ]
+  },
+  "Sad.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/1a991caf9d074a035bdca90a.wav",
+    "times": [
+      [
+        0,
+        0.5600000023841858
+      ]
+    ]
+  },
+  "My legs.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/dc62ef0f7aa57ba6a0dd95d3.wav",
+    "times": [
+      [
+        0,
+        0.2199999988079071
+      ],
+      [
+        0.2199999988079071,
+        0.5600000023841858
+      ]
+    ]
+  },
+  "Hungry!": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/a769e07bc1a71257f8a20ac6.wav",
+    "times": [
+      [
+        0,
+        0.6800000071525574
+      ]
+    ]
+  },
+  "Tired.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/8333cd42003aca4aae3b6681.wav",
+    "times": [
+      [
+        0,
+        0.41999998688697815
+      ]
+    ]
+  },
+  "Angry!": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/0a50c0d314cf24f9276c42e4.wav",
+    "times": [
+      [
+        0,
+        0.6200000047683716
+      ]
+    ]
+  },
+  "Happy!": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/a678289ddfd7a549a04cdbc7.wav",
+    "times": [
+      [
+        0,
+        0.2800000011920929
+      ]
+    ]
+  },
+  "A hat.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/73ff4b2fa61e98c4bb19a0f7.wav",
+    "times": [
+      [
+        0,
+        0.4000000059604645
+      ],
+      [
+        0.4000000059604645,
+        1.1200000047683716
+      ]
+    ]
+  },
+  "My shoes.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/72a8407d6c773e3e9db9fcbc.wav",
+    "times": [
+      [
+        0,
+        0.3799999952316284
+      ],
+      [
+        0.3799999952316284,
+        0.7799999713897705
+      ]
+    ]
+  },
+  "A shirt.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/03d807df3a644388fc32e29e.wav",
+    "times": [
+      [
+        0,
+        0.25999999046325684
+      ],
+      [
+        0.25999999046325684,
+        0.4399999976158142
+      ]
+    ]
+  },
+  "My pants.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/3ecaf7b735dadcf3499a6024.wav",
+    "times": [
+      [
+        0,
+        0.46000000834465027
+      ],
+      [
+        0.46000000834465027,
+        0.8799999952316284
+      ]
+    ]
+  },
+  "A horse.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/f2cebaa2380e4e78c0a76bea.wav",
+    "times": [
+      [
+        0,
+        0.30000001192092896
+      ],
+      [
+        0.30000001192092896,
+        0.9399999976158142
+      ]
+    ]
+  },
+  "A duck.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/50755d33e671bc1f824f4d3e.wav",
+    "times": [
+      [
+        0,
+        0.2800000011920929
+      ],
+      [
+        0.2800000011920929,
+        0.5199999809265137
+      ]
+    ]
+  },
+  "A dress.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/9acdb481a4b6563c1a7d1268.wav",
+    "times": [
+      [
+        0,
+        0.3199999928474426
+      ],
+      [
+        0.3199999928474426,
+        0.5400000214576721
+      ]
+    ]
+  },
+  "A pig.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/ac09074e7f21bb063511e9eb.wav",
+    "times": [
+      [
+        0,
+        0.4000000059604645
+      ],
+      [
+        0.4000000059604645,
+        0.6800000071525574
+      ]
+    ]
+  },
+  "A cow.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/fd38ce8efa9fbc817381648e.wav",
+    "times": [
+      [
+        0,
+        0.23999999463558197
+      ],
+      [
+        0.23999999463558197,
+        0.8199999928474426
+      ]
+    ]
+  },
+  "A chicken.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/2d283506440c8625f9424717.wav",
+    "times": [
+      [
+        0,
+        0.23999999463558197
+      ],
+      [
+        0.23999999463558197,
+        0.36000001430511475
+      ]
+    ]
+  },
+  "Some rice.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/6f377c56c1909aaa2d1d57e6.wav",
+    "times": [
+      [
+        0,
+        0.47999998927116394
+      ],
+      [
+        0.47999998927116394,
+        1.1799999475479126
+      ]
+    ]
+  },
+  "A cake.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/47e5ad0e5af16f25d236aca1.wav",
+    "times": [
+      [
+        0,
+        0.20000000298023224
+      ],
+      [
+        0.20000000298023224,
+        0.5199999809265137
+      ]
+    ]
+  },
+  "Some milk.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/c984d45b98ff8cccd707b8e3.wav",
+    "times": [
+      [
+        0,
+        0.4399999976158142
+      ],
+      [
+        0.4399999976158142,
+        0.7400000095367432
+      ]
+    ]
+  },
+  "An egg.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/2b3579d7343e2122734a1cbf.wav",
+    "times": [
+      [
+        0,
+        0.4399999976158142
+      ],
+      [
+        0.4399999976158142,
+        0.8999999761581421
+      ]
+    ]
+  },
+  "My bedroom.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/81a4056528140586c2d9a99c.wav",
+    "times": [
+      [
+        0,
+        0.36000001430511475
+      ],
+      [
+        0.36000001430511475,
+        0.8600000143051147
+      ]
+    ]
+  },
+  "The kitchen.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/40be2d395af52fc8e8ab2397.wav",
+    "times": [
+      [
+        0,
+        0.3199999928474426
+      ],
+      [
+        0.3199999928474426,
+        0.699999988079071
+      ]
+    ]
+  },
+  "The bathroom.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/5a72a4bb74757673b26728a3.wav",
+    "times": [
+      [
+        0,
+        0.25999999046325684
+      ],
+      [
+        0.25999999046325684,
+        0.8399999737739563
+      ]
+    ]
+  },
+  "A little house.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/25c8ebb7b5684cf325e2e219.wav",
+    "times": [
+      [
+        0,
+        0.2199999988079071
+      ],
+      [
+        0.2199999988079071,
+        0.47999998927116394
+      ],
+      [
+        0.47999998927116394,
+        0.9399999976158142
+      ]
+    ]
+  },
+  "Some juice.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/14d5874a71650ac05501d592.wav",
+    "times": [
+      [
+        0,
+        0.4000000059604645
+      ],
+      [
+        0.4000000059604645,
+        0.8399999737739563
+      ]
+    ]
+  },
+  "Six lanterns.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/ab4a667b86a146e335beea64.wav",
+    "times": [
+      [
+        0,
+        0.3799999952316284
+      ],
+      [
+        0.3799999952316284,
+        1.059999942779541
+      ]
+    ]
+  },
+  "Nine birds.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/02010a444fa7c7431844967a.wav",
+    "times": [
+      [
+        0,
+        0.5400000214576721
+      ],
+      [
+        0.5400000214576721,
+        1.0199999809265137
+      ]
+    ]
+  },
+  "A sofa.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/74f9eb65e031ea622110b33a.wav",
+    "times": [
+      [
+        0,
+        0.25999999046325684
+      ],
+      [
+        0.25999999046325684,
+        0.5
+      ]
+    ]
+  },
+  "Eight cups.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/5a148c4003a36c9550d79548.wav",
+    "times": [
+      [
+        0,
+        0.5199999809265137
+      ],
+      [
+        0.5199999809265137,
+        1
+      ]
+    ]
+  },
+  "Seven stones.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/73dc33a0d090490c48023d93.wav",
+    "times": [
+      [
+        0,
+        0.5
+      ],
+      [
+        0.5,
+        1.0199999809265137
+      ]
+    ]
+  },
+  "Ten lanterns.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/16d6ad82313ea7078f0e125f.wav",
+    "times": [
+      [
+        0,
+        0.36000001430511475
+      ],
+      [
+        0.36000001430511475,
+        1.1200000047683716
+      ]
+    ]
+  },
+  "Two apples.": {
+    "url": "/assets/cultivation/lantern-life-marin-v1/baae0acaabb18a97d0813ede.wav",
+    "times": [
+      [
+        0,
+        0.41999998688697815
+      ],
+      [
+        0.699999988079071,
+        1.2000000476837158
+      ]
+    ]
   }
 }

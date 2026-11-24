@@ -12,7 +12,7 @@ const worlds = [
   {
     name: "Lantern Trail",
     title: "跟著燈籠找線索",
-    description: "跟著靈寵探索 40 個故事，從生活單字一路玩到短句。",
+    description: "跟著靈寵探索 50 個故事，從生活單字一路玩到短句。",
     image: "/assets/cultivation/mission-scenes/turn-v2/lantern-lit-exit.webp",
     alt: "一隻提著燈籠的靈寵",
     className: styles.trailArt,
@@ -61,7 +61,7 @@ const gameplayFeatures = [
   {
     world: "Lantern Trail",
     title: "聽懂一句話，幫朋友解開線索",
-    description: "在 40 個故事裡，孩子先聽英文選圖片，再讀單字和短句。遇到不熟的字，可以按喇叭再聽一次。",
+    description: "在 50 個故事裡，孩子先聽英文選圖片，再讀單字和短句。遇到不熟的字，可以按喇叭再聽一次。",
     image: { src: "/assets/ink-jade-v1/gameplay/feature-lantern-v2.webp", alt: "燈籠小徑答對後，背包選項亮起，可以繼續下一題。" },
   },
   {

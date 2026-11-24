@@ -15,6 +15,7 @@ import { SPIRIT_CHARMS, createSpiritCharm } from "./spiritCharms";
 import { toggleEquipmentPreview, clearEquipmentPreview, type EquipmentPreview } from "./equipmentPreview";
 import {confirmAction,type ConfirmableAction} from '@/modules/ServerProgress/acknowledgement.mjs';
 import {RoomListening} from './RoomListening';
+import {spiritWordCue} from '../../../outputs/sky-island-preview/rig/spiritVocabulary.mjs';
 import {nextRoomQuest} from './roomQuest';
 import {roomSpeechTurn} from './roomItemSpeech.mjs';
 import lesson from './RoomListening.module.css';
@@ -72,7 +73,7 @@ function ItemArt({id,image,index}: {id:string;image:string;index:number}) {
   return <Image src={image} alt="" width={86} height={100} />;
 }
 
-export default function Room25D({ room, playerName, companions, coins, onBack, onChange, onBuyAvatar, onBuyAccessory, onBuyDecoration, onBuyBackground, onVocabulary }: SharedRoomProps) {
+export default function Room25D({ room, playerName, companions, coins, onBack, onChange, onBuyAvatar, onBuyAccessory, onBuyDecoration, onBuyBackground, trailVocabulary, onVocabulary }: SharedRoomProps) {
   const host = useRef<HTMLDivElement>(null);
   const controller = useRef<SanctuaryController | null>(null);
   const sound = useRef<SanctuarySound | null>(null);
@@ -81,9 +82,10 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   const lastRoomWord=useRef<{id:string;sentence:boolean}|null>(null);
   const [visitorQuest,setVisitorQuest]=useState<ReturnType<typeof nextRoomQuest>|null>(null);
   const stopVoice=useCallback(()=>{voice.current?.pause();voice.current=null;},[]);
-  const playVoice=useCallback((url:string,heard?:()=>void)=>{
+  const playVoice=useCallback((url:string,heard?:()=>void,following?:string)=>{
     stopVoice();if(document.hidden||document.documentElement.dataset.parentSessionPaused==='true')return;
     const player=new Audio(url);player.setAttribute('playsinline','');voice.current=player;
+    if(following)player.onended=()=>{if(voice.current!==player||document.hidden)return;player.onended=null;player.src=following;void player.play().catch(()=>{});};
     void player.play().then(()=>{if(voice.current===player)heard?.();},()=>{if(voice.current===player){lastRoomWord.current=null;setNotice('Tap again to hear it.');}});
   },[stopVoice]);
   const selectZone = useRef<(zone: SanctuaryZone) => void>(() => {});
@@ -166,7 +168,7 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   const showThumbnail=useShelfArt(panelScroll,shelfKey,"data-room-art");
   const heading = zone === "hero" ? "Your backpack" : ZONES.find(item => item.id === zone)?.name;
   const friend = companions.find(item => item.id === room.companionId);
-  const startQuest=()=>{if(!friend||actionPending.current||visitorQuest)return;lastRoomWord.current=null;const questions=nextRoomQuest();setVisitorQuest(questions);playVoice(questions[0].audio);};
+  const startQuest=()=>{if(!friend||actionPending.current||visitorQuest)return;lastRoomWord.current=null;const questions=nextRoomQuest(trailVocabulary);setVisitorQuest(questions);const cue=spiritWordCue(friend.name);if(cue)playVoice(cue.audio,cue.group!==3?()=>onVocabulary?.(cue.word,'heard'):undefined,questions[0].audio);else playVoice(questions[0].audio);};
   const hearItem=(item:RoomDecoration)=>{
     if(actionPending.current||visitorQuest||document.hidden||document.documentElement.dataset.parentSessionPaused==='true')return;
     const turn=roomSpeechTurn(item,lastRoomWord.current);

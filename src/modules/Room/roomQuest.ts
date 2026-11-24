@@ -1,10 +1,12 @@
-import type {FurnitureWord} from './furnitureWords';
+import {spiritReviewWords} from '../../../outputs/sky-island-preview/rig/spiritVocabulary.mjs';
+import {lifeStoryWords} from '../PhraseAdventure/storyTrail.mjs';
+import lifeAudio from '../PhraseAdventure/storyTrailLifeAudio.json' with {type:'json'};
 import {roomToyQuizCue,ROOM_TOY_QUIZ_WORDS} from './roomItemSpeech.mjs';
 
-type FindPrompt={kind:'find';target:FurnitureWord;text:string;audio:string};
+type FindPrompt={kind:'find';target:string;text:string;audio:string;trail?:true};
 type PlacePrompt={kind:'place';item:'lamp';target:'table'|'bed'|'chair';text:string;audio:string};
 type Prompt=FindPrompt|PlacePrompt;
-type Question=Prompt&{options:FurnitureWord[]};
+type Question=Prompt&{options:string[]};
 const classic=['chair','bed','table','lamp'] as const;
 const words=[...classic,...ROOM_TOY_QUIZ_WORDS];
 const findAudio={
@@ -26,13 +28,18 @@ export const roomQuestAudio=[...find,...place].map(prompt=>prompt.audio);
 // or matching the first question's target.
 const moveOrder=[0,2,1];
 
-export function roomQuest(visit:number):[Question,Question]{
- const identify=find[visit%find.length];
+const lifeClips:Record<string,string>=lifeAudio.words;
+export function roomQuest(visit:number,learned:readonly string[]=[]):[Question,Question]{
+ const reviewWords=[...new Set([...lifeStoryWords,...Object.keys(spiritReviewWords)])].filter(word=>learned.includes(word)&&(lifeClips[word]||spiritReviewWords[word]?.audio));
+ const review=reviewWords.length&&visit%2===1?reviewWords[Math.floor(visit/2)%reviewWords.length]:undefined;
+ const identify:FindPrompt=review
+  ?{kind:'find',target:review,text:review,trail:true,audio:lifeClips[review]??spiritReviewWords[review].audio!}
+  :find[visit%find.length];
  const move=place[moveOrder[visit%moveOrder.length]];
  const question=(prompt:Prompt,offset:number):Question=>{
-  const options:FurnitureWord[]=[prompt.target];
+  const options:string[]=[prompt.target];
   if(prompt.kind==='place')options.push(prompt.item);
-  const distractors=(prompt.kind==='find'?words:classic).filter(word=>!options.includes(word));
+  const distractors=(prompt.kind==='find'?review?[...new Set([...reviewWords,...words])]:words:classic).filter(word=>!options.includes(word));
   while(options.length<3){options.push(...distractors.splice((visit+offset)%distractors.length,1));}
   const shift=(visit+offset+Math.floor(visit/find.length))%options.length;
   return {...prompt,options:[...options.slice(shift),...options.slice(0,shift)]};
@@ -42,7 +49,7 @@ export function roomQuest(visit:number):[Question,Question]{
 
 // Keep the rotation when navigating away and back, without storing progress.
 let visitCount:number|undefined;
-export function nextRoomQuest(){
+export function nextRoomQuest(learned:readonly string[]=[]){
  visitCount??=Math.floor(Math.random()*find.length);
- return roomQuest(visitCount++);
+ return roomQuest(visitCount++,learned);
 }

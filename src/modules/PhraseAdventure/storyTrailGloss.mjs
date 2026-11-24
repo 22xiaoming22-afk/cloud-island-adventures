@@ -3,6 +3,23 @@ import {storyWords} from './storyTrail.mjs';
 // For words that cannot be shown by themselves, show the example's picture,
 // clearly labeled as context rather than as a literal definition.
 const usage=`
+animals|動物|living creatures like birds and cats
+apples|蘋果|round fruits with a crisp bite
+bananas|香蕉|long, curved fruits
+books|書|sets of pages you can read
+breakfast|早餐|the first meal of the day
+count|數一數|say how many there are
+cups|杯子|small containers to drink from
+eyes|眼睛|the parts you see with
+family|家人|people who belong to the same family
+feel|感覺|have a feeling
+hello|你好|a word used to greet someone
+how|怎麼樣|asks the way something is
+lanterns|燈籠|lights you can carry
+legs|腿|the parts you stand and walk on
+makes|做、製作|puts things together to create something
+say|說|use words to tell someone something
+stones|石頭|small pieces of rock
 a|一個／一隻|one of something
 an|一個／一隻|one of something, before a vowel sound
 the|那個／這個|the one we are talking about

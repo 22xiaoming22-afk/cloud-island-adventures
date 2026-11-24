@@ -73,6 +73,23 @@ test('database aggregates duplicate events without exposing accounts or touching
   await db.exec('reset role');
   assert.equal((await db.query('select balance from private.speaking_coin_wallet')).rows[0].balance,3);
   assert.equal((await db.query("select count(*)::int as n from private.ops_insight_daily where subject='40'")).rows[0].n,0);
+  // Apply the new catalog to a database with live-format, old display-number events.
+  await db.exec('create table private.online_questions(question_id text primary key,answer_id text,choices jsonb,previous_id text)');
+  await claims(player,playerSession);
+  await record('trail_start','7');
+  await record('trail_retry','7');
+  await db.exec('reset role');
+  await db.exec(await source('supabase/migrations/20261124122135_lantern_trail_fifty.sql'));
+  await claims(player,playerSession);
+  await record('trail_start','story-trail-4');
+  await record('trail_done','story-trail-4');
+  for(const id of [41,42,43,44,45,46,47,48,49,50])await record('trail_start','story-trail-'+id);
+  await assert.rejects(()=>record('trail_start','story-trail-51'),{code:'23514'});
+  await claims(moderator,session);
+  const revised=(await report()).trail;
+  assert.deepEqual(revised.find(row=>row.level===9),{level:9,started:1,completed:1,retried:1});
+  assert.deepEqual(revised.filter(row=>![1,2,9].includes(row.level)).map(row=>row.level),[7,8,11,14,17,22,25,31,36,43]);
+  await db.exec('reset role');
   await db.query('update private.ops_insight_policy set collection_enabled=false');
   await claims(player,playerSession);await assert.rejects(()=>record('trail_start','3'),{code:'42501'});
   const ts=require('typescript'),React=require('react');

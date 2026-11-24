@@ -28,7 +28,7 @@ export function AdventureHome({ onGo, onSpiritRoom,playerName,directIsland=false
       <span className={styles.trailCopy}>
         <span className={styles.trailEyebrow}>{t('STORY ADVENTURE','故事冒險')}</span>
         <strong>Lantern Trail</strong>{chinese&&<span className={styles.trailChinese} lang="zh-Hant">燈籠小徑</span>}
-        <small>{t('40 stories, from first words to short sentences.','40 個故事，從生活單字學到短句。')}</small>
+        <small>{t('50 stories, from first words to short sentences.','50 個故事，從生活單字學到短句。')}</small>
         <span className={styles.trailAction}>{t('Explore stories','開始探索')} <span aria-hidden="true">→</span></span>
       </span>
     </button>

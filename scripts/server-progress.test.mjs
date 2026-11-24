@@ -174,3 +174,35 @@ test('rate limits reject new actions but never block idempotent recovery',async(
  assert.equal((await command(uid,{...buy,itemId:'phoenix-robes'},2)).reason,'rate_limited');
  assert.equal((await command(uid,buy,1,request)).replayed,true);assert.equal((await read(uid)).state.missions.inventory['Poké Coin'],17);
 });
+
+test('an existing account resumes the same Lantern story after 50-level catalog migration',async()=>{
+ const {storyById}=await import('../src/modules/PhraseAdventure/storyTrail.mjs');
+ const migration=name=>fs.readFileSync(new URL('../supabase/migrations/'+name,import.meta.url),'utf8');
+ await db.exec(migration('20261112042905_story_trail_questions.sql'));
+ await db.exec(migration('20261112080232_story_trail_bridge_levels.sql'));
+ const uid=await user();
+ let state=await initialize(uid);
+ const oldStory=storyById.get('story-trail-4');
+ const newStory=storyById.get('story-trail-41');
+ const answer=(question,answerId=question.answer)=>command(uid,{type:'phrase_answer',questionId:question.id,answerId},state.revision);
+ state=await answer(oldStory.questions[0],oldStory.questions[0].choices.find(c=>c.id!==oldStory.questions[0].answer).id);
+ assert.equal(state.result.correct,false);
+ for(const q of oldStory.questions.slice(0,12)){
+  state=await answer(q);
+  assert.equal(state.result.correct,true);
+ }
+ const previous=(await read(uid)).state.phraseAdventure.questions;
+ assert.equal(previous[oldStory.questions[0].id].attempts,2);
+ assert.equal(Object.keys(previous).length,12);
+ const upgrade=migration('20261124122135_lantern_trail_fifty.sql');
+ await db.exec(upgrade.split('-- Old clients send')[0]);
+ assert.deepEqual((await read(uid)).state.phraseAdventure.questions,previous);
+ assert.equal(newStory.questions.filter(q=>previous[q.id]?.correct).length,0);
+ assert.equal(oldStory.level,9);
+ state=await answer(oldStory.questions[12]);
+ assert.equal(state.result.correct,true);
+ assert.equal((await answer(newStory.questions[1])).reason,'previous_question');
+ state=await answer(newStory.questions[0]);
+ assert.equal(state.result.correct,true);
+ assert.equal(state.state.phraseAdventure.questions[oldStory.questions[0].id].attempts,2);
+});

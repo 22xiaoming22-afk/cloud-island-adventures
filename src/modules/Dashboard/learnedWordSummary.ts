@@ -1,13 +1,14 @@
 import {normalizePhraseProgress} from '@/modules/PhraseAdventure/content.mjs';
 import {storyLevels,storyWords} from '@/modules/PhraseAdventure/storyTrail.mjs';
 import {trailExposure,validTrailScope} from '@/modules/PhraseAdventure/trailExposure';
+import {spiritReviewWords} from '../../../outputs/sky-island-preview/rig/spiritVocabulary.mjs';
 import {PLAY_WORDS,readPlayVocabulary} from '../../../outputs/sky-island-preview/rig/playVocabulary.mjs';
 import {ROOM_WORDS} from '@/modules/Room/roomItemSpeech.mjs';
 
 type StorageReader=Pick<Storage,'getItem'>;
 const questions=storyLevels.flatMap(level=>level.questions);
 const roomWords=Object.fromEntries(Object.entries(ROOM_WORDS).map(([word,[zh]])=>[word,{zh}]));
-const dictionary:Readonly<Record<string,{zh:string}>>={...storyWords,...roomWords,...PLAY_WORDS};
+const dictionary:Readonly<Record<string,{zh:string}>>={...spiritReviewWords,...storyWords,...roomWords,...PLAY_WORDS};
 
 export function learnedWordSummary(scope:string,progress:unknown,storage:StorageReader=localStorage){
  if(!validTrailScope(scope))return [];

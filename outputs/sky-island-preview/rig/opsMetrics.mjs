@@ -8,7 +8,7 @@ const scenes=new Set(['lobby','story','room','island','cave','speaking']);
 const devices=new Set(['keyboard','small-touch','large-touch']);
 export const slowLoadMs=8000;
 export function validOpsMetric(kind,subject,device){
- if(trail.has(kind))return device==='none'&&/^(?:[1-9]|[1-3][0-9]|40)$/.test(subject);
+ if(trail.has(kind))return device==='none'&&/^(?:[1-9]|[1-3][0-9]|40|story-trail-(?:[1-9]|[1-4][0-9]|50))$/.test(subject);
  if(journey.has(kind))return subject==='first'&&device==='none';
  return health.has(kind)&&scenes.has(subject)&&devices.has(device);
 }

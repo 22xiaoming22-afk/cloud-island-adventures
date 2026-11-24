@@ -1,7 +1,7 @@
 "use client";
 import {AdventureLoading} from '@/modules/UI/AdventureLoading';
 import {notePlayWord} from '../../../outputs/sky-island-preview/rig/playVocabulary.mjs';
-import {noteTrailPreview} from '@/modules/PhraseAdventure/trailExposure';
+import {noteTrailPreview,trailExposure} from '@/modules/PhraseAdventure/trailExposure';
 import {useRouter} from 'next/navigation';
 import dynamic from 'next/dynamic';
 import {UiText} from "@/modules/UI/GameIcon";
@@ -125,7 +125,7 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
   }
 
   if (screen === "room") {
-    return <SharedRoom room={{...save.room,heroGender:player?.gender||'boy'}} playerName={player?.name} companions={roomCompanions} coins={coins(save)} onBack={goHome} onVocabulary={(word, outcome)=>{notePlayWord(String(activeSlot),word,outcome);if(outcome!=="miss")noteTrailPreview(String(activeSlot),[word]);}} onBuyAvatar={(avatar: RoomAvatar) => {
+    return <SharedRoom room={{...save.room,heroGender:player?.gender||'boy'}} playerName={player?.name} companions={roomCompanions} coins={coins(save)} onBack={goHome} trailVocabulary={Object.keys(trailExposure(String(activeSlot),save.phraseAdventure).words)} onVocabulary={(word, outcome)=>{notePlayWord(String(activeSlot),word,outcome);if(outcome!=="miss")noteTrailPreview(String(activeSlot),[word]);}} onBuyAvatar={(avatar: RoomAvatar) => {
       setSave((current) => {
         const unlockedAvatarIds = current.room.unlockedAvatarIds ?? ["forest-explorer"];
         if (unlockedAvatarIds.includes(avatar.id) || coins(current) < avatar.cost) return current;

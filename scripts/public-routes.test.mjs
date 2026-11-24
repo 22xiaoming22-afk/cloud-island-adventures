@@ -176,7 +176,7 @@ function adventureFixture({profile=true,speaking=false,onlineAccount=null}={}){
   '@/modules/ServerProgress/OnlineAdventure':{OnlineAdventure:Online},
   '@/modules/Save/adventureWallet':{mergeAdventureCredit:unchanged},'@/modules/Save/speakingHealth':{mergeSpeakingHealthSave:unchanged},
   '@/modules/ParentAccess/useSpeakingAccess':{useSpeakingAccess:()=>speaking},
-  '@/modules/PhraseAdventure/trailExposure':{noteTrailPreview:()=>{}},
+  '@/modules/PhraseAdventure/trailExposure':{noteTrailPreview:()=>{},trailExposure:()=>({words:{},sentences:[]})},
   '../../../outputs/sky-island-preview/rig/playVocabulary.mjs':{notePlayWord:()=>{}},
   '@/modules/PhraseAdventure/StoryTrailAdventure':{StoryTrailAdventure:Phrase},
   '@/modules/Save/phraseAdventureProgress':{mergePhraseProgressSave:unchanged},

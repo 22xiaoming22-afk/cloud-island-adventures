@@ -1,0 +1,5866 @@
+{
+  "order": [
+    "story-trail-1",
+    "story-trail-2",
+    "story-trail-3",
+    "story-trail-31",
+    "story-trail-32",
+    "story-trail-33",
+    "story-trail-41",
+    "story-trail-42",
+    "story-trail-4",
+    "story-trail-5",
+    "story-trail-43",
+    "story-trail-6",
+    "story-trail-7",
+    "story-trail-44",
+    "story-trail-8",
+    "story-trail-9",
+    "story-trail-45",
+    "story-trail-34",
+    "story-trail-35",
+    "story-trail-36",
+    "story-trail-37",
+    "story-trail-46",
+    "story-trail-10",
+    "story-trail-11",
+    "story-trail-47",
+    "story-trail-12",
+    "story-trail-13",
+    "story-trail-14",
+    "story-trail-15",
+    "story-trail-16",
+    "story-trail-48",
+    "story-trail-17",
+    "story-trail-18",
+    "story-trail-19",
+    "story-trail-20",
+    "story-trail-49",
+    "story-trail-21",
+    "story-trail-22",
+    "story-trail-23",
+    "story-trail-38",
+    "story-trail-39",
+    "story-trail-40",
+    "story-trail-50",
+    "story-trail-24",
+    "story-trail-25",
+    "story-trail-26",
+    "story-trail-27",
+    "story-trail-28",
+    "story-trail-29",
+    "story-trail-30"
+  ],
+  "chapters": [
+    {
+      "id": "story-trail-41",
+      "title": "A Colorful Picnic",
+      "zh": "彩色的野餐",
+      "opening": "Look! Red, blue, green, yellow, white.",
+      "intro": "雲狐在野餐時發現好多顏色。",
+      "beats": [
+        {
+          "word": "red",
+          "zh": "一顆紅色的蘋果。",
+          "text": "A red apple.",
+          "meaning": "紅色",
+          "definition": "a color the color of berries",
+          "gap": "A ___ apple."
+        },
+        {
+          "word": "blue",
+          "zh": "一輛藍色的汽車。",
+          "text": "A blue car.",
+          "meaning": "藍色",
+          "definition": "a color like a clear sky",
+          "gap": "A ___ car."
+        },
+        {
+          "word": "green",
+          "zh": "一個綠色的背包。",
+          "text": "A green backpack.",
+          "meaning": "綠色",
+          "definition": "a color like fresh leaves",
+          "gap": "A ___ backpack."
+        },
+        {
+          "word": "yellow",
+          "zh": "一根黃色的香蕉。",
+          "text": "A yellow banana.",
+          "meaning": "黃色",
+          "definition": "a color like sunshine",
+          "gap": "A ___ banana."
+        },
+        {
+          "word": "white",
+          "zh": "一隻白色的貓。",
+          "text": "A white cat.",
+          "meaning": "白色",
+          "definition": "a color like snow",
+          "gap": "A ___ cat."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-trail-41-1",
+          "stage": 0,
+          "beat": {
+            "word": "red",
+            "zh": "一顆紅色的蘋果。",
+            "text": "A red apple.",
+            "gap": "A ___ apple."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "red"
+            },
+            {
+              "id": "2",
+              "word": "green"
+            },
+            {
+              "id": "3",
+              "word": "yellow"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-41-2",
+          "stage": 0,
+          "beat": {
+            "word": "blue",
+            "zh": "一輛藍色的汽車。",
+            "text": "A blue car.",
+            "gap": "A ___ car."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "yellow"
+            },
+            {
+              "id": "2",
+              "word": "blue"
+            },
+            {
+              "id": "3",
+              "word": "white"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-41-3",
+          "stage": 0,
+          "beat": {
+            "word": "green",
+            "zh": "一個綠色的背包。",
+            "text": "A green backpack.",
+            "gap": "A ___ backpack."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "white"
+            },
+            {
+              "id": "2",
+              "word": "red"
+            },
+            {
+              "id": "3",
+              "word": "green"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-41-4",
+          "stage": 0,
+          "beat": {
+            "word": "yellow",
+            "zh": "一根黃色的香蕉。",
+            "text": "A yellow banana.",
+            "gap": "A ___ banana."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "yellow"
+            },
+            {
+              "id": "2",
+              "word": "red"
+            },
+            {
+              "id": "3",
+              "word": "blue"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-41-5",
+          "stage": 0,
+          "beat": {
+            "word": "white",
+            "zh": "一隻白色的貓。",
+            "text": "A white cat.",
+            "gap": "A ___ cat."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "blue"
+            },
+            {
+              "id": "2",
+              "word": "white"
+            },
+            {
+              "id": "3",
+              "word": "green"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-41-6",
+          "stage": 1,
+          "beat": {
+            "word": "green",
+            "zh": "一個綠色的背包。",
+            "text": "A green backpack.",
+            "gap": "A ___ backpack."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "yellow"
+            },
+            {
+              "id": "2",
+              "word": "white"
+            },
+            {
+              "id": "3",
+              "word": "green"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-41-7",
+          "stage": 1,
+          "beat": {
+            "word": "yellow",
+            "zh": "一根黃色的香蕉。",
+            "text": "A yellow banana.",
+            "gap": "A ___ banana."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "yellow"
+            },
+            {
+              "id": "2",
+              "word": "white"
+            },
+            {
+              "id": "3",
+              "word": "red"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-41-8",
+          "stage": 1,
+          "beat": {
+            "word": "white",
+            "zh": "一隻白色的貓。",
+            "text": "A white cat.",
+            "gap": "A ___ cat."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "red"
+            },
+            {
+              "id": "2",
+              "word": "white"
+            },
+            {
+              "id": "3",
+              "word": "blue"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-41-9",
+          "stage": 1,
+          "beat": {
+            "word": "red",
+            "zh": "一顆紅色的蘋果。",
+            "text": "A red apple.",
+            "gap": "A ___ apple."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "green"
+            },
+            {
+              "id": "2",
+              "word": "yellow"
+            },
+            {
+              "id": "3",
+              "word": "red"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-41-10",
+          "stage": 1,
+          "beat": {
+            "word": "blue",
+            "zh": "一輛藍色的汽車。",
+            "text": "A blue car.",
+            "gap": "A ___ car."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "blue"
+            },
+            {
+              "id": "2",
+              "word": "yellow"
+            },
+            {
+              "id": "3",
+              "word": "white"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-41-11",
+          "stage": 2,
+          "beat": {
+            "word": "red",
+            "zh": "一顆紅色的蘋果。",
+            "text": "A red apple.",
+            "gap": "A ___ apple."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "white"
+            },
+            {
+              "id": "2",
+              "word": "red"
+            },
+            {
+              "id": "3",
+              "word": "blue"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-41-12",
+          "stage": 2,
+          "beat": {
+            "word": "blue",
+            "zh": "一輛藍色的汽車。",
+            "text": "A blue car.",
+            "gap": "A ___ car."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "red"
+            },
+            {
+              "id": "2",
+              "word": "green"
+            },
+            {
+              "id": "3",
+              "word": "blue"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-41-13",
+          "stage": 2,
+          "beat": {
+            "word": "green",
+            "zh": "一個綠色的背包。",
+            "text": "A green backpack.",
+            "gap": "A ___ backpack."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "green"
+            },
+            {
+              "id": "2",
+              "word": "blue"
+            },
+            {
+              "id": "3",
+              "word": "yellow"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-41-14",
+          "stage": 2,
+          "beat": {
+            "word": "yellow",
+            "zh": "一根黃色的香蕉。",
+            "text": "A yellow banana.",
+            "gap": "A ___ banana."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "green"
+            },
+            {
+              "id": "2",
+              "word": "yellow"
+            },
+            {
+              "id": "3",
+              "word": "white"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-41-15",
+          "stage": 2,
+          "beat": {
+            "word": "white",
+            "zh": "一隻白色的貓。",
+            "text": "A white cat.",
+            "gap": "A ___ cat."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "yellow"
+            },
+            {
+              "id": "2",
+              "word": "red"
+            },
+            {
+              "id": "3",
+              "word": "white"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-41-16",
+          "stage": 3,
+          "beat": {
+            "word": "red",
+            "zh": "一顆紅色的蘋果。",
+            "text": "A red apple.",
+            "gap": "A ___ apple."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "red",
+              "image": "/assets/cultivation/lantern-life-v1/red-apple.webp"
+            },
+            {
+              "id": "2",
+              "word": "green",
+              "image": "/assets/cultivation/lantern-life-v1/green-apple.webp"
+            },
+            {
+              "id": "3",
+              "word": "yellow",
+              "image": "/assets/cultivation/lantern-life-v1/yellow-apple.webp"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture.",
+          "listeningSentence": {
+            "text": "I see a red apple.",
+            "zh": "我看到一顆紅色的蘋果。"
+          }
+        },
+        {
+          "id": "story-trail-41-17",
+          "stage": 3,
+          "beat": {
+            "word": "blue",
+            "zh": "一輛藍色的汽車。",
+            "text": "A blue car.",
+            "gap": "A ___ car."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "white",
+              "image": "/assets/cultivation/lantern-life-v1/white-car.webp"
+            },
+            {
+              "id": "2",
+              "word": "blue",
+              "image": "/assets/cultivation/lantern-life-v1/blue-car.webp"
+            },
+            {
+              "id": "3",
+              "word": "red",
+              "image": "/assets/cultivation/lantern-life-v1/red-car.webp"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture.",
+          "listeningSentence": {
+            "text": "The car is blue.",
+            "zh": "汽車是藍色的。"
+          }
+        },
+        {
+          "id": "story-trail-41-18",
+          "stage": 3,
+          "beat": {
+            "word": "green",
+            "zh": "一個綠色的背包。",
+            "text": "A green backpack.",
+            "gap": "A ___ backpack."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "blue",
+              "image": "/assets/cultivation/lantern-life-v1/blue-backpack.webp"
+            },
+            {
+              "id": "2",
+              "word": "yellow",
+              "image": "/assets/cultivation/lantern-life-v1/yellow-backpack.webp"
+            },
+            {
+              "id": "3",
+              "word": "green",
+              "image": "/assets/cultivation/lantern-life-v1/green-backpack.webp"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture.",
+          "listeningSentence": {
+            "text": "My backpack is green.",
+            "zh": "我的背包是綠色的。"
+          }
+        },
+        {
+          "id": "story-trail-41-19",
+          "stage": 3,
+          "beat": {
+            "word": "yellow",
+            "zh": "一根黃色的香蕉。",
+            "text": "A yellow banana.",
+            "gap": "A ___ banana."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "yellow",
+              "image": "/assets/cultivation/lantern-life-v1/yellow-banana.webp"
+            },
+            {
+              "id": "2",
+              "word": "red",
+              "image": "/assets/cultivation/lantern-life-v1/red-banana.webp"
+            },
+            {
+              "id": "3",
+              "word": "green",
+              "image": "/assets/cultivation/lantern-life-v1/green-banana.webp"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture.",
+          "listeningSentence": {
+            "text": "The banana is yellow.",
+            "zh": "香蕉是黃色的。"
+          }
+        },
+        {
+          "id": "story-trail-41-20",
+          "stage": 3,
+          "beat": {
+            "word": "white",
+            "zh": "一隻白色的貓。",
+            "text": "A white cat.",
+            "gap": "A ___ cat."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "yellow",
+              "image": "/assets/cultivation/lantern-life-v1/yellow-cat.webp"
+            },
+            {
+              "id": "2",
+              "word": "white",
+              "image": "/assets/cultivation/lantern-life-v1/white-cat.webp"
+            },
+            {
+              "id": "3",
+              "word": "blue",
+              "image": "/assets/cultivation/lantern-life-v1/blue-cat.webp"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture.",
+          "listeningSentence": {
+            "text": "The cat is white.",
+            "zh": "貓是白色的。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-trail-42",
+      "title": "Count the Picnic",
+      "zh": "數一數野餐",
+      "opening": "One, two, three, four, five!",
+      "intro": "雲狐數一數野餐要帶的東西。",
+      "beats": [
+        {
+          "word": "one",
+          "zh": "一隻貓。",
+          "text": "One cat.",
+          "meaning": "一",
+          "definition": "the number 1",
+          "gap": "___ cat."
+        },
+        {
+          "word": "two",
+          "zh": "兩顆蘋果。",
+          "text": "Two apples.",
+          "meaning": "二",
+          "definition": "the number 2",
+          "gap": "___ apples."
+        },
+        {
+          "word": "three",
+          "zh": "三個杯子。",
+          "text": "Three cups.",
+          "meaning": "三",
+          "definition": "the number 3",
+          "gap": "___ cups."
+        },
+        {
+          "word": "four",
+          "zh": "四本書。",
+          "text": "Four books.",
+          "meaning": "四",
+          "definition": "the number 4",
+          "gap": "___ books."
+        },
+        {
+          "word": "five",
+          "zh": "五根香蕉。",
+          "text": "Five bananas.",
+          "meaning": "五",
+          "definition": "the number 5",
+          "gap": "___ bananas."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-trail-42-1",
+          "stage": 0,
+          "beat": {
+            "word": "one",
+            "zh": "一隻貓。",
+            "text": "One cat.",
+            "gap": "___ cat."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "one"
+            },
+            {
+              "id": "2",
+              "word": "three"
+            },
+            {
+              "id": "3",
+              "word": "four"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-42-2",
+          "stage": 0,
+          "beat": {
+            "word": "two",
+            "zh": "兩顆蘋果。",
+            "text": "Two apples.",
+            "gap": "___ apples."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "four"
+            },
+            {
+              "id": "2",
+              "word": "two"
+            },
+            {
+              "id": "3",
+              "word": "five"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-42-3",
+          "stage": 0,
+          "beat": {
+            "word": "three",
+            "zh": "三個杯子。",
+            "text": "Three cups.",
+            "gap": "___ cups."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "five"
+            },
+            {
+              "id": "2",
+              "word": "one"
+            },
+            {
+              "id": "3",
+              "word": "three"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-42-4",
+          "stage": 0,
+          "beat": {
+            "word": "four",
+            "zh": "四本書。",
+            "text": "Four books.",
+            "gap": "___ books."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "four"
+            },
+            {
+              "id": "2",
+              "word": "one"
+            },
+            {
+              "id": "3",
+              "word": "two"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-42-5",
+          "stage": 0,
+          "beat": {
+            "word": "five",
+            "zh": "五根香蕉。",
+            "text": "Five bananas.",
+            "gap": "___ bananas."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "two"
+            },
+            {
+              "id": "2",
+              "word": "five"
+            },
+            {
+              "id": "3",
+              "word": "three"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-42-6",
+          "stage": 1,
+          "beat": {
+            "word": "three",
+            "zh": "三個杯子。",
+            "text": "Three cups.",
+            "gap": "___ cups."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "four"
+            },
+            {
+              "id": "2",
+              "word": "five"
+            },
+            {
+              "id": "3",
+              "word": "three"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-42-7",
+          "stage": 1,
+          "beat": {
+            "word": "four",
+            "zh": "四本書。",
+            "text": "Four books.",
+            "gap": "___ books."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "four"
+            },
+            {
+              "id": "2",
+              "word": "five"
+            },
+            {
+              "id": "3",
+              "word": "one"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-42-8",
+          "stage": 1,
+          "beat": {
+            "word": "five",
+            "zh": "五根香蕉。",
+            "text": "Five bananas.",
+            "gap": "___ bananas."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "one"
+            },
+            {
+              "id": "2",
+              "word": "five"
+            },
+            {
+              "id": "3",
+              "word": "two"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-42-9",
+          "stage": 1,
+          "beat": {
+            "word": "one",
+            "zh": "一隻貓。",
+            "text": "One cat.",
+            "gap": "___ cat."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "three"
+            },
+            {
+              "id": "2",
+              "word": "four"
+            },
+            {
+              "id": "3",
+              "word": "one"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-42-10",
+          "stage": 1,
+          "beat": {
+            "word": "two",
+            "zh": "兩顆蘋果。",
+            "text": "Two apples.",
+            "gap": "___ apples."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "two"
+            },
+            {
+              "id": "2",
+              "word": "four"
+            },
+            {
+              "id": "3",
+              "word": "five"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-42-11",
+          "stage": 2,
+          "beat": {
+            "word": "one",
+            "zh": "一隻貓。",
+            "text": "One cat.",
+            "gap": "___ cat."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "five"
+            },
+            {
+              "id": "2",
+              "word": "one"
+            },
+            {
+              "id": "3",
+              "word": "two"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-42-12",
+          "stage": 2,
+          "beat": {
+            "word": "two",
+            "zh": "兩顆蘋果。",
+            "text": "Two apples.",
+            "gap": "___ apples."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "one"
+            },
+            {
+              "id": "2",
+              "word": "three"
+            },
+            {
+              "id": "3",
+              "word": "two"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-42-13",
+          "stage": 2,
+          "beat": {
+            "word": "three",
+            "zh": "三個杯子。",
+            "text": "Three cups.",
+            "gap": "___ cups."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "three"
+            },
+            {
+              "id": "2",
+              "word": "two"
+            },
+            {
+              "id": "3",
+              "word": "four"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-42-14",
+          "stage": 2,
+          "beat": {
+            "word": "four",
+            "zh": "四本書。",
+            "text": "Four books.",
+            "gap": "___ books."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "three"
+            },
+            {
+              "id": "2",
+              "word": "four"
+            },
+            {
+              "id": "3",
+              "word": "five"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-42-15",
+          "stage": 2,
+          "beat": {
+            "word": "five",
+            "zh": "五根香蕉。",
+            "text": "Five bananas.",
+            "gap": "___ bananas."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "four"
+            },
+            {
+              "id": "2",
+              "word": "one"
+            },
+            {
+              "id": "3",
+              "word": "five"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-42-16",
+          "stage": 3,
+          "beat": {
+            "word": "one",
+            "zh": "一隻貓。",
+            "text": "One cat.",
+            "gap": "___ cat."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "one",
+              "image": "/assets/cultivation/lantern-life-v1/1-cat.webp"
+            },
+            {
+              "id": "2",
+              "word": "two",
+              "image": "/assets/cultivation/lantern-life-v1/2-cat.webp"
+            },
+            {
+              "id": "3",
+              "word": "three",
+              "image": "/assets/cultivation/lantern-life-v1/3-cat.webp"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture.",
+          "listeningSentence": {
+            "text": "I see one cat.",
+            "zh": "我看到一隻貓。"
+          }
+        },
+        {
+          "id": "story-trail-42-17",
+          "stage": 3,
+          "beat": {
+            "word": "two",
+            "zh": "兩顆蘋果。",
+            "text": "Two apples.",
+            "gap": "___ apples."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "one",
+              "image": "/assets/cultivation/lantern-life-v1/1-apple.webp"
+            },
+            {
+              "id": "2",
+              "word": "two",
+              "image": "/assets/cultivation/lantern-life-v1/2-apple.webp"
+            },
+            {
+              "id": "3",
+              "word": "four",
+              "image": "/assets/cultivation/lantern-life-v1/4-apple.webp"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture.",
+          "listeningSentence": {
+            "text": "I have two apples.",
+            "zh": "我有兩顆蘋果。"
+          }
+        },
+        {
+          "id": "story-trail-42-18",
+          "stage": 3,
+          "beat": {
+            "word": "three",
+            "zh": "三個杯子。",
+            "text": "Three cups.",
+            "gap": "___ cups."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "five",
+              "image": "/assets/cultivation/lantern-life-v1/5-cup.webp"
+            },
+            {
+              "id": "2",
+              "word": "two",
+              "image": "/assets/cultivation/lantern-life-v1/2-cup.webp"
+            },
+            {
+              "id": "3",
+              "word": "three",
+              "image": "/assets/cultivation/lantern-life-v1/3-cup.webp"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture.",
+          "listeningSentence": {
+            "text": "There are three cups.",
+            "zh": "那裡有三個杯子。"
+          }
+        },
+        {
+          "id": "story-trail-42-19",
+          "stage": 3,
+          "beat": {
+            "word": "four",
+            "zh": "四本書。",
+            "text": "Four books.",
+            "gap": "___ books."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "four",
+              "image": "/assets/cultivation/lantern-life-v1/4-book.webp"
+            },
+            {
+              "id": "2",
+              "word": "three",
+              "image": "/assets/cultivation/lantern-life-v1/3-book.webp"
+            },
+            {
+              "id": "3",
+              "word": "one",
+              "image": "/assets/cultivation/lantern-life-v1/1-book.webp"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture.",
+          "listeningSentence": {
+            "text": "We have four books.",
+            "zh": "我們有四本書。"
+          }
+        },
+        {
+          "id": "story-trail-42-20",
+          "stage": 3,
+          "beat": {
+            "word": "five",
+            "zh": "五根香蕉。",
+            "text": "Five bananas.",
+            "gap": "___ bananas."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "two",
+              "image": "/assets/cultivation/lantern-life-v1/2-banana.webp"
+            },
+            {
+              "id": "2",
+              "word": "five",
+              "image": "/assets/cultivation/lantern-life-v1/5-banana.webp"
+            },
+            {
+              "id": "3",
+              "word": "four",
+              "image": "/assets/cultivation/lantern-life-v1/4-banana.webp"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture.",
+          "listeningSentence": {
+            "text": "We have five bananas.",
+            "zh": "我們有五根香蕉。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-trail-43",
+      "title": "Family Night",
+      "zh": "家人來過夜",
+      "opening": "My family is here!",
+      "intro": "雲狐的家人來家裡過夜。",
+      "beats": [
+        {
+          "word": "mother",
+          "zh": "我的媽媽。",
+          "text": "My mother.",
+          "meaning": "媽媽",
+          "definition": "your mom",
+          "gap": "My ___."
+        },
+        {
+          "word": "father",
+          "zh": "我的爸爸。",
+          "text": "My father.",
+          "meaning": "爸爸",
+          "definition": "your dad",
+          "gap": "My ___."
+        },
+        {
+          "word": "brother",
+          "zh": "我的兄弟。",
+          "text": "My brother.",
+          "meaning": "哥哥／弟弟",
+          "definition": "a boy with the same parents as you",
+          "gap": "My ___."
+        },
+        {
+          "word": "sister",
+          "zh": "我的姊妹。",
+          "text": "My sister.",
+          "meaning": "姊姊／妹妹",
+          "definition": "a girl with the same parents as you",
+          "gap": "My ___."
+        },
+        {
+          "word": "baby",
+          "zh": "一個小寶寶。",
+          "text": "A baby.",
+          "meaning": "嬰兒",
+          "definition": "a very young child",
+          "gap": "A ___."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-trail-43-1",
+          "stage": 0,
+          "beat": {
+            "word": "mother",
+            "zh": "我的媽媽。",
+            "text": "My mother.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "mother"
+            },
+            {
+              "id": "2",
+              "word": "brother"
+            },
+            {
+              "id": "3",
+              "word": "sister"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-43-2",
+          "stage": 0,
+          "beat": {
+            "word": "father",
+            "zh": "我的爸爸。",
+            "text": "My father.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sister"
+            },
+            {
+              "id": "2",
+              "word": "father"
+            },
+            {
+              "id": "3",
+              "word": "baby"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-43-3",
+          "stage": 0,
+          "beat": {
+            "word": "brother",
+            "zh": "我的兄弟。",
+            "text": "My brother.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "baby"
+            },
+            {
+              "id": "2",
+              "word": "mother"
+            },
+            {
+              "id": "3",
+              "word": "brother"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-43-4",
+          "stage": 0,
+          "beat": {
+            "word": "sister",
+            "zh": "我的姊妹。",
+            "text": "My sister.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sister"
+            },
+            {
+              "id": "2",
+              "word": "mother"
+            },
+            {
+              "id": "3",
+              "word": "father"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-43-5",
+          "stage": 0,
+          "beat": {
+            "word": "baby",
+            "zh": "一個小寶寶。",
+            "text": "A baby.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "father"
+            },
+            {
+              "id": "2",
+              "word": "baby"
+            },
+            {
+              "id": "3",
+              "word": "brother"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-43-6",
+          "stage": 1,
+          "beat": {
+            "word": "mother",
+            "zh": "我的媽媽。",
+            "text": "My mother.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sister"
+            },
+            {
+              "id": "2",
+              "word": "baby"
+            },
+            {
+              "id": "3",
+              "word": "mother"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-43-7",
+          "stage": 1,
+          "beat": {
+            "word": "father",
+            "zh": "我的爸爸。",
+            "text": "My father.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "father"
+            },
+            {
+              "id": "2",
+              "word": "baby"
+            },
+            {
+              "id": "3",
+              "word": "mother"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-43-8",
+          "stage": 1,
+          "beat": {
+            "word": "brother",
+            "zh": "我的兄弟。",
+            "text": "My brother.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "mother"
+            },
+            {
+              "id": "2",
+              "word": "brother"
+            },
+            {
+              "id": "3",
+              "word": "father"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-43-9",
+          "stage": 1,
+          "beat": {
+            "word": "sister",
+            "zh": "我的姊妹。",
+            "text": "My sister.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "father"
+            },
+            {
+              "id": "2",
+              "word": "brother"
+            },
+            {
+              "id": "3",
+              "word": "sister"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-43-10",
+          "stage": 1,
+          "beat": {
+            "word": "baby",
+            "zh": "一個小寶寶。",
+            "text": "A baby.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "baby"
+            },
+            {
+              "id": "2",
+              "word": "brother"
+            },
+            {
+              "id": "3",
+              "word": "sister"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-43-11",
+          "stage": 2,
+          "beat": {
+            "word": "mother",
+            "zh": "我媽媽有一個藍色的杯子。",
+            "text": "My mother has a blue cup.",
+            "gap": "My ___ has a blue cup."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "baby"
+            },
+            {
+              "id": "2",
+              "word": "mother"
+            },
+            {
+              "id": "3",
+              "word": "father"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-43-12",
+          "stage": 2,
+          "beat": {
+            "word": "father",
+            "zh": "我爸爸會開門。",
+            "text": "My father can open the door.",
+            "gap": "My ___ can open the door."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "mother"
+            },
+            {
+              "id": "2",
+              "word": "brother"
+            },
+            {
+              "id": "3",
+              "word": "father"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-43-13",
+          "stage": 2,
+          "beat": {
+            "word": "brother",
+            "zh": "我哥哥在床上。",
+            "text": "My brother is in bed.",
+            "gap": "My ___ is in bed."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "brother"
+            },
+            {
+              "id": "2",
+              "word": "father"
+            },
+            {
+              "id": "3",
+              "word": "sister"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-43-14",
+          "stage": 2,
+          "beat": {
+            "word": "sister",
+            "zh": "我姊姊有一把紅色的雨傘。",
+            "text": "My sister has a red umbrella.",
+            "gap": "My ___ has a red umbrella."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "brother"
+            },
+            {
+              "id": "2",
+              "word": "sister"
+            },
+            {
+              "id": "3",
+              "word": "baby"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-43-15",
+          "stage": 2,
+          "beat": {
+            "word": "baby",
+            "zh": "小寶寶有一條毯子。",
+            "text": "The baby has a blanket.",
+            "gap": "The ___ has a blanket."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sister"
+            },
+            {
+              "id": "2",
+              "word": "mother"
+            },
+            {
+              "id": "3",
+              "word": "baby"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-43-16",
+          "stage": 3,
+          "beat": {
+            "word": "mother",
+            "zh": "我媽媽有一個藍色的杯子。",
+            "text": "My mother has a blue cup.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "mother"
+            },
+            {
+              "id": "2",
+              "word": "father"
+            },
+            {
+              "id": "3",
+              "word": "brother"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-43-17",
+          "stage": 3,
+          "beat": {
+            "word": "father",
+            "zh": "我爸爸會開門。",
+            "text": "My father can open the door.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "brother"
+            },
+            {
+              "id": "2",
+              "word": "father"
+            },
+            {
+              "id": "3",
+              "word": "sister"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-43-18",
+          "stage": 3,
+          "beat": {
+            "word": "brother",
+            "zh": "我哥哥在床上。",
+            "text": "My brother is in bed.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sister"
+            },
+            {
+              "id": "2",
+              "word": "baby"
+            },
+            {
+              "id": "3",
+              "word": "brother"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-43-19",
+          "stage": 3,
+          "beat": {
+            "word": "sister",
+            "zh": "我姊姊有一把紅色的雨傘。",
+            "text": "My sister has a red umbrella.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sister"
+            },
+            {
+              "id": "2",
+              "word": "baby"
+            },
+            {
+              "id": "3",
+              "word": "mother"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-43-20",
+          "stage": 3,
+          "beat": {
+            "word": "baby",
+            "zh": "小寶寶有一條毯子。",
+            "text": "The baby has a blanket.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "mother"
+            },
+            {
+              "id": "2",
+              "word": "baby"
+            },
+            {
+              "id": "3",
+              "word": "father"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        }
+      ]
+    },
+    {
+      "id": "story-trail-44",
+      "title": "Morning Stretch",
+      "zh": "早晨伸展操",
+      "opening": "Let's look at the cat and the dog.",
+      "intro": "早上和小動物一起做伸展操，認識身體。",
+      "beats": [
+        {
+          "word": "eye",
+          "zh": "我的眼睛。",
+          "text": "My eyes.",
+          "meaning": "眼睛",
+          "definition": "the part you see with",
+          "gap": "My eyes."
+        },
+        {
+          "word": "nose",
+          "zh": "我的鼻子。",
+          "text": "My nose.",
+          "meaning": "鼻子",
+          "definition": "the part you smell with",
+          "gap": "My ___."
+        },
+        {
+          "word": "mouth",
+          "zh": "我的嘴巴。",
+          "text": "My mouth.",
+          "meaning": "嘴巴",
+          "definition": "the part you eat and talk with",
+          "gap": "My ___."
+        },
+        {
+          "word": "hair",
+          "zh": "我的頭髮。",
+          "text": "My hair.",
+          "meaning": "頭髮",
+          "definition": "what grows on your head",
+          "gap": "My ___."
+        },
+        {
+          "word": "leg",
+          "zh": "我的腿。",
+          "text": "My legs.",
+          "meaning": "腿",
+          "definition": "the part you stand and walk on",
+          "gap": "My legs."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-trail-44-1",
+          "stage": 0,
+          "beat": {
+            "word": "eye",
+            "zh": "我的眼睛。",
+            "text": "My eyes.",
+            "gap": "My eyes."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "eye"
+            },
+            {
+              "id": "2",
+              "word": "mouth"
+            },
+            {
+              "id": "3",
+              "word": "hair"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-44-2",
+          "stage": 0,
+          "beat": {
+            "word": "nose",
+            "zh": "我的鼻子。",
+            "text": "My nose.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hair"
+            },
+            {
+              "id": "2",
+              "word": "nose"
+            },
+            {
+              "id": "3",
+              "word": "leg"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-44-3",
+          "stage": 0,
+          "beat": {
+            "word": "mouth",
+            "zh": "我的嘴巴。",
+            "text": "My mouth.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "leg"
+            },
+            {
+              "id": "2",
+              "word": "eye"
+            },
+            {
+              "id": "3",
+              "word": "mouth"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-44-4",
+          "stage": 0,
+          "beat": {
+            "word": "hair",
+            "zh": "我的頭髮。",
+            "text": "My hair.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hair"
+            },
+            {
+              "id": "2",
+              "word": "eye"
+            },
+            {
+              "id": "3",
+              "word": "nose"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-44-5",
+          "stage": 0,
+          "beat": {
+            "word": "leg",
+            "zh": "我的腿。",
+            "text": "My legs.",
+            "gap": "My legs."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "nose"
+            },
+            {
+              "id": "2",
+              "word": "leg"
+            },
+            {
+              "id": "3",
+              "word": "mouth"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-44-6",
+          "stage": 1,
+          "beat": {
+            "word": "eye",
+            "zh": "我的眼睛。",
+            "text": "My eyes.",
+            "gap": "My eyes."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hair"
+            },
+            {
+              "id": "2",
+              "word": "leg"
+            },
+            {
+              "id": "3",
+              "word": "eye"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-44-7",
+          "stage": 1,
+          "beat": {
+            "word": "nose",
+            "zh": "我的鼻子。",
+            "text": "My nose.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "nose"
+            },
+            {
+              "id": "2",
+              "word": "leg"
+            },
+            {
+              "id": "3",
+              "word": "eye"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-44-8",
+          "stage": 1,
+          "beat": {
+            "word": "mouth",
+            "zh": "我的嘴巴。",
+            "text": "My mouth.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "eye"
+            },
+            {
+              "id": "2",
+              "word": "mouth"
+            },
+            {
+              "id": "3",
+              "word": "nose"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-44-9",
+          "stage": 1,
+          "beat": {
+            "word": "hair",
+            "zh": "我的頭髮。",
+            "text": "My hair.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "nose"
+            },
+            {
+              "id": "2",
+              "word": "mouth"
+            },
+            {
+              "id": "3",
+              "word": "hair"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-44-10",
+          "stage": 1,
+          "beat": {
+            "word": "leg",
+            "zh": "我的腿。",
+            "text": "My legs.",
+            "gap": "My legs."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "leg"
+            },
+            {
+              "id": "2",
+              "word": "mouth"
+            },
+            {
+              "id": "3",
+              "word": "hair"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-44-11",
+          "stage": 2,
+          "beat": {
+            "word": "eye",
+            "zh": "貓有綠色的眼睛。",
+            "text": "The cat has green eyes.",
+            "gap": "The cat has green ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "legs"
+            },
+            {
+              "id": "2",
+              "word": "eyes"
+            },
+            {
+              "id": "3",
+              "word": "noses"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-44-12",
+          "stage": 2,
+          "beat": {
+            "word": "nose",
+            "zh": "狐狸有白色的鼻子。",
+            "text": "The fox has a white nose.",
+            "gap": "The fox has a white ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "eye"
+            },
+            {
+              "id": "2",
+              "word": "mouth"
+            },
+            {
+              "id": "3",
+              "word": "nose"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-44-13",
+          "stage": 2,
+          "beat": {
+            "word": "mouth",
+            "zh": "張開你的嘴巴。",
+            "text": "Open your mouth.",
+            "gap": "Open your ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "mouth"
+            },
+            {
+              "id": "2",
+              "word": "nose"
+            },
+            {
+              "id": "3",
+              "word": "hair"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-44-14",
+          "stage": 2,
+          "beat": {
+            "word": "hair",
+            "zh": "我姊姊有紅色的頭髮。",
+            "text": "My sister has red hair.",
+            "gap": "My sister has red ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "mouth"
+            },
+            {
+              "id": "2",
+              "word": "hair"
+            },
+            {
+              "id": "3",
+              "word": "leg"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-44-15",
+          "stage": 2,
+          "beat": {
+            "word": "leg",
+            "zh": "小鳥有兩條腿。",
+            "text": "The bird has two legs.",
+            "gap": "The bird has two ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hair"
+            },
+            {
+              "id": "2",
+              "word": "eyes"
+            },
+            {
+              "id": "3",
+              "word": "legs"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-44-16",
+          "stage": 3,
+          "beat": {
+            "word": "eye",
+            "zh": "貓有綠色的眼睛。",
+            "text": "The cat has green eyes.",
+            "gap": "My eyes."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "eye"
+            },
+            {
+              "id": "2",
+              "word": "nose"
+            },
+            {
+              "id": "3",
+              "word": "mouth"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-44-17",
+          "stage": 3,
+          "beat": {
+            "word": "nose",
+            "zh": "狐狸有白色的鼻子。",
+            "text": "The fox has a white nose.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "mouth"
+            },
+            {
+              "id": "2",
+              "word": "nose"
+            },
+            {
+              "id": "3",
+              "word": "hair"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-44-18",
+          "stage": 3,
+          "beat": {
+            "word": "mouth",
+            "zh": "張開你的嘴巴。",
+            "text": "Open your mouth.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hair"
+            },
+            {
+              "id": "2",
+              "word": "leg"
+            },
+            {
+              "id": "3",
+              "word": "mouth"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-44-19",
+          "stage": 3,
+          "beat": {
+            "word": "hair",
+            "zh": "我姊姊有紅色的頭髮。",
+            "text": "My sister has red hair.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hair"
+            },
+            {
+              "id": "2",
+              "word": "leg"
+            },
+            {
+              "id": "3",
+              "word": "eye"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-44-20",
+          "stage": 3,
+          "beat": {
+            "word": "leg",
+            "zh": "小鳥有兩條腿。",
+            "text": "The bird has two legs.",
+            "gap": "My legs."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "eye"
+            },
+            {
+              "id": "2",
+              "word": "leg"
+            },
+            {
+              "id": "3",
+              "word": "nose"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        }
+      ]
+    },
+    {
+      "id": "story-trail-45",
+      "title": "How Do You Feel?",
+      "zh": "今天的心情",
+      "opening": "How do you feel today?",
+      "intro": "雲狐問大家今天的心情。",
+      "beats": [
+        {
+          "word": "happy",
+          "zh": "開心！",
+          "text": "Happy!",
+          "meaning": "開心",
+          "definition": "feeling glad",
+          "gap": "___!"
+        },
+        {
+          "word": "sad",
+          "zh": "難過。",
+          "text": "Sad.",
+          "meaning": "難過",
+          "definition": "feeling like you might cry",
+          "gap": "___."
+        },
+        {
+          "word": "angry",
+          "zh": "生氣！",
+          "text": "Angry!",
+          "meaning": "生氣",
+          "definition": "feeling very upset",
+          "gap": "___!"
+        },
+        {
+          "word": "tired",
+          "zh": "好累。",
+          "text": "Tired.",
+          "meaning": "累",
+          "definition": "feeling like you need to rest",
+          "gap": "___."
+        },
+        {
+          "word": "hungry",
+          "zh": "好餓！",
+          "text": "Hungry!",
+          "meaning": "餓",
+          "definition": "feeling like you need food",
+          "gap": "___!"
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-trail-45-1",
+          "stage": 0,
+          "beat": {
+            "word": "happy",
+            "zh": "開心！",
+            "text": "Happy!",
+            "gap": "___!"
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "happy"
+            },
+            {
+              "id": "2",
+              "word": "angry"
+            },
+            {
+              "id": "3",
+              "word": "tired"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-45-2",
+          "stage": 0,
+          "beat": {
+            "word": "sad",
+            "zh": "難過。",
+            "text": "Sad.",
+            "gap": "___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "tired"
+            },
+            {
+              "id": "2",
+              "word": "sad"
+            },
+            {
+              "id": "3",
+              "word": "hungry"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-45-3",
+          "stage": 0,
+          "beat": {
+            "word": "angry",
+            "zh": "生氣！",
+            "text": "Angry!",
+            "gap": "___!"
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hungry"
+            },
+            {
+              "id": "2",
+              "word": "happy"
+            },
+            {
+              "id": "3",
+              "word": "angry"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-45-4",
+          "stage": 0,
+          "beat": {
+            "word": "tired",
+            "zh": "好累。",
+            "text": "Tired.",
+            "gap": "___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "tired"
+            },
+            {
+              "id": "2",
+              "word": "happy"
+            },
+            {
+              "id": "3",
+              "word": "sad"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-45-5",
+          "stage": 0,
+          "beat": {
+            "word": "hungry",
+            "zh": "好餓！",
+            "text": "Hungry!",
+            "gap": "___!"
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sad"
+            },
+            {
+              "id": "2",
+              "word": "hungry"
+            },
+            {
+              "id": "3",
+              "word": "angry"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-45-6",
+          "stage": 1,
+          "beat": {
+            "word": "happy",
+            "zh": "開心！",
+            "text": "Happy!",
+            "gap": "___!"
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "tired"
+            },
+            {
+              "id": "2",
+              "word": "hungry"
+            },
+            {
+              "id": "3",
+              "word": "happy"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-45-7",
+          "stage": 1,
+          "beat": {
+            "word": "sad",
+            "zh": "難過。",
+            "text": "Sad.",
+            "gap": "___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sad"
+            },
+            {
+              "id": "2",
+              "word": "hungry"
+            },
+            {
+              "id": "3",
+              "word": "happy"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-45-8",
+          "stage": 1,
+          "beat": {
+            "word": "angry",
+            "zh": "生氣！",
+            "text": "Angry!",
+            "gap": "___!"
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "happy"
+            },
+            {
+              "id": "2",
+              "word": "angry"
+            },
+            {
+              "id": "3",
+              "word": "sad"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-45-9",
+          "stage": 1,
+          "beat": {
+            "word": "tired",
+            "zh": "好累。",
+            "text": "Tired.",
+            "gap": "___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sad"
+            },
+            {
+              "id": "2",
+              "word": "angry"
+            },
+            {
+              "id": "3",
+              "word": "tired"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-45-10",
+          "stage": 1,
+          "beat": {
+            "word": "hungry",
+            "zh": "好餓！",
+            "text": "Hungry!",
+            "gap": "___!"
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hungry"
+            },
+            {
+              "id": "2",
+              "word": "angry"
+            },
+            {
+              "id": "3",
+              "word": "tired"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-45-11",
+          "stage": 2,
+          "beat": {
+            "word": "happy",
+            "zh": "狐狸很開心。",
+            "text": "The fox is happy.",
+            "gap": "The fox is ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hungry"
+            },
+            {
+              "id": "2",
+              "word": "happy"
+            },
+            {
+              "id": "3",
+              "word": "sad"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-45-12",
+          "stage": 2,
+          "beat": {
+            "word": "sad",
+            "zh": "我哥哥很難過。",
+            "text": "My brother is sad.",
+            "gap": "My brother is ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "happy"
+            },
+            {
+              "id": "2",
+              "word": "angry"
+            },
+            {
+              "id": "3",
+              "word": "sad"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-45-13",
+          "stage": 2,
+          "beat": {
+            "word": "angry",
+            "zh": "貓很生氣。",
+            "text": "The cat is angry.",
+            "gap": "The cat is ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "angry"
+            },
+            {
+              "id": "2",
+              "word": "sad"
+            },
+            {
+              "id": "3",
+              "word": "tired"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-45-14",
+          "stage": 2,
+          "beat": {
+            "word": "tired",
+            "zh": "小寶寶很累。",
+            "text": "The baby is tired.",
+            "gap": "The baby is ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "angry"
+            },
+            {
+              "id": "2",
+              "word": "tired"
+            },
+            {
+              "id": "3",
+              "word": "hungry"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-45-15",
+          "stage": 2,
+          "beat": {
+            "word": "hungry",
+            "zh": "小兔子餓了。",
+            "text": "The bunny is hungry.",
+            "gap": "The bunny is ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "tired"
+            },
+            {
+              "id": "2",
+              "word": "happy"
+            },
+            {
+              "id": "3",
+              "word": "hungry"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-45-16",
+          "stage": 3,
+          "beat": {
+            "word": "happy",
+            "zh": "狐狸很開心。",
+            "text": "The fox is happy.",
+            "gap": "___!"
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "happy",
+              "image": "/assets/cultivation/lantern-life-v1/happy-fox.webp"
+            },
+            {
+              "id": "2",
+              "word": "sad",
+              "image": "/assets/cultivation/lantern-life-v1/sad-fox.webp"
+            },
+            {
+              "id": "3",
+              "word": "tired",
+              "image": "/assets/cultivation/lantern-life-v1/tired-fox.webp"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-45-17",
+          "stage": 3,
+          "beat": {
+            "word": "sad",
+            "zh": "我哥哥很難過。",
+            "text": "My brother is sad.",
+            "gap": "___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "angry",
+              "image": "/assets/cultivation/lantern-life-v1/angry-brother.webp"
+            },
+            {
+              "id": "2",
+              "word": "sad",
+              "image": "/assets/cultivation/lantern-life-v1/sad-brother.webp"
+            },
+            {
+              "id": "3",
+              "word": "happy",
+              "image": "/assets/cultivation/lantern-life-v1/happy-brother.webp"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-45-18",
+          "stage": 3,
+          "beat": {
+            "word": "angry",
+            "zh": "貓很生氣。",
+            "text": "The cat is angry.",
+            "gap": "___!"
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "tired",
+              "image": "/assets/cultivation/lantern-life-v1/tired-cat.webp"
+            },
+            {
+              "id": "2",
+              "word": "happy",
+              "image": "/assets/cultivation/lantern-life-v1/happy-cat.webp"
+            },
+            {
+              "id": "3",
+              "word": "angry",
+              "image": "/assets/cultivation/lantern-life-v1/angry-cat.webp"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-45-19",
+          "stage": 3,
+          "beat": {
+            "word": "tired",
+            "zh": "小寶寶很累。",
+            "text": "The baby is tired.",
+            "gap": "___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "tired",
+              "image": "/assets/cultivation/lantern-life-v1/tired-baby.webp"
+            },
+            {
+              "id": "2",
+              "word": "happy",
+              "image": "/assets/cultivation/lantern-life-v1/happy-baby.webp"
+            },
+            {
+              "id": "3",
+              "word": "hungry",
+              "image": "/assets/cultivation/lantern-life-v1/hungry-baby.webp"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-45-20",
+          "stage": 3,
+          "beat": {
+            "word": "hungry",
+            "zh": "小兔子餓了。",
+            "text": "The bunny is hungry.",
+            "gap": "___!"
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sad",
+              "image": "/assets/cultivation/lantern-life-v1/sad-bunny.webp"
+            },
+            {
+              "id": "2",
+              "word": "hungry",
+              "image": "/assets/cultivation/lantern-life-v1/hungry-bunny.webp"
+            },
+            {
+              "id": "3",
+              "word": "angry",
+              "image": "/assets/cultivation/lantern-life-v1/angry-bunny.webp"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        }
+      ]
+    },
+    {
+      "id": "story-trail-46",
+      "title": "Get Dressed",
+      "zh": "出門前換衣服",
+      "opening": "Let's get ready to go out.",
+      "intro": "出門前一起換衣服。",
+      "beats": [
+        {
+          "word": "hat",
+          "zh": "一頂帽子。",
+          "text": "A hat.",
+          "meaning": "帽子",
+          "definition": "something you wear on your head",
+          "gap": "A ___."
+        },
+        {
+          "word": "shirt",
+          "zh": "一件襯衫。",
+          "text": "A shirt.",
+          "meaning": "襯衫",
+          "definition": "clothing for the top of your body",
+          "gap": "A ___."
+        },
+        {
+          "word": "pants",
+          "zh": "我的褲子。",
+          "text": "My pants.",
+          "meaning": "褲子",
+          "definition": "clothing with a part for each leg",
+          "gap": "My ___."
+        },
+        {
+          "word": "shoes",
+          "zh": "我的鞋子。",
+          "text": "My shoes.",
+          "meaning": "鞋子",
+          "definition": "things you wear on your feet",
+          "gap": "My ___."
+        },
+        {
+          "word": "dress",
+          "zh": "一件洋裝。",
+          "text": "A dress.",
+          "meaning": "洋裝",
+          "definition": "clothing with a skirt joined to its top",
+          "gap": "A ___."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-trail-46-1",
+          "stage": 0,
+          "beat": {
+            "word": "hat",
+            "zh": "一頂帽子。",
+            "text": "A hat.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hat"
+            },
+            {
+              "id": "2",
+              "word": "pants"
+            },
+            {
+              "id": "3",
+              "word": "shoes"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-46-2",
+          "stage": 0,
+          "beat": {
+            "word": "shirt",
+            "zh": "一件襯衫。",
+            "text": "A shirt.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "shoes"
+            },
+            {
+              "id": "2",
+              "word": "shirt"
+            },
+            {
+              "id": "3",
+              "word": "dress"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-46-3",
+          "stage": 0,
+          "beat": {
+            "word": "pants",
+            "zh": "我的褲子。",
+            "text": "My pants.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "dress"
+            },
+            {
+              "id": "2",
+              "word": "hat"
+            },
+            {
+              "id": "3",
+              "word": "pants"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-46-4",
+          "stage": 0,
+          "beat": {
+            "word": "shoes",
+            "zh": "我的鞋子。",
+            "text": "My shoes.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "shoes"
+            },
+            {
+              "id": "2",
+              "word": "hat"
+            },
+            {
+              "id": "3",
+              "word": "shirt"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-46-5",
+          "stage": 0,
+          "beat": {
+            "word": "dress",
+            "zh": "一件洋裝。",
+            "text": "A dress.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "shirt"
+            },
+            {
+              "id": "2",
+              "word": "dress"
+            },
+            {
+              "id": "3",
+              "word": "pants"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-46-6",
+          "stage": 1,
+          "beat": {
+            "word": "hat",
+            "zh": "一頂帽子。",
+            "text": "A hat.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "shoes"
+            },
+            {
+              "id": "2",
+              "word": "dress"
+            },
+            {
+              "id": "3",
+              "word": "hat"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-46-7",
+          "stage": 1,
+          "beat": {
+            "word": "shirt",
+            "zh": "一件襯衫。",
+            "text": "A shirt.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "shirt"
+            },
+            {
+              "id": "2",
+              "word": "dress"
+            },
+            {
+              "id": "3",
+              "word": "hat"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-46-8",
+          "stage": 1,
+          "beat": {
+            "word": "pants",
+            "zh": "我的褲子。",
+            "text": "My pants.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hat"
+            },
+            {
+              "id": "2",
+              "word": "pants"
+            },
+            {
+              "id": "3",
+              "word": "shirt"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-46-9",
+          "stage": 1,
+          "beat": {
+            "word": "shoes",
+            "zh": "我的鞋子。",
+            "text": "My shoes.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "shirt"
+            },
+            {
+              "id": "2",
+              "word": "pants"
+            },
+            {
+              "id": "3",
+              "word": "shoes"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-46-10",
+          "stage": 1,
+          "beat": {
+            "word": "dress",
+            "zh": "一件洋裝。",
+            "text": "A dress.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "dress"
+            },
+            {
+              "id": "2",
+              "word": "pants"
+            },
+            {
+              "id": "3",
+              "word": "shoes"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-46-11",
+          "stage": 2,
+          "beat": {
+            "word": "hat",
+            "zh": "戴上你的帽子。",
+            "text": "Put on your hat.",
+            "gap": "Put on your ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "dress"
+            },
+            {
+              "id": "2",
+              "word": "hat"
+            },
+            {
+              "id": "3",
+              "word": "shirt"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-46-12",
+          "stage": 2,
+          "beat": {
+            "word": "shirt",
+            "zh": "我的襯衫是藍色的。",
+            "text": "My shirt is blue.",
+            "gap": "My ___ is blue."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hat"
+            },
+            {
+              "id": "2",
+              "word": "pants"
+            },
+            {
+              "id": "3",
+              "word": "shirt"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-46-13",
+          "stage": 2,
+          "beat": {
+            "word": "pants",
+            "zh": "我的褲子在哪裡？",
+            "text": "Where are my pants?",
+            "gap": "Where are my ___?"
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "pants"
+            },
+            {
+              "id": "2",
+              "word": "shirt"
+            },
+            {
+              "id": "3",
+              "word": "shoes"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-46-14",
+          "stage": 2,
+          "beat": {
+            "word": "shoes",
+            "zh": "你的鞋子在門邊。",
+            "text": "Your shoes are by the door.",
+            "gap": "Your ___ are by the door."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "pants"
+            },
+            {
+              "id": "2",
+              "word": "shoes"
+            },
+            {
+              "id": "3",
+              "word": "dress"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-46-15",
+          "stage": 2,
+          "beat": {
+            "word": "dress",
+            "zh": "我姊姊有一件黃色的洋裝。",
+            "text": "My sister has a yellow dress.",
+            "gap": "My sister has a yellow ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "shoes"
+            },
+            {
+              "id": "2",
+              "word": "hat"
+            },
+            {
+              "id": "3",
+              "word": "dress"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-46-16",
+          "stage": 3,
+          "beat": {
+            "word": "hat",
+            "zh": "戴上你的帽子。",
+            "text": "Put on your hat.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hat"
+            },
+            {
+              "id": "2",
+              "word": "shirt"
+            },
+            {
+              "id": "3",
+              "word": "pants"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-46-17",
+          "stage": 3,
+          "beat": {
+            "word": "shirt",
+            "zh": "我的襯衫是藍色的。",
+            "text": "My shirt is blue.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "pants"
+            },
+            {
+              "id": "2",
+              "word": "shirt"
+            },
+            {
+              "id": "3",
+              "word": "shoes"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-46-18",
+          "stage": 3,
+          "beat": {
+            "word": "pants",
+            "zh": "我的褲子在哪裡？",
+            "text": "Where are my pants?",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "shoes"
+            },
+            {
+              "id": "2",
+              "word": "dress"
+            },
+            {
+              "id": "3",
+              "word": "pants"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-46-19",
+          "stage": 3,
+          "beat": {
+            "word": "shoes",
+            "zh": "你的鞋子在門邊。",
+            "text": "Your shoes are by the door.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "shoes"
+            },
+            {
+              "id": "2",
+              "word": "dress"
+            },
+            {
+              "id": "3",
+              "word": "hat"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-46-20",
+          "stage": 3,
+          "beat": {
+            "word": "dress",
+            "zh": "我姊姊有一件黃色的洋裝。",
+            "text": "My sister has a yellow dress.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "hat"
+            },
+            {
+              "id": "2",
+              "word": "dress"
+            },
+            {
+              "id": "3",
+              "word": "shirt"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        }
+      ]
+    },
+    {
+      "id": "story-trail-47",
+      "title": "The Cloud Farm",
+      "zh": "雲島農場",
+      "opening": "Let's say hello to the animals.",
+      "intro": "去雲島農場認識新的動物朋友。",
+      "beats": [
+        {
+          "word": "horse",
+          "zh": "一匹馬。",
+          "text": "A horse.",
+          "meaning": "馬",
+          "definition": "a large animal people can ride",
+          "gap": "A ___."
+        },
+        {
+          "word": "cow",
+          "zh": "一頭牛。",
+          "text": "A cow.",
+          "meaning": "牛",
+          "definition": "a farm animal that gives milk",
+          "gap": "A ___."
+        },
+        {
+          "word": "chicken",
+          "zh": "一隻雞。",
+          "text": "A chicken.",
+          "meaning": "雞",
+          "definition": "a farm bird that lays eggs",
+          "gap": "A ___."
+        },
+        {
+          "word": "duck",
+          "zh": "一隻鴨子。",
+          "text": "A duck.",
+          "meaning": "鴨子",
+          "definition": "a bird that swims and quacks",
+          "gap": "A ___."
+        },
+        {
+          "word": "pig",
+          "zh": "一隻豬。",
+          "text": "A pig.",
+          "meaning": "豬",
+          "definition": "a farm animal with a round nose",
+          "gap": "A ___."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-trail-47-1",
+          "stage": 0,
+          "beat": {
+            "word": "horse",
+            "zh": "一匹馬。",
+            "text": "A horse.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "horse"
+            },
+            {
+              "id": "2",
+              "word": "chicken"
+            },
+            {
+              "id": "3",
+              "word": "duck"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-47-2",
+          "stage": 0,
+          "beat": {
+            "word": "cow",
+            "zh": "一頭牛。",
+            "text": "A cow.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "duck"
+            },
+            {
+              "id": "2",
+              "word": "cow"
+            },
+            {
+              "id": "3",
+              "word": "pig"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-47-3",
+          "stage": 0,
+          "beat": {
+            "word": "chicken",
+            "zh": "一隻雞。",
+            "text": "A chicken.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "pig"
+            },
+            {
+              "id": "2",
+              "word": "horse"
+            },
+            {
+              "id": "3",
+              "word": "chicken"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-47-4",
+          "stage": 0,
+          "beat": {
+            "word": "duck",
+            "zh": "一隻鴨子。",
+            "text": "A duck.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "duck"
+            },
+            {
+              "id": "2",
+              "word": "horse"
+            },
+            {
+              "id": "3",
+              "word": "cow"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-47-5",
+          "stage": 0,
+          "beat": {
+            "word": "pig",
+            "zh": "一隻豬。",
+            "text": "A pig.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "cow"
+            },
+            {
+              "id": "2",
+              "word": "pig"
+            },
+            {
+              "id": "3",
+              "word": "chicken"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-47-6",
+          "stage": 1,
+          "beat": {
+            "word": "horse",
+            "zh": "一匹馬。",
+            "text": "A horse.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "duck"
+            },
+            {
+              "id": "2",
+              "word": "pig"
+            },
+            {
+              "id": "3",
+              "word": "horse"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-47-7",
+          "stage": 1,
+          "beat": {
+            "word": "cow",
+            "zh": "一頭牛。",
+            "text": "A cow.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "cow"
+            },
+            {
+              "id": "2",
+              "word": "pig"
+            },
+            {
+              "id": "3",
+              "word": "horse"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-47-8",
+          "stage": 1,
+          "beat": {
+            "word": "chicken",
+            "zh": "一隻雞。",
+            "text": "A chicken.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "horse"
+            },
+            {
+              "id": "2",
+              "word": "chicken"
+            },
+            {
+              "id": "3",
+              "word": "cow"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-47-9",
+          "stage": 1,
+          "beat": {
+            "word": "duck",
+            "zh": "一隻鴨子。",
+            "text": "A duck.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "cow"
+            },
+            {
+              "id": "2",
+              "word": "chicken"
+            },
+            {
+              "id": "3",
+              "word": "duck"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-47-10",
+          "stage": 1,
+          "beat": {
+            "word": "pig",
+            "zh": "一隻豬。",
+            "text": "A pig.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "pig"
+            },
+            {
+              "id": "2",
+              "word": "chicken"
+            },
+            {
+              "id": "3",
+              "word": "duck"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-47-11",
+          "stage": 2,
+          "beat": {
+            "word": "horse",
+            "zh": "馬在樹旁邊。",
+            "text": "The horse is by the tree.",
+            "gap": "The ___ is by the tree."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "pig"
+            },
+            {
+              "id": "2",
+              "word": "horse"
+            },
+            {
+              "id": "3",
+              "word": "cow"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-47-12",
+          "stage": 2,
+          "beat": {
+            "word": "cow",
+            "zh": "牛想喝點水。",
+            "text": "The cow would like some water.",
+            "gap": "The ___ would like some water."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "horse"
+            },
+            {
+              "id": "2",
+              "word": "chicken"
+            },
+            {
+              "id": "3",
+              "word": "cow"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-47-13",
+          "stage": 2,
+          "beat": {
+            "word": "chicken",
+            "zh": "雞在箱子上。",
+            "text": "The chicken is on the box.",
+            "gap": "The ___ is on the box."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "chicken"
+            },
+            {
+              "id": "2",
+              "word": "cow"
+            },
+            {
+              "id": "3",
+              "word": "duck"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-47-14",
+          "stage": 2,
+          "beat": {
+            "word": "duck",
+            "zh": "鴨子在池塘裡。",
+            "text": "The duck is in the pond.",
+            "gap": "The ___ is in the pond."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "chicken"
+            },
+            {
+              "id": "2",
+              "word": "duck"
+            },
+            {
+              "id": "3",
+              "word": "pig"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-47-15",
+          "stage": 2,
+          "beat": {
+            "word": "pig",
+            "zh": "豬餓了。",
+            "text": "The pig is hungry.",
+            "gap": "The ___ is hungry."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "duck"
+            },
+            {
+              "id": "2",
+              "word": "horse"
+            },
+            {
+              "id": "3",
+              "word": "pig"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-47-16",
+          "stage": 3,
+          "beat": {
+            "word": "horse",
+            "zh": "馬在樹旁邊。",
+            "text": "The horse is by the tree.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "horse"
+            },
+            {
+              "id": "2",
+              "word": "cow"
+            },
+            {
+              "id": "3",
+              "word": "chicken"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-47-17",
+          "stage": 3,
+          "beat": {
+            "word": "cow",
+            "zh": "牛想喝點水。",
+            "text": "The cow would like some water.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "chicken"
+            },
+            {
+              "id": "2",
+              "word": "cow"
+            },
+            {
+              "id": "3",
+              "word": "duck"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-47-18",
+          "stage": 3,
+          "beat": {
+            "word": "chicken",
+            "zh": "雞在箱子上。",
+            "text": "The chicken is on the box.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "duck"
+            },
+            {
+              "id": "2",
+              "word": "pig"
+            },
+            {
+              "id": "3",
+              "word": "chicken"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-47-19",
+          "stage": 3,
+          "beat": {
+            "word": "duck",
+            "zh": "鴨子在池塘裡。",
+            "text": "The duck is in the pond.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "duck"
+            },
+            {
+              "id": "2",
+              "word": "pig"
+            },
+            {
+              "id": "3",
+              "word": "horse"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-47-20",
+          "stage": 3,
+          "beat": {
+            "word": "pig",
+            "zh": "豬餓了。",
+            "text": "The pig is hungry.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "horse"
+            },
+            {
+              "id": "2",
+              "word": "pig"
+            },
+            {
+              "id": "3",
+              "word": "cow"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        }
+      ]
+    },
+    {
+      "id": "story-trail-48",
+      "title": "Breakfast Time",
+      "zh": "一起做早餐",
+      "opening": "Let's make breakfast together.",
+      "intro": "和家人一起準備早餐。",
+      "beats": [
+        {
+          "word": "egg",
+          "zh": "一顆蛋。",
+          "text": "An egg.",
+          "meaning": "蛋",
+          "definition": "something a hen lays",
+          "gap": "An ___."
+        },
+        {
+          "word": "milk",
+          "zh": "一些牛奶。",
+          "text": "Some milk.",
+          "meaning": "牛奶",
+          "definition": "a white drink often from a cow",
+          "gap": "Some ___."
+        },
+        {
+          "word": "juice",
+          "zh": "一些果汁。",
+          "text": "Some juice.",
+          "meaning": "果汁",
+          "definition": "a drink made from fruit",
+          "gap": "Some ___."
+        },
+        {
+          "word": "rice",
+          "zh": "一些飯。",
+          "text": "Some rice.",
+          "meaning": "飯",
+          "definition": "small grains we cook and eat",
+          "gap": "Some ___."
+        },
+        {
+          "word": "cake",
+          "zh": "一個蛋糕。",
+          "text": "A cake.",
+          "meaning": "蛋糕",
+          "definition": "a sweet baked treat",
+          "gap": "A ___."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-trail-48-1",
+          "stage": 0,
+          "beat": {
+            "word": "egg",
+            "zh": "一顆蛋。",
+            "text": "An egg.",
+            "gap": "An ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "egg"
+            },
+            {
+              "id": "2",
+              "word": "juice"
+            },
+            {
+              "id": "3",
+              "word": "rice"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-48-2",
+          "stage": 0,
+          "beat": {
+            "word": "milk",
+            "zh": "一些牛奶。",
+            "text": "Some milk.",
+            "gap": "Some ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "rice"
+            },
+            {
+              "id": "2",
+              "word": "milk"
+            },
+            {
+              "id": "3",
+              "word": "cake"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-48-3",
+          "stage": 0,
+          "beat": {
+            "word": "juice",
+            "zh": "一些果汁。",
+            "text": "Some juice.",
+            "gap": "Some ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "cake"
+            },
+            {
+              "id": "2",
+              "word": "egg"
+            },
+            {
+              "id": "3",
+              "word": "juice"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-48-4",
+          "stage": 0,
+          "beat": {
+            "word": "rice",
+            "zh": "一些飯。",
+            "text": "Some rice.",
+            "gap": "Some ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "rice"
+            },
+            {
+              "id": "2",
+              "word": "egg"
+            },
+            {
+              "id": "3",
+              "word": "milk"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-48-5",
+          "stage": 0,
+          "beat": {
+            "word": "cake",
+            "zh": "一個蛋糕。",
+            "text": "A cake.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "milk"
+            },
+            {
+              "id": "2",
+              "word": "cake"
+            },
+            {
+              "id": "3",
+              "word": "juice"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-48-6",
+          "stage": 1,
+          "beat": {
+            "word": "egg",
+            "zh": "一顆蛋。",
+            "text": "An egg.",
+            "gap": "An ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "rice"
+            },
+            {
+              "id": "2",
+              "word": "cake"
+            },
+            {
+              "id": "3",
+              "word": "egg"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-48-7",
+          "stage": 1,
+          "beat": {
+            "word": "milk",
+            "zh": "一些牛奶。",
+            "text": "Some milk.",
+            "gap": "Some ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "milk"
+            },
+            {
+              "id": "2",
+              "word": "cake"
+            },
+            {
+              "id": "3",
+              "word": "egg"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-48-8",
+          "stage": 1,
+          "beat": {
+            "word": "juice",
+            "zh": "一些果汁。",
+            "text": "Some juice.",
+            "gap": "Some ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "egg"
+            },
+            {
+              "id": "2",
+              "word": "juice"
+            },
+            {
+              "id": "3",
+              "word": "milk"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-48-9",
+          "stage": 1,
+          "beat": {
+            "word": "rice",
+            "zh": "一些飯。",
+            "text": "Some rice.",
+            "gap": "Some ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "milk"
+            },
+            {
+              "id": "2",
+              "word": "juice"
+            },
+            {
+              "id": "3",
+              "word": "rice"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-48-10",
+          "stage": 1,
+          "beat": {
+            "word": "cake",
+            "zh": "一個蛋糕。",
+            "text": "A cake.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "cake"
+            },
+            {
+              "id": "2",
+              "word": "juice"
+            },
+            {
+              "id": "3",
+              "word": "rice"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-48-11",
+          "stage": 2,
+          "beat": {
+            "word": "egg",
+            "zh": "雞給我們一顆蛋。",
+            "text": "The chicken gives us an egg.",
+            "gap": "The chicken gives us an ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "cake"
+            },
+            {
+              "id": "2",
+              "word": "egg"
+            },
+            {
+              "id": "3",
+              "word": "milk"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-48-12",
+          "stage": 2,
+          "beat": {
+            "word": "milk",
+            "zh": "把牛奶倒進杯子裡。",
+            "text": "Pour the milk into the cup.",
+            "gap": "Pour the ___ into the cup."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "egg"
+            },
+            {
+              "id": "2",
+              "word": "juice"
+            },
+            {
+              "id": "3",
+              "word": "milk"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-48-13",
+          "stage": 2,
+          "beat": {
+            "word": "juice",
+            "zh": "我想喝點果汁。",
+            "text": "I would like some juice.",
+            "gap": "I would like some ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "juice"
+            },
+            {
+              "id": "2",
+              "word": "milk"
+            },
+            {
+              "id": "3",
+              "word": "rice"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-48-14",
+          "stage": 2,
+          "beat": {
+            "word": "rice",
+            "zh": "把飯放在桌上。",
+            "text": "Put the rice on the table.",
+            "gap": "Put the ___ on the table."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "juice"
+            },
+            {
+              "id": "2",
+              "word": "rice"
+            },
+            {
+              "id": "3",
+              "word": "cake"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-48-15",
+          "stage": 2,
+          "beat": {
+            "word": "cake",
+            "zh": "我們可以一起分蛋糕。",
+            "text": "We can share the cake.",
+            "gap": "We can share the ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "rice"
+            },
+            {
+              "id": "2",
+              "word": "egg"
+            },
+            {
+              "id": "3",
+              "word": "cake"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-48-16",
+          "stage": 3,
+          "beat": {
+            "word": "egg",
+            "zh": "雞給我們一顆蛋。",
+            "text": "The chicken gives us an egg.",
+            "gap": "An ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "egg"
+            },
+            {
+              "id": "2",
+              "word": "milk"
+            },
+            {
+              "id": "3",
+              "word": "juice"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-48-17",
+          "stage": 3,
+          "beat": {
+            "word": "milk",
+            "zh": "把牛奶倒進杯子裡。",
+            "text": "Pour the milk into the cup.",
+            "gap": "Some ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "juice"
+            },
+            {
+              "id": "2",
+              "word": "milk"
+            },
+            {
+              "id": "3",
+              "word": "rice"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-48-18",
+          "stage": 3,
+          "beat": {
+            "word": "juice",
+            "zh": "我想喝點果汁。",
+            "text": "I would like some juice.",
+            "gap": "Some ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "rice"
+            },
+            {
+              "id": "2",
+              "word": "cake"
+            },
+            {
+              "id": "3",
+              "word": "juice"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-48-19",
+          "stage": 3,
+          "beat": {
+            "word": "rice",
+            "zh": "把飯放在桌上。",
+            "text": "Put the rice on the table.",
+            "gap": "Some ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "rice"
+            },
+            {
+              "id": "2",
+              "word": "cake"
+            },
+            {
+              "id": "3",
+              "word": "egg"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-48-20",
+          "stage": 3,
+          "beat": {
+            "word": "cake",
+            "zh": "我們可以一起分蛋糕。",
+            "text": "We can share the cake.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "egg"
+            },
+            {
+              "id": "2",
+              "word": "cake"
+            },
+            {
+              "id": "3",
+              "word": "milk"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        }
+      ]
+    },
+    {
+      "id": "story-trail-49",
+      "title": "Cloud Fox's House",
+      "zh": "參觀雲狐的家",
+      "opening": "Come and see my house.",
+      "intro": "雲狐帶大家參觀牠的家。",
+      "beats": [
+        {
+          "word": "house",
+          "zh": "一間小房子。",
+          "text": "A little house.",
+          "meaning": "房子",
+          "definition": "a building people live in",
+          "gap": "A little ___."
+        },
+        {
+          "word": "bedroom",
+          "zh": "我的臥室。",
+          "text": "My bedroom.",
+          "meaning": "臥室",
+          "definition": "a room with a bed",
+          "gap": "My ___."
+        },
+        {
+          "word": "kitchen",
+          "zh": "廚房。",
+          "text": "The kitchen.",
+          "meaning": "廚房",
+          "definition": "a room for cooking",
+          "gap": "The ___."
+        },
+        {
+          "word": "bathroom",
+          "zh": "浴室。",
+          "text": "The bathroom.",
+          "meaning": "浴室",
+          "definition": "a room for washing",
+          "gap": "The ___."
+        },
+        {
+          "word": "sofa",
+          "zh": "一張沙發。",
+          "text": "A sofa.",
+          "meaning": "沙發",
+          "definition": "a long, soft seat",
+          "gap": "A ___."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-trail-49-1",
+          "stage": 0,
+          "beat": {
+            "word": "house",
+            "zh": "一間小房子。",
+            "text": "A little house.",
+            "gap": "A little ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "house"
+            },
+            {
+              "id": "2",
+              "word": "kitchen"
+            },
+            {
+              "id": "3",
+              "word": "bathroom"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-49-2",
+          "stage": 0,
+          "beat": {
+            "word": "bedroom",
+            "zh": "我的臥室。",
+            "text": "My bedroom.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "bathroom"
+            },
+            {
+              "id": "2",
+              "word": "bedroom"
+            },
+            {
+              "id": "3",
+              "word": "sofa"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-49-3",
+          "stage": 0,
+          "beat": {
+            "word": "kitchen",
+            "zh": "廚房。",
+            "text": "The kitchen.",
+            "gap": "The ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sofa"
+            },
+            {
+              "id": "2",
+              "word": "house"
+            },
+            {
+              "id": "3",
+              "word": "kitchen"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-49-4",
+          "stage": 0,
+          "beat": {
+            "word": "bathroom",
+            "zh": "浴室。",
+            "text": "The bathroom.",
+            "gap": "The ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "bathroom"
+            },
+            {
+              "id": "2",
+              "word": "house"
+            },
+            {
+              "id": "3",
+              "word": "bedroom"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-49-5",
+          "stage": 0,
+          "beat": {
+            "word": "sofa",
+            "zh": "一張沙發。",
+            "text": "A sofa.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "bedroom"
+            },
+            {
+              "id": "2",
+              "word": "sofa"
+            },
+            {
+              "id": "3",
+              "word": "kitchen"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-49-6",
+          "stage": 1,
+          "beat": {
+            "word": "house",
+            "zh": "一間小房子。",
+            "text": "A little house.",
+            "gap": "A little ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "bathroom"
+            },
+            {
+              "id": "2",
+              "word": "sofa"
+            },
+            {
+              "id": "3",
+              "word": "house"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-49-7",
+          "stage": 1,
+          "beat": {
+            "word": "bedroom",
+            "zh": "我的臥室。",
+            "text": "My bedroom.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "bedroom"
+            },
+            {
+              "id": "2",
+              "word": "sofa"
+            },
+            {
+              "id": "3",
+              "word": "house"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-49-8",
+          "stage": 1,
+          "beat": {
+            "word": "kitchen",
+            "zh": "廚房。",
+            "text": "The kitchen.",
+            "gap": "The ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "house"
+            },
+            {
+              "id": "2",
+              "word": "kitchen"
+            },
+            {
+              "id": "3",
+              "word": "bedroom"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-49-9",
+          "stage": 1,
+          "beat": {
+            "word": "bathroom",
+            "zh": "浴室。",
+            "text": "The bathroom.",
+            "gap": "The ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "bedroom"
+            },
+            {
+              "id": "2",
+              "word": "kitchen"
+            },
+            {
+              "id": "3",
+              "word": "bathroom"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-49-10",
+          "stage": 1,
+          "beat": {
+            "word": "sofa",
+            "zh": "一張沙發。",
+            "text": "A sofa.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sofa"
+            },
+            {
+              "id": "2",
+              "word": "kitchen"
+            },
+            {
+              "id": "3",
+              "word": "bathroom"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-49-11",
+          "stage": 2,
+          "beat": {
+            "word": "house",
+            "zh": "雲狐有一間小房子。",
+            "text": "Cloud Fox has a little house.",
+            "gap": "Cloud Fox has a little ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "sofa"
+            },
+            {
+              "id": "2",
+              "word": "house"
+            },
+            {
+              "id": "3",
+              "word": "bedroom"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-49-12",
+          "stage": 2,
+          "beat": {
+            "word": "bedroom",
+            "zh": "我的床在臥室裡。",
+            "text": "My bed is in the bedroom.",
+            "gap": "My bed is in the ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "house"
+            },
+            {
+              "id": "2",
+              "word": "kitchen"
+            },
+            {
+              "id": "3",
+              "word": "bedroom"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-49-13",
+          "stage": 2,
+          "beat": {
+            "word": "kitchen",
+            "zh": "媽媽在廚房做蛋糕。",
+            "text": "Mother makes cake in the kitchen.",
+            "gap": "Mother makes cake in the ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "kitchen"
+            },
+            {
+              "id": "2",
+              "word": "bedroom"
+            },
+            {
+              "id": "3",
+              "word": "bathroom"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-49-14",
+          "stage": 2,
+          "beat": {
+            "word": "bathroom",
+            "zh": "毛巾在浴室裡。",
+            "text": "The towel is in the bathroom.",
+            "gap": "The towel is in the ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "kitchen"
+            },
+            {
+              "id": "2",
+              "word": "bathroom"
+            },
+            {
+              "id": "3",
+              "word": "sofa"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-49-15",
+          "stage": 2,
+          "beat": {
+            "word": "sofa",
+            "zh": "和我一起坐在沙發上。",
+            "text": "Sit on the sofa with me.",
+            "gap": "Sit on the ___ with me."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "bathroom"
+            },
+            {
+              "id": "2",
+              "word": "house"
+            },
+            {
+              "id": "3",
+              "word": "sofa"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-49-16",
+          "stage": 3,
+          "beat": {
+            "word": "house",
+            "zh": "雲狐有一間小房子。",
+            "text": "Cloud Fox has a little house.",
+            "gap": "A little ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "house"
+            },
+            {
+              "id": "2",
+              "word": "bedroom"
+            },
+            {
+              "id": "3",
+              "word": "kitchen"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-49-17",
+          "stage": 3,
+          "beat": {
+            "word": "bedroom",
+            "zh": "我的床在臥室裡。",
+            "text": "My bed is in the bedroom.",
+            "gap": "My ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "kitchen"
+            },
+            {
+              "id": "2",
+              "word": "bedroom"
+            },
+            {
+              "id": "3",
+              "word": "bathroom"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-49-18",
+          "stage": 3,
+          "beat": {
+            "word": "kitchen",
+            "zh": "媽媽在廚房做蛋糕。",
+            "text": "Mother makes cake in the kitchen.",
+            "gap": "The ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "bathroom"
+            },
+            {
+              "id": "2",
+              "word": "sofa"
+            },
+            {
+              "id": "3",
+              "word": "kitchen"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-49-19",
+          "stage": 3,
+          "beat": {
+            "word": "bathroom",
+            "zh": "毛巾在浴室裡。",
+            "text": "The towel is in the bathroom.",
+            "gap": "The ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "bathroom"
+            },
+            {
+              "id": "2",
+              "word": "sofa"
+            },
+            {
+              "id": "3",
+              "word": "house"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-49-20",
+          "stage": 3,
+          "beat": {
+            "word": "sofa",
+            "zh": "和我一起坐在沙發上。",
+            "text": "Sit on the sofa with me.",
+            "gap": "A ___."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "house"
+            },
+            {
+              "id": "2",
+              "word": "sofa"
+            },
+            {
+              "id": "3",
+              "word": "bedroom"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        }
+      ]
+    },
+    {
+      "id": "story-trail-50",
+      "title": "Count the Lanterns",
+      "zh": "數一數燈籠",
+      "opening": "Let's count the lanterns.",
+      "intro": "燈籠節前，大家一起數燈籠。",
+      "beats": [
+        {
+          "word": "six",
+          "zh": "六個燈籠。",
+          "text": "Six lanterns.",
+          "meaning": "六",
+          "definition": "the number 6",
+          "gap": "___ lanterns."
+        },
+        {
+          "word": "seven",
+          "zh": "七顆石頭。",
+          "text": "Seven stones.",
+          "meaning": "七",
+          "definition": "the number 7",
+          "gap": "___ stones."
+        },
+        {
+          "word": "eight",
+          "zh": "八個杯子。",
+          "text": "Eight cups.",
+          "meaning": "八",
+          "definition": "the number 8",
+          "gap": "___ cups."
+        },
+        {
+          "word": "nine",
+          "zh": "九隻小鳥。",
+          "text": "Nine birds.",
+          "meaning": "九",
+          "definition": "the number 9",
+          "gap": "___ birds."
+        },
+        {
+          "word": "ten",
+          "zh": "十個燈籠。",
+          "text": "Ten lanterns.",
+          "meaning": "十",
+          "definition": "the number 10",
+          "gap": "___ lanterns."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-trail-50-1",
+          "stage": 0,
+          "beat": {
+            "word": "six",
+            "zh": "六個燈籠。",
+            "text": "Six lanterns.",
+            "gap": "___ lanterns."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "six"
+            },
+            {
+              "id": "2",
+              "word": "eight"
+            },
+            {
+              "id": "3",
+              "word": "nine"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-50-2",
+          "stage": 0,
+          "beat": {
+            "word": "seven",
+            "zh": "七顆石頭。",
+            "text": "Seven stones.",
+            "gap": "___ stones."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "nine"
+            },
+            {
+              "id": "2",
+              "word": "seven"
+            },
+            {
+              "id": "3",
+              "word": "ten"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-50-3",
+          "stage": 0,
+          "beat": {
+            "word": "eight",
+            "zh": "八個杯子。",
+            "text": "Eight cups.",
+            "gap": "___ cups."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "ten"
+            },
+            {
+              "id": "2",
+              "word": "six"
+            },
+            {
+              "id": "3",
+              "word": "eight"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-50-4",
+          "stage": 0,
+          "beat": {
+            "word": "nine",
+            "zh": "九隻小鳥。",
+            "text": "Nine birds.",
+            "gap": "___ birds."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "nine"
+            },
+            {
+              "id": "2",
+              "word": "six"
+            },
+            {
+              "id": "3",
+              "word": "seven"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-50-5",
+          "stage": 0,
+          "beat": {
+            "word": "ten",
+            "zh": "十個燈籠。",
+            "text": "Ten lanterns.",
+            "gap": "___ lanterns."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "seven"
+            },
+            {
+              "id": "2",
+              "word": "ten"
+            },
+            {
+              "id": "3",
+              "word": "eight"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Listen. Pick a picture."
+        },
+        {
+          "id": "story-trail-50-6",
+          "stage": 1,
+          "beat": {
+            "word": "six",
+            "zh": "六個燈籠。",
+            "text": "Six lanterns.",
+            "gap": "___ lanterns."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "nine"
+            },
+            {
+              "id": "2",
+              "word": "ten"
+            },
+            {
+              "id": "3",
+              "word": "six"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-50-7",
+          "stage": 1,
+          "beat": {
+            "word": "seven",
+            "zh": "七顆石頭。",
+            "text": "Seven stones.",
+            "gap": "___ stones."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "seven"
+            },
+            {
+              "id": "2",
+              "word": "ten"
+            },
+            {
+              "id": "3",
+              "word": "six"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-50-8",
+          "stage": 1,
+          "beat": {
+            "word": "eight",
+            "zh": "八個杯子。",
+            "text": "Eight cups.",
+            "gap": "___ cups."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "six"
+            },
+            {
+              "id": "2",
+              "word": "eight"
+            },
+            {
+              "id": "3",
+              "word": "seven"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-50-9",
+          "stage": 1,
+          "beat": {
+            "word": "nine",
+            "zh": "九隻小鳥。",
+            "text": "Nine birds.",
+            "gap": "___ birds."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "seven"
+            },
+            {
+              "id": "2",
+              "word": "eight"
+            },
+            {
+              "id": "3",
+              "word": "nine"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-50-10",
+          "stage": 1,
+          "beat": {
+            "word": "ten",
+            "zh": "十個燈籠。",
+            "text": "Ten lanterns.",
+            "gap": "___ lanterns."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "ten"
+            },
+            {
+              "id": "2",
+              "word": "eight"
+            },
+            {
+              "id": "3",
+              "word": "nine"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-50-11",
+          "stage": 2,
+          "beat": {
+            "word": "six",
+            "zh": "我看到六個燈籠。",
+            "text": "I see six lanterns.",
+            "gap": "I see ___ lanterns."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "ten"
+            },
+            {
+              "id": "2",
+              "word": "six"
+            },
+            {
+              "id": "3",
+              "word": "seven"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-50-12",
+          "stage": 2,
+          "beat": {
+            "word": "seven",
+            "zh": "路上有七顆石頭。",
+            "text": "There are seven stones on the path.",
+            "gap": "There are ___ stones on the path."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "six"
+            },
+            {
+              "id": "2",
+              "word": "eight"
+            },
+            {
+              "id": "3",
+              "word": "seven"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-50-13",
+          "stage": 2,
+          "beat": {
+            "word": "eight",
+            "zh": "桌上有八個杯子。",
+            "text": "We have eight cups on the table.",
+            "gap": "We have ___ cups on the table."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "eight"
+            },
+            {
+              "id": "2",
+              "word": "seven"
+            },
+            {
+              "id": "3",
+              "word": "nine"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-50-14",
+          "stage": 2,
+          "beat": {
+            "word": "nine",
+            "zh": "樹上有九隻小鳥。",
+            "text": "Nine birds are in the tree.",
+            "gap": "___ birds are in the tree."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "eight"
+            },
+            {
+              "id": "2",
+              "word": "nine"
+            },
+            {
+              "id": "3",
+              "word": "ten"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-50-15",
+          "stage": 2,
+          "beat": {
+            "word": "ten",
+            "zh": "十個燈籠照亮了路。",
+            "text": "Ten lanterns light the way.",
+            "gap": "___ lanterns light the way."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "nine"
+            },
+            {
+              "id": "2",
+              "word": "six"
+            },
+            {
+              "id": "3",
+              "word": "ten"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Look. Pick a word."
+        },
+        {
+          "id": "story-trail-50-16",
+          "stage": 3,
+          "beat": {
+            "word": "six",
+            "zh": "我看到六個燈籠。",
+            "text": "I see six lanterns.",
+            "gap": "___ lanterns."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "six",
+              "image": "/assets/cultivation/lantern-life-v1/6-lantern.webp"
+            },
+            {
+              "id": "2",
+              "word": "eight",
+              "image": "/assets/cultivation/lantern-life-v1/8-lantern.webp"
+            },
+            {
+              "id": "3",
+              "word": "ten",
+              "image": "/assets/cultivation/lantern-life-v1/10-lantern.webp"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-50-17",
+          "stage": 3,
+          "beat": {
+            "word": "seven",
+            "zh": "路上有七顆石頭。",
+            "text": "There are seven stones on the path.",
+            "gap": "___ stones."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "nine",
+              "image": "/assets/cultivation/lantern-life-v1/9-stone.webp"
+            },
+            {
+              "id": "2",
+              "word": "seven",
+              "image": "/assets/cultivation/lantern-life-v1/7-stone.webp"
+            },
+            {
+              "id": "3",
+              "word": "six",
+              "image": "/assets/cultivation/lantern-life-v1/6-stone.webp"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-50-18",
+          "stage": 3,
+          "beat": {
+            "word": "eight",
+            "zh": "桌上有八個杯子。",
+            "text": "We have eight cups on the table.",
+            "gap": "___ cups."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "ten",
+              "image": "/assets/cultivation/lantern-life-v1/10-cup.webp"
+            },
+            {
+              "id": "2",
+              "word": "seven",
+              "image": "/assets/cultivation/lantern-life-v1/7-cup.webp"
+            },
+            {
+              "id": "3",
+              "word": "eight",
+              "image": "/assets/cultivation/lantern-life-v1/8-cup.webp"
+            }
+          ],
+          "answer": "3",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-50-19",
+          "stage": 3,
+          "beat": {
+            "word": "nine",
+            "zh": "樹上有九隻小鳥。",
+            "text": "Nine birds are in the tree.",
+            "gap": "___ birds."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "nine",
+              "image": "/assets/cultivation/lantern-life-v1/9-bird.webp"
+            },
+            {
+              "id": "2",
+              "word": "eight",
+              "image": "/assets/cultivation/lantern-life-v1/8-bird.webp"
+            },
+            {
+              "id": "3",
+              "word": "six",
+              "image": "/assets/cultivation/lantern-life-v1/6-bird.webp"
+            }
+          ],
+          "answer": "1",
+          "instruction": "Read. Pick a picture."
+        },
+        {
+          "id": "story-trail-50-20",
+          "stage": 3,
+          "beat": {
+            "word": "ten",
+            "zh": "十個燈籠照亮了路。",
+            "text": "Ten lanterns light the way.",
+            "gap": "___ lanterns."
+          },
+          "choices": [
+            {
+              "id": "1",
+              "word": "seven",
+              "image": "/assets/cultivation/lantern-life-v1/7-lantern.webp"
+            },
+            {
+              "id": "2",
+              "word": "ten",
+              "image": "/assets/cultivation/lantern-life-v1/10-lantern.webp"
+            },
+            {
+              "id": "3",
+              "word": "nine",
+              "image": "/assets/cultivation/lantern-life-v1/9-lantern.webp"
+            }
+          ],
+          "answer": "2",
+          "instruction": "Read. Pick a picture."
+        }
+      ]
+    }
+  ]
+}

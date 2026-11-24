@@ -10,7 +10,7 @@ import {islandEntryImages} from './island-entry-images.mjs';
 
 const publicFile=url=>new URL('../public'+url,import.meta.url);
 test('every map illustration has its own small WebP; lesson art stays separate',async()=>{
- const words=new Set(storyLevels.flatMap(level=>level.beats.slice(0,3).map(beat=>beat.word)));
+ const words=new Set(storyLevels.flatMap(level=>level.beats.slice(0,3).map(beat=>beat.word).filter(word=>!storyWords[word].image.includes('/lantern-life-v1/')&&!storyWords[word].image.includes('/lantern-phonics-v1/'))));
  for(const word of words){
   const url='/assets/cultivation/lantern-map-v1/'+word+'.webp';
   const bytes=await fs.readFile(publicFile(url)),image=await sharp(bytes).metadata();

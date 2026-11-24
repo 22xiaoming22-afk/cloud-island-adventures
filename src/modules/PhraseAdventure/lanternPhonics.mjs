@@ -18,19 +18,21 @@ export const firstSounds=[
 // One target not taught in the story in each set. Some have been available in
 // the optional phonics games. Other targets revisit words taught by this chapter.
 export const phonicsReviews={
- 7:[read('bus',['box','bus']),fresh('cap',['cap','cup']),onset('bus',['paper','book'])],
- 8:[read('cup',['cup','cat']),fresh('hat',['hen','hat']),onset('window',['water','book'])],
- 9:[read('box',['box','bus']),read('dog',['door','dog']),fresh('bed',['bed','box'])],
- 10:[read('box',['bed','box']),fresh('fin',['fin','fan']),onset('table',['window','towel'])],
- 11:[read('sun',['seed','sun']),fresh('mug',['mug','map']),onset('path',['paper','sun'])],
- 12:[read('sun',['sun','sand']),fresh('pen',['pan','pen']),onset('seed',['water','sun'])],
- 17:[read('bag',['box','bed','bag']),read('sun',['sun','sand','seed']),fresh('pig',['pan','pig','pin'])],
- 18:[read('fox',['fox','fin','fan']),read('bag',['box','bag','bed']),fresh('lid',['leaf','log','lid'])],
- 19:[read('map',['mug','map','mat']),read('fox',['fan','fin','fox']),fresh('mud',['mud','mat','map'])],
- 24:[read('net',['nest','nut','net']),read('map',['map','mat','mug']),fresh('mat',['mug','mat','map']),onset('sand',['paper','bag','seed'])],
- 28:[read('map',['mat','map','mug']),fresh('log',['log','leaf','lid']),onset('moon',['sun','paper','map'])],
+ 'story-trail-4':[read('bus',['box','bus']),fresh('cap',['cap','cup']),onset('bus',['paper','book'])],
+ 'story-trail-5':[read('cup',['cup','cat']),fresh('hat',['hen','hat']),onset('window',['water','book'])],
+ 'story-trail-6':[read('box',['box','bus']),read('dog',['door','dog']),fresh('bed',['bed','box'])],
+ 'story-trail-7':[read('box',['bed','box']),fresh('fin',['fin','fan']),onset('table',['window','towel'])],
+ 'story-trail-8':[read('sun',['seed','sun']),fresh('mug',['mug','map']),onset('path',['paper','sun'])],
+ 'story-trail-9':[read('sun',['sun','sand']),fresh('pen',['pan','pen']),onset('seed',['water','sun'])],
+ 'story-trail-10':[read('bag',['box','bed','bag']),read('sun',['sun','sand','seed']),fresh('pig',['pan','pig','pin'])],
+ 'story-trail-11':[read('fox',['fox','fin','fan']),read('bag',['box','bag','bed']),fresh('lid',['leaf','log','lid'])],
+ 'story-trail-12':[read('map',['mug','map','mat']),read('fox',['fan','fin','fox']),fresh('mud',['mud','mat','map'])],
+ 'story-trail-17':[read('net',['nest','nut','net']),read('map',['map','mat','mug']),fresh('mat',['mug','mat','map']),onset('sand',['paper','bag','seed'])],
+ 'story-trail-21':[read('map',['mat','map','mug']),fresh('log',['log','leaf','lid']),onset('moon',['sun','paper','map'])],
 };
-export const phonicsReviewLevels=Object.keys(phonicsReviews).map(Number);
+export const phonicsReviewStories=Object.keys(phonicsReviews);
+// Existing v1 browser saves used the original displayed level.
+const legacyBadges={7:'story-trail-4',8:'story-trail-5',9:'story-trail-6',10:'story-trail-7',11:'story-trail-8',12:'story-trail-9',17:'story-trail-10',18:'story-trail-11',19:'story-trail-12',24:'story-trail-17',28:'story-trail-21'};
 // Phonics uses its own small picture cards, even for words also taught in stories.
 export const phonicsArt={
  bag:'/assets/cultivation/lantern-phonics-v1/bag.svg',
@@ -121,9 +123,9 @@ const sounds={
 };
 export function phonicsLetterSound(letter){return sounds[letter];}
 export function practiceAnswer(row){return row.kind==='read'?row.word:row.choices.find(choice=>choice[0]===row.word[0]);}
-export function phonicsBadgeLevels(raw){
+export function phonicsBadgeStories(raw,{legacy=false}={}){
  try{
   const parsed=JSON.parse(raw);
-  return Array.isArray(parsed)?phonicsReviewLevels.filter(level=>parsed.includes(level)):[];
+  return Array.isArray(parsed)?phonicsReviewStories.filter(story=>parsed.some(value=>legacy?Number.isInteger(value)&&legacyBadges[value]===story:value===story)):[];
  }catch{return [];}
 }

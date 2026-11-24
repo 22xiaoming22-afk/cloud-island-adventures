@@ -95,3 +95,21 @@ test('each room item has a pronounceable cue, and name-only items never become q
   assert.ok(statSync(new URL('../public/assets/room/furniture-preview-v1/'+path+'.webp',import.meta.url)).size>0);
  }
 });
+
+test('room quests can practice all fifty learned Lantern words while retaining the furniture task',async()=>{
+ const {lifeStoryWords}=await import('../src/modules/PhraseAdventure/storyTrail.mjs');
+ const target=new Set();
+ for(let visit=1;visit<lifeStoryWords.length*2;visit+=2){
+  const [find,place]=roomQuest(visit,lifeStoryWords);
+  assert.ok(lifeStoryWords.includes(find.target));
+  assert.equal(find.options.filter(word=>word===find.target).length,1);
+  assert.equal(new Set(find.options).size,3);
+  assert.ok(find.audio.startsWith('/assets/'));
+  assert.equal(place.kind,'place');
+  target.add(find.target);
+ }
+ assert.equal(target.size,50);
+ const [find]=roomQuest(1,['red']);
+ assert.equal(find.target,'red');
+ assert.ok(!find.options.includes('blue'));
+});
