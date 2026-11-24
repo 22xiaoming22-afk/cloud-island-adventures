@@ -83,10 +83,21 @@ test('cultivation controls keep readable labels, local shared branding and decor
  assert.equal((html.match(/src="\/assets\/brand\/skysprig-mark\.svg"/g)||[]).length,2);
  assert.equal((html.match(/class="primaryButton"/g)||[]).length,1);
  assert.equal((html.match(/href="\/play"/g)||[]).length,1);
- assert.match(html,/Start playing/);
- assert.match(html,/Lantern Trail/);
- assert.match(html,/Coming soon/);
- assert.doesNotMatch(html,/探索故事|href="[^"]*practice=phrases/);
+ assert.match(html,/開始冒險/);
+ for(const heading of ['探索世界','為什麼孩子學得會','遊戲特色','遊戲截圖']){
+  assert.match(html,new RegExp('<h2[^>]*>'+heading+'</h2>'));
+ }
+ for(const screenshot of ['lantern-trail-v2','cloudhaven','my-room','big-rock-cave','feature-lantern-v2','feature-island','feature-room']){
+  assert.ok(html.includes('/assets/ink-jade-v1/gameplay/'+screenshot+'.webp'));
+ }
+ for(const [english,chinese] of [['Lantern Trail','燈籠小徑'],['Cloudhaven','雲島'],['My Room','我的房間']]){
+  assert.match(html,new RegExp(english+'</span><span> · '+chinese+'</span>'));
+ }
+ assert.ok(html.indexOf('Sky Palace</span>')>html.indexOf('My Room</span>'));
+ assert.match(html,/挑戰 Crystal King/);
+ assert.match(html,/60 多隻靈寵/);
+ assert.doesNotMatch(html,/探索故事|href="\/play\?practice=phrases"/);
+ assert.match(html,/Sky Palace<\/span><\/div><span[^>]*>Coming soon<\/span>/);
  assert.doesNotMatch(html,/邀請|受邀|預覽|Meet your world/);
  const icons=html.match(/<svg\b[^>]*>/g)||[];assert.equal(icons.length,3);
  for(const icon of icons){assert.match(icon,/aria-hidden="true"/);assert.match(icon,/focusable="false"/);}

@@ -6,9 +6,9 @@ export {SITE_INDEXING_ENABLED} from './site-indexing.mjs';
 // account, a save slot or environment credentials.
 export const SITE_ORIGIN='https://skysprig.com';
 export const SITE_NAME='雲島冒險記 Skysprig';
-export const SITE_DESCRIPTION='《雲島冒險記 Skysprig》是一個適合親子探索的冒險世界：認識靈獸朋友、探索空島、打造自己的家，讓英文自然融入故事與任務。';
+export const SITE_DESCRIPTION='《雲島冒險記 Skysprig》是一個適合親子探索的冒險世界：認識靈寵朋友、探索空島、打造自己的家，讓英文自然融入故事與任務。';
 const HOME=SITE_ORIGIN+'/';
-const TITLE='雲島冒險記 Skysprig｜空島探索與靈獸冒險';
+const TITLE='雲島冒險記 Skysprig｜空島探索與靈寵冒險';
 const SHARE=SITE_ORIGIN+'/share-image';
 
 export function rootMetadata():Metadata{
@@ -33,7 +33,7 @@ export function homeMetadata():Metadata{
   openGraph:{
    type:'website',url:HOME,siteName:SITE_NAME,locale:'zh_TW',
    title:TITLE,description:SITE_DESCRIPTION,
-   images:[{url:SHARE,width:1200,height:630,type:'image/png',alt:'雲島冒險記 Skysprig：雲間仙宮與靈獸冒險世界'}],
+   images:[{url:SHARE,width:1200,height:630,type:'image/png',alt:'雲島冒險記 Skysprig：雲間仙宮與靈寵冒險世界'}],
   },
   twitter:{card:'summary_large_image',title:TITLE,description:SITE_DESCRIPTION,images:[{url:SHARE,alt:'雲島冒險記 Skysprig'}]},
  };
