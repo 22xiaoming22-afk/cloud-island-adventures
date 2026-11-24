@@ -343,7 +343,9 @@ test('play, room and nested labs own trusted boundaries; public root/global layo
  assert.match(labs,/<ParentGameBoundary\b/);
  assert.doesNotMatch(layout,/x-cloud-parent-id|headers\(|<DeviceAccountBoundary\b|<SaveWarning\b|import[^\n]*(?:DeviceAccountBoundary|SaveWarning)/);
  assert.match(boundary,/await requireParentGameAccess\(returnTo\)/);
- assert.match(boundary,/<DeviceAccountBoundary userId=\{verifiedParentId\}><CloudSyncBoundary accountId=\{verifiedParentId\}>\{children\}<SaveWarning\s*\/>/);
+ assert.match(boundary,/<DeviceAccountBoundary userId=\{verifiedParentId\}><CloudSyncBoundary accountId=\{verifiedParentId\}>\{game\(<SaveWarning\s*\/>\)\}/);
+ assert.match(boundary,/if\(!verifiedParentId\)return [^;]+<SaveWarning\s*\/>/);
+ assert.match(boundary,/SKYSPRIG_OPERATOR_ENABLED==='1'&&process\.env\.SKYSPRIG_OPERATIONS_INSIGHTS_ENABLED==='1'/);
 });
 
 test('canonical public root skips all Auth work even with a stale session or missing provider configuration',async()=>{

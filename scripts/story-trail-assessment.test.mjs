@@ -30,6 +30,7 @@ function fixture(progress,chinese=true,phonicsSaveKey,storage=new Map()){
  const module={exports:{}};
  const deps={
   react,'react/jsx-runtime':require('react/jsx-runtime'),
+  '@/modules/Operations/InsightsContext':{useInsights:()=>null},
   './content.mjs':content,'./storyTrail.mjs':trail,'./storyTrailGloss.mjs':{storyGloss:{}},'./lanternPhonics.mjs':phonics,
   '../Adventure/ChineseHints':{useChineseHints:()=>[true,()=>{}],bilingual:(_zh,en)=>en,ChineseHintsSwitch:()=>null},
   './TrailAdventure':{},'./PhraseAdventure':{},'next/image':{__esModule:true,default:()=>null},

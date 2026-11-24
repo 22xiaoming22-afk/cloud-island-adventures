@@ -8,6 +8,7 @@ import {CloudSyncBoundary} from '@/modules/CloudSave/CloudSyncBoundary';
 import {ProgressModeBoundary} from '@/modules/ServerProgress/ProgressModeBoundary';
 import {serverProgressEnabled} from '@/modules/ServerProgress/policy';
 import {ActivityPing} from '@/modules/Operations/ActivityPing';
+import {InsightsProvider} from '@/modules/Operations/InsightsContext';
 import {isSpeakingCoinPilot} from '@/modules/Operations/speakingCoins';
 
 /** Only game entrances own the local-data boundary, never parent account pages. */
@@ -18,6 +19,7 @@ export async function ParentGameBoundary({children,returnTo='/play'}:{children:R
   const page=returnTo.split('?')[0];
   const area=page==='/play'?'lobby':page==='/room'?'room':page==='/play/sky-palace'?'speaking':page==='/labs/palace-phrases'?'story':null;
   const activity=area&&process.env.SKYSPRIG_OPERATOR_ENABLED==='1'&&process.env.SKYSPRIG_ACTIVITY_ENABLED==='1'?<ActivityPing area={area}/>:null;
-  if(serverProgressEnabled())return <DeviceAccountBoundary userId={verifiedParentId}><ProgressModeBoundary accountId={verifiedParentId}>{children}{activity}</ProgressModeBoundary></DeviceAccountBoundary>;
-  return <DeviceAccountBoundary userId={verifiedParentId}><CloudSyncBoundary accountId={verifiedParentId}>{children}<SaveWarning/>{activity}</CloudSyncBoundary></DeviceAccountBoundary>;
+  const game=(extra?:React.ReactNode)=><InsightsProvider enabled={process.env.SKYSPRIG_OPERATOR_ENABLED==='1'&&process.env.SKYSPRIG_OPERATIONS_INSIGHTS_ENABLED==='1'} lobby={area==='lobby'}>{children}{extra}{activity}</InsightsProvider>;
+  if(serverProgressEnabled())return <DeviceAccountBoundary userId={verifiedParentId}><ProgressModeBoundary accountId={verifiedParentId}>{game()}</ProgressModeBoundary></DeviceAccountBoundary>;
+  return <DeviceAccountBoundary userId={verifiedParentId}><CloudSyncBoundary accountId={verifiedParentId}>{game(<SaveWarning/>)}</CloudSyncBoundary></DeviceAccountBoundary>;
 }

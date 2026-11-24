@@ -8,6 +8,7 @@ import {storyCheckpointAfter,storyLevels,storyQuestionMode,storyStages,storyWord
 import {storyGloss} from './storyTrailGloss.mjs';
 import {firstSounds,newWordReads,phonicsArt,phonicsBadgeLevels,phonicsLetterSound,phonicsReviewLevels,phonicsReviews,phonicsVoice,practiceAnswer,spellLetters,spellRounds,type PhonicsPrompt} from './lanternPhonics.mjs';
 import {LegacyTrailAdventure,type TrailProps} from './TrailAdventure';
+import {useInsights} from '@/modules/Operations/InsightsContext';
 import {PhraseAdventure} from './PhraseAdventure';
 import recordings from './phraseLineAudio.json';
 import wordRecordings from './trailWordAudio.json';
@@ -99,6 +100,7 @@ function OnsetPrompt({row,selected,zh,onChoose,onListen}:{row:PhonicsPrompt;sele
  </>;
 }
 export function StoryTrailAdventure(props:TrailProps){
+ const insights=useInsights();
  const [preference,setPreference]=useChineseHints();
  const zh=props.chinese??preference;
  const t=(en:string,cn:string)=>bilingual(zh,en,cn);
@@ -260,6 +262,7 @@ export function StoryTrailAdventure(props:TrailProps){
   const pending=replay?undefined:attempts.current.get(index)??(
    first>=0&&questions.some(q=>progress.questions[q.id])?{step:first,answer:''}:undefined
   );
+  if(pending)insights?.capture('trail_start',String(index+1));
   setLevel(index);setGroup(Math.floor(index/levelsPerGroup));setStep(pending?.step??0);
   if(pending){
    attempts.current.set(index,pending);
@@ -269,7 +272,7 @@ export function StoryTrailAdventure(props:TrailProps){
   else if(pending.answer)setPage('quiz');
   else showQuestion(index,pending.step);
  }
- function beginQuiz(){props.onStudyWords?.(chapter.beats.map(beat=>beat.word));reset();attempts.current.set(level,{step,answer:''});showQuestion(level,step);}
+ function beginQuiz(){insights?.capture('trail_start',String(chapter.level));props.onStudyWords?.(chapter.beats.map(beat=>beat.word));reset();attempts.current.set(level,{step,answer:''});showQuestion(level,step);}
  function map(){reset();setPractice(null);setPage('map');}
  async function choose(id:string){
   if(lock.current||correct)return;
@@ -280,9 +283,12 @@ export function StoryTrailAdventure(props:TrailProps){
    else if(props.onProgress){props.onProgress(recordPhraseAnswer(progress,question.id,id));ok=id===question.answer;}
    else throw Error('missing_progress');
    props.onWordAnswer?.(question.beat.word,ok);
+   // Only the level number and a once-per-account stage, never the answer.
+   if(!ok)insights?.capture('trail_retry',String(chapter.level));
+   else if(step===chapter.questions.length-1)insights?.capture('trail_done',String(chapter.level));
    setAnswer(id);setCorrect(ok);setNotice(ok?'correct':'retry');
    if(ok)attempts.current.set(level,{step,answer:id});
-  }catch{setNotice('connection');}
+  }catch{setNotice('connection');if(props.onAnswer)insights?.issue('save_failed','story');}
   finally{lock.current=false;setBusy(false);}
  }
  function playStory(index:number,line=0,previousPlayer?:HTMLAudioElement){

@@ -98,6 +98,7 @@ import {locomotionFacing} from './rig/directionalLocomotion.mjs';
 import {adventureArtwork} from './rig/decodedArtwork.mjs';
 import {actionPose} from './rig/adventureMotion.mjs';
 import {createEntryGate} from './rig/entryGate.mjs';
+import {islandMetrics,slowLoadMs} from './rig/opsMetrics.mjs';
 import {gateDirection,gateLayout,houseDoorBase,pickHomeDoor} from './rig/gates.mjs';
 import {wallEndpoints,wallTransform} from './rig/walls.mjs';
 import {mountBackpack} from './backpack-ui.mjs';
@@ -191,6 +192,14 @@ const enemyHits=createSpritePicker();
 function setCanvasDiagnostic(name,value){if(canvas.dataset[name]!==value)canvas.dataset[name]=value;}
 canvas.addEventListener('pointerdown',e=>{if(!islandFlight.active||e.button!==0)return;e.preventDefault();e.stopImmediatePropagation();canvas.focus();const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const picked=enemyHits.hit(mx,my,o=>o.hp>0&&islandFlight.foes.includes(o));if(picked){islandFlight.target=picked.id;target=picked;islandFlight.goal=null;}else{const p=tileAt(mx,my);if(flightBounds(p,WORLD_WIDTH,WORLD_HEIGHT)){islandFlight.goal=p;islandFlight.target=null;target=null;}}},true);
 const entryGate=createEntryGate(performance.now()),sceneLoads=[],backgroundSceneJobs=[];
+const insightsEnabled=document.documentElement.dataset.opsInsights==='true';
+let islandArrival=false,islandMilestone=false,caveOpenedAt=null,caveSlow=false;
+function noteIslandMilestones(){
+ if(!insightsEnabled||islandMilestone||tourPoint||!entryGate.ready)return;
+ const reporter=islandMetrics();
+ if(!islandArrival){islandArrival=true;reporter.capture('journey_island','first');}
+ if(!s.creative&&s.gathered>=5){islandMilestone=true;reporter.capture('journey_task','first');}
+}
 const entryScreen=document.getElementById('island-opening')||document.createElement('div');entryScreen.className='entry-screen';entryScreen.setAttribute('role','status');if(!entryScreen.childElementCount)entryScreen.innerHTML='<strong>Opening island…</strong><span></span><button type="button" hidden>Try again</button>';
 document.body.append(entryScreen);entryScreen.querySelector('button').onclick=()=>location.reload();
 let returnPreparation=null,returnWork=null;
@@ -805,6 +814,16 @@ function acceptOnlineWorld(envelope,keepMotion=false){
  caveUI?.applyCloudView(next.cave?.realm||snow?null:next.cave,resetCombat);realmUI?.applyCloudView(snow?null:next.cave,resetCombat);updateRareGear();
 }
 function tickOnlineDisplay(dt,ms,frameMs){
+ if(insightsEnabled){
+  noteIslandMilestones();
+  if(cloudView?.cave&&!cloudView.cave.realm){
+   if(caveUI?.cloudPrepared()){
+    if(!caveSlow&&caveOpenedAt!==null&&ms-caveOpenedAt>=slowLoadMs)islandMetrics().issue('load_slow','cave');
+    caveOpenedAt=null;
+   }else if(caveOpenedAt===null)caveOpenedAt=ms;
+   else if(!caveSlow&&ms-caveOpenedAt>=slowLoadMs){caveSlow=true;islandMetrics().issue('load_slow','cave');}
+  }else{caveOpenedAt=null;caveSlow=false;}
+ }
  if(clock>toastUntil&&$('toast').style.opacity!=='0')$('toast').style.opacity='0';
  if(entryGate.ready&&!cloudView?.cave&&!islandFlight.active&&!defense.paused){
   stepTaskFriends(dt,true);spiritsUI?.update(dt);
@@ -845,6 +864,7 @@ function tick(ms){if(document.hidden||document.documentElement.dataset.parentSes
  if(entryGate.ready){optionalArtworkAfter||=ms+700;if(ms>=optionalArtworkAfter&&!backgroundStarted&&optionalArtworkAllowed())void warmDistantScene().catch(error=>console.warn('Optional island warm-up:',error?.name));}
  if(cloudWorld){tickOnlineDisplay(Math.min(frameMs/1000,.1)||dt,ms,frameMs);requestAnimationFrame(tick);return;}
  if(aimPreviewFrozen&&entryGate.ready){render();requestAnimationFrame(tick);return;}
+ if(insightsEnabled)noteIslandMilestones();
  if(returnPreparation){
   // Let the browser paint the loading message before any cold GPU work.
   if(returnPreparation.first){requestAnimationFrame(tick);return;}

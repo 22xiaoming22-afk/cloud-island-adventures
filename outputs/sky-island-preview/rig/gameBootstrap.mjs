@@ -1,10 +1,14 @@
 import {requireParentDevice} from './parentDevice.mjs';
 import {compactEntryArt} from './entryAtlas.mjs';
 import {adventureArtwork} from './decodedArtwork.mjs';
+import {islandMetrics,slowLoadMs} from './opsMetrics.mjs';
 // Keep one island entrance visible while Auth, the cloud save and art prepare.
 const entrance=document.createElement('div');entrance.className='entry-screen';entrance.id='island-opening';entrance.setAttribute('role','status');
 entrance.innerHTML='<div class="entry-scroll"><small>SKYSPRIG · 雲島</small><strong>Opening island…</strong><progress aria-label="Opening island"></progress><span></span><button type="button" hidden>Try again</button></div>';
 document.body.append(entrance);const retryEntrance=entrance.querySelector('button');
+const timedEntry=document.documentElement.dataset.opsInsights==='true'?setTimeout(()=>{
+ if(entrance.isConnected&&!document.hidden)islandMetrics().issue('load_slow','island');
+},slowLoadMs):undefined;
 document.documentElement.dataset.islandBoot='started';
 retryEntrance.onclick=()=>location.reload();
 // Module import can finish before the first playable frame. Do not rely on
@@ -20,6 +24,7 @@ setTimeout(()=>{
 },12000);
 // Keep a failed local module load visible, without resetting any saved island.
 function report(error){
+ if(document.documentElement.dataset.opsInsights==='true'){clearTimeout(timedEntry);islandMetrics().issue('load_failed','island');}
  const canvas=document.getElementById('world');if(canvas)canvas.dataset.loadError=String(error?.stack||error?.message||error);
  let panel=document.getElementById('scene-load-error');if(panel)return;
  document.querySelector('.entry-screen')?.remove();panel=document.createElement('section');panel.id='scene-load-error';panel.className='entry-screen';panel.setAttribute('role','alert');

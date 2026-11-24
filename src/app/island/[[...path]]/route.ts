@@ -21,6 +21,9 @@ async function proxy(request:Request,context:Context){
   // Independently check the real server session even if Proxy is bypassed.
   // The island then checks the local device owner BEFORE reading any save.
   let html=(await response.text()).replace(/<html\b/i,'<html data-parent-access="required"');
+  if(process.env.SKYSPRIG_OPERATOR_ENABLED==='1'&&process.env.SKYSPRIG_OPERATIONS_INSIGHTS_ENABLED==='1'){
+   html=html.replace('<html ','<html data-ops-insights="true" ');
+  }
   if(process.env.NODE_ENV==='production'&&html.includes('src="./rig/gameBootstrap.mjs"')){
    html=html.replace('<head>','<head><link rel="preload" as="script" href="/island-client/engine.js">').replace('src="./rig/gameBootstrap.mjs"','src="/island-client/loader.js"');
   }

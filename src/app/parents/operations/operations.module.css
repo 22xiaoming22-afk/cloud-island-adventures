@@ -3,6 +3,11 @@
 .numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .numbers div,.panel{padding:14px;border:1px solid #898064;border-radius:14px;background:#212a27;margin-bottom:10px;overflow-wrap:anywhere}
 .numbers dd{margin:4px 0 0;font-size:23px;font-weight:750}
+.panel summary{cursor:pointer;font-weight:700;padding-block:8px}
+.panel>details{border-top:1px solid #898064;margin-top:8px}
+.tableWrap{overflow-x:auto}
+.insightTable{border-collapse:collapse;width:100%;text-align:start}
+.insightTable :is(th,td){text-align:start;vertical-align:top;padding:7px 10px;border-bottom:1px solid #716a58}
 .coinForm{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .coinForm input,.coinForm button{min-height:44px;padding:6px 12px;border:1px solid #b0a485;border-radius:9px;background:#293b33;color:inherit}
 .coinForm input{width:7ch;margin-inline-start:6px}

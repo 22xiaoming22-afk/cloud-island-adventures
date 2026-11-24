@@ -1,5 +1,6 @@
 import {nearHome} from './homeSafety.mjs';
 import {mountConnectionNotice} from './connectionNotice.mjs';
+import {islandConnectionLost,islandMetrics,slowLoadMs} from './opsMetrics.mjs';
 import {mountRealmCards} from './realmCards.mjs';
 import {gridAxes} from './touchPilot.mjs';
 import {heldDirections} from './steering.mjs';
@@ -81,6 +82,13 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  });
  function lost(error){
   if(stopped)return;
+  if(document.documentElement?.dataset?.opsInsights==='true'){
+   const cause=error?.code||error?.name;
+   if(cause==='save_pending')islandMetrics().issue('save_failed',cave()?'cave':'island');
+   else if(['session_unavailable','connection','unavailable','timeout','TimeoutError','TypeError'].includes(cause)){
+    islandConnectionLost(cave()?'cave':'island');
+   }
+  }
   checkSessionOnly=error?.code==='session_unavailable'&&(!needsCheck||checkSessionOnly)&&(!client.live||client.connected?.()===true);
   needsCheck=true;clearDirection();placements.length=0;pendingLand=false;preview(null);clearSelection();connection.show(checkSessionOnly?{code:'session_check'}:error);
  }
@@ -98,13 +106,20 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  async function send(cmd,orderedStrike=false){
   const movement=cmd.kind==='walk_path'||cmd.kind==='steer_path';
   if(stopped||busy||needsCheck||!ready()||(!movement&&motion.pending()&&!(orderedStrike&&cmd.kind==='attack')))return false;busy=true;activeKind=cmd.kind;lastError='';
+  const report=document.documentElement?.dataset?.opsInsights==='true',started=report&&cmd.kind==='cave_enter'&&cmd.id!=='snow-island'?performance.now():0;
   try{if(cmd.kind==='attack')pendingStrike(cmd.target);client.presence?.(true);let e=await client.submit(cmd);
    // Reward/exit success must mean durable progress, not merely an accepted
    // simulation action. Movement and combat keep their immediate live response.
    if(client.confirm&&['cave_phrase_rescue','realm_claim','realm_answer','cave_leave','trail_answer','snow_hall','home_enter','home_leave','home_craft','home_add_floor','home_change_floor','home_place_nest','home_welcome','home_story_start','home_story_gift','home_craft_nest'].includes(cmd.kind))e=await client.confirm(e.sequence);
    if(stopped||needsCheck)return false;
+   if(started&&performance.now()-started>=slowLoadMs)islandMetrics().issue('load_slow','cave');
    const p=e.snapshot.island.world.hero,keep=movement?motion.ack(p):motion.pending()&&p.x===motion.base().x&&p.y===motion.base().y;if((movement||motion.pending())&&!keep){if(!retrySnowTrip())stopRoute();nearAction=null;pendingStrike(null);}show(e,keep);if(buildingCommands.has(cmd.kind))onBuildingChange();if(movement||cmd.kind==='attack'){dayCombatUntil=performance.now()+12000;pulseDue=Math.max(pulseDue,performance.now()+520);}return true;}
-  catch(e){lastError=e.code;if(stopped||needsCheck)return false;
+  catch(e){lastError=e.code;
+   if(report&&['connection','unavailable','invalid_response','save_failed','save_pending','timeout','persistence_unavailable','TimeoutError','TypeError'].includes(e?.code||e?.name)){
+    if(started)islandMetrics().issue('load_failed','cave');
+    else if(!movement&&cmd.kind!=='outdoor_tick')islandMetrics().issue('save_failed',cave()?'cave':'island');
+   }
+   if(stopped||needsCheck)return false;
    const known=client.current();
    if(['land','flight_input','sky_attack'].includes(cmd.kind)&&e.code==='wrong_scene'&&known?.snapshot?.flight?.active===false){show(known);return true;}
    const hero=known?.snapshot?.island?.world?.hero,coord=v=>cmd.kind==='walk_path'?Math.round(v):v;
