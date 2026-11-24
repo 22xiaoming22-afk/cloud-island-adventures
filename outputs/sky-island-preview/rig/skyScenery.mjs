@@ -9,7 +9,7 @@ export function drawSkyBackdrop(c,W,H){
  gradient.addColorStop(0,SKY_ATMOSPHERE.top);gradient.addColorStop(.5,SKY_ATMOSPHERE.middle);gradient.addColorStop(1,SKY_ATMOSPHERE.bottom);
  c.fillStyle=gradient;c.fillRect(0,0,W,H);c.restore();
 }
-export const SKY_ART={skyIsland:'/assets/cultivation/sky-island-v2.png',skyCliff:'/assets/cultivation/sky-cliff-v2.png',caveEntrance:'/assets/cultivation/cave-entrance-v2.png'};
+export const SKY_ART={skyIsland:'/assets/cultivation/sky-island-v2.png',skyCliff:'/assets/cultivation/sky-cliff-v2.png'};
 const thickness=(x,y)=>218+32*Math.sin(x*.22+y*.17)+15*Math.cos(x*.39-y*.13);
 export function islandContours(tiles,land){
  const edges=new Map(),key=p=>`${p.x},${p.y}`;

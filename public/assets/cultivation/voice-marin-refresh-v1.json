@@ -71,6 +71,7 @@
     {"url":"/assets/room/room-item-audio-marin-v1/word-rug.wav","text":"rug","seconds":0.85},
     {"url":"/assets/room/room-item-audio-marin-v1/name-books.wav","text":"Scroll Bookcase","seconds":1.9},
     {"url":"/assets/room/room-item-audio-marin-v1/name-cushion.wav","text":"Cloud Cushion","seconds":1.3},
+    {"url":"/assets/room/room-item-audio-marin-v1/word-cushion.wav","text":"cushion","seconds":0.8,"derivedFrom":"/assets/room/room-item-audio-marin-v1/name-cushion.wav"},
     {"url":"/assets/room/room-item-audio-marin-v1/word-boat.wav","text":"boat","seconds":1},
     {"url":"/assets/room/room-item-audio-marin-v1/word-fox.wav","text":"fox","seconds":1.05},
     {"url":"/assets/room/room-item-audio-marin-v1/word-blocks.wav","text":"blocks","seconds":0.95},

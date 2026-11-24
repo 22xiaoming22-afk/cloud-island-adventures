@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import {once} from 'node:events';
 import {storyLevels,storyWords} from '../src/modules/PhraseAdventure/storyTrail.mjs';
 import {createIslandServer} from '../outputs/sky-island-preview/server.mjs';
-import {terrainDeliveryStems,losslessRigDeliveryStems} from '../outputs/sky-island-preview/rig/entryAtlas.mjs';
+import {animationStems,islandEntranceWebP,terrainDeliveryStems,losslessRigDeliveryStems} from '../outputs/sky-island-preview/rig/entryAtlas.mjs';
 import {islandEntryImages} from './island-entry-images.mjs';
 
 const publicFile=url=>new URL('../public'+url,import.meta.url);
@@ -19,11 +19,11 @@ test('every map illustration has its own small WebP; lesson art stays separate',
  }
 });
 
-test('island and cave terrain keep their geometry and alpha with a PNG fallback',async()=>{
+test('terrain and animated sprites keep their geometry and alpha with a PNG fallback',async()=>{
  const server=createIslandServer({assetRoot:null});
  server.listen(0,'127.0.0.1');await once(server,'listening');
  try{
-  for(const stem of terrainDeliveryStems){
+  for(const stem of [...terrainDeliveryStems,...animationStems]){
    const url='/assets/'+stem+'.png';
    const [before,after]=await Promise.all([fs.readFile(publicFile(url)),fs.readFile(publicFile(islandEntryImages[url]))]);
    assert.ok(after.length<before.length*.5,url);
@@ -37,6 +37,19 @@ test('island and cave terrain keep their geometry and alpha with a PNG fallback'
     assert.equal(response.headers.get('vary'),'Accept',url);
     assert.equal(Number(response.headers.get('content-length')),(format==='webp'?after:before).length,url);
    }
+  }
+ }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+});
+
+test('both map entrances have small, transparent images on the standalone server',async()=>{
+ const server=createIslandServer({assetRoot:null});
+ server.listen(0,'127.0.0.1');await once(server,'listening');
+ try{
+  for(const url of Object.values(islandEntranceWebP)){
+   const response=await fetch(`http://127.0.0.1:${server.address().port}${url}`);
+   assert.equal(response.status,200,url);
+   const bytes=Buffer.from(await response.arrayBuffer()),image=await sharp(bytes).metadata();
+   assert.ok(bytes.length<100000&&image.hasAlpha&&image.width<=480&&image.height<=480,url);
   }
  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 });

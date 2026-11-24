@@ -10,12 +10,19 @@ export const compactEntryArt=Object.freeze({
  skyCliff:'/assets/ink-jade-v1/cliff.webp',
 });
 
-// Keep frame registration and picking on the canonical URL. The first two
-// sheets use lossless pixels; the combat sheets use original-size Q88 RGB.
+// These delivery sheets retain the authored size and alpha for frame registration.
 export const animationStems=Object.freeze([
+ 'cultivation/cloud-pup-motion-v1','cultivation/leaf-deer-motion-v1',
  'cultivation/moon-bunny-motion-v1','cultivation/peach-panda-motion-v1',
+ 'room/avatars/motion-v2/cloud-robes','room/avatars/cloud-robes-front-walk-v1',
+ 'room/avatars/cloud-robes-atlas-v1','room/companions/cloud-fox-v2','room/companions/cloud-fox-walk-v3',
  'room/cloudhaven-preview/creature-walk-v1','room/accessories/creature-combat-v2',
 ]);
+
+export const islandEntranceWebP=Object.freeze({
+ cave:'/assets/island-entry-v1/cultivation--cave-entrance-map-v1.webp',
+ snow:'/assets/island-entry-v1/cultivation--snow-island--portal-map-v1.webp',
+});
 
 // Network-only copies of the exact atlases used by the standalone renderer.
 export const terrainDeliveryStems=Object.freeze([
@@ -23,12 +30,8 @@ export const terrainDeliveryStems=Object.freeze([
  'cultivation/sky-cliff-v2','room/cloudhaven-preview/ground-materials-v1','room/cloudhaven-preview/village-props-v1',
 ]);
 
-// Pixel-verified lossless copies for the opening rig sheets still served as
-// PNG by the standalone server. Leave its smaller fox/base-atlas variants alone.
-export const losslessRigDeliveryStems=Object.freeze([
- 'room/avatars/motion-v2/cloud-robes',
- 'room/avatars/cloud-robes-front-walk-v1','room/accessories/wooden-spirit-sword',
-]);
+// Keep equipped item colors exact in the delivery copy.
+export const losslessRigDeliveryStems=Object.freeze(['room/accessories/wooden-spirit-sword']);
 
 // Delivery-only replacements; source URLs, frame geometry and saved IDs stay put.
 // Wearable/reward artwork is lossless. Distant backgrounds keep full dimensions.

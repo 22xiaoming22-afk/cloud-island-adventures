@@ -67,6 +67,7 @@ export function roomWordCue(word,sentence){
 }
 
 export function roomItemCue(item,sentence){
+ if(item.id==='cushion')return {text:'cushion',url:`${roomVoice}/word-cushion.wav`,word:undefined};
  const word=Object.hasOwn(teachingWords,item.id)?teachingWords[item.id]:undefined;
  if(word)return {...roomWordCue(word,sentence),word};
  if(names.has(item.id))return {text:item.name,url:`${roomVoice}/name-${item.id}.wav`,word:undefined};

@@ -10,6 +10,5 @@ export const islandEntryImages = Object.freeze(Object.fromEntries([
     'vault-rune-beetle','vault-ember-salamander','vault-dust-pangolin','vault-prismroot-colossus',
     'explore-waterfall','explore-forest','explore-ruins','explore-ruins-open','snow-island/portal'].map(id=>'cultivation/'+id+'-v1'),
   ...terrainDeliveryStems,...animationStems,...losslessRigDeliveryStems,
-  'room/avatars/cloud-robes-atlas-v1','room/companions/cloud-fox-v2','room/companions/cloud-fox-walk-v3',
   'cultivation/cloudhaven-bramble-boar-v1'
 ].map(stem=>['/assets/'+stem+'.png','/assets/island-entry-v1/'+stem.replaceAll('/','--')+'.webp'])));

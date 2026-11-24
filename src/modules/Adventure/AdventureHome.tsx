@@ -10,10 +10,10 @@ function PortalLabel({title,description,zhTitle,zhDescription,chinese}:{title:st
   return <span className={styles.menuCopy}><span><strong>{bilingual(chinese,title,zhTitle)}</strong><small>{bilingual(chinese,description,zhDescription)}</small></span><span className={styles.menuArrow} aria-hidden="true">→</span></span>;
 }
 
-export function AdventureHome({ onGo, onSpiritRoom,playerName,directIsland=false,speakingAllowed=false,chinese=false,onChineseChange }: { onGo: (screen: Destination) => void; onSpiritRoom: () => void;playerName?:string;directIsland?:boolean;speakingAllowed?:boolean;chinese?:boolean;onChineseChange?:(next:boolean)=>void }) {
+export function AdventureHome({ onGo, onSpiritRoom,playerName,accountId,directIsland=false,speakingAllowed=false,chinese=false,onChineseChange }: { onGo: (screen: Destination) => void; onSpiritRoom: () => void;playerName?:string;accountId?:string;directIsland?:boolean;speakingAllowed?:boolean;chinese?:boolean;onChineseChange?:(next:boolean)=>void }) {
   const t=(en:string,zh:string)=>bilingual(chinese,en,zh);
   const label=(en:string,zh:string)=>chinese?en+' · '+zh:en;
-  const mode=useSyncExternalStore(subscribePracticeMode,()=>practiceMode(speakingAllowed),()=>'phrases' as const);
+  const mode=useSyncExternalStore(subscribePracticeMode,()=>practiceMode(speakingAllowed,undefined,accountId),()=>'phrases' as const);
   const oral=speakingAllowed&&mode==='speaking';
   return <section className={styles.card} aria-label="Main menu">
     <header className={styles.heading}>
@@ -53,12 +53,12 @@ export function AdventureHome({ onGo, onSpiritRoom,playerName,directIsland=false
       </div>
     </section>
     {speakingAllowed&&<section className={styles.privateArea} aria-label="Sky Palace and practice settings">
-      <Link prefetch={false} className={`${styles.menuPortal} ${styles.palaceRow}`} href="/play/sky-palace" onClick={()=>selectPracticeMode('speaking',true)} aria-label="Sky Palace · Speaking Adventure">
+      <Link prefetch={false} className={`${styles.menuPortal} ${styles.palaceRow}`} href="/play/sky-palace" onClick={()=>selectPracticeMode('speaking',true,undefined,accountId)} aria-label="Sky Palace · Speaking Adventure">
         <span className={`${styles.placePicture} ${styles.palaceArt}`} aria-hidden="true" />
         <PortalLabel chinese={chinese} title="Sky Palace" zhTitle="口說冒險" description="Enter the palace and meet a spirit." zhDescription="走進天宮，認識一隻靈獸。" />
       </Link>
       <div className={styles.modeSwitch}>
-        <button type="button" role="switch" aria-checked={oral} aria-label="Speaking Adventure / 口說冒險" onClick={()=>selectPracticeMode(oral?'phrases':'speaking',speakingAllowed)}>
+        <button type="button" role="switch" aria-checked={oral} aria-label="Speaking Adventure / 口說冒險" onClick={()=>selectPracticeMode(oral?'phrases':'speaking',speakingAllowed,undefined,accountId)}>
           <span className={styles.modeTrack} aria-hidden="true"><i/></span>
           <span>{t(oral?'Speaking mode':'Phrase mode',oral?'口說冒險':'情境片語')}</span>
         </button>

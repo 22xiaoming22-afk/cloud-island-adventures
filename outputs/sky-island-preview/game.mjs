@@ -96,6 +96,7 @@ import {prepareSceneSprites} from './rig/sceneSpriteWarmup.mjs';
 import {createRenderHeartbeat} from './rig/renderHeartbeat.mjs';
 import {locomotionFacing} from './rig/directionalLocomotion.mjs';
 import {adventureArtwork} from './rig/decodedArtwork.mjs';
+import {warmIslandEntrances} from './rig/islandEntranceArt.mjs';
 import {actionPose} from './rig/adventureMotion.mjs';
 import {createEntryGate} from './rig/entryGate.mjs';
 import {islandMetrics,slowLoadMs} from './rig/opsMetrics.mjs';
@@ -434,6 +435,7 @@ function warmNearbyArtwork(ms){
 const caveArrival=!!cloudWorld&&!!saved.cave&&!saved.cave.realm&&!saved.cave.snow;
 const deferredGround=[];
 const groundArrival=!!cloudWorld&&!saved.flight?.active&&!saved.cave;
+if(!saved.flight?.active&&!saved.cave)warmIslandEntrances();
 const entryBounds=canvas.getBoundingClientRect();
 const inEntryView=o=>{if(!groundArrival)return true;const dx=o.x-s.hero.x,dy=o.y-s.hero.y,z=entryBounds.width<600?.82:1;return Math.abs((dx-dy)*35*z)<entryBounds.width/2+95*z&&(dx+dy)*18*z>-entryBounds.height*.57-24*z&&(dx+dy)*18*z<entryBounds.height*.43+140*z;};
 const entryEnemyArt=new Set(s.objects.filter(o=>o.type==='slime'&&o.hp>0&&inEntryView(o)&&Math.hypot(o.x-s.hero.x,o.y-s.hero.y)<14).flatMap(o=>['enemy-'+o.kind,'ground-motion-'+o.kind]));

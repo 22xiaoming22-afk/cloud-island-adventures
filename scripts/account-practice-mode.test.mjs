@@ -12,4 +12,11 @@ test('tab preference switches both ways; neither a forged hint nor a previous en
  owner='22222222-2222-4222-8222-222222222222';assert.equal(practiceMode(true,win),'phrases');
  owner='11111111-1111-4111-8111-111111111111';assert.equal(practiceMode(false,win),'phrases');assert.equal(practiceMode(true,win),'speaking');
 
+ const other='22222222-2222-4222-8222-222222222222';
+ assert.equal(practiceMode(true,win,other),'phrases','online account ignores the legacy owner preference');
+ assert.equal(selectPracticeMode('speaking',true,win,other),true);
+ assert.equal(selectPracticeMode('phrases',true,win,owner),true);
+ assert.equal(practiceMode(true,win,other),'speaking');
+ assert.equal(practiceMode(true,win,owner),'phrases');
+ assert.equal(practiceMode(false,win,other),'phrases');
 });

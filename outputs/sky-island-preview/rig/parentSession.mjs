@@ -28,13 +28,13 @@ export async function readParentSession(fetcher=globalThis.fetch,expectedUserId,
 }
 
 /** Recheck before resumed interaction; an auth-change signal blocks until reload. */
-export function createParentSessionLifecycle({userId,fetcher=globalThis.fetch,window:win=globalThis.window,document:doc=globalThis.document,onState,recoverGame=false,initiallyVerified=false,timeoutMs=8000,channelFactory=name=>typeof BroadcastChannel==='function'?new BroadcastChannel(name):null}={}){
+export function createParentSessionLifecycle({userId,fetcher=globalThis.fetch,window:win=globalThis.window,document:doc=globalThis.document,onState,recoverGame=false,serverAccount=false,initiallyVerified=false,timeoutMs=8000,channelFactory=name=>typeof BroadcastChannel==='function'?new BroadcastChannel(name):null}={}){
  let live=true,generation=0,request=null,changed=false,suspended=!!doc?.hidden,channel;
  let last='';const publish=(status,reason)=>{if(live){last=status;onState?.(status,reason);}};
  const cancel=()=>{generation++;request?.abort();request=null;};
  let pending='',terminal=false,reloading=false,recoveryTimer=null,startedAt=0,nextCheck=0;
  const stopTimer=()=>{win?.clearInterval?.(recoveryTimer);recoveryTimer=null;};
- const matches=id=>{try{return uuid(id)&&win.localStorage.getItem(PARENT_AUTH_CHANGE_KEY)===id&&win.localStorage.getItem('cloud-island-parent-device-owner-v1')===userId&&doc.cookie.split(';').some(v=>v.trim()==='skysprig_auth_done='+id);}catch{return false;}};
+ const matches=id=>{try{return uuid(id)&&win.localStorage.getItem(PARENT_AUTH_CHANGE_KEY)===id&&(serverAccount||win.localStorage.getItem('cloud-island-parent-device-owner-v1')===userId)&&doc.cookie.split(';').some(v=>v.trim()==='skysprig_auth_done='+id);}catch{return false;}};
  async function recover(){
   const id=pending;
   if(!live||!recoverGame||terminal||reloading||doc?.hidden||request)return;
@@ -76,7 +76,7 @@ export function createParentSessionLifecycle({userId,fetcher=globalThis.fetch,wi
  const offline=()=>{if(!live||changed)return;cancel();publish('unavailable');};
  const online=()=>{if(!live)return;if(!changed)cancel();void verify();};
  const recheck=()=>void verify();
- const storage=event=>{if(event.key===PARENT_AUTH_CHANGE_KEY||event.key===null)authChanged(event.newValue);else if(event.key==='cloud-island-parent-device-owner-v1')void verify();};
+ const storage=event=>{if(event.key===PARENT_AUTH_CHANGE_KEY||event.key===null)authChanged(event.newValue);else if(!serverAccount&&event.key==='cloud-island-parent-device-owner-v1')void verify();};
  const signal=event=>{if(event.data?.type==='parent-auth-change')authChanged(event.data.transition);};
  win?.addEventListener?.('blur',suspend);win?.addEventListener?.('pagehide',suspend);
  win?.addEventListener?.('focus',verify);win?.addEventListener?.('pageshow',verify);win?.addEventListener?.('storage',storage);

@@ -30,7 +30,8 @@ import {atlasRect,drawCreatureCombat,prepareCreatureCombatArt,creatureKinds} fro
 import {drawSpell} from './rig/spellArt.mjs';
 import {weaponCue} from './rig/weaponEffects.mjs';
 import {CAVE_ART,drawCaveRock,drawCaveLamp,clearCaveLampFog,caveLampLight} from "./cave/caveArt.mjs";
-import {SKY_ART,drawCaveEntrance} from './rig/skyScenery.mjs';
+import {drawCaveEntrance} from './rig/skyScenery.mjs';
+import {islandEntranceArt} from './rig/islandEntranceArt.mjs';
 import {weaponFeel} from './rig/weaponFeel.mjs';
 import {adventureArtwork} from './rig/decodedArtwork.mjs';
 import {createCaveFloorCache,caveFloorVisible} from './cave/caveFloorCache.mjs';
@@ -58,14 +59,14 @@ function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState
  const impactLayer=createImpactLayer(),animation=createFrameLoop(frame);
  const enemyHits=createSpritePicker();
  const pausePainting=createPausePainting();
- const artwork={...CAVE_ART,entrance:SKY_ART.caveEntrance,friend:CAVE_SPIRIT.image,trapped:CAVE_SPIRIT.trappedImage,walk:'/assets/room/cloudhaven-preview/creature-walk-v1.png',combat:'/assets/room/accessories/creature-combat-v2.png',...(dungeon?Object.fromEntries([...PRISMROOT_MONSTERS,PRISMROOT_BOSS].map(monster=>[monster.kind,monster.image])):{})},loading=new Map();
+ const artwork={...CAVE_ART,friend:CAVE_SPIRIT.image,trapped:CAVE_SPIRIT.trappedImage,walk:'/assets/room/cloudhaven-preview/creature-walk-v1.png',combat:'/assets/room/accessories/creature-combat-v2.png',...(dungeon?Object.fromEntries([...PRISMROOT_MONSTERS,PRISMROOT_BOSS].map(monster=>[monster.kind,monster.image])):{})},loading=new Map();
  for(const name of Object.keys(artwork))images[name]={naturalWidth:0,naturalHeight:0};
  function loadArt(name,priority=0){if(loading.has(name))return loading.get(name);const pending=adventureArtwork.load(artwork[name],priority).then(async im=>{await prepareCreatureFrames([im],layers=>enemyHits.prepare(layers));if(name==='combat')await prepareCreatureCombatArt(im);images[name]=im;return im;}).catch(()=>{loading.delete(name);return null;});loading.set(name,pending);return pending;}
  const entryArt=['floor','rock',...(dungeon?['walk',...PRISMROOT_MONSTERS.map(m=>m.kind)]:['walk'])];
  function warmArtwork(){return Promise.all(entryArt.map(name=>loadArt(name,9)));}
  function warmCaveDetails(visit){
   // Start only for the cave actually entered, after showing the playable frame.
-  requestAnimationFrame(()=>{if(!open||visit!==visitToken)return;for(const name of Object.keys(artwork))if(name!=='entrance'&&!entryArt.includes(name))void loadArt(name,1);});
+  requestAnimationFrame(()=>{if(!open||visit!==visitToken)return;for(const name of Object.keys(artwork))if(!entryArt.includes(name))void loadArt(name,1);});
  }
  function finishArtwork(visit){
   const z=getWorldScale(),d=renderRatio(devicePixelRatio,matchMedia('(pointer:coarse)').matches,W,H);
@@ -213,7 +214,7 @@ function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState
  let swingUntil=0,swingAim=null;
  function previewSwing(actor){if(!cloudSource||!run)return;cloudTarget=actor?.id??null;swingAim=attackAim(run.hero,actor,run.facing,run.face);swingUntil=performance.now()+480;}
  function paintOnline(){if(!cloudSource)return;const now=performance.now(),left=swingUntil-now,previous=run,hero=heroFrames.step(cloudHero,readDirection(),now,cloudHero.moveSpeed*caveEngine.caveTravelPace(run.strike),!preparing&&!paused&&!talking&&!victoryOpen,!!acceptedDirection);run={...previous,hero,walk:hero.walk,moving:hero.moving,face:hero.face,facing:hero.facing,enemies:previous.enemies.map(e=>{const pose=casts.actor(enemyFrames.pose(e,now),now);return {...pose,hitTime:Math.max(pose.hitTime||0,impactLayer.hurt(e.id,now/1000))};}),...(swingAim&&left>0?{facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480}:{})};try{render();}finally{run=previous;}}
- return{cloudPrepared:()=>cloudSource&&!preparing,warmArtwork,applyCloudView,cloudHit,previewSwing,paintCloudView:paintOnline,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),navigate,cancelNavigation:()=>{pending=false;},interaction,drawSign,isOpen:()=>open,fighting:()=>!!run?.strike?.target||heroHitFeedback.sample(performance.now()/1000)?.kind==='hurt',simulationPaused:()=>paused||talking,outsideStatus(text){outside.hidden=!text;if(outside.textContent!==text)outside.textContent=text;},open:enter,update(){if(pending&&Math.hypot(getState().hero.x-entry().x,getState().hero.y-entry().y)<=1.8)enter();},entry,hit(t){if(Math.hypot(t.x-entry().x,t.y-entry().y)<1.3){navigate();return true;}return false;},drawEntrance(c,point,zoom){void loadArt('entrance',1);const p=point(entry().x,entry().y);if(pending){c.save();c.strokeStyle='#ffdd8e';c.lineWidth=3*zoom;c.fillStyle='#f5cc5733';c.beginPath();c.ellipse(p.x,p.y+5*zoom,63*zoom,24*zoom,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}if(drawCaveEntrance(c,images.entrance,p,zoom,run?.clock||0))return;c.save();c.fillStyle='#172b2b';c.beginPath();c.ellipse(p.x,p.y-24*zoom,35*zoom,42*zoom,0,0,Math.PI*2);c.fill();c.restore();}};
+ return{cloudPrepared:()=>cloudSource&&!preparing,warmArtwork,applyCloudView,cloudHit,previewSwing,paintCloudView:paintOnline,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),navigate,cancelNavigation:()=>{pending=false;},interaction,drawSign,isOpen:()=>open,fighting:()=>!!run?.strike?.target||heroHitFeedback.sample(performance.now()/1000)?.kind==='hurt',simulationPaused:()=>paused||talking,outsideStatus(text){outside.hidden=!text;if(outside.textContent!==text)outside.textContent=text;},open:enter,update(){if(pending&&Math.hypot(getState().hero.x-entry().x,getState().hero.y-entry().y)<=1.8)enter();},entry,hit(t){if(Math.hypot(t.x-entry().x,t.y-entry().y)<1.3){navigate();return true;}return false;},drawEntrance(c,point,zoom){const p=point(entry().x,entry().y);if(pending){c.save();c.strokeStyle='#ffdd8e';c.lineWidth=3*zoom;c.fillStyle='#f5cc5733';c.beginPath();c.ellipse(p.x,p.y+5*zoom,63*zoom,24*zoom,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}drawCaveEntrance(c,islandEntranceArt('cave'),p,zoom,run?.clock||0);}};
 }
 
 export function mountCaveAdventure(options){

@@ -141,6 +141,21 @@ test('a matching form receipt triggers a fresh same-owner check; no stale game e
   life.destroy();
  }
 });
+test('connected auth recovery requires the same verified account without accessing the legacy owner',async()=>{
+ const nonce='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+ for(const same of [true,false]){
+  const win=new EventTarget(),doc=new EventTarget(),states=[];
+  doc.hidden=false;doc.cookie='skysprig_auth_done='+nonce;
+  let reloads=0,checks=0;
+  win.localStorage={getItem:key=>{assert.equal(key,PARENT_AUTH_CHANGE_KEY);return nonce;}};
+  win.location={reload(){reloads++;}};
+  const life=createParentSessionLifecycle({userId:PARENT_A,window:win,document:doc,initiallyVerified:true,recoverGame:true,serverAccount:true,channelFactory:()=>null,
+   onState:s=>states.push(s),fetcher:async()=>{checks++;return {ok:true,json:async()=>({...active,userId:same?PARENT_A:PARENT_B})};}});
+  const ev=storageEvent(PARENT_AUTH_CHANGE_KEY);Object.defineProperty(ev,'newValue',{value:nonce});win.dispatchEvent(ev);
+  await flush();assert.equal(checks,1);assert.equal(reloads,same?1:0);assert.deepEqual(states,same?['allowed','checking']:['allowed','checking','different-user']);
+  life.destroy();
+ }
+});
 function lifecycleFixture({initiallyVerified=false,channelFactory=()=>null}={}){
  const win=new EventTarget(),doc=new EventTarget(),states=[],requests=[];doc.hidden=false;
  const fetcher=(url,options)=>new Promise(resolve=>requests.push({url,options,resolve:access=>resolve({ok:true,json:async()=>access})}));

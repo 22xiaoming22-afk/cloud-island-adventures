@@ -70,7 +70,11 @@ test('each room item has a pronounceable cue, and name-only items never become q
   const first=roomSpeechTurn(item,null),again=roomSpeechTurn(item,first.next);
   assert.ok(first.cue.url,item.id);
   if(nameOnlyRoomItems.includes(item.id)){
-   assert.equal(first.cue.text,item.name);
+   assert.equal(first.cue.text,item.id==='cushion'?'cushion':item.name);
+   if(item.id==='cushion'){
+    assert.equal(first.cue.url,'/assets/room/room-item-audio-marin-v1/word-cushion.wav');
+    assert.ok(statSync(new URL('../public'+first.cue.url,import.meta.url)).size>44);
+   }
    assert.equal(first.cue.word,undefined);
    assert.equal(again.cue.url,first.cue.url);
   }else{

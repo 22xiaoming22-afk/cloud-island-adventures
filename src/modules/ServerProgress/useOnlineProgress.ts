@@ -3,7 +3,6 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {useInsights} from '@/modules/Operations/InsightsContext';
 import {slowLoadMs} from '../../../outputs/sky-island-preview/rig/opsMetrics.mjs';
 import {createParentSessionLifecycle,PARENT_AUTH_CHANGE_KEY} from '@/modules/ParentAccess/parentSession.mjs';
-import {DEVICE_OWNER_KEY} from '@/modules/ParentAccess/devicePolicy.mjs';
 import {browserProgressClient} from './client.mjs';
 import {createOnlineController,type OnlineController,type OnlineStatus} from './controller.mjs';
 
@@ -19,9 +18,9 @@ export function useOnlineProgress(accountId:string,slot:1|2|3){
   try{
    const generation=localStorage.getItem(PARENT_AUTH_CHANGE_KEY);
    controller=createOnlineController({
-    guard(){if(document.hidden||localStorage.getItem(DEVICE_OWNER_KEY)!==accountId||localStorage.getItem(PARENT_AUTH_CHANGE_KEY)!==generation)throw Error('session_blocked');},
+    guard(){if(document.hidden||localStorage.getItem(PARENT_AUTH_CHANGE_KEY)!==generation)throw Error('session_blocked');},
     makeClient:callbacks=>browserProgressClient({accountId,slot,...callbacks}),
-    watchSession:onState=>createParentSessionLifecycle({userId:accountId,onState}),
+    watchSession:onState=>createParentSessionLifecycle({userId:accountId,serverAccount:true,onState}),
     onState:next=>{
      if(!live)return;
      if(next.status==='ready'){loaded=true;clearTimeout(timer);}

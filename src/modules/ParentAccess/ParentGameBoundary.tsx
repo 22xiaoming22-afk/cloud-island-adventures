@@ -20,6 +20,6 @@ export async function ParentGameBoundary({children,returnTo='/play'}:{children:R
   const area=page==='/play'?'lobby':page==='/room'?'room':page==='/play/sky-palace'?'speaking':page==='/labs/palace-phrases'?'story':null;
   const activity=area&&process.env.SKYSPRIG_OPERATOR_ENABLED==='1'&&process.env.SKYSPRIG_ACTIVITY_ENABLED==='1'?<ActivityPing area={area}/>:null;
   const game=(extra?:React.ReactNode)=><InsightsProvider enabled={process.env.SKYSPRIG_OPERATOR_ENABLED==='1'&&process.env.SKYSPRIG_OPERATIONS_INSIGHTS_ENABLED==='1'} lobby={area==='lobby'}>{children}{extra}{activity}</InsightsProvider>;
-  if(serverProgressEnabled())return <DeviceAccountBoundary userId={verifiedParentId}><ProgressModeBoundary accountId={verifiedParentId}>{game()}</ProgressModeBoundary></DeviceAccountBoundary>;
+  if(serverProgressEnabled())return <ProgressModeBoundary key={verifiedParentId} accountId={verifiedParentId}>{game()}</ProgressModeBoundary>;
   return <DeviceAccountBoundary userId={verifiedParentId}><CloudSyncBoundary accountId={verifiedParentId}>{game(<SaveWarning/>)}</CloudSyncBoundary></DeviceAccountBoundary>;
 }

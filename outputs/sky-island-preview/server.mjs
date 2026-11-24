@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {pipeline} from 'node:stream';
 import {createGzip} from 'node:zlib';
 import {createRoomLinks} from './room-links.mjs';
-import {animationStems,roomSceneStems,terrainDeliveryStems,losslessRigDeliveryStems} from './rig/entryAtlas.mjs';
+import {animationStems,roomSceneStems,terrainDeliveryStems,losslessRigDeliveryStems,islandEntranceWebP} from './rig/entryAtlas.mjs';
 const animationFiles=new Map([...animationStems,...roomSceneStems,...terrainDeliveryStems,...losslessRigDeliveryStems].map(stem=>['/assets/'+stem+'.png','/assets/island-entry-v1/'+stem.replaceAll('/','--')+'.webp']));
 import {randomUUID} from 'node:crypto';
 import {preferredAssetPath} from './server-assets.mjs';
@@ -35,7 +35,7 @@ const delivery=fs.existsSync(deliveryFile)?JSON.parse(fs.readFileSync(deliveryFi
 // The launcher may use its already-synced local artwork copy when Documents
 // is managed by cloud storage. No runtime asset needs an external URL.
 const assets=assetRoot?path.resolve(assetRoot):localAssets;
-const allowed=new Set(['/assets/room/avatars/cloud-robes-atlas-v1.png','/assets/room/companions/cloud-fox-walk-v3.png','/assets/room/companions/cloud-fox-v2.png']);
+const allowed=new Set(Object.values(islandEntranceWebP));
 allowed.add('/assets/room/cloudhaven-audio/audio-v2.sources.json');
 for(const name of ['sunny-shore','shady-tree','sunny-court'])allowed.add(`/assets/cultivation/starter-choices/${name}-v1.png`);
 for(const outfit of ['cloud-robes','forest-explorer'])allowed.add(`/assets/room/avatars/motion-v2/${outfit}.png`);
@@ -123,9 +123,15 @@ if(url.pathname==='/gender-fit.html'||url.pathname==='/speaking-friends.html'||u
   if(url.pathname.startsWith('/assets/'))file=preferredAssetPath(localAssets,assets,url.pathname);
   // Keep original alpha edges for wearable artwork; some older optimized
   // accessories contain streaked/empty transparency despite decoding normally.
-  if(verified&&/image\/webp/.test(req.headers.accept||'')){const optimized=preferredAssetPath(localAssets,assets,verified);if(fs.existsSync(optimized))file=optimized;}
-  else if(variant&&!url.pathname.startsWith('/assets/room/accessories/')&&/image\/webp/.test(req.headers.accept||'')){const optimized=preferredAssetPath(localAssets,assets,variant.file);if(fs.existsSync(optimized))file=optimized;}
-  else if(url.pathname.startsWith('/assets/')&&!fs.existsSync(file)&&fs.existsSync(path.join(localAssets,url.pathname)))file=path.join(localAssets,url.pathname);
+  if(/image\/webp/.test(req.headers.accept||'')){
+   const fallback=!url.pathname.startsWith('/assets/room/accessories/')&&variant?.file;
+   for(const source of [verified,fallback]){
+    if(!source)continue;
+    const optimized=preferredAssetPath(localAssets,assets,source);
+    if(fs.existsSync(optimized)){file=optimized;break;}
+   }
+  }
+  if(url.pathname.startsWith('/assets/')&&!fs.existsSync(file)&&fs.existsSync(path.join(localAssets,url.pathname)))file=path.join(localAssets,url.pathname);
   fs.stat(file,(err,stat)=>{if(err){res.writeHead(404);res.end('Missing asset');return;}
    const isArt=url.pathname.startsWith('/assets/'),etag=`"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`,kind=path.extname(file);
    const compressible=!isArt&&kind==='.mjs'&&stat.size>=12288,gzip=compressible&&acceptsGzip(req.headers['accept-encoding']);

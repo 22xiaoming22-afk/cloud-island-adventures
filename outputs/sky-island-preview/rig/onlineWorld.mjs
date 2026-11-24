@@ -1,15 +1,13 @@
 import {syncParty} from '../spirits.mjs';
 import {createWorldClient} from './worldCommands.mjs';
 import {createLiveWorldClient} from './liveWorldClient.mjs';
-import {DEVICE_OWNER_KEY} from './parentDevicePolicy.mjs';
 import {PARENT_AUTH_CHANGE_KEY,confirmParentSession} from './parentSession.mjs';
 import {compactEntryArt} from './entryAtlas.mjs';
 import {adventureArtwork} from './decodedArtwork.mjs';
 let active=null;
 export const activeOnlineWorld=()=>active;
-export async function connectOnlineWorld(accountId){
- const generation=localStorage.getItem(PARENT_AUTH_CHANGE_KEY);
- function guard(){if(document.hidden||document.documentElement.dataset.parentSessionPaused==='true'||localStorage.getItem(DEVICE_OWNER_KEY)!==accountId||localStorage.getItem(PARENT_AUTH_CHANGE_KEY)!==generation)throw Error('session_blocked');}
+export async function connectOnlineWorld(accountId,generation){
+ function guard(){if(document.hidden||document.documentElement.dataset.parentSessionPaused==='true'||localStorage.getItem(PARENT_AUTH_CHANGE_KEY)!==generation)throw Error('session_blocked');}
  let liveOffered=false;
  const request=async(...args)=>{const response=await fetch(...args);if(args[1]?.method==='GET'&&response.ok){const body=await response.clone().json();liveOffered=body.accountId===accountId&&body.transport==='websocket-v1';}return response;};
  let client=createWorldClient({accountId,guard,storage:localStorage,locks:navigator.locks,request,makeId:()=>crypto.randomUUID()});
@@ -17,7 +15,7 @@ export async function connectOnlineWorld(accountId){
  // "checking" pause is not a failed login. Never proceed on a timer alone.
  async function confirmed(operation){
   for(let attempt=0;;attempt++){try{return await operation();}catch(e){
-   if(e.message!=='session_blocked'||attempt>=3||localStorage.getItem(DEVICE_OWNER_KEY)!==accountId||localStorage.getItem(PARENT_AUTH_CHANGE_KEY)!==generation)throw e;
+   if(e.message!=='session_blocked'||attempt>=3||localStorage.getItem(PARENT_AUTH_CHANGE_KEY)!==generation)throw e;
    await new Promise((resolve,reject)=>{
     const cleanup=()=>{clearTimeout(timer);document.removeEventListener('parent-session-state',update);};
     const update=event=>{const status=event?.detail?.status;if(status&& !['allowed','checking','suspended'].includes(status)){cleanup();reject(e);return;}

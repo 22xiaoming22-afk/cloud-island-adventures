@@ -12,7 +12,7 @@ function signalGameSession(status:Result['status']){
  document.documentElement.dataset.parentSessionPaused=String(status!=='allowed');
  document.dispatchEvent(new CustomEvent('parent-session-state',{detail:{paused:status!=='allowed',status}}));
 }
-export function DeviceAccountBoundary({userId,children}:{userId:string;children:ReactNode}){
+export function DeviceAccountBoundary({userId,serverAccount=false,children}:{userId:string;serverAccount?:boolean;children:ReactNode}){
  const [result,setResult]=useState<Result>({userId:'',status:'checking'});
  const [confirmed,setConfirmed]=useState(false);
  const [started,setStarted]=useState('');
@@ -21,13 +21,14 @@ export function DeviceAccountBoundary({userId,children}:{userId:string;children:
  useEffect(()=>{
   let live=true;
   const update=(next:Result)=>{signalGameSession(next.status);setResult(next);};
-  const lifecycle=createParentSessionLifecycle({userId,recoverGame:['/play','/play/sky-palace','/room','/labs/cloudhaven-link'].includes(window.location.pathname.replace(/\/$/,'')),onState(next){
+  const lifecycle=createParentSessionLifecycle({userId,recoverGame:['/play','/play/sky-palace','/room','/labs/cloudhaven-link'].includes(window.location.pathname.replace(/\/$/,'')),serverAccount,onState(next,reason){
    if(!live)return;sessionAllowed.current=next==='allowed';
-   if(next!=='allowed'){update({userId,status:next});return;}
+   if(next!=='allowed'){update({userId,status:reason==='auth-change'?'auth-change':next});return;}
+   if(serverAccount){update({userId,status:'allowed'});setStarted(userId);return;}
    try{const device=checkDeviceAccount(window.localStorage,userId);update({userId,...device});if(device.status==='allowed')setStarted(userId);}catch{update({userId,status:'storage-unavailable'});}
   }});
   return()=>{live=false;sessionAllowed.current=false;lifecycle.destroy();delete document.documentElement.dataset.parentSessionPaused;};
- },[userId]);
+ },[userId,serverAccount]);
  const claim=()=>{if(!confirmed||!sessionAllowed.current)return;try{const device=claimDeviceAccount(window.localStorage,userId);signalGameSession(device.status);setResult({userId,...device});if(device.status==='allowed')setStarted(userId);}catch{signalGameSession('storage-unavailable');setResult({userId,status:'storage-unavailable'});}};
  const sessionBlocked=['auth-change','signed-out','replaced','inactive','different-user','unavailable'].includes(status);
  // Keep the last game frame visible during an ordinary focus recheck. Input

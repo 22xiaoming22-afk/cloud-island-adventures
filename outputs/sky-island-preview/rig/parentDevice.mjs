@@ -1,5 +1,6 @@
 import {checkDeviceAccount,isParentUserId} from './parentDevicePolicy.mjs';
-import {readParentSession,createParentSessionLifecycle} from './parentSession.mjs';
+import {readParentSession,createParentSessionLifecycle,PARENT_AUTH_CHANGE_KEY} from './parentSession.mjs';
+import {setIslandPracticeAccount} from './practiceMode.mjs';
 
 function ownIslandPath(location){
  const value=location?.pathname;
@@ -20,20 +21,32 @@ export async function requireParentDevice({document=globalThis.document,window=g
  const access=await readParentSession(fetcher);
  if(access.status!=='allowed')return leave(access.status==='inactive'?'/parents/invite':'/login');
  if(!isParentUserId(access.userId))return leave('/login');
+ const browser=window?.addEventListener&&document?.createElement;
+ // Resolve server authority before consulting the legacy device owner. An
+ // online account must not read, claim or initialize any local save slot.
+ let mode;
+ if(browser){
+  const generation=storage().getItem(PARENT_AUTH_CHANGE_KEY);
+  const {readProgressMode}=await import('/cloud-sync/authority.mjs');
+  mode=await readProgressMode(access.userId,fetcher);
+  if(storage().getItem(PARENT_AUTH_CHANGE_KEY)!==generation)throw Error('session_blocked');
+  if(mode==='world'){
+   if(!['/island/','/island/index.html'].includes(location.pathname)||location.search||location.hash){
+    location.replace('/island/');return false;
+   }
+   mountParentIslandLifecycle({document,window,location,fetcher,storage,userId:access.userId,worldMode:true});
+   const {connectOnlineWorld}=await import('./onlineWorld.mjs');
+   await connectOnlineWorld(access.userId,generation);setIslandPracticeAccount(access.userId);return true;
+  }
+  if(mode==='online'){location.replace('/play');return false;}
+ }
  let result;try{result=checkDeviceAccount(storage(),access.userId);}catch{return leave('/parents/device');}
  if(result.status!=='allowed')return leave('/parents/device');
- // Reconcile before any game module reads or initializes a slot.
- if(window?.addEventListener&&document?.createElement){
-  const {readProgressMode}=await import('/cloud-sync/authority.mjs');
-  const mode=await readProgressMode(access.userId,fetcher);
-  if(mode==='world'&&['/island/','/island/index.html'].includes(location.pathname)&&!location.search&&!location.hash){
-   mountParentIslandLifecycle({document,window,location,fetcher,storage,userId:access.userId,worldMode:true});
-   const {connectOnlineWorld}=await import('./onlineWorld.mjs');await connectOnlineWorld(access.userId);return true;
-  }
+ if(browser){
   const {mountCloudSync}=await import('/cloud-sync/browser.mjs');
   if(!await mountCloudSync({accountId:access.userId}))return false;
  }
- if(window?.addEventListener&&document?.createElement)mountParentIslandLifecycle({document,window,location,fetcher,storage,userId:access.userId});
+ if(browser)mountParentIslandLifecycle({document,window,location,fetcher,storage,userId:access.userId});
  return true;
 }
 
@@ -69,9 +82,10 @@ export function mountParentIslandLifecycle({document:doc=globalThis.document,win
   const EventClass=win.CustomEvent??globalThis.CustomEvent;
   if(EventClass)doc.dispatchEvent(new EventClass('parent-session-state',{detail:{paused,status,reason}}));
  };
- const lifecycle=createParentSessionLifecycle({userId,fetcher,window:win,document:doc,initiallyVerified:true,recoverGame:true,...(channelFactory?{channelFactory}:{}),onState(status,reason){
+ const lifecycle=createParentSessionLifecycle({userId,fetcher,window:win,document:doc,initiallyVerified:true,recoverGame:true,serverAccount:worldMode,...(channelFactory?{channelFactory}:{}),onState(status,reason){
+  if(reason==='auth-change')status='auth-change';
   currentStatus=status;
-  if(status==='allowed'){
+  if(status==='allowed'&&!worldMode){
    let owner;try{owner=checkDeviceAccount(storage(),userId);}catch{owner={status:'storage-unavailable'};}
    if(owner.status!=='allowed'){note.textContent='無法確認這個家長的本機進度歸屬。請回家長中心確認；原有進度沒有被清除。';retry.hidden=false;center.hidden=false;setPaused(true,'device-blocked');return;}
   }

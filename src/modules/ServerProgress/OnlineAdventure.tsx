@@ -35,11 +35,11 @@ const explanation:Record<string,string>={
 export function OnlineAdventure({accountId,initialScreen='home'}:{accountId:string;initialScreen?:'home'|'room'|'phrases'|'cultivation'}){
  const session=useOnlineProgress(accountId,1);
  const speakingAllowed=useSpeakingAccess(initialScreen==='cultivation');
- return <OnlineGameView session={session} phonicsSaveKey={'online:'+accountId+':1'} initialScreen={initialScreen} speakingAllowed={speakingAllowed} checkingPalace={speakingAllowed===undefined}/>;
+ return <OnlineGameView session={session} accountId={accountId} phonicsSaveKey={'online:'+accountId+':1'} initialScreen={initialScreen} speakingAllowed={speakingAllowed} checkingPalace={speakingAllowed===undefined}/>;
 }
 
 /** Also mounted by the isolated, disposable local integration harness. */
-export function OnlineGameView({session,phonicsSaveKey,initialScreen='home',speakingAllowed=false,checkingPalace=false}:{session:Session;phonicsSaveKey?:string;initialScreen?:'home'|'room'|'phrases'|'cultivation';speakingAllowed?:boolean;checkingPalace?:boolean}){
+export function OnlineGameView({session,accountId,phonicsSaveKey,initialScreen='home',speakingAllowed=false,checkingPalace=false}:{session:Session;accountId?:string;phonicsSaveKey?:string;initialScreen?:'home'|'room'|'phrases'|'cultivation';speakingAllowed?:boolean;checkingPalace?:boolean}){
  const slot=1;
  const directIsland=useWorldAvailable();
  const [chinese,setChinese]=useChineseHints();
@@ -67,7 +67,7 @@ export function OnlineGameView({session,phonicsSaveKey,initialScreen='home',spea
    {!model.player||screen==='hero'?<main className={styles.setup}><h1>Create your hero</h1><p>Choose a nickname. It is saved with this cloud slot, never sent to a voice service.</p><HeroSetupForm slot={slot} initial={model.player} blocked={!confirmed} onSave={async profile=>{await submit({type:'profile',name:profile.name,gender:profile.gender});setScreen(initialScreen);}}/>{model.player&&<button onClick={()=>setScreen('home')}>Back to adventure</button>}</main>
    :screen==='cultivation'&&checkingPalace?<AdventureLoading step="access"/>
    :screen==='cultivation'&&!speakingAllowed&&initialScreen==='cultivation'?<main><p>This adventure is not available.</p><a href="/play">Main menu</a></main>
-   :screen==='home'||(screen==='cultivation'&&!speakingAllowed)?<main className="game-shell adventure-home-screen"><AdventureHome chinese={chinese} onChineseChange={setChinese} directIsland={directIsland} playerName={model.player.name} onGo={setScreen} onSpiritRoom={()=>setScreen('room')} speakingAllowed={speakingAllowed}/></main>
+   :screen==='home'||(screen==='cultivation'&&!speakingAllowed)?<main className="game-shell adventure-home-screen"><AdventureHome chinese={chinese} onChineseChange={setChinese} directIsland={directIsland} playerName={model.player.name} onGo={setScreen} onSpiritRoom={()=>setScreen('room')} speakingAllowed={speakingAllowed} accountId={accountId}/></main>
    :screen==='cultivation'?<OnlinePalace completed={model.completed} trailScope={phonicsSaveKey} phraseProgress={model.phraseAdventure} onBack={()=>{if(initialScreen==='cultivation')window.location.assign('/play');else setScreen('home');}}/>
    :screen==='room'?<OnlineRoom model={model} submit={submit} onBack={()=>setScreen('home')} trailVocabulary={phonicsSaveKey?Object.keys(trailExposure(phonicsSaveKey,model.phraseAdventure).words):[]} onVocabulary={(word,outcome)=>{if(!phonicsSaveKey)return;notePlayWord(phonicsSaveKey,word,outcome);if(outcome!=='miss')noteTrailPreview(phonicsSaveKey,[word]);}}/>
    :screen==='phrases'?<PhraseAdventure phonicsSaveKey={phonicsSaveKey} onStudyWords={words=>{if(phonicsSaveKey)noteTrailPreview(phonicsSaveKey,words);}} onWordAnswer={(word,ok)=>{if(phonicsSaveKey)notePlayWord(phonicsSaveKey,word,ok?"right":"miss");}} chinese={chinese} onChineseChange={setChinese} progress={model.phraseAdventure} onBack={()=>setScreen('home')} onAnswer={async(questionId,answerId)=>{const reply=await submit({type:'phrase_answer',questionId,answerId});if(typeof reply.result?.correct!=='boolean')throw Error('invalid_response');return reply.result.correct;}}/>
