@@ -81,10 +81,12 @@ test('public root renders real landing markup with zero Auth, game, save or micr
 test('cultivation controls keep readable labels, local shared branding and decorative SVGs without changing destinations',async()=>{
  const f=uiFixture(),html=await f.render('src/app/page.tsx');
  assert.equal((html.match(/src="\/assets\/brand\/skysprig-mark\.svg"/g)||[]).length,2);
- assert.equal((html.match(/class="primaryButton"/g)||[]).length,2);
- assert.equal((html.match(/Start playing/g)||[]).length,2);
- assert.match(html,/Meet your world/);
- const icons=html.match(/<svg\b[^>]*>/g)||[];assert.ok(icons.length>=7);
+ assert.equal((html.match(/class="primaryButton"/g)||[]).length,1);
+ assert.equal((html.match(/href="\/play"/g)||[]).length,1);
+ assert.match(html,/Start playing/);
+ assert.match(html,/探索三個世界/);
+ assert.doesNotMatch(html,/邀請|受邀|預覽|Meet your world/);
+ const icons=html.match(/<svg\b[^>]*>/g)||[];assert.equal(icons.length,3);
  for(const icon of icons){assert.match(icon,/aria-hidden="true"/);assert.match(icon,/focusable="false"/);}
  assert.doesNotMatch(html,/\p{Extended_Pictographic}/u);
  assert.deepEqual(f.calls,[]);
