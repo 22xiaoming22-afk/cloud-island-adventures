@@ -248,7 +248,7 @@ export function StoryTrailAdventure(props:TrailProps){
   if(kind===5&&row.listeningSentence)void play(row.listeningSentence.text);
  }
  function open(index:number,replay=false){
-  reset();const {questions}=storyLevels[index],first=questions.findIndex(q=>!progress.questions[q.id]?.correct);
+  reset();const {opening,questions}=storyLevels[index],first=questions.findIndex(q=>!progress.questions[q.id]?.correct);
   // A replay has its own position; lifetime completion cannot tell us where it paused.
   const pending=replay?undefined:attempts.current.get(index)??(
    first>=0&&questions.some(q=>progress.questions[q.id])?{step:first,answer:''}:undefined
@@ -258,7 +258,7 @@ export function StoryTrailAdventure(props:TrailProps){
    attempts.current.set(index,pending);
    if(pending.answer){setAnswer(pending.answer);setCorrect(true);setNotice('correct');}
   }
-  if(!pending)setPage('learn');
+  if(!pending){setPage('learn');void play(opening);}
   else if(pending.answer)setPage('quiz');
   else showQuestion(index,pending.step);
  }
@@ -432,7 +432,7 @@ export function StoryTrailAdventure(props:TrailProps){
      :mode<3?<div className={styles.exercise}>{picture(question.beat.word,160,zh?'Question picture · 題目圖片':'Question picture')}{mode===2&&<p>{chapter.level>=7?<WordText text={question.beat.gap} onWord={hearWord}/>:question.beat.gap}</p>}</div>
      :<div className={styles.exercise}><p>{chapter.level>=7?<WordText text={question.beat.text} focus={question.beat.word} onWord={hearWord}/>:question.beat.text.split(token).map((part,i)=>wordKey(part)===question.beat.word?<mark className={styles.quizMark} key={i}>{part}</mark>:part)}</p></div>}
     <div className={pictureOptions?styles.pictureChoices:styles.textChoices} aria-label="Answer choices">{question.choices.map(choice=>
-     <div key={choice.id} className={styles.listenChoice}><button type="button" data-answer-choice disabled={busy||correct} data-result={answer===choice.id?(correct?'yes':'retry'):''} onClick={()=>void choose(choice.id)}>{pictureOptions?picture(choice.word):choice.word}</button>{chapter.level>=7&&<button type="button" className={styles.linePlay} aria-label={'Hear '+choice.word} onClick={()=>void play(choice.word,true)}>🔊</button>}</div>
+     <button key={choice.id} type="button" data-answer-choice disabled={busy||correct} data-result={answer===choice.id?(correct?'yes':'retry'):''} onClick={()=>void choose(choice.id)}>{pictureOptions?picture(choice.word):choice.word}</button>
     )}</div>
     <p role="status" className={styles.quizFeedback}>{busy?t('Checking…','正在確認…'):notice==='retry'&&!isListening?t('Take another look and try again.','再看仔細一點，試一次。'):notice?t(messages[notice][0],messages[notice][1]):null}</p>
     {correct&&<div className={styles.storyBeat}><button type="button" className={styles.next} onClick={next}>{step===chapter.questions.length-1?t('Finish the story','完成故事'):t('Next','下一題')} →</button></div>}

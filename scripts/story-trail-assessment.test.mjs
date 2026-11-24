@@ -63,24 +63,24 @@ const choice=(tree,index)=>nodes(tree,n=>n.props?.['data-answer-choice']===true)
 const hasReview=tree=>nodes(tree,n=>n.props?.className==='answerReview').length>0;
 const ready=trail.storyLevels.find(level=>level.title==='Ready for School');
 
-test('listening questions start audio on entry, next and resume, while a confirmed question stays quiet',async()=>{
+test('the opening plays on level entry, and listening questions play on start, next and resume, while a confirmed question stays quiet',async()=>{
  const f=fixture();
  const open=()=>f.click(caption(ready.title));
  const first=ready.questions[0];
  await open();
- assert.equal(f.played.length,0);
- await f.click(caption('Start the story'));
  assert.equal(f.played.length,1);
- assert.match(f.played[0],/\.(wav|mp3|m4a)$/);
+ await f.click(caption('Start the story'));
+ assert.equal(f.played.length,2);
+ assert.match(f.played[1],/\.(wav|mp3|m4a)$/);
  await f.click(caption('Story map'));
  await open();
- assert.deepEqual(f.played,[f.played[0],f.played[0]]);
+ assert.deepEqual(f.played,[f.played[0],f.played[1],f.played[1]]);
  await choice(f.render(),Number(first.answer)-1).props.onClick();
  await f.click(caption('Story map'));
  await open();
- assert.equal(f.played.length,2);
- await f.click(caption('Next'));
  assert.equal(f.played.length,3);
+ await f.click(caption('Next'));
+ assert.equal(f.played.length,4);
 });
 
 test('active chapter hides vocabulary and answer recordings until the finish, including after map navigation and replay',async()=>{
@@ -92,6 +92,7 @@ test('active chapter hides vocabulary and answer recordings until the finish, in
  for(const [i,row] of ready.questions.entries()){
   const kind=trail.storyQuestionMode(ready.catalogLevel,row.stage),expected=kind===1?0:1;
   assert.equal(speakers(f.render()).length,expected,row.id);
+  assert.equal(nodes(f.render(),n=>n.props?.['aria-label']?.startsWith('Hear ')).length,0,row.id);
   assert.equal(nodes(f.render(),n=>n.type==='details').length,0,row.id);
   if(i===0){
    await choice(f.render(),Number(row.answer)%3).props.onClick();
