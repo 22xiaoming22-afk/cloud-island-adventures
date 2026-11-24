@@ -96,7 +96,7 @@
     "src/modules/Cultivation/cultivationNewFriends.ts": "a3ef65ba0445bf9ddb14fc7c96dd458f8c4c4b8340f5e2bfe2d2385c0911ff77",
     "src/modules/Cultivation/cultivationSceneArt.ts": "bf02eb8451ff1d1d760dac2a3cde04ad15f74bcf96fbdeda5c1beb26ded439be",
     "src/modules/Cultivation/storySpiritSources.ts": "de53ec7fcf0d79d027e9ea635007809e15f4fa4962dcee73c5a9ac909a6dae13",
-    "src/modules/PhraseAdventure/StoryTrailAdventure.tsx": "70455a7663c777991b4637227ce7d1f5d23e56d35d4c86db2126309f1cb24d1d",
+    "src/modules/PhraseAdventure/StoryTrailAdventure.tsx": "f2e4005971f815f39f7f78d68ff8d9a9ddeb4c79b6fb0209adafaeed6a9fb78f",
     "src/modules/Room/Room25D.tsx": "c58bc074b6e80c03a5c5bfcbf637391c6c7c10eabd5e1467230b1f06a1fded13",
     "src/modules/Room/adventureMotion.ts": "3d33ca48c478a48e89b0b5b4da5655419373acd7b5b411f0dfc25c3731b55aa1",
     "src/modules/Room/adventureRig.ts": "1828dce0d020a8e41578f21f1e5e5d2e2ecc33fca1aac66cf921b26727ba3fd4",

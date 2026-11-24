@@ -75,8 +75,12 @@ function WordText({text,focus,onWord}:{text:string;focus?:string;onWord:(word:st
   return selected?<mark className={styles.quizMark} key={i}>{control}</mark>:<span key={i}>{control}</span>;
  })}</>;
 }
+function preSizedLanternArt(src:string){
+ return /^\/assets\/cultivation\/lantern-(?:starter-v1|starter-jade-v2|phonics-v1)\/[a-z-]+\.webp$/.test(src);
+}
 function practicePicture(word:string,label=''){
- return <Image className={styles.lessonPicture} src={phonicsArt[word]??storyWords[word].image} alt={label} width={112} height={112} sizes="112px"/>;
+ const src=phonicsArt[word]??storyWords[word].image;
+ return <Image className={styles.lessonPicture} src={src} alt={label} width={112} height={112} sizes="112px" unoptimized={preSizedLanternArt(src)}/>;
 }
 function PhonicsMedal(){
  return <svg aria-hidden="true" viewBox="0 0 32 34" width="26" height="28">
@@ -342,7 +346,7 @@ export function StoryTrailAdventure(props:TrailProps){
   if(storyCheckpointAfter(chapter.catalogLevel,following))setPage('break');
   else showQuestion(level,following);
  }
- function picture(name:string,size=128,label=name,art=storyWords[name].image){return <Image className={styles.lessonPicture} src={art} alt={label} width={size} height={size} sizes={size+'px'}/>;}
+ function picture(name:string,size=128,label=name,art=storyWords[name].image){return <Image className={styles.lessonPicture} src={art} alt={label} width={size} height={size} sizes={size+'px'} unoptimized={preSizedLanternArt(art)}/>;}
  const audioStatus=audioNote&&<p className={styles.audioStatus} role="status">{t(...messages[audioNote])}</p>;
  const language=<ChineseHintsSwitch enabled={zh} onChange={setChinese}/>;
  if(page==='earlier'&&advancedOpen)return <LegacyTrailAdventure {...props} chinese={zh} onChineseChange={setChinese} onBack={map}/>;

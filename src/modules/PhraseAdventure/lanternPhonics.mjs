@@ -31,7 +31,7 @@ export const phonicsReviews={
  28:[read('map',['mat','map','mug']),fresh('log',['log','leaf','lid']),onset('moon',['sun','paper','map'])],
 };
 export const phonicsReviewLevels=Object.keys(phonicsReviews).map(Number);
-// Phonics uses its own small flat picture cards, even for words also taught in stories.
+// Phonics uses its own small picture cards, even for words also taught in stories.
 export const phonicsArt={
  bag:'/assets/cultivation/lantern-phonics-v1/bag.svg',
  banana:'/assets/cultivation/lantern-phonics-v1/banana.svg',
@@ -40,7 +40,7 @@ export const phonicsArt={
  book:'/assets/cultivation/lantern-phonics-v1/book.svg',
  box:'/assets/cultivation/lantern-phonics-v1/box.svg',
  bus:'/assets/cultivation/lantern-phonics-v1/bus.svg',
- cap:'/assets/cultivation/lantern-phonics-v1/cap-baseball.svg',
+ cap:'/assets/cultivation/lantern-phonics-v1/cap-baseball.webp',
  car:'/assets/cultivation/lantern-phonics-v1/car.svg',
  cat:'/assets/cultivation/lantern-phonics-v1/cat.svg',
  cup:'/assets/cultivation/lantern-phonics-v1/cup.svg',
@@ -51,12 +51,12 @@ export const phonicsArt={
  fox:'/assets/cultivation/lantern-phonics-v1/fox.svg',
  hat:'/assets/cultivation/lantern-phonics-v1/hat.svg',
  hen:'/assets/cultivation/lantern-phonics-v1/hen.svg',
- hot:'/assets/cultivation/lantern-phonics-v1/hot-steaming-cup.svg',
+ hot:'/assets/cultivation/lantern-phonics-v1/hot-steaming-cup.webp',
  leaf:'/assets/cultivation/lantern-phonics-v1/leaf.svg',
- lid:'/assets/cultivation/lantern-phonics-v1/lid-on-cup.svg',
+ lid:'/assets/cultivation/lantern-phonics-v1/lid-on-cup.webp',
  log:'/assets/cultivation/lantern-phonics-v1/log.svg',
  map:'/assets/cultivation/lantern-phonics-v1/map.svg',
- mat:'/assets/cultivation/lantern-phonics-v1/mat-at-door.svg',
+ mat:'/assets/cultivation/lantern-phonics-v1/mat-at-door.webp',
  mud:'/assets/cultivation/lantern-phonics-v1/mud.svg',
  mug:'/assets/cultivation/lantern-phonics-v1/mug.svg',
  nest:'/assets/cultivation/lantern-phonics-v1/nest.svg',

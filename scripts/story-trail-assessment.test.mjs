@@ -263,11 +263,18 @@ test('phonics banks cover five short vowels and six additional onsets, with exac
  }
  const pictureWords=new Set([...phonics.spellRounds,...[...readings,...phonics.firstSounds].flatMap(row=>row.choices)]);
  for(const word of pictureWords)assert.ok(phonics.phonicsArt[word],word);
+ const refreshed={cap:'cap-baseball',hot:'hot-steaming-cup',lid:'lid-on-cup',mat:'mat-at-door'};
  for(const [word,picture] of Object.entries(phonics.phonicsArt)){
-  assert.match(picture,/^\/assets\/cultivation\/lantern-phonics-v1\/[a-z-]+\.svg$/,word);
-  const svg=fs.readFileSync(new URL('../public'+picture,import.meta.url),'utf8');
-  assert.ok(Buffer.byteLength(svg)<=1500,word+' picture budget');
-  assert.match(svg,/viewBox="0 0 112 112"/,word);
+  const art=fs.readFileSync(new URL('../public'+picture,import.meta.url));
+  if(Object.hasOwn(refreshed,word)){
+   assert.equal(picture,`/assets/cultivation/lantern-phonics-v1/${refreshed[word]}.webp`);
+   assert.equal(art.toString('ascii',8,12),'WEBP',word);
+   assert.ok(art.length<=24*1024,word+' picture budget');
+  }else{
+   assert.match(picture,/^\/assets\/cultivation\/lantern-phonics-v1\/[a-z-]+\.svg$/,word);
+   assert.ok(art.length<=1500,word+' picture budget');
+   assert.match(art.toString('utf8'),/viewBox="0 0 112 112"/,word);
+  }
   assets.add(picture);
  }
  for(const row of phonics.newWordReads)assert.ok(!trail.storyWords[row.word]&&!phonics.spellRounds.includes(row.word),row.word);
