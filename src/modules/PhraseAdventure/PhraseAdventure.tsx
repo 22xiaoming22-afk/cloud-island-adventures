@@ -25,10 +25,11 @@ export function PhraseAdventure({progress,onProgress,onAnswer,onBack,chinese=tru
  const inFlight=useRef(false),[checking,setChecking]=useState(false);
  const safe=normalizePhraseProgress(progress),summary=phraseLessonProgress(safe),phrase=lesson.phrases[step.index],question=phrase.questions[step.phase==='apply'?1:0];
  const complete=step.phase==='complete',learning=step.phase==='learn';
+ const result=answer?(solved?'correct':'incorrect'):undefined;
  function change(index:number,phase:Phase){onStop?.();setStep({index,phase});setAnswer('');setSolved(false);setFeedback('');}
  async function choose(id:string){
   if(solved||learning||complete||inFlight.current)return;
-  onStop?.();inFlight.current=true;setChecking(true);
+  onStop?.();inFlight.current=true;setChecking(true);setAnswer('');setFeedback('');
   try{
    // Online mode receives the result, not a locally calculated score/snapshot.
    let correct:boolean;
@@ -56,10 +57,30 @@ export function PhraseAdventure({progress,onProgress,onAnswer,onBack,chinese=tru
    <div className={styles.panel} key={question.id+'|'+step.phase}>
     <p className={styles.eyebrow}>PHRASE {step.index+1} OF {lesson.phrases.length} · {learning?'DISCOVER':step.phase==='listen'?'LISTEN FOR MEANING':'USE IT IN THE STORY'}</p>
     {learning?<><h2 className={styles.sentence}>{sentence(phrase)}</h2>{chinese&&<p className={styles.translation} lang="zh-Hant">{phrase.meaning}</p>}{listen?listen(phrase.sentence):<QuestionReplay text={phrase.sentence} manifest={PHRASE_MANIFEST} recordedOnly label="Listen to the sentence"/>}<p className={styles.focus}>Notice the phrase <strong>{phrase.focus}</strong>{chinese&&<span lang="zh-Hant">{phrase.focusMeaning}</span>}</p><p>Hear the whole sentence. Then use it to help your friend.</p><button className={styles.primary} onClick={next}>Try the story</button></>:<>
-     <h2>{question.prompt}</h2>{listen?.(question.prompt)}
+     <div className={styles.promptRow}>
+      <h2>{question.prompt}</h2>
+      {listen?.(question.prompt)}
+     </div>
      <details className={styles.help}><summary>Need a reading clue?</summary><p>{phrase.sentence} {listen?listen(phrase.sentence):<QuestionReplay text={phrase.sentence} manifest={PHRASE_MANIFEST} recordedOnly label="Listen again"/>}</p>{chinese&&<p lang="zh-Hant">{phrase.meaning}</p>}</details>
-     <div className={styles.options} aria-label="Choose an answer" aria-busy={checking}>{orderedPhraseChoices(question).map(option=><div key={option.id}><button className={answer===option.id?(solved?styles.correct:styles.selected):''} disabled={solved||checking} onClick={()=>void choose(option.id)}>{option.label}</button> {listen?.(option.label)}</div>)}</div>
-     <p className={styles.feedback} role="status" aria-live="polite">{checking?'Checking your answer…':feedback||'Choose the idea that fits this story.'}</p>{feedback&&listen?.(feedback)}
+     <div className={styles.options} aria-label="Choose an answer" aria-busy={checking}>
+      {orderedPhraseChoices(question).map(option=>{
+       const optionResult=answer===option.id?result:undefined;
+       return <div className={styles.optionRow} key={option.id}>
+        <button className={styles.answerButton} data-result={optionResult} disabled={solved||checking} onClick={()=>void choose(option.id)}>
+         <span>{option.label}</span>
+         {optionResult&&<span className={styles.resultIcon} aria-hidden="true">{solved?'✓':'×'}</span>}
+        </button>
+        {listen?.(option.label)}
+       </div>;
+      })}
+     </div>
+     <div className={styles.feedbackRow} data-result={result}>
+      <p className={styles.feedback} role="status">
+       {result&&<strong>{solved?'Correct!':'Try again.'}{chinese&&<span lang="zh-Hant"> {solved?'答對了！':'再試一次。'}</span>}</strong>}
+       {checking?'Checking your answer…':feedback||'Choose the idea that fits this story.'}
+      </p>
+      {feedback&&listen?.(feedback)}
+     </div>
      {solved&&<button className={styles.primary} onClick={next}>{step.phase==='listen'?'Use the phrase':step.index===lesson.phrases.length-1?'Finish the story':'Continue the story'}</button>}
     </>}
    </div>

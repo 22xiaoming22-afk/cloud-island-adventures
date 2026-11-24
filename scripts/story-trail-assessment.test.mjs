@@ -128,9 +128,9 @@ test('resuming saved questions does not reopen the in-progress vocabulary',async
  }
 });
 
-test('6A plays twelve prompts across six contrasts including pen/pin before choices unlock',async()=>{
+test('6A plays twelve prompts across six contrasts including pen/pin automatically on entry and next',async()=>{
  const f=fixture();
- const clips=JSON.parse(fs.readFileSync(new URL('storyTrailCurriculumAudio.json',source),'utf8')).words;
+ const clips={...JSON.parse(fs.readFileSync(new URL('storyTrailMarinAudio.json',source),'utf8')).words,...JSON.parse(fs.readFileSync(new URL('storyTrailCurriculumAudio.json',source),'utf8')).words};
  for(const item of ['cap','cup','pin','pen','pan','hat','hot','ship','sheep']){
   clips[item]=phonics.phonicsVoice[item];
   assert.match(clips[item],/^\/assets\/cultivation\/lantern-phonics-marin-v1\//,item);
@@ -145,21 +145,21 @@ test('6A plays twelve prompts across six contrasts including pen/pin before choi
  await f.click(caption('6A · Vowels and first sounds'));
  assert.match(words(f.render()),/Vowel sounds/);
  for(const [index,[target,other]] of pairs.entries()){
-  assert.ok(option(target).props.disabled);
-  assert.ok(option(other).props.disabled);
+  assert.equal(f.played.at(-1),clips[target]);
+  assert.equal(option(target).props.disabled,false);
+  assert.equal(option(other).props.disabled,false);
   for(const name of [target,other]){
    assert.ok(phonics.phonicsArt[name],name);
    assert.equal(nodes(option(name),node=>node.props?.src===phonics.phonicsArt[name]).length,1,name);
   }
   assert.equal(nodes(f.render(),node=>node.type==='button'&&(node.props['aria-label']==='Listen: '+target||node.props['aria-label']==='Listen: '+other)).length,0);
-  await f.click(caption('Listen to the word'));
-  assert.equal(f.played.at(-1),clips[target]);
-  assert.equal(option(target).props.disabled,false);
   if(index===0){
    await f.click(word(other));
    assert.match(words(f.render()),/Listen again and try once more/);
    assert.doesNotMatch(words(f.render()),/You found it!|Next →/);
+   const beforeReplay=f.played.length;
    await f.click(caption('Listen to the word'));
+   assert.equal(f.played.length,beforeReplay+1);
    assert.equal(f.played.at(-1),clips[target]);
   }
   await f.click(word(target));
@@ -168,6 +168,13 @@ test('6A plays twelve prompts across six contrasts including pen/pin before choi
   await f.click(caption(index===pairs.length-1?'First sounds':'Next'));
  }
  assert.match(words(f.render()),/Which word starts the same way/);
+ for(const row of phonics.firstSounds){
+  assert.equal(f.played.at(-1),phonics.phonicsVoice[row.word]??clips[row.word]);
+  const answer=phonics.practiceAnswer(row);
+  const choices=nodes(f.render(),node=>node.type==='button'&&caption('Choose')(node));
+  await choices[row.choices.indexOf(answer)].props.onClick();
+  await f.click(caption('Next'));
+ }
  await f.click(caption('Story map'));
  await f.click(caption('6B · Build the word'));
  for(const letter of ['c','a','t'])await f.click(word(letter));
@@ -176,11 +183,11 @@ test('6A plays twelve prompts across six contrasts including pen/pin before choi
 
 test('6B has twelve different spellings and new-word reading is silent until the learner asks for help',async()=>{
  const f=fixture(undefined,false),exact=value=>node=>words(node)===value;
+ const clips={...JSON.parse(fs.readFileSync(new URL('storyTrailMarinAudio.json',source),'utf8')).words,...JSON.parse(fs.readFileSync(new URL('storyTrailCurriculumAudio.json',source),'utf8')).words};
  await f.click(caption('6B · Build the word'));
  for(const [index,word] of phonics.spellRounds.entries()){
   assert.match(words(f.render()),new RegExp((index+1)+' / 12'));
-  await f.click(caption('Listen to the word'));
-  assert.ok(f.played.at(-1)?.startsWith('/assets/'),word);
+  assert.equal(f.played.at(-1),phonics.phonicsVoice[word]??clips[word],word);
   for(const letter of word)await f.click(node=>!node.props.disabled&&exact(letter)(node));
   await f.click(caption('Next'));
  }

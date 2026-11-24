@@ -28,6 +28,8 @@ try{
  `);
  const migration=await readFile(new URL('../supabase/migrations/20261116154005_operator_readiness.sql',import.meta.url),'utf8');
  await db.exec(migration);
+ await db.exec(await readFile(new URL("../supabase/migrations/20261123140000_operator_history.sql",import.meta.url),"utf8"));
+ const directory=async(days=30,bucket=1)=>(await db.query("select public.ops_read_directory(1,$1,$2) as v",[days,bucket])).rows[0].v;
  const overview=async(value=[])=> (await db.query('select public.ops_read_overview($1::uuid[]) as v',[value])).rows[0].v;
  await actor(owner,ownerSid);
  await assert.rejects(()=>overview(),{code:'42501'});
@@ -43,6 +45,7 @@ try{
  await assert.rejects(()=>overview(),{code:'42501'});
  await actor(viewer,viewerSid);
  await assert.rejects(()=>overview([owner]),{code:'42501'});
+ await assert.rejects(()=>directory(),{code:"42501"});
  await assert.rejects(()=>db.query('select * from private.ops_admin'),{code:'42501'});
  await assert.rejects(()=>db.query('select * from private.ops_presence'),{code:'42501'});
  await assert.rejects(()=>db.query("select public.ops_record_presence('untrusted text')"),{code:'22023'});
@@ -67,6 +70,21 @@ try{
  await actor(owner,ownerSid);
  out=await overview();
  assert.equal(out.speechSecondsToday,506);assert.equal(out.backup.state,'verified');
+ const daily=await directory(365,1);
+ assert.equal(daily.periods.length,365);
+ assert.equal(daily.periods[0].active,null);
+ assert.equal(daily.periods.at(-1).active,2);
+ assert.equal(daily.periods.at(-1).returning,1);
+ assert.equal(daily.periods.at(-1).speechSeconds,506);
+ assert.deepEqual(daily.players.map(p=>p.email),['viewer@example.test','owner@example.test']);
+ await assert.rejects(()=>directory(366),{code:'22023'});
+ await db.exec('reset role');
+ await db.query("insert into private.ops_active_day values ((now() at time zone 'Asia/Taipei')::date-1,$1)",[owner]);
+ await actor(owner,ownerSid);
+ const grouped=await directory(2,7);
+ assert.equal(grouped.periods[0].active,2);
+ assert.equal(grouped.periods[0].returning,1);
+ assert.equal((await directory(365,30)).periods.length,13);
  await actor(owner,ownerSid,'anon');
  await assert.rejects(()=>overview(),{code:'42501'});
  await db.exec('reset role');

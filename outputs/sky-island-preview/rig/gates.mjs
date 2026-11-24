@@ -1,3 +1,5 @@
+import {connectedHomes} from '../house-layout.mjs';
+
 // Legacy gates were boolean and had no stored orientation. New gates use
 // 1/2 so both orientations remain truthy for homes, defense and refunds.
 export function gateValue(rotation=0){return 1+((Math.trunc(rotation)%2+2)%2);}
@@ -12,6 +14,26 @@ export function placementGateDirection(s,x,y,fallback=0){
 export function houseGateEdge(s,x,y,direction){
  const edges=direction===1?[[-.5,0],[.5,0]]:[[0,-.5],[0,.5]];
  return edges.find(([dx,dy])=>!s.tiles.get(`${x+dx*2},${y+dy*2}`)?.floor)||edges[0];
+}
+export function houseDoorBase(s,x,y,direction,point){
+ const [dx,dy]=houseGateEdge(s,x,y,direction);
+ return [
+  point(x+dx-(dx?0:.38),y+dy-(dx?.38:0),3),
+  point(x+dx+(dx?0:.38),y+dy+(dx?.38:0),3),
+ ];
+}
+export function pickHomeDoor(s,mx,my,point,zoom){
+ let hit=null,depth=-Infinity;
+ for(const home of connectedHomes(s))for(const key of home.group){
+  if(!s.tiles.get(key)?.gate)continue;
+  const [x,y]=key.split(',').map(Number);
+  const [a,b]=houseDoorBase(s,x,y,gateDirection(s,x,y),point);
+  const u=(mx-a.x)/(b.x-a.x);
+  if(!Number.isFinite(u)||u<0||u>1)continue;
+  const foot=a.y+(b.y-a.y)*u;
+  if(my>=foot-51*zoom&&my<=foot&&x+y>depth){hit={...home,doorX:x,doorY:y};depth=x+y;}
+ }
+ return hit;
 }
 export function gateDirection(s,x,y){
  const value=s.tiles.get(`${x},${y}`)?.gate;

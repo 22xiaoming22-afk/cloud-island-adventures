@@ -87,23 +87,24 @@
 .worldSection { padding: 64px 0; }
 .worldSection .sectionHeading { margin-bottom: 28px; }
 .page h2 { font-size: clamp(30px, 3.1vw, 42px); font-weight: 650; line-height: 1.45; letter-spacing: -.7px; }
-.worldGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.worldGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
 .worldCard { min-width: 0; overflow: hidden; border: 1px solid #c7d6c51e; border-radius: 20px; background: #121b17; }
 .worldArt { position: relative; aspect-ratio: 1.55; overflow: hidden; border-bottom: 1px solid #c7d6c51a; }
 .worldArt > img { width: 100%; height: 100%; object-fit: cover; }
+.trailArt > img { object-position: center 44%; }
 .palaceArt > img { object-position: 68% center; }
 .islandArt { background: radial-gradient(ellipse at 50% 70%, #546e59, #253f35 55%, #15241e); }
 .islandArt > img { object-fit: contain; padding: 7px 22px; }
 .roomArt > img { object-position: 48% center; }
 .worldCopy { padding: 25px 25px 27px; }
-.worldCopy > p:first-child { margin-bottom: 7px; color: #a9caac; font-size: 16px; font-weight: 600; letter-spacing: .3px; }
+.worldLabel { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 7px; color: #d8c295; font-size: 16px; font-weight: 600; letter-spacing: .3px; }
 .worldCopy h3 { margin-bottom: 14px; color: #f1f0e5; font-size: 23px; font-weight: 650; letter-spacing: -.5px; line-height: 1.5; }
 .worldCopy > p:last-child { color: var(--landing-muted); font-size: 17px; line-height: 1.85; }
 
 .parentSection { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 36px; padding-block: 36px; border-top: 1px solid var(--landing-line); }
 .parentSection > p { max-width: 680px; color: var(--landing-muted); }
 .page .worldCard{background:linear-gradient(145deg,#1d1c1d,#111113)}
-.page .worldCopy > p:first-child{color:#d8c295}
+.comingSoon { padding: 2px 8px; border: 1px solid #8d7654; border-radius: 999px; font-size: 13px; }
 
 .footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding-block: 30px 36px; border-top: 1px solid var(--landing-line); }
 .footerBrand { display: inline-flex; align-items: center; gap: 12px; font-size: 25px; font-weight: 600; line-height: 1.3; letter-spacing: -.5px; }
@@ -123,7 +124,7 @@
   .heroCopy { width: calc(100% - 64px); padding-top: 56px; }
   .heroShade { background: linear-gradient(90deg, #09090df7, #101014dc 35%, #12101455 75%, #08080920), linear-gradient(0deg, #101013bb, transparent 30%); }
   .worldSection { padding-top: 74px; }
-  .worldGrid { gap: 16px; }
+  .worldGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .worldCopy { padding: 22px 20px; }
   .worldCopy h3 { font-size: 21px; }
   .parentSection { gap: 38px; }
@@ -153,7 +154,7 @@
   .worldGrid { grid-template-columns: 1fr; gap: 24px; }
   .worldArt { aspect-ratio: 1.8; }
   .worldCopy { padding: 23px 24px 26px; }
-  .worldCopy > p:first-child { font-size: 18px; }
+  .worldLabel { font-size: 18px; }
   .worldCopy h3 { margin-bottom: 10px; font-size: 25px; }
   .worldCopy > p:last-child { font-size: 18px; }
   .parentSection { grid-template-columns: 1fr; gap: 12px; padding-block: 28px; }

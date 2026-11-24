@@ -175,20 +175,27 @@ export function StoryTrailAdventure(props:TrailProps){
   if(id!==playId.current)return;
   setAudioNote('sound');
  }
- function openPhonics(kind:'6A'|'6B'){
+ async function openPhonics(kind:'6A'|'6B'){
   reset();setPhonics(kind);setRound(0);setPhonicsAnswer('');setPlaced([]);setPhonicsRetry(false);setPhonicsDone(false);setHeardVowel(false);setPage('phonics');
+  await playPhonicsPrompt(kind,0);
  }
- function nextPhonics(){
+ async function nextPhonics(){
   stop();setAudioNote('');setHeardVowel(false);
   if(round+1===(phonics==='6A'?vowelRounds.length+firstSounds.length:spellRounds.length)){
    if(props.phonicsSaveKey)try{localStorage.setItem('skysprig.lantern-phonics.v1:'+props.phonicsSaveKey+':'+phonics,'done');}catch{/* Local practice continues when storage is disabled. */}
    setPhonicsDone(true);return;
   }
   setRound(round+1);setPlaced([]);setPhonicsAnswer('');setPhonicsRetry(false);
+  await playPhonicsPrompt(phonics,round+1);
  }
- async function listenForVowel(){
-  if(!vowelRound)return;
-  const playback=play(vowelRound.target,true,undefined,vowelClips[vowelRound.target]),id=playId.current;
+ async function playPhonicsPrompt(kind:'6A'|'6B',index:number){
+  if(kind==='6B')return playPhonicsWord(spellRounds[index]);
+  const vowel=vowelRounds[index];
+  if(vowel)return listenForVowel(vowel.target);
+  return playPhonicsWord(firstSounds[index-vowelRounds.length].word);
+ }
+ async function listenForVowel(target:VowelWord){
+  const playback=play(target,true,undefined,vowelClips[target]),id=playId.current;
   if(await playback&&id===playId.current)setHeardVowel(true);
  }
  function chooseVowel(choice:VowelWord){
@@ -375,7 +382,7 @@ export function StoryTrailAdventure(props:TrailProps){
     vowelRound?<>
      <small>{round+1} / {vowelRounds.length}</small>
      <p>{t('Listen. Which word did you hear?','先聽一聽，你聽到哪個字？')}</p>
-     <div className={styles.exercise}><button type="button" className={styles.listen} data-action-icon="listen" onClick={listenForVowel}>{t('Listen to the word','聽題目單字')}</button></div>
+     <div className={styles.exercise}><button type="button" className={styles.listen} data-action-icon="listen" onClick={()=>void listenForVowel(vowelRound.target)}>{t('Listen to the word','聽題目單字')}</button></div>
      <div className={`${styles.pictureChoices} ${styles.vowelChoices}`}>
       {vowelRound.choices.map(choice=><button type="button" key={choice} disabled={!heardVowel||!!phonicsAnswer} data-result={phonicsAnswer===choice?'yes':undefined} onClick={()=>chooseVowel(choice)}>{practicePicture(choice)}<strong>{choice}</strong></button>)}
      </div>

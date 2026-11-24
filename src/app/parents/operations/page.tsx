@@ -6,6 +6,7 @@ import SpeakingCoinPanel from './SpeakingCoinPanel';
 import SpeakingManagementPanel from './SpeakingManagementPanel';
 import type {Metadata} from 'next';
 import styles from './operations.module.css';
+import {OperationsHistory,operationsFilters} from './OperationsHistory';
 
 export const dynamic='force-dynamic';
 export const metadata:Metadata={title:'營運後台',robots:{index:false,follow:false}};
@@ -23,17 +24,19 @@ async function coinPanel(){
 const areas:Record<string,string>={lobby:'遊戲入口',story:'英文故事',island:'空島',cave:'洞穴',room:'房間',speaking:'口說練習'};
 const taipei=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',dateStyle:'medium',timeStyle:'short'});
 const number=(n:number|null)=>n===null?'尚無紀錄':new Intl.NumberFormat('zh-TW').format(n);
-export default async function OperationsPage(){
- const result=await readOperations();
+export default async function OperationsPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+ const filters=operationsFilters(await searchParams);
+ const result=await readOperations(undefined,{page_no:filters.page_no,days:filters.days,bucket:filters.bucket});
  if(result.status===404)notFound();
  if(result.status!==200)return <main className={styles.main}><h1>營運後台</h1><p role="status">資料來源未就緒，請稍後再試。</p></main>;
- const {overview:o,usageLimitMinutes}=result;
+ const {overview:o,directory,usageLimitMinutes}=result;
  const seconds=o.speechSecondsToday;
  const ratio=seconds!==null&&usageLimitMinutes!==null?seconds/(usageLimitMinutes*60):null;
  return <main className={styles.main}>
   <p>SKYSPRIG · 管理中心</p><h1>營運後台</h1><p>資料以台灣時間統計。沒有紀錄的欄位不會當成 0。</p>
   <dl className={styles.numbers}>{[['總註冊',o.totals.registered],['今日新註冊',o.totals.registeredToday],['今日活躍',o.totals.activeToday],['今日回訪',o.totals.returningToday],['在線（近 2 分鐘）',o.totals.online]].map(([label,value])=>
    <div key={String(label)}><dt>{label}</dt><dd>{number(value as number|null)}</dd></div>)}</dl>
+  {directory?<OperationsHistory data={directory} filters={filters} registered={o.totals.registered} areas={areas}/>:<section className={styles.panel}><h2>註冊名單與營運趨勢</h2><p>資料來源尚未啟用。</p></section>}
   <section className={styles.panel}><h2>上次玩到哪裡</h2>
    {o.visits.length?<ul>{o.visits.map(row=><li key={String(row.email)+row.lastSeenAt}>{row.email??'未有信箱'} · {areas[row.area]??'遊戲'} · {taipei.format(new Date(row.lastSeenAt))}</li>)}</ul>:<p>尚無活動紀錄。</p>}</section>
   <section className={styles.panel}><h2>口說與備份</h2>

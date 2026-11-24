@@ -4,12 +4,21 @@ import styles from "./LandingPage.module.css";
 
 const worlds = [
   {
+    name: "Lantern Trail",
+    title: "燈籠小徑",
+    description: "跟著靈獸探索 40 個故事，從生活單字一路玩到短句。",
+    image: "/assets/cultivation/mission-scenes/turn-v2/lantern-lit-exit.webp",
+    alt: "一隻提著燈籠的靈獸",
+    className: styles.trailArt,
+  },
+  {
     name: "Sky Palace",
     title: "在仙境，認識新朋友",
     description: "沿著雲間小徑，走進靈獸的故事。觀察線索，幫牠們解決眼前的小難題。",
     image: "/assets/ink-jade-v1/palace-small.webp",
     alt: "A jade palace, bridges and waterfalls above the clouds",
     className: styles.palaceArt,
+    comingSoon: true,
   },
   {
     name: "Cloudhaven",
@@ -88,7 +97,7 @@ export function LandingPage() {
         </section>
 
         <section id="worlds" className={styles.worldSection} aria-labelledby="worlds-title">
-          <h2 id="worlds-title" className={styles.sectionHeading}>探索三個世界</h2>
+          <h2 id="worlds-title" className={styles.sectionHeading}>探索世界</h2>
           <div className={styles.worldGrid}>
             {worlds.map((world) => (
               <article className={styles.worldCard} key={world.name}>
@@ -96,7 +105,10 @@ export function LandingPage() {
                   <img src={world.image} alt={world.alt} width="1200" height="675" loading="lazy" decoding="async" />
                 </div>
                 <div className={styles.worldCopy}>
-                  <p lang="en">{world.name}</p>
+                  <div className={styles.worldLabel}>
+                    <span lang="en">{world.name}</span>
+                    {"comingSoon" in world && <span className={styles.comingSoon} lang="en">Coming soon</span>}
+                  </div>
                   <h3>{world.title}</h3>
                   <p>{world.description}</p>
                 </div>

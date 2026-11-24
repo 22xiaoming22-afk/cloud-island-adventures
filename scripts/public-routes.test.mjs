@@ -84,7 +84,9 @@ test('cultivation controls keep readable labels, local shared branding and decor
  assert.equal((html.match(/class="primaryButton"/g)||[]).length,1);
  assert.equal((html.match(/href="\/play"/g)||[]).length,1);
  assert.match(html,/Start playing/);
- assert.match(html,/探索三個世界/);
+ assert.match(html,/Lantern Trail/);
+ assert.match(html,/Coming soon/);
+ assert.doesNotMatch(html,/探索故事|href="[^"]*practice=phrases/);
  assert.doesNotMatch(html,/邀請|受邀|預覽|Meet your world/);
  const icons=html.match(/<svg\b[^>]*>/g)||[];assert.equal(icons.length,3);
  for(const icon of icons){assert.match(icon,/aria-hidden="true"/);assert.match(icon,/focusable="false"/);}
