@@ -32,7 +32,7 @@ export const spiritVocabulary=Object.freeze({
  "Silver Seal":{"word":"seal","group":1,"zh":"海豹","image":"/assets/cultivation/silver-seal-v1.png"},
  "Petal Squirrel":{"word":"squirrel","group":1,"zh":"松鼠","image":"/assets/cultivation/petal-squirrel-v1.png"},
  "Rain Dragon":{"word":"dragon","group":1,"zh":"龍","image":"/assets/cultivation/rain-dragon-v1.png"},
- "Moon Bunny":{"word":"rabbit","group":2,"zh":"兔子","image":"/assets/room/companions/moon-bunny-v2.png"},
+ "Moon Bunny":{"word":"bunny","group":2,"zh":"小兔子","image":"/assets/room/companions/moon-bunny-v2.png"},
  "Cloud Pup":{"word":"puppy","group":2,"zh":"小狗","image":"/assets/room/companions/cloud-pup-v2.png"},
  "Peach Piglet":{"word":"pig","group":2,"zh":"豬","image":"/assets/cultivation/peach-piglet-v1.png"},
  "Daisy Duckling":{"word":"duck","group":2,"zh":"鴨子","image":"/assets/cultivation/daisy-duckling-v1.png"},
@@ -62,8 +62,12 @@ export const spiritVocabulary=Object.freeze({
  "Rust Red Panda":{"word":"red panda","group":3},
  "Dawn Phoenix":{"word":"phoenix","group":3},
 });
-export const spiritReviewWords=Object.freeze(Object.fromEntries(Object.values(spiritVocabulary)
- .filter(row=>row.group!==3).map(row=>[row.word,{zh:row.zh,image:row.image,audio:audio.words[row.word]}])));
+export const spiritReviewWords=Object.freeze({
+ ...Object.fromEntries(Object.values(spiritVocabulary)
+  .filter(row=>row.group!==3).map(row=>[row.word,{zh:row.zh,image:row.image,audio:audio.words[row.word]}])),
+ // Older play records can still review the word they actually heard.
+ rabbit:{zh:'兔子',image:spiritVocabulary['Moon Bunny'].image,audio:audio.words.rabbit}
+});
 
 export function spiritWordCue(name){
  const row=spiritVocabulary[name==='Cloud Fox · Guide'?'Cloud Fox':name];

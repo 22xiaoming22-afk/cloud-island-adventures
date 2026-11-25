@@ -1,6 +1,7 @@
 export default {
   "words": {
     "bird": "/assets/cultivation/speech-mini-v1/d39e04aa4dc8cff4ed97ae63.wav",
+    "bunny": "/assets/cultivation/story-trail-curriculum-marin-v1/6c0078fb481e4358ba4ba1dd.wav",
     "cat": "/assets/cultivation/story-trail-curriculum-marin-v1/a5a4c90db3cb97d5734afeb4.wav",
     "deer": "/assets/cultivation/story-trail-curriculum-marin-v1/b3b7001f111b740da9fd8d85.wav",
     "duck": "/assets/cultivation/lantern-life-marin-v1/42bba6376803568164f3f46f.wav",

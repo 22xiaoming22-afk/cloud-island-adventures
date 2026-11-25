@@ -1,8 +1,8 @@
 // One reverse distance field is shared by every raider. Routes are transient:
-// rebuilding or reloading never writes pathfinding internals into saved worlds.
+// only the cell a raider is already approaching travels with the actor.
 import {structureBlocks} from './fortifications.mjs';
 import {isLiveIslandObject} from './meadowTrees.mjs';
-const fields=new WeakMap(),waypoints=new WeakMap();
+const fields=new WeakMap();
 export const raidBarrier=(tile,damage=0)=>!!tile&&(tile.wall!==undefined||!!tile.gate||!!tile.tower||!!tile.frost)&&damage<12;
 class Heap{
  items=[];
@@ -36,9 +36,14 @@ export function createRaidNavigator({width,height,land,water,scenery}){
   }return null;},
   intent(s,d,o,prepared){const f=prepared||field(s,d),x=Math.round(o.x),y=Math.round(o.y);if(x<0||x>=width||y<0||y>=height)return null;
    const current=cell(x,y);if(!Number.isFinite(f.cost[current]))return null;
-   let target=waypoints.get(o);if(!target||target.version!==f.version){target={id:current,version:f.version};waypoints.set(o,target);}
-   let tx=target.id%width,ty=Math.floor(target.id/width);
-   if(Math.hypot(o.x-tx,o.y-ty)<.001){const next=f.next[target.id];if(next>=0){target.id=next;tx=next%width;ty=Math.floor(next/width);}}
+   // Online ticks reconstruct actor objects. Keep heading toward the same cell
+   // across ticks, but discard the step if a changed wall invalidates its route.
+   let target=o.raidNextCell;
+   if(target!==current&&target!==f.next[current])target=current;
+   if(target===current&&Math.hypot(o.x-x,o.y-y)<.001&&f.next[current]>=0)target=f.next[current];
+   if(!Number.isInteger(target)||target<0)target=current;
+   o.raidNextCell=target;
+   const tx=target%width,ty=Math.floor(target/width);
    const k=key(tx,ty);return{x:tx,y:ty,key:k,barrier:structureBlocks(s,k,d.damage.get(k)||0),version:f.version};
   },
  };

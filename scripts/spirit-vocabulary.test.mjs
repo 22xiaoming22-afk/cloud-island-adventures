@@ -34,7 +34,9 @@ test('categorized spirits use local audio; only approved words appear in review 
   assert.equal(audio.words[word],reused);
   assert.equal(TRAIL_REVIEW_CATALOG.words[word].image,storyWords[word].image);
  }
- assert.equal(spiritWordCue('Moon Bunny').word,'rabbit');
+ assert.equal(spiritWordCue('Moon Bunny').word,'bunny');
+ assert.equal(spiritWordCue('Moon Bunny').audio,curriculum.words.bunny);
+ assert.equal(spiritReviewWords.rabbit.audio,audio.words.rabbit);
  assert.equal(spiritWordCue('Stone Cub').word,'bear');
  assert.equal(spiritWordCue('Stone Cub').group,2);
  assert.equal(spiritWordCue('Willow Pony').word,'horse');
@@ -59,6 +61,10 @@ test('a heard teaching word is recorded once; audio-only words and another scope
  slot='2';
  await Promise.resolve();
  assert.equal(data.get(trailPreviewKey('2')),undefined);
+ nextTime+=2500;
+ assert.equal(encounter.meet('Moon Bunny'),true);
+ await Promise.resolve();
+ assert.deepEqual(JSON.parse(data.get(trailPreviewKey('2'))),['bunny']);
  assert.deepEqual(JSON.parse(data.get(trailPreviewKey('1'))),['fox']);
 });
 
