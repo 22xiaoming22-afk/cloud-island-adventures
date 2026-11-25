@@ -78,7 +78,7 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   const controller = useRef<SanctuaryController | null>(null);
   const sound = useRef<SanctuarySound | null>(null);
   const [notice, setNotice] = useState("");
-  const [cushionWord,setCushionWord]=useState<{text:string}|null>(null);
+  const [roomWordNotice,setRoomWordNotice]=useState<{text:string}|null>(null);
   const voice=useRef<HTMLAudioElement|null>(null),furnitureTap=useRef<(item:RoomDecoration)=>void>(()=>{}),friendTap=useRef<()=>void>(()=>{});
   const lastRoomWord=useRef<{id:string;sentence:boolean}|null>(null);
   const [visitorQuest,setVisitorQuest]=useState<ReturnType<typeof nextRoomQuest>|null>(null);
@@ -120,7 +120,7 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   useEffect(() => {
     selectZone.current = value => {
       if(actionPending.current)return;
-      setZone(value); setCushionWord(null); if (["overview", "furniture", "friends"].includes(value)) setEquipmentPreview({}); setPreviewTheme(null); setDecorPreview(null); setCloseUp(false);
+      setZone(value); setRoomWordNotice(null); if (["overview", "furniture", "friends"].includes(value)) setEquipmentPreview({}); setPreviewTheme(null); setDecorPreview(null); setCloseUp(false);
       setFilter(value === "wardrobe" ? "outfits" : value === "weapons" ? "hand" : "all");
       controller.current?.focus(value); sound.current?.chime("tap");
     };
@@ -139,7 +139,7 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   useEffect(() => { try { controller.current?.appearance(JSON.parse(displayedKey)); } catch { queueMicrotask(() => setError(true)); } }, [displayedKey, loading]);
   useEffect(() => { controller.current?.playerName(playerName); }, [playerName, attempt]);
   useEffect(() => { if (!notice) return; const timer = window.setTimeout(() => setNotice(""), 2600); return () => clearTimeout(timer); }, [notice]);
-  useEffect(() => { if(!cushionWord)return;const timer=window.setTimeout(()=>setCushionWord(null),3400);return ()=>clearTimeout(timer); }, [cushionWord]);
+  useEffect(() => { if(!roomWordNotice)return;const timer=window.setTimeout(()=>setRoomWordNotice(null),3400);return ()=>clearTimeout(timer); }, [roomWordNotice]);
   useEffect(() => { const key = (event: KeyboardEvent) => { if (event.key === "Escape"&&!actionPending.current) selectZone.current("overview"); }; window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key); }, []);
   useEffect(() => { if (panelOpen) closeButton.current?.focus({ preventScroll: true }); }, [panelOpen]);
   useEffect(()=>{
@@ -170,15 +170,15 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   const showThumbnail=useShelfArt(panelScroll,shelfKey,"data-room-art");
   const heading = zone === "hero" ? "Your backpack" : ZONES.find(item => item.id === zone)?.name;
   const friend = companions.find(item => item.id === room.companionId);
-  const startQuest=()=>{if(!friend||actionPending.current||visitorQuest)return;lastRoomWord.current=null;setCushionWord(null);const questions=nextRoomQuest(trailVocabulary);setVisitorQuest(questions);const cue=spiritWordCue(friend.name);if(cue)playVoice(cue.audio,cue.group!==3?()=>onVocabulary?.(cue.word,'heard'):undefined,questions[0].audio);else playVoice(questions[0].audio);};
+  const startQuest=()=>{if(!friend||actionPending.current||visitorQuest)return;lastRoomWord.current=null;setRoomWordNotice(null);const questions=nextRoomQuest(trailVocabulary);setVisitorQuest(questions);const cue=spiritWordCue(friend.name);if(cue)playVoice(cue.audio,cue.group!==3?()=>onVocabulary?.(cue.word,'heard'):undefined,questions[0].audio);else playVoice(questions[0].audio);};
   const hearItem=(item:RoomDecoration)=>{
     if(actionPending.current||visitorQuest||document.hidden||document.documentElement.dataset.parentSessionPaused==='true')return;
     const turn=roomSpeechTurn(item,lastRoomWord.current);
     if(!turn)return;
     lastRoomWord.current=turn.next;
     const {word,url,text}=turn.cue;
-    if(item.id==='cushion'){setNotice('');setCushionWord({text});}
-    else{setCushionWord(null);setNotice(text);}
+    if(word||item.id==='cushion'){setNotice('');setRoomWordNotice({text});}
+    else{setRoomWordNotice(null);setNotice(text);}
     playVoice(url,word?()=>onVocabulary?.(word,'heard'):undefined);
   };
   useEffect(()=>{
@@ -198,7 +198,7 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
     <div className="sanctuary-workspace">
       <section className="sanctuary-view" aria-label="Interactive sanctuary">
         <div className="sanctuary-canvas" ref={host} />
-        {cushionWord&&<div className={lesson.wordNotice} role="status" lang="en"><span>{cushionWord.text}</span></div>}
+        {roomWordNotice&&<div className={lesson.wordNotice} role="status" lang="en"><span>{roomWordNotice.text}</span></div>}
         {(decorPreview || previewTheme) && <div className="room-preview-badge" role="status">Preview only · not saved</div>}
         {!loading && !error && <>
           <div className="sanctuary-location"><span><UiText text={"☯"}/></span><div><strong>{previewId ? "Trying it on" : "Make yourself at home"}</strong><small>{previewId ? "Preview only · your saved outfit is safe" : "Tap your hero or explore the room"}</small></div></div>

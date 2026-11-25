@@ -22,8 +22,23 @@
 .tableScroll,.chartScroll{overflow-x:auto}
 .tableScroll table{width:100%;border-collapse:collapse;text-align:left;margin:10px 0}
 .tableScroll th,.tableScroll td{padding:8px 12px;border-bottom:1px solid #ffffff29}
-.bars{display:flex;align-items:stretch;list-style:none;padding:0;margin:14px 0 6px;height:144px;gap:3px;min-width:max-content;border-bottom:1px solid #ffffff55}
-.bars li{display:flex;align-items:flex-end;flex:1 0 6px}
-.chartBar{width:100%;background:#bfe5cb;border-radius:3px 3px 0 0}
-.chartBar[data-missing=true]{background:#a6a294}
+.trend{margin:16px 0 8px;--plot-height:144px;--plot-head:28px}
+.trendCaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.trendCaption>span,.trendNote{color:#d3d2c4;font-size:.9rem}
+.chartLayout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;margin:6px 0}
+.chartAxis{height:var(--plot-height);margin-top:var(--plot-head);position:relative;display:grid;min-width:1.75ch;font-size:.78rem;font-variant-numeric:tabular-nums;color:#d3d2c4}
+.chartAxis>span{grid-area:1/1;position:relative;height:fit-content;align-self:end;text-align:end;transform:translateY(50%)}
+.chartScroll:focus-visible{outline:2px solid #bfe5cb;outline-offset:2px;border-radius:4px}
+.chartFrame{position:relative;padding-top:var(--plot-head)}
+.chartGrid{position:absolute;inset:var(--plot-head) 0 auto;height:var(--plot-height);pointer-events:none}
+.chartGrid>span{position:absolute;inset-inline:0;border-top:1px solid #ffffff30}
+.chartGrid>span:first-child{border-color:#ffffff75}
+.bars{position:relative;display:flex;list-style:none;padding:0;margin:0}
+.bars li{position:relative;flex:1 1 0;min-width:0;text-align:center;font-variant-numeric:tabular-nums}
+.barPlot{position:relative;height:var(--plot-height)}
+.chartBar{position:absolute;bottom:0;inset-inline:18%;background:#bfe5cb;border-radius:4px 4px 0 0}
+.barValue{position:absolute;inset-inline:0;padding-bottom:3px;font-size:.86rem;font-weight:750;white-space:nowrap}
+.barValue[data-missing=true]{color:#bdbbad;font-weight:400}
+.barDate{display:block;padding-block:4px;font-size:.75rem;color:#dedbcc;white-space:nowrap}
+.trendNote{margin:.45em 0}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -99,7 +99,7 @@
     "src/modules/Cultivation/storySpiritSources.ts": "de53ec7fcf0d79d027e9ea635007809e15f4fa4962dcee73c5a9ac909a6dae13",
     "src/modules/PhraseAdventure/StoryTrailAdventure.tsx": "45ee9df04cfda433264e7fa8959b6cae855b48ab5e12adad24f7e27d7fdb4025",
     "src/modules/PhraseAdventure/storyTrail.mjs": "744d8416554caeadc56a4fd41f8aa5bcae617551251322ccb772d2b0ac124d72",
-    "src/modules/Room/Room25D.tsx": "bfda24fae75649ccf02be7edc4a58a1738cc4cbcb01ca71b28960fb5daa484f8",
+    "src/modules/Room/Room25D.tsx": "e3ef86a65ea7a1c8d5fd00629ca2a23abb13de25c95be34aa2c93321d45f75ae",
     "src/modules/Room/adventureMotion.ts": "3d33ca48c478a48e89b0b5b4da5655419373acd7b5b411f0dfc25c3731b55aa1",
     "src/modules/Room/adventureRig.ts": "1828dce0d020a8e41578f21f1e5e5d2e2ecc33fca1aac66cf921b26727ba3fd4",
     "src/modules/Room/authoredCombat.ts": "0b9eb52e155bf22f7beaba28ae84eb8c18c565a28cd5c4bcfde12854242a4486",
