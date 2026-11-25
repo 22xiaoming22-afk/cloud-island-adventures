@@ -1,5 +1,5 @@
 import {maxHeroHp} from './rig/speakingHealth.mjs';
-import {connectedHomes,layoutForHome,indoorLayout,enclosedHome,isFamilyRoom,previousIndoorLayout} from './house-layout.mjs';
+import {connectedHomes,homeForDoor,layoutForHome,indoorLayout,enclosedHome,isFamilyRoom,previousIndoorLayout} from './house-layout.mjs';
 export const furnitureKinds=['lamp','chest','bed','table','bookshelf','nest'];
 export const recipes={
  planks:{name:'Wood planks ×4',cost:{wood:2},output:'planks',count:4},
@@ -72,8 +72,10 @@ export function count(s,k){return s.materials[k]??inventory(s)[k]??0;}
 export function pay(s,cost){if(s.creative)return true;if(Object.entries(cost).some(([k,n])=>count(s,k)<n))return false;for(const[k,n]of Object.entries(cost)){if(k in s.materials)s.materials[k]-=n;else inventory(s)[k]-=n;}return true;}
 export function craft(s,id){const r=recipes[id];if(!r)return 'Choose a recipe.';if(r.unique&&inventory(s)[r.output])return 'You already have this tool.';if(!pay(s,r.cost))return 'Gather the missing materials first.';inventory(s)[r.output]=(inventory(s)[r.output]||0)+r.count;return `Made ${r.name}!`;}
 export function homes(s){return connectedHomes(s);}
-export function enterHome(s,id){const home=homes(s).find(h=>h.id===id);if(!home)return 'Join a floor, door and roof to make a house.';if(Math.hypot(s.hero.x-home.x,s.hero.y-home.y)>2)return 'Walk to the house door first.';const h=homestead(s),layout=layoutForHome(s,id);if(!h.homes[id]&&layout&&!enclosedHome(s,home.group))return 'Finish the outside walls first.';
- s.fortifications??={openGates:[],reinforced:[],beacons:[]};if(!s.fortifications.openGates.includes(id))s.fortifications.openGates.push(id);h.homes[id]??={floors:1,furniture:[],...(layout?{layout}:{})};
+export function enterHome(s,door){const home=homeForDoor(s,door);if(!home)return 'Join a floor, door and roof to make a house.';const [x,y]=door.split(',').map(Number);if(Math.hypot(s.hero.x-x,s.hero.y-y)>2)return 'Walk to the house door first.';
+ // Door location controls entry; the room and its saved contents retain the main ID.
+ const id=home.id,h=homestead(s),layout=layoutForHome(s,id);if(!h.homes[id]&&layout&&!enclosedHome(s,home.group))return 'Finish the outside walls first.';
+ s.fortifications??={openGates:[],reinforced:[],beacons:[]};if(!s.fortifications.openGates.includes(door))s.fortifications.openGates.push(door);h.homes[id]??={floors:1,furniture:[],...(layout?{layout}:{})};
  // Only footprint-aware homes migrate on expansion. Legacy rooms retain their
  // original space, and a smaller footprint never silently deletes furniture.
  const house=h.homes[id],old=house.layout;if(old?.origin&&layout&&enclosedHome(s,home.group)){const dx=old.origin.x-layout.origin.x,dy=old.origin.y-layout.origin.y,next=house.furniture.map(f=>({...f,x:f.x+dx,y:f.y+dy}));if(next.every(f=>indoorLayout({layout}).cells.some(p=>p.x===f.x&&p.y===f.y)&&![layout.stairs,layout.exit].some(p=>Math.abs(p.x-f.x)+Math.abs(p.y-f.y)<=1))){house.layout=layout;house.furniture=next;}}

@@ -23,6 +23,8 @@ async function fixtureServer(t,networkPreview=true){
  writeFixture(previewRoot,'style.css','body{color:green}');
  writeFixture(publicRoot,'fonts/Inter-OFL.txt','Synthetic license fixture');
  writeFixture(publicRoot,'jade-ui.css','body{background:green}');
+ writeFixture(publicRoot,'assets/cultivation/field-guide-v1/mist-bat.webp','small creature thumbnail');
+ writeFixture(publicRoot,'assets/room/catalog-card-v1/cultivation/cave-glowtail-rescued-v1.webp','small cave thumbnail');
  writeFixture(publicRoot,'assets/room/companions/cloud-fox-v2.png','original-png');
  writeFixture(publicRoot,'assets/room/accessories/synthetic.png','original-alpha');
  writeFixture(publicRoot,'assets/optimized/synthetic.webp','optimized-webp');
@@ -43,6 +45,17 @@ function request(port,url,{method='GET',headers={},body}={}){
   });req.on('error',reject);req.end(body);
  });
 }
+
+test('island server delivers the small creature and cave cards as WebP',async t=>{
+ for(const online of [false,true]){
+  const port=await fixtureServer(t,online);
+  for(const path of ['/assets/cultivation/field-guide-v1/mist-bat.webp','/assets/room/catalog-card-v1/cultivation/cave-glowtail-rescued-v1.webp']){
+   const result=await request(port,path);
+   assert.equal(result.status,200,path);
+   assert.equal(result.headers['content-type'],'image/webp',path);
+  }
+ }
+});
 
 test('production ports and island loopback are validated before listening',()=>{
  assert.deepEqual(islandServerSettings({}),{port:3002,host:'127.0.0.1',networkPreview:false});

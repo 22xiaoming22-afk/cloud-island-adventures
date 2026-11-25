@@ -30,7 +30,7 @@ export function mountConnectedTrail({canvas,scope,view,go,send,notify,locate,pau
  const where=()=>view()?.cave?.snow?(view().cave.hall?'hall':'snow'):'island';
  function context(){
   const v=view(),onSnow=v?.cave?.snow&&!v.cave.hall;
-  const active=!!(v&&account&&ready()&&!v.flight?.active&&(!v.cave||onSnow)&&!v.defense.paused);
+  const active=!!(v&&account&&ready()&&!v.state.homestead?.location&&!v.flight?.active&&(!v.cave||onSnow)&&!v.defense.paused);
   const enemies=onSnow?v.cave.run.enemies:v?.state.objects.filter(o=>o.type==='slime')??[];
   const safe=active&&!enemies.some(o=>o.hp>0&&Math.hypot(o.x-reviewWorld.hero.x,o.y-reviewWorld.hero.y)<4);
   return {active,safe,idle:!moving(),counting:active,night:v?.defense.phase!=='day'};

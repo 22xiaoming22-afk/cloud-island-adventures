@@ -103,7 +103,7 @@ import {warmIslandEntrances} from './rig/islandEntranceArt.mjs';
 import {actionPose} from './rig/adventureMotion.mjs';
 import {createEntryGate} from './rig/entryGate.mjs';
 import {islandMetrics,slowLoadMs} from './rig/opsMetrics.mjs';
-import {gateDirection,gateLayout,houseDoorBase,pickHomeDoor} from './rig/gates.mjs';
+import {gateDirection,gateLayout,houseDoorBase,homeDoorApproach,homeDoorId,pickHomeDoor} from './rig/gates.mjs';
 import {wallEndpoints,wallTransform} from './rig/walls.mjs';
 import {mountBackpack} from './backpack-ui.mjs';
 import {mountAdventureLevel} from './rig/adventureLevel.mjs';
@@ -131,7 +131,7 @@ import {mountFortifications,drawGateLeaves,drawBuildingCondition} from './rig/fo
 import {raidPlan} from './rig/raidPlan.mjs';
 let updateFieldGuide=()=>{},updateFortifications=()=>{},updateBuildingCatalog=()=>{},updateStormhorn=()=>{};
 let topologyCache=null,blueprintPreviewCache=null;
-function buildingTopology(){if(topologyCache?.state===s&&topologyCache.tiles===s.tiles&&clock-topologyCache.at<.2)return topologyCache;const levels=new Map();for(const h of connectedHomes(s))for(const k of h.group)levels.set(k,s.homestead?.homes?.[h.id]?.floors||1);return topologyCache={state:s,tiles:s.tiles,at:clock,levels,roofs:roofGroups(s)};}
+function buildingTopology(){if(topologyCache?.state===s&&topologyCache.tiles===s.tiles&&clock-topologyCache.at<.2)return topologyCache;const levels=new Map(),homes=connectedHomes(s);for(const h of homes)for(const k of h.group)levels.set(k,s.homestead?.homes?.[h.id]?.floors||1);return topologyCache={state:s,tiles:s.tiles,at:clock,levels,homes,roofs:roofGroups(s)};}
 function planPreview(){const key=`${blueprint}:${hover.x},${hover.y}:${rotation}:${s.creative}:${JSON.stringify(s.materials)}`;if(blueprintPreviewCache?.state===s&&blueprintPreviewCache.tiles===s.tiles&&blueprintPreviewCache.key===key)return blueprintPreviewCache.result;const result=previewBlueprint(s,blueprint,hover.x,hover.y,rotation);blueprintPreviewCache={state:s,tiles:s.tiles,key,result};return result;}
 import {stepCreatureLife,idleBreath} from './creature-life.mjs';
 import {createSound} from './sound.mjs';
@@ -481,7 +481,7 @@ const islandSpiritVoice=createSpiritEncounter({
  scope:()=>cloudWorld?cloudVocabularyScope():/\.slot-(1|2|3|test)$/.exec(activeSaveKey)?.[1]??'',
  storage:()=>localStorage,
  allowed:()=>!document.hidden&&entryGate.ready&&mode==='explore'&&!defense.paused&&!islandFlight.active&&!cloudView?.cave
-  &&!caveUI?.isOpen()&&!realmUI?.isOpen()&&document.documentElement.dataset.parentSessionPaused!=='true'
+  &&!homesUI?.isOpen()&&!caveUI?.isOpen()&&!realmUI?.isOpen()&&document.documentElement.dataset.parentSessionPaused!=='true'
   &&$('sound-toggle')?.getAttribute('aria-pressed')!=='false',
 });
 function nearbySpiritVocabulary(){
@@ -585,7 +585,11 @@ function roof(x,y,width=1,height=1,z=0){
 }
 function paintFloor(x,y){box(x,y,3,'#d7bf8e','#a78d65','#b59a6f');for(let i=-.3;i<.5;i+=.2){const a=point(x-.48,y+i,3),b=point(x+.48,y+i,3);ctx.strokeStyle='#a58f643b';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
 function paintWall(x,y,dir,z=0,hasWindow=false,housePanel=false){const [a,b]=wallEndpoints(x,y,dir).map(p=>point(p.x,p.y,3+z));ctx.save();if(housePanel){const topA={x:a.x,y:a.y-62*zoom},topB={x:b.x,y:b.y-62*zoom},plane=[topA,topB,b,a];poly(plane,dir%2?'#b1966d':'#d2b88b','#756042');material(2,plane,.42);ctx.strokeStyle='#806441';ctx.lineWidth=4*zoom;ctx.beginPath();ctx.moveTo(topA.x,topA.y);ctx.lineTo(a.x,a.y);ctx.moveTo(topB.x,topB.y);ctx.lineTo(b.x,b.y);ctx.moveTo(topA.x,topA.y+5*zoom);ctx.lineTo(topB.x,topB.y+5*zoom);ctx.stroke();}else if(art.props){const r=atlasRect(art.props.width,art.props.height,3,3,6);ctx.transform(...wallTransform(a,b,zoom));ctx.drawImage(art.props,r.x,r.y,r.w,r.h,0,0,1,1);}else poly([{x:a.x,y:a.y-56*zoom},{x:b.x,y:b.y-56*zoom},b,a],dir?'#96734d':'#b58d5d','#745536');ctx.restore();if(hasWindow){const l={x:a.x+(b.x-a.x)*.3,y:a.y+(b.y-a.y)*.3-45*zoom},r={x:a.x+(b.x-a.x)*.7,y:a.y+(b.y-a.y)*.7-45*zoom};poly([l,r,{x:r.x,y:r.y+25*zoom},{x:l.x,y:l.y+25*zoom}],'#b8e2d0','#715633');ctx.strokeStyle='#7d5f39';ctx.lineWidth=2*zoom;ctx.beginPath();ctx.moveTo((l.x+r.x)/2,(l.y+r.y)/2);ctx.lineTo((l.x+r.x)/2,(l.y+r.y)/2+25*zoom);ctx.stroke();}}
-function paintRoof(x,y,width=1,height=1,z=0){const wx=width/2+.13,hy=height/2+.13,eave=59+z,ridge=eave+Math.min(55,25+height*5),a=point(x-wx,y-hy,eave),b=point(x+wx,y-hy,eave),c=point(x+wx,y+hy,eave),d=point(x-wx,y+hy,eave),e=point(x-wx,y,ridge),f=point(x+wx,y,ridge);poly([a,e,d],'#b69765','#725c3e');poly([b,f,c],'#a28459','#725c3e');ctx.strokeStyle='#715b3e';ctx.lineWidth=3*zoom;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo((b.x+c.x)/2,(b.y+c.y)/2);ctx.stroke();poly([a,b,f,e],'#6c9a87','#527b6c');material(3,[a,b,f,e],.35);poly([e,f,c,d],'#477766','#365f55');material(3,[e,f,c,d],.6);ctx.strokeStyle='#c5c493';ctx.lineWidth=3*zoom;ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(f.x,f.y);ctx.stroke();for(let v=-wx;v<=wx;v+=.24){const l=point(x+v,y,ridge),r=point(x+v,y+hy,eave);ctx.strokeStyle='#b1d2af66';ctx.lineWidth=1.2*zoom;ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(r.x,r.y);ctx.stroke();}}
+function roofPoints(x,y,width,height,z){
+ const wx=width/2+.13,hy=height/2+.13,eave=59+z,ridge=eave+Math.min(55,25+height*5);
+ return {wx,hy,eave,ridge,a:point(x-wx,y-hy,eave),b:point(x+wx,y-hy,eave),c:point(x+wx,y+hy,eave),d:point(x-wx,y+hy,eave),e:point(x-wx,y,ridge),f:point(x+wx,y,ridge)};
+}
+function paintRoof(x,y,width=1,height=1,z=0){const {wx,hy,eave,ridge,a,b,c,d,e,f}=roofPoints(x,y,width,height,z);poly([a,e,d],'#b69765','#725c3e');poly([b,f,c],'#a28459','#725c3e');ctx.strokeStyle='#715b3e';ctx.lineWidth=3*zoom;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo((b.x+c.x)/2,(b.y+c.y)/2);ctx.stroke();poly([a,b,f,e],'#6c9a87','#527b6c');material(3,[a,b,f,e],.35);poly([e,f,c,d],'#477766','#365f55');material(3,[e,f,c,d],.6);ctx.strokeStyle='#c5c493';ctx.lineWidth=3*zoom;ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(f.x,f.y);ctx.stroke();for(let v=-wx;v<=wx;v+=.24){const l=point(x+v,y,ridge),r=point(x+v,y+hy,eave);ctx.strokeStyle='#b1d2af66';ctx.lineWidth=1.2*zoom;ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(r.x,r.y);ctx.stroke();}}
 function lantern(x,y){if(art.props){prop(8,x,y,88);const p=point(x+.1,y,51),g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,40*zoom);g.addColorStop(0,'#ffe3a04a');g.addColorStop(1,'#ffe3a000');ellipse(p.x,p.y,40*zoom,40*zoom,g);return;}const p=point(x,y);ctx.strokeStyle='#786442';ctx.lineWidth=3*zoom;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x,p.y-53*zoom);ctx.lineTo(p.x+15*zoom,p.y-53*zoom);ctx.stroke();const g=ctx.createRadialGradient(p.x+13*zoom,p.y-35*zoom,1,p.x+13*zoom,p.y-35*zoom,35*zoom);g.addColorStop(0,'#ffeab3aa');g.addColorStop(1,'#ffeab300');ellipse(p.x+13*zoom,p.y-35*zoom,35*zoom,35*zoom,g);ellipse(p.x+13*zoom,p.y-36*zoom,9*zoom,13*zoom,'#efcf88');}
 function campfire(x,y){const p=point(x,y,5);drawCampfire(ctx,p.x,p.y,zoom,clock,x*7+y*13,reduced);}
 function garden(x,y,k){const growth=Math.min(1,(s.gardenTimers.get(k)||0)/25);box(x,y,7,'#6e6042','#947044','#ae8752',.44);material(1,[point(x-.4,y-.4,7.2),point(x+.4,y-.4,7.2),point(x+.4,y+.4,7.2),point(x-.4,y+.4,7.2)],.7);for(const[dx,dy]of [[-.2,-.18],[.2,.16]]){const p=point(x+dx,y+dy,7);sprite(art.props,1,3,3,p,(20+growth*29)*zoom);}if(growth===1){const p=point(x,y,58);ctx.fillStyle='#fff1a8';ctx.font='bold '+12*zoom+'px sans-serif';ctx.textAlign='center';ctx.fillText('READY · +5 wood',p.x,p.y);ctx.textAlign='start';}}
@@ -895,19 +899,53 @@ function guideOnlineQuest(id,kind){
  message('Heading to '+site.name+'.');
  return true;
 }
+function houseAtPointer(x,y){
+ const topology=buildingTopology();
+ const door=pickHomeDoor(s,x,y,point,zoom);
+ if(door)return door;
+ const hit=pickInteraction(s,x,y,tileAt(x,y),point,zoom,null,enemyHits);
+ if(hit?.kind==='building'){
+  const home=topology.homes.find(h=>h.group.includes(hit.key));
+  if(home)return home;
+ }
+ if(!hideRoofs){
+  let selected=null,depth=-Infinity;
+  for(const group of topology.roofs){
+   const levels=Math.max(...group.cells.map(p=>topology.levels.get(p.x+','+p.y)||1));
+   if(!roofVisible(group,levels,point,zoom,W,H))continue;
+   const {a,b,c,d,e,f}=roofPoints(group.x,group.y,group.width,group.height,(levels-1)*62);
+   if(![[a,b,f,e],[e,f,c,d],[a,e,d],[b,f,c]].some(panel=>{
+    const sides=panel.map((p,i)=>{const q=panel[(i+1)%panel.length];return (q.x-p.x)*(y-p.y)-(q.y-p.y)*(x-p.x);});
+    return sides.every(n=>n>=0)||sides.every(n=>n<=0);
+   }))continue;
+   const level=Math.max(...group.cells.map(p=>p.x+p.y))+.7;
+   if(level<=depth||hit?.kind==='object'&&hit.x+hit.y>level)continue;
+   const home=topology.homes.find(h=>group.cells.some(p=>h.group.includes(p.x+','+p.y)));
+   if(home){selected=home;depth=level;}
+  }
+  if(selected)return selected;
+ }
+ return null;
+}
 function attachCloudScene(){
  const coord=e=>{const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];};
  const plan=(goal,action,start=s.hero)=>{let ends;
-  if(action?.kind==='attack'&&canAttackTarget(start,goal,currentWeapon(s).range,(x,y)=>blocked(s,x,y))||action?.kind==='gather'&&Math.hypot(start.x-goal.x,start.y-goal.y)<=1.85||action?.kind==='cave_enter'&&Math.hypot(start.x-goal.x,start.y-goal.y)<=2.5||['home_enter','home_story_gift'].includes(action?.kind)&&Math.hypot(start.x-goal.x,start.y-goal.y)<=2)return [];
+  if(action?.kind==='home_enter'){
+   const approach=homeDoorApproach(s,goal);
+   const result=routeToAny(s,start,[approach]);
+   return result.found?result.path:null;
+  }
+  if(action?.kind==='attack'&&canAttackTarget(start,goal,currentWeapon(s).range,(x,y)=>blocked(s,x,y))||action?.kind==='gather'&&Math.hypot(start.x-goal.x,start.y-goal.y)<=1.85||action?.kind==='cave_enter'&&Math.hypot(start.x-goal.x,start.y-goal.y)<=2.5||action?.kind==='home_story_gift'&&Math.hypot(start.x-goal.x,start.y-goal.y)<=2)return [];
   if(action?.kind==='realm_enter'&&Math.hypot(start.x-goal.x,start.y-goal.y)<4)return [];
   const clear=collisionSnapshot(s);
   if(action?.kind==='attack')ends=attackPositions(goal,currentWeapon(s).range,clear);
   else if(action)ends=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:Math.round(goal.x)+x,y:Math.round(goal.y)+y}));
   else ends=[goal];const result=routeToAny(s,start,ends,clear);return result.found?result.path:null;};
  cloudActions=mountWorldInput({client:cloudWorld,canvas,reviewBlocking:()=>connectedTrail?.blocking()===true,ready:()=>entryGate.ready&&!document.hidden&&document.documentElement.dataset.parentSessionPaused!=='true',world:()=>s,air:()=>cloudView?.flight,edge:(p=s.hero)=>nearIslandEdge(p),canFly:()=>starterTools(s).flight,cave:()=>cloudView?.cave,defense:()=>defense,nearCave:()=>onlineCaves.find(c=>Math.hypot(s.hero.x-c.x,s.hero.y-c.y)<=2.5),nearRealm:()=>ISLAND_TASKS.find(t=>['mist-trail','sky-seals','waterfall-garden'].includes(t.id)&&Math.hypot(t.x-s.hero.x,t.y-s.hero.y)<4),planCave:e=>cloudView?.cave?.realm?realmUI?.cloudHit(e):caveUI?.cloudHit(e),windup:onlineWindup,pendingStrike,selectGroundTarget:id=>{onlineGroundTarget=id;},animateStep:animateGroundStep,apply:acceptOnlineWorld,message,routeTo:plan,
+ houseAt:e=>houseAtPointer(...coord(e)),groundMoving:()=>!!cloudTween,
  tile:e=>tileAt(...coord(e)),pick:e=>{const [x,y]=coord(e);return islandFlight.active?enemyHits.hit(x,y,o=>o.hp>0&&islandFlight.foes.includes(o)):pickInteraction(s,x,y,tileAt(x,y),point,zoom,null,enemyHits)?.object;},
  pickBuilding:e=>{const [x,y]=coord(e),hit=pickInteraction(s,x,y,tileAt(x,y),point,zoom,null,enemyHits);return hit?.kind==='building'?hit.key:null;},buildingEditor,onBuildingChange:updateBuildingCatalog,
- arrival:e=>{const door=pickHomeDoor(s,...coord(e),point,zoom);if(door)return {...door,kind:'home_enter'};const hit=pickInteraction(s,...coord(e),tileAt(...coord(e)),point,zoom,null,enemyHits),home=connectedHomes(s).find(h=>h.id===hit?.key);if(home)return {...home,kind:'home_enter'};if(snowUI?.gateAt(...coord(e),point,zoom))return {id:'snow-island',x:27,y:11};const found=caveUI?.interaction(...coord(e),point,zoom);return found&&onlineCaves.find(c=>c.name===found.label);},
+ arrival:e=>{const home=houseAtPointer(...coord(e));if(home)return {...home,kind:'home_enter'};if(snowUI?.gateAt(...coord(e),point,zoom))return {id:'snow-island',x:27,y:11};const found=caveUI?.interaction(...coord(e),point,zoom);return found&&onlineCaves.find(c=>c.name===found.label);},
  phase:(next,selection)=>{mode=next;blueprint=selection?.plan??null;tool=selection?.piece??null;if(selection)rotation=selection.turn;if(next==='build')onlineGroundTarget=null;$('explore').setAttribute('aria-pressed',String(mode==='explore'));$('build').setAttribute('aria-pressed',String(mode==='build'));updateBuildingCatalog();}});
  connectedTrail=mountConnectedTrail({canvas,scope:cloudVocabularyScope,view:()=>cloudView,ready:()=>entryGate.ready&&document.documentElement.dataset.parentSessionPaused!=='true',moving:()=>cloudView?.cave?.snow?!!cloudView.cave.run.moving:!!cloudTween,notify:message,locate:()=>{const p=point(s.hero.x,s.hero.y),r=canvas.getBoundingClientRect();return{x:p.x+r.left,y:p.y+r.top};},pause:()=>cloudActions.stopForReview(),resume:()=>canvas.focus(),send:command=>cloudActions.send(command),go:(scene,pile)=>{if(scene==='snow'){void cloudActions.sceneAction({kind:'snow_walk',x:pile.x,y:pile.y});return true;}cloudActions.goTo(pile);return true;}});
  document.documentElement.dataset.worldAuthority='server';acceptOnlineWorld(cloudWorld.current());
@@ -1035,7 +1073,7 @@ function tapSpiritVocabulary(event){
   const screen=point(row.x,row.y);
   return Math.abs(x-screen.x)<36*zoom&&y>screen.y-86*zoom&&y<screen.y+12*zoom;
  });
- if(actor)islandSpiritVoice.meet(actor.name,{replay:true});
+ if(actor&&!houseAtPointer(x,y))islandSpiritVoice.meet(actor.name,{replay:true});
 }
 window.addEventListener('pointerdown',tapSpiritVocabulary,true);
 if(!cloudWorld)updateEarnings=mountEarnings(()=>s,()=>saveWorld(true),message);
@@ -1045,12 +1083,13 @@ updateFortifications=mountFortifications(()=>s,()=>defense,()=>saveWorld(true),m
 const buildingActions=mountBuildingActions(()=>s,()=>defense,()=>saveWorld(true),message,p=>{setMode('explore');target=null;path=routeToAny(s,s.hero,[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:p.x+dx,y:p.y+dy}))).path;},enterMapHome,()=>{target=null;path=[];pendingHome=null;});
 function enterMapHome(home){
  buildingActions.close();target=null;pendingHome=null;keys.clear();
- if(cloudWorld){setMode('explore');void cloudActions.goTo(home,{kind:'home_enter',id:home.id});return;}
+ const door=homeDoorId(home);
+ if(cloudWorld){setMode('explore');void cloudActions.goTo(home,{kind:'home_enter',id:door});return;}
  if(defense.paused){message('Unpause to continue.');return;}
- if(Math.hypot(s.hero.x-home.x,s.hero.y-home.y)<=2){path=[];homesUI.enter(home.id);return;}
- const ends=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:home.x+dx,y:home.y+dy}));
- const routeResult=routeToAny(s,s.hero,ends);if(!routeResult.found){message('Clear a path to the door first.');return;}
- path=routeResult.path;pendingHome={...home,enter:home.id};message('Walking to your door!');
+ const approach=homeDoorApproach(s,home);
+ const routeResult=routeToAny(s,s.hero,[approach]);if(!routeResult.found){message('Clear a path to the door first.');return;}
+ if(!routeResult.path.length){path=[];homesUI.enter(door);return;}
+ path=routeResult.path;pendingHome={...approach,enter:door};message('Walking to your door!');
 }
 updateHomeAdventure=mountHomeAdventure(()=>s,()=>defense,()=>saveWorld(true),message,p=>{if(homesUI.isOpen()){message('Go outside first.');return;}setMode('explore');if(cloudWorld&&p.gift){void cloudActions.goTo(p,{kind:'home_story_gift',gift:p.gift});return;}if(cloudWorld&&p.id){enterMapHome(p);return;}if(p.gift){gathering.select(p.gift);return;}setMode('explore');const result=routeToAny(s,s.hero,[p,...[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:Math.round(p.x)+x,y:Math.round(p.y)+y}))]);path=result.path;message(result.found?'Follow Cloud Fox!':'The way is blocked. Clear a path first.');},kind=>{if(kind==='wood'){setMode('explore');message('Tap a tree to gather wood for the nest.');return;}$('build').click();document.querySelector('[data-blueprint="family"]').click();message(missingText(missingMaterials(s,blueprintCost('family')))+' Choose a clear patch of grass.');},()=>{
  if(defense.phase!=='day'||s.creative){message('Try this trail during the day in Adventure.');return;}

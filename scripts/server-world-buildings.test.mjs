@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {applyWorldIntent,freshServerWorld} from '../src/modules/ServerProgress/world-engine.mjs';
 import {packWorld,unpackWorld,visibleWorldSnapshot} from '../src/modules/ServerProgress/world-service.mjs';
 import {blueprints,previewBlueprint,blueprintCost} from '../outputs/sky-island-preview/building.mjs';
-import {indoorLayout} from '../outputs/sky-island-preview/house-layout.mjs';
+import {connectedHomes,indoorLayout} from '../outputs/sky-island-preview/house-layout.mjs';
 import {insideRoute,normalizeHomestead} from '../outputs/sky-island-preview/homestead.mjs';
+import {homeAtApproach,homeDoorAhead,homeDoorApproach,homeDoorId,pickHomeDoor} from '../outputs/sky-island-preview/rig/gates.mjs';
 const roundtrip=s=>unpackWorld(JSON.parse(JSON.stringify(packWorld(s))));
 for(const plan of Object.keys(blueprints))test('special construction economy, reload and denied double placement: '+plan,()=>{
  const w=freshServerWorld(1);w.state.materials={wood:999,stone:999,crystal:999};let p;
@@ -82,6 +83,45 @@ test('a connected home saves entry, paid nest and Cloud Fox residency',()=>{
  apply({kind:'home_leave'});
  assert.equal(w.state.homestead.location,null);
  assert.equal(w.state.homeAdventure.homeId,gate);
+});
+
+test('a second door is selected by clicks and walking, and leads to the same saved home',()=>{
+ const w=freshServerWorld(1),s=w.state;
+ for(let x=9;x<=12;x++)for(let y=9;y<=11;y++){
+  const mask=(y===9?1:0)+(x===9?2:0)+(y===11?4:0)+(x===12?8:0);
+  s.tiles.set(`${x},${y}`,{floor:true,roof:true,...(mask?{wall:mask===1?0:mask===2?1:mask-1}:{})});
+ }
+ const primary='10,9',secondary='11,11';
+ s.tiles.set(primary,{floor:true,roof:true,gate:1});
+ s.tiles.set(secondary,{floor:true,roof:true,gate:1});
+ assert.deepEqual(connectedHomes(s).map(h=>h.id),[primary]);
+ const enter=(state,id)=>applyWorldIntent(state,{kind:'home_enter',id},1);
+ s.hero={x:10,y:8};
+ const fromPrimary=enter(w,primary);
+ assert.equal(fromPrimary.ok,true);
+ const saved=roundtrip(fromPrimary.next);
+ const room=saved.state.homestead.homes[primary];
+ room.floors=2;
+ room.furniture.push({kind:'lamp',x:1,y:1,floor:1,free:false});
+ saved.state.homestead.location=null;
+ saved.state.hero={x:11,y:12};
+ assert.equal(enter(saved,primary).reason,'out_of_range');
+ const approach=homeAtApproach(saved.state,{x:11,y:12});
+ const ahead=homeDoorAhead(saved.state,{x:11,y:11.8},{x:0,y:-1});
+ const point=(x,y,z)=>({x:32*(x-y),y:16*(x+y)-z});
+ const foot=point(11,11.5,3);
+ const clicked=pickHomeDoor(saved.state,foot.x,foot.y-24,point,1);
+ for(const door of [approach,ahead,clicked]){
+  assert.equal(door.id,primary);
+  assert.equal(homeDoorId(door),secondary);
+  assert.deepEqual(homeDoorApproach(saved.state,door),{x:11,y:12});
+ }
+ const fromSecond=enter(saved,homeDoorId(clicked));
+ assert.equal(fromSecond.ok,true);
+ const inside=roundtrip(fromSecond.next).state.homestead;
+ assert.equal(inside.location.id,primary);
+ assert.deepEqual(Object.keys(inside.homes),[primary]);
+ assert.deepEqual(inside.homes[primary],room);
 });
 
 test('legacy family-room furniture, inventory and player position survive the 24-cell floor migration',()=>{

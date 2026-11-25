@@ -262,6 +262,46 @@ body>header .audio-drawer{position:relative;margin-left:0;font-size:12px;flex-sh
 .game-sidebar .inspect-landmark{min-height:44px;font-size:13px;background:#edf2d9;border-color:#c2cfaf}
 @media(max-width:760px){.game-sidebar .island-task{padding:16px}.places-directory>.exploration-panel{padding:14px}.landmark-title{font-size:13px}.landmark-status{font-size:10px}}
 
+/* Quiet, scannable optional activities; the main quest still comes first. */
+.game-sidebar .more-activities .activity-label{display:flex;align-items:center;gap:9px;min-height:44px;text-align:left;list-style:none;line-height:1.3}
+.more-activities summary.activity-label::-webkit-details-marker{display:none}
+.more-activities summary.activity-label::after{content:'›';margin-inline-start:auto;font-size:19px;line-height:1;transform:rotate(90deg)}
+.more-activities[open]>summary.activity-label::after,.more-activities details[open]>summary.activity-label::after{transform:rotate(-90deg)}
+.more-activities .activity-label img{position:static;display:block;width:22px;height:22px;object-fit:contain;flex:none;margin:0}
+.more-activities .cave-directory>.cave-panel{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:7px;padding:8px 10px!important}
+.more-activities .cave-directory-art{width:44px;height:44px;object-fit:contain}
+.more-activities .cave-directory h3{font:700 14px/1.22 system-ui;margin:0 0 3px}
+.more-activities .cave-directory p{font:12px/1.3 system-ui;margin:0}
+.more-activities .cave-directory button{min-width:44px;padding:6px 8px;font-size:12px}
+.more-activities .cave-directory details:not([hidden]){grid-column:2/-1}
+.more-activities .field-guide{padding:0 10px 7px;margin:0;border:0}
+.more-activities .field-progress{font-size:12px;margin:0 0 2px}
+.more-activities .field-guide summary{min-height:40px;padding:8px 0;font-size:13px}
+.more-activities .sky-guide-tip{font-size:12px;margin:0 0 6px}
+.more-activities .field-cards{gap:4px;margin:0 0 4px}
+.more-activities .field-cards article{grid-template-columns:54px minmax(0,1fr);align-items:center;gap:4px 8px;padding:7px 4px;margin:0;border:0;border-top:1px solid #a2946b50;border-radius:0;background:transparent}
+.more-activities .field-cards article:has(.guide-find){grid-template-columns:54px minmax(0,1fr) auto}
+.more-activities .guide-portrait{width:54px;height:54px;object-fit:contain}
+.more-activities .guide-copy{min-width:0}
+.more-activities .guide-copy strong{display:block;font-size:14px;line-height:1.2}
+.more-activities .guide-copy small,.more-activities .guide-rematch small{display:block;font-size:11px;line-height:1.3;text-transform:none;letter-spacing:0}
+.more-activities .guide-copy p{margin:2px 0;font-size:12px;line-height:1.35}
+.more-activities .guide-find{grid-column:3;grid-row:1}
+.more-activities .guide-rematch{grid-column:2/-1}
+.more-activities .field-cards button{margin:0;min-height:44px;padding:5px 8px;font-size:12px}
+.more-activities .guide-rematch{display:grid;gap:4px}
+.more-activities .guide-rematch[hidden]{display:none}
+.more-activities .places-directory>.travel{gap:6px;margin:0;padding:6px 10px 10px;border-radius:0;box-shadow:none}
+.more-activities .places-directory .travel details>summary,.more-activities .places-directory>details>summary{font-size:12px;padding:8px 10px}
+.more-activities .travel .activity-label{position:static;display:flex;width:100%;min-height:44px;gap:8px;margin:0;padding:6px 10px;font-weight:700;font-size:14px}
+.more-activities .travel .activity-label img{width:23px;height:23px}
+.more-activities .night-directory>.defense-panel{padding:8px 10px 10px;margin:0;border:0;border-radius:0;background:transparent}
+.more-activities .night-directory h3{font-size:15px;margin:0 0 3px}
+.more-activities .night-directory p{font-size:12px;line-height:1.35;margin:6px 0}
+.more-activities .night-directory progress{margin:2px 0}
+html[data-game-theme="ink-jade"] .game-sidebar .more-activities .field-cards article,
+html[data-game-theme="ink-jade"] .game-sidebar .more-activities .night-directory>.defense-panel{background:transparent;border-color:#89765066}
+
 /* One nearby Boss bar, not another permanent sidebar panel. */
 .stormhorn-hud{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:4;width:min(280px,38%);padding:13px 16px;background:#213f42ee;border:1px solid #c6dbc0;border-radius:17px;box-shadow:0 8px 24px #132f3324;color:#fff8df;pointer-events:none}
 .stormhorn-hud[hidden]{display:none}

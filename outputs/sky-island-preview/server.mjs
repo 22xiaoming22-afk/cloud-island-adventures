@@ -67,6 +67,8 @@ return (req,res)=>{
   let file;
   if(url.pathname==='/companion-help.mjs'||url.pathname==='/cave-ui.mjs'||url.pathname==='/cave.css'||url.pathname==='/realm.css'||url.pathname==='/quest-board.css'||/^\/cave\/[A-Za-z]+\.mjs$/.test(url.pathname)){file=path.join(root,url.pathname);try{const content=fs.readFileSync(file);res.writeHead(200,{'Content-Type':types[path.extname(file)],'Cache-Control':'no-store'});res.end(content);}catch{res.writeHead(404);res.end('Not found');}return;}
   if(/^\/assets\/ui\/jade-v1\/[a-z-]+\.(webp|svg)$/.test(url.pathname))requestAllowed.add(url.pathname);
+  if(/^\/assets\/cultivation\/field-guide-v1\/[a-z-]+\.webp$/.test(url.pathname))requestAllowed.add(url.pathname);
+  if(/^\/assets\/room\/catalog-card-v1\/cultivation\/cave-(glowtail-rescued|crystal-pip|moss-puff)-v1\.webp$/.test(url.pathname))requestAllowed.add(url.pathname);
   if(/^\/fonts\/(?:game-font-\d+\.woff2|game-fonts\.css|Inter-OFL\.txt|NotoSansTC-OFL\.txt)$/.test(url.pathname)||url.pathname==='/jade-ui.css'){
    const target=path.join(localAssets,url.pathname);fs.readFile(target,(error,content)=>{res.writeHead(error?404:200,{'Content-Type':types[path.extname(target)]||'text/plain','Cache-Control':'no-cache'});res.end(error?'Not found':content);});return;
   }

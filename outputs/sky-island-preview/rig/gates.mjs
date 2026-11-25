@@ -1,4 +1,4 @@
-import {connectedHomes} from '../house-layout.mjs';
+import {connectedHomes,homeForDoor} from '../house-layout.mjs';
 
 // Legacy gates were boolean and had no stored orientation. New gates use
 // 1/2 so both orientations remain truthy for homes, defense and refunds.
@@ -14,6 +14,39 @@ export function placementGateDirection(s,x,y,fallback=0){
 export function houseGateEdge(s,x,y,direction){
  const edges=direction===1?[[-.5,0],[.5,0]]:[[0,-.5],[0,.5]];
  return edges.find(([dx,dy])=>!s.tiles.get(`${x+dx*2},${y+dy*2}`)?.floor)||edges[0];
+}
+export function homeDoorApproach(s,home){
+ const x=home.doorX??home.x,y=home.doorY??home.y;
+ const [dx,dy]=houseGateEdge(s,x,y,gateDirection(s,x,y));
+ return {x:x+2*dx,y:y+2*dy};
+}
+export const homeDoorId=home=>home.doorX===undefined?home.id:`${home.doorX},${home.doorY}`;
+// Walking toward the door is intentional; passing across the front is not.
+export function homeDoorAhead(s,position,direction){
+ const x=Math.round(position.x),y=Math.round(position.y);
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  if(dx*direction.x+dy*direction.y<=0)continue;
+  const doorX=x+dx,doorY=y+dy,key=doorX+','+doorY;
+  if(!s.tiles.get(key)?.gate)continue;
+  const approach=homeDoorApproach(s,{x:doorX,y:doorY});
+  const distance=(position.x-doorX)*(-dx)+(position.y-doorY)*(-dy);
+  const lateral=Math.abs((position.x-doorX)*dy-(position.y-doorY)*dx);
+  if(approach.x!==x||approach.y!==y||distance>.86||lateral>.43)continue;
+  const home=homeForDoor(s,key);
+  if(home)return {...home,doorX,doorY};
+ }
+ return null;
+}
+export function homeAtApproach(s,tile){
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  const doorX=tile.x+dx,doorY=tile.y+dy,key=doorX+','+doorY;
+  if(!s.tiles.get(key)?.gate)continue;
+  const approach=homeDoorApproach(s,{x:doorX,y:doorY});
+  if(approach.x!==tile.x||approach.y!==tile.y)continue;
+  const home=homeForDoor(s,key);
+  if(home)return {...home,doorX,doorY};
+ }
+ return null;
 }
 export function houseDoorBase(s,x,y,direction,point){
  const [dx,dy]=houseGateEdge(s,x,y,direction);

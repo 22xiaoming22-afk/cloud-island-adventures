@@ -8,11 +8,12 @@ const directions = {
 
 export function mountIndoorWalk(dialog, getState, sendHome, paused, save, floorView, active, atBoundary) {
   const keys = new Set();
-  let room, tile, target, segment, path = [], pending = false;
+  let room, tile, target, segment, path = [], pending = null;
   let facing = 'front', face = 1, stride = 0;
 
   function reset() {
     room = null;
+    pending = null;
     segment = null;
     path = [];
     keys.clear();
@@ -23,16 +24,19 @@ export function mountIndoorWalk(dialog, getState, sendHome, paused, save, floorV
 
   function synchronize() {
     const state = getState(), location = homestead(state).location;
-    if (!location) return;
+    if (!location) {
+      if (room) reset();
+      return;
+    }
     const key = JSON.stringify([location.kind, location.id, location.floor]);
     if (key !== room) {
       reset();
       room = key;
       tile = {x: location.x, y: location.y};
       target = tile;
-    } else if (sendHome && (target.x !== location.x || target.y !== location.y)) {
-      // Only follow positions accepted by the server. A redirect finishes
-      // the current step before taking the new path around furniture.
+    } else if (sendHome && !pending && (target.x !== location.x || target.y !== location.y)) {
+      // If the server redirects or rejects a step, finish the current step
+      // before taking the new path around furniture.
       target = {x: location.x, y: location.y};
       path = insideRoute(state, target.x, target.y, segment?.to || tile);
       if (!segment && !path.length) tile = target;
@@ -43,14 +47,22 @@ export function mountIndoorWalk(dialog, getState, sendHome, paused, save, floorV
   function walk(x, y, failed) {
     const location = synchronize();
     if (!location || paused()) return false;
-    const next = insideRoute(getState(), x, y, sendHome ? location : segment?.to || tile);
-    if (!next.length) return false;
+    if (pending) return false;
+    const state = getState();
+    const next = insideRoute(state, x, y, segment?.to || tile);
+    if (!next.length || (sendHome && !insideRoute(state, x, y, location).length)) return false;
+    path = next;
+    target = {x, y};
     if (sendHome) {
-      if (pending) return false;
-      pending = true;
-      void sendHome({kind:'home_walk', x, y}).then(ok=>{if(!ok)failed?.();},()=>failed?.()).finally(() => { pending = false; });
-    } else {
-      path = next;
+      // Start the animation now. Only a successful response updates the save.
+      const request = pending = {};
+      const finish = ok => {
+        if (pending !== request) return;
+        pending = null;
+        synchronize();
+        if (!ok) failed?.();
+      };
+      void sendHome({kind:'home_walk', x, y}).then(finish, () => finish(false));
     }
     return true;
   }
@@ -83,6 +95,7 @@ export function mountIndoorWalk(dialog, getState, sendHome, paused, save, floorV
 
   function frame(now) {
     const location = synchronize(), state = getState();
+    if (!location) return {...tile, moving:false, face, facing, stride};
     steer();
     if (!segment && path.length) {
       let to = path.shift();
@@ -139,5 +152,5 @@ export function mountIndoorWalk(dialog, getState, sendHome, paused, save, floorV
   window.addEventListener('blur', () => keys.clear());
   document.addEventListener('visibilitychange', () => { if (document.hidden) keys.clear(); });
   dialog.addEventListener('close', reset);
-  return {frame, walk, reset, isPending:()=>pending};
+  return {frame, walk, reset, isPending:()=>pending!==null};
 }

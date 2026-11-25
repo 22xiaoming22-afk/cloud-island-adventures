@@ -25,6 +25,11 @@ export function connectedHomes(s){
  }
  return result;
 }
+export function homeForDoor(s,key){
+ if(!s.tiles.get(key)?.gate)return undefined;
+ const homes=connectedHomes(s);
+ return homes.find(home=>home.id===key)||homes.find(home=>home.group.includes(key));
+}
 export function layoutForHome(s,id){
  const group=homeGroup(s,id),points=group.map(k=>k.split(',').map(Number));
  if(!points.length)return null;

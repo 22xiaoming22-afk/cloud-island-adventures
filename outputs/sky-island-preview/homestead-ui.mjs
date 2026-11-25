@@ -193,7 +193,7 @@ export function mountHomestead(getState,getDefense,save,walk,notify,spirits,play
   }
   const pose=movement.frame(performance.now());
   stairsControl.tick(pose,room.stairs);
-  if(exitWalk&&!pose.moving&&pose.x===room.exit.x&&pose.y===room.exit.y){exitWalk=false;queueMicrotask(()=>{if(inPlace&&getState().homestead?.location?.floor===0)close();});}
+  if(exitWalk&&!movement.isPending()&&!pose.moving&&pose.x===room.exit.x&&pose.y===room.exit.y){exitWalk=false;queueMicrotask(()=>{if(inPlace&&getState().homestead?.location?.floor===0)close();});}
   return {...pose,...position(pose.x,pose.y),z};
  }
  function nightShelter(){return getState().homestead?.location?.kind==='house'&&getDefense().phase==='night';}
@@ -204,7 +204,8 @@ export function mountHomestead(getState,getDefense,save,walk,notify,spirits,play
   const location=homestead(getState()).location;
   if(location?.kind!=='house'){if(!scene.hidden)hideScene();roomKey='';return;}
   const s=getState(),h=homestead(s);
-  const key=JSON.stringify([location,h.homes[location.id],h.inventory,s.materials,s.homeAdventure?.homeId]);
+  const placement=action==='walk'?null:[location.x,location.y];
+ const key=JSON.stringify([location.id,location.floor,placement,h.homes[location.id],h.inventory,s.materials,s.homeAdventure?.homeId]);
   if(scene.hidden)open();
   else if(key!==roomKey)refresh();
   roomKey=key;

@@ -1,4 +1,19 @@
 import {islandURL} from './rig/siteRuntime.mjs';
+import {gameIconURL} from './rig/gameIcons.mjs';
+
+const caveArt={
+ 'glow-grotto':'/assets/room/catalog-card-v1/cultivation/cave-glowtail-rescued-v1.webp',
+ 'crystal-hollow':'/assets/room/catalog-card-v1/cultivation/cave-crystal-pip-v1.webp',
+ 'moss-den':'/assets/room/catalog-card-v1/cultivation/cave-moss-puff-v1.webp',
+};
+function smallIcon(source,size){
+ const image=document.createElement('img');image.src=source;image.alt='';image.width=image.height=size;image.loading='lazy';image.decoding='async';image.draggable=false;return image;
+}
+function iconLabel(element,icon,text){
+ const label=document.createElement('span');label.textContent=text;
+ element.replaceChildren(smallIcon(gameIconURL(icon),22),label);
+ element.classList.add('activity-label');
+}
 // Presentation only: existing controls, event handlers and save data are retained.
 export function organizeInterface({online=false}={}){
  const artDirection=document.createElement('link');artDirection.rel='stylesheet';artDirection.href=islandURL('/art-direction.css');document.head.append(artDirection);
@@ -34,17 +49,27 @@ new MutationObserver(()=>{if(document.querySelector('#build').getAttribute('aria
  queueMicrotask(()=>{const audioControls=[...header.children].filter(e=>e.id==='sound-toggle'||e.matches('input[type=range]')||e.tagName==='BUTTON'&&e.textContent.startsWith('Music:'));
  if(audioControls.length){const drawer=document.createElement('details');drawer.className='audio-drawer';const summary=document.createElement('summary');summary.textContent='Audio';const controls=document.createElement('div');controls.className='audio-options';controls.append(...audioControls);drawer.append(summary,controls);header.append(drawer);}});
  const caves=[...panes.get('adventure').querySelectorAll('.cave-panel:not(.island-task)')].filter(panel=>!panel.querySelector('[data-talk]'));
- if(caves.length){const drawer=document.createElement('details');drawer.className='optional-activity cave-directory';const summary=document.createElement('summary');summary.textContent='⛰ Caves · '+caves.length;caves[0].before(drawer);drawer.append(summary,...caves);}
+ if(caves.length){
+  const drawer=document.createElement('details');drawer.className='optional-activity cave-directory';const summary=document.createElement('summary');iconLabel(summary,'mountain','Caves');caves[0].before(drawer);drawer.append(summary,...caves);
+  for(const panel of caves){
+   const title=panel.querySelector('h3'),description=panel.querySelector('p'),button=panel.querySelector('button');
+   if(!title||!description||!button)continue;
+   const dungeon=panel.dataset.caveId==='stormhorn-vault',action=dungeon&&!online?'Enter':'Find';
+   const body=document.createElement('div');body.className='cave-directory-copy';title.before(body);body.append(title,description);
+   const thumb=smallIcon(caveArt[panel.dataset.caveId]??gameIconURL(dungeon?'attack':'mountain'),44);thumb.className='cave-directory-art';body.before(thumb);
+   button.textContent=action;button.setAttribute('aria-label',action+' '+title.textContent);
+  }
+ }
  const houseList=sidebar.querySelector('.house-list');
  if(houseList&&!online){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='House shortcuts';details.append(summary,houseList);panes.get('settings').append(details);}
  const instructions=sidebar.querySelector('.homestead-panel > p');if(instructions)instructions.textContent='Tap a door on the map to go inside.';
  // Keep the current story and travel destinations up front. Creature and
  // village management stay reachable in one quieter optional drawer.
- const more=document.createElement('details'),moreSummary=document.createElement('summary');more.className='optional-activity more-activities';moreSummary.textContent='More to do';more.append(moreSummary);
+ const more=document.createElement('details'),moreSummary=document.createElement('summary');more.className='optional-activity more-activities';iconLabel(moreSummary,'map','Explore more');more.append(moreSummary);
  const caveDirectory=panes.get('adventure').querySelector('.cave-directory');if(caveDirectory)more.append(caveDirectory);
- for(const [selector,label] of [['.quests','Adventure progress'],['.field-guide','Meet the monsters'],['.exploration-panel','Places to visit'],['.defense-panel','Night watch']]){
+ for(const [selector,label,icon] of [['.quests','Adventure progress','chart'],['.field-guide','Creature guide','friends'],['.exploration-panel','Travel','wing'],['.defense-panel','Night watch','shield']]){
   const element=sidebar.querySelector(selector);if(!element)continue;
-  const drawer=document.createElement('details'),summary=document.createElement('summary');drawer.className='optional-activity';summary.textContent=label;element.before(drawer);drawer.append(summary,element);
+  const drawer=document.createElement('details'),summary=document.createElement('summary');drawer.className='optional-activity';iconLabel(summary,icon,label);element.before(drawer);drawer.append(summary,element);
   if(selector==='.quests')panes.get('settings').append(drawer);
   else{
    if(selector==='.exploration-panel'){
@@ -57,12 +82,35 @@ new MutationObserver(()=>{if(document.querySelector('#build').getAttribute('aria
      travel.querySelectorAll('[data-go],.stormhorn-locator,#map-position').forEach(node=>node.remove());
      if(!travel.querySelector(':scope > div > button'))travel.querySelector(':scope > div')?.remove();
     }
-    drawer.append(travel);
+    const fly=travel.querySelector('[data-sword-travel]'),snow=travel.querySelector('.snow-travel');
+    if(fly)iconLabel(fly,'wing',fly.textContent);
+    if(snow)iconLabel(snow,'snow','Snow Island');
+    const region=travel.querySelector('#region-name');
+    if(region)region.after(...[fly,snow].filter(Boolean));
+    if(online)drawer.append(travel);
+    else{
+     element.before(travel);
+     const quickWalk=travel.querySelector(':scope > div:has([data-go])');
+     if(quickWalk){
+      const walk=document.createElement('details'),title=document.createElement('summary');title.textContent='Walk to an area';quickWalk.before(walk);walk.append(title,quickWalk);
+     }
+     const landmarks=document.createElement('details'),title=document.createElement('summary');title.textContent='Map landmarks';element.before(landmarks);landmarks.append(title,element);
+    }
+   }
+   if(selector==='.defense-panel'){
+    drawer.classList.add('night-directory');
+    element.querySelector(':scope > small')?.remove();
+    element.querySelector(':scope > .quiet')?.remove();
+    element.querySelector('progress')?.setAttribute('aria-label','Village health');
    }
    more.append(drawer);
   }
  }
- if(more.children.length>1)panes.get('adventure').append(more);
+ if(more.children.length>1){
+  panes.get('adventure').append(more);
+  const drawers=[...more.querySelectorAll(':scope > details')];
+  for(const drawer of drawers)drawer.addEventListener('toggle',()=>{if(drawer.open)for(const other of drawers)if(other!==drawer)other.open=false;});
+ }
  const village=sidebar.querySelector('.fortification-panel');if(village){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Manage buildings';village.before(drawer);drawer.append(summary,village);}
  const plans=sidebar.querySelector('.blueprints');if(plans){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent='More buildings';drawer.append(summary);for(const button of [...plans.children])if(button.dataset.blueprint!=='family')drawer.append(button);plans.append(drawer);}
  const workshop=sidebar.querySelector('.homestead-panel');if(workshop){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent=online?'Your houses':'Crafting and mines';workshop.before(drawer);drawer.append(summary,workshop);}
