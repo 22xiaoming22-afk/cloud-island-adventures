@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {applyWorldIntent,freshServerWorld} from '../src/modules/ServerProgress/world-engine.mjs';
-import {packWorld,unpackWorld} from '../src/modules/ServerProgress/world-service.mjs';
+import {packWorld,unpackWorld,visibleWorldSnapshot} from '../src/modules/ServerProgress/world-service.mjs';
 import {blueprints,previewBlueprint,blueprintCost} from '../outputs/sky-island-preview/building.mjs';
+import {indoorLayout} from '../outputs/sky-island-preview/house-layout.mjs';
+import {insideRoute,normalizeHomestead} from '../outputs/sky-island-preview/homestead.mjs';
 const roundtrip=s=>unpackWorld(JSON.parse(JSON.stringify(packWorld(s))));
 for(const plan of Object.keys(blueprints))test('special construction economy, reload and denied double placement: '+plan,()=>{
  const w=freshServerWorld(1);w.state.materials={wood:999,stone:999,crystal:999};let p;
@@ -80,4 +82,26 @@ test('a connected home saves entry, paid nest and Cloud Fox residency',()=>{
  apply({kind:'home_leave'});
  assert.equal(w.state.homestead.location,null);
  assert.equal(w.state.homeAdventure.homeId,gate);
+});
+
+test('legacy family-room furniture, inventory and player position survive the 24-cell floor migration',()=>{
+ const old=freshServerWorld(1),id='7,9';
+ const layout={width:4,height:4,cells:Array.from({length:16},(_,i)=>({x:i%4,y:Math.floor(i/4)})),stairs:{x:0,y:0},exit:{x:1,y:3},origin:{x:7,y:9}};
+ const furniture=[{kind:'nest',floor:0,x:7,y:7,free:false},...Array.from({length:40},(_,i)=>({kind:'lamp',floor:0,x:i%8,y:Math.floor(i/8),free:i%2===0}))];
+ old.state.homestead={homes:{[id]:{layout,floors:1,furniture}},inventory:{planks:4},creativeInventory:{},mined:[],location:{kind:'house',id,floor:0,x:7,y:6}};
+ const packed=packWorld(old),before=structuredClone(packed);
+ const migrated=unpackWorld(packed).state.homestead;
+ const home=migrated.homes[id],room=indoorLayout(home);
+ assert.deepEqual(packed,before,'reading a checkpoint does not write to the previous save');
+ assert.deepEqual(visibleWorldSnapshot(packed).island.world.homestead,migrated);
+ assert.deepEqual([room.width,room.height,home.roomFormat],[6,4,24]);
+ assert.equal(migrated.inventory.planks,4);
+ assert.ok(home.furniture.some(item=>item.kind==='nest'));
+ for(const free of [false,true]){
+  const placed=home.furniture.filter(item=>item.kind==='lamp'&&item.free===free).length;
+  const bag=free?migrated.creativeInventory:migrated.inventory;
+  assert.equal(placed+(bag.lamp??0),20,'furniture without a valid spot returns to its original inventory');
+ }
+ assert.ok(insideRoute({homestead:migrated},room.stairs.x,room.stairs.y).length);
+ assert.deepEqual(normalizeHomestead(migrated),migrated,'reopening the upgraded save does not move or duplicate items');
 });

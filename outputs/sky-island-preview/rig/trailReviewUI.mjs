@@ -7,7 +7,7 @@ const chestIcon='/assets/room/decorations/cloud-coin-chest-v1.png';
 const picture=(word,alt='')=>{const image=new Image();image.src=catalog.words[word].image;image.alt=alt;return image;};
 const freshRound=()=>({asked:[],introduced:false});
 
-function recordings(notify){
+export function recordings(notify){
  let audio=null,context=null,source=null,serial=0;
  const buffers=new Map();
  function prime(){try{context??=new AudioContext();if(context.state!=='running')void context.resume().catch(()=>{});}catch{}}

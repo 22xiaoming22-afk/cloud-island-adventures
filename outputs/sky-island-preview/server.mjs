@@ -4,6 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pipeline} from 'node:stream';
 import {createGzip} from 'node:zlib';
+import {TRAIL_REVIEW_CATALOG as trailCatalog} from './rig/trailReviewCatalog.mjs';
 import {createRoomLinks} from './room-links.mjs';
 import {animationStems,roomSceneStems,terrainDeliveryStems,losslessRigDeliveryStems,islandEntranceWebP} from './rig/entryAtlas.mjs';
 const animationFiles=new Map([...animationStems,...roomSceneStems,...terrainDeliveryStems,...losslessRigDeliveryStems].map(stem=>['/assets/'+stem+'.png','/assets/island-entry-v1/'+stem.replaceAll('/','--')+'.webp']));
@@ -36,7 +37,11 @@ const delivery=fs.existsSync(deliveryFile)?JSON.parse(fs.readFileSync(deliveryFi
 // is managed by cloud storage. No runtime asset needs an external URL.
 const assets=assetRoot?path.resolve(assetRoot):localAssets;
 const allowed=new Set(Object.values(islandEntranceWebP));
+for(const word of Object.values(trailCatalog.words)){allowed.add(word.image);allowed.add(word.audio.url);}
 allowed.add('/assets/room/cloudhaven-audio/audio-v2.sources.json');
+allowed.add('/assets/room/decorations/woodland-loft-home-v3.webp');
+allowed.add('/assets/room/decorations/woodland-loft-night-home-v3.webp');
+for(const name of ['forest-mat','forest-stairs'])allowed.add('/assets/room/decorations/'+name+'-home-v2.webp');
 for(const name of ['sunny-shore','shady-tree','sunny-court'])allowed.add(`/assets/cultivation/starter-choices/${name}-v1.png`);
 for(const outfit of ['cloud-robes','forest-explorer'])allowed.add(`/assets/room/avatars/motion-v2/${outfit}.png`);
 for(const name of ['adventure','build','gear','spirits'])for(const suffix of ['-v1.png','-288-v1.webp'])allowed.add(`/assets/room/cloudhaven-ui/${name}${suffix}`);

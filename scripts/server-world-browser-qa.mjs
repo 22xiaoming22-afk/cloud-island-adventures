@@ -17,7 +17,7 @@ import {realmPhrase} from '../outputs/sky-island-preview/rig/realmPhrases.mjs';
 import {taskDefinition} from '../outputs/sky-island-preview/rig/islandTasks.mjs';
 import {encounters} from '../outputs/sky-island-preview/cave/phraseRescue.mjs';
 import {atFlightEdge} from '../src/modules/ServerProgress/world-flight.mjs';
-import {blocked,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
+import {blocked,routeToAny,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
 import {attachWorldSocket} from '../src/modules/ServerProgress/world-socket.mjs';
 import {openLiveWorld} from '../src/modules/ServerProgress/world-live.mjs';
 const {chromium,webkit,devices}=await import(process.env.SKYSPRIG_QA_BROWSER_MODULE||'playwright');
@@ -272,6 +272,80 @@ try{
   await a.waitForTimeout(700);assert.equal(liveActor.status().sequence,paused,'blur pauses unattended simulation');
   assert.deepEqual(errors,[]);assert.deepEqual(net,[]);
   console.log('PASS live rendered island, 1200ms delayed persistence, WASD, Space, background pause, no HTTP combat writes:',frames);
+ }else if(process.argv.includes('--quest-navigation')){
+  const big=CAVES.find(c=>c.dungeon);
+  const near=(w,site,range)=>{
+   const ends=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:site.x+dx,y:site.y+dy}));
+   for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++){
+    if(Math.hypot(dx,dy)<=range)continue;
+    const p={x:site.x+dx,y:site.y+dy};
+    if(blocked(w.state,p.x,p.y))continue;
+    const route=routeToAny(w.state,p,ends);
+    if(route.found&&route.path.length>=3&&route.path.length<=9)return p;
+   }
+   assert.fail('No reachable approach outside the entry range');
+  };
+  async function startAt(site,range){
+   await a.goto('about:blank');
+   const row=await io(sid[0]).load(),w=unpackWorld(row.snapshot);
+   w.cave=null;w.state.hero=near(w,site,range);w.state.fox={...w.state.hero};
+   w.state.starterJourney={simple:false,phase:'complete'};
+   await db.query('update private.world_checkpoint set snapshot=$2 where user_id=$1',[uid,JSON.stringify(packWorld(w))]);
+   await a.goto(origin+'/island/');await a.waitForSelector('#world[data-entry-state="ready"]',{timeout:45000});
+   return w.state.hero;
+  }
+  async function confirmEntry(site,kind,tap){
+   const start=await startAt(site,kind==='realm_enter'?4:2.5);
+   const offset=log.length;await tap();
+   await a.locator(kind==='realm_enter'?'.realm-overlay:not([hidden]) canvas':'.cave-overlay:not([hidden]) canvas').waitFor({timeout:20000});
+   const {snapshot}=await io(sid[0]).load(),commands=log.slice(offset);
+   assert.equal(snapshot.cave.id,site.id);
+   assert.notDeepEqual(snapshot.island.world.hero,start);
+   assert.ok(commands.some(([,action,status])=>action==='walk_path'&&typeof status==='number'));
+   assert.ok(commands.some(([,action,status])=>action===kind&&typeof status==='number'));
+   const scene=a.locator(kind==='realm_enter'?'.realm-overlay:not([hidden])':'.cave-overlay:not([hidden])');
+   await scene.locator(kind==='realm_enter'?'[data-exit]':'.cave-leave').click();
+   await scene.waitFor({state:'hidden'});
+   await a.waitForFunction(key=>!localStorage.getItem(key),'skysprig-world-intent-v1:'+uid);
+   assert.equal((await io(sid[0]).load()).snapshot.cave,null);
+
+  }
+  await confirmEntry(big,'cave_enter',()=>a.locator('.quest-stage-guide button').click());
+  await confirmEntry(big,'cave_enter',()=>a.locator('.quest-home .quest-compact .quest-go').click());
+  await confirmEntry(big,'cave_enter',async()=>{
+   await a.locator('.quest-open').click();
+   await a.locator('.quest-board[open] [data-quest-id="'+big.id+'"] .quest-go').click();
+  });
+  await confirmEntry(CAVES[0],'cave_enter',async()=>{
+   for(const selector of ['.more-activities','.cave-directory']){
+    const drawer=a.locator(selector);
+    if(!await drawer.evaluate(e=>e.open))await drawer.locator(':scope > summary').click();
+   }
+   await a.getByRole('button',{name:'Find '+CAVES[0].name,exact:true}).click();
+  });
+  const granted='**/parents/speaking-access';
+  await a.context().route(granted,route=>route.fulfill({json:{allowed:true}}));
+  const realm=taskDefinition(REALMS[0].id);
+  await confirmEntry(realm,'realm_enter',async()=>{
+   const mode=a.locator('.practice-mode-switch');
+   await mode.waitFor();
+   if(await mode.getAttribute('aria-checked')!=='true')await mode.click();
+   await a.locator('.quest-open').click();
+   assert.equal(await a.locator('.quest-board[open] [data-quest-kind="task"],.quest-board[open] [data-quest-kind="buddy"]').count(),0);
+   const entry=a.locator('.quest-board[open] [data-quest-id="'+realm.id+'"] .quest-go');
+   if(!await entry.isVisible())await a.locator('.quest-more > summary').click();
+   await entry.click();
+  });
+  await a.context().unroute(granted);
+  await startAt(big,2.5);
+  const obsolete=a.locator('.travel [data-go],.travel .stormhorn-locator,.legacy-secret-travel,#panel-adventure [data-landmark],.field-guide button,.spirits-panel .guide');
+  assert.deepEqual(await obsolete.allTextContents(),[]);
+  assert.equal(await a.locator('.travel .snow-travel,.travel [data-sword-travel]').count(),2);
+  await a.locator('[aria-controls="panel-build"]').click();
+  assert.match(await a.locator('.homestead-panel h3').textContent(),/\bYour houses$/);
+  assert.equal(await a.locator('.homestead-panel .mine-enter').isVisible(),false);
+  assert.deepEqual(errors,[]);assert.deepEqual(net,[]);
+  console.log('PASS online task banner, card, directory and cave shortcuts: actual server walk then cave or realm entry; single-player controls removed only from online menus.');
  }else if(process.argv.includes('--retired-controls')){
   // Focused checks above; still use the shared browser/database cleanup below.
  }else if(process.argv.includes('--packed-offline')){

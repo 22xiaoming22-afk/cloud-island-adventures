@@ -23,10 +23,10 @@ export function drawStormhornWarning(ctx,o,project,z){
  const hint=intent.move==='boss-stomp'?'MOVE OUT!':intent.move==='boss-charge'?'STEP ASIDE!':'DODGE THE SPARKS!';ctx.strokeText(hint,p.x,p.y+26*z);ctx.fillText(hint,p.x,p.y+26*z);ctx.restore();return true;
 }
 
-export function mountStormhornHud({getState,getContext,travel,challenge=()=>{}}){
+export function mountStormhornHud({getState,getContext,travel,challenge=()=>{},showLocator=true}){
  const locator=document.createElement('button');locator.className='stormhorn-locator';locator.type='button';locator.setAttribute('aria-label','Find Storm Bull Boss');
  locator.innerHTML='<span class="stormhorn-thumb" role="img" aria-label="Storm Bull"></span><span><strong>Big Boss</strong><small>Storm Bull</small></span>';
- document.querySelector('.travel').append(locator);
+ if(showLocator)document.querySelector('.travel').append(locator);
  const hud=document.createElement('section');hud.className='stormhorn-hud';hud.id='stormhorn-health';hud.hidden=true;hud.setAttribute('aria-label','Storm Bull health');
  hud.innerHTML='<div><strong>Storm Bull</strong><span></span></div><div class="stormhorn-health-track" role="progressbar" aria-label="Boss health"><i></i></div><p></p>';
  document.querySelector('.stage').append(hud);

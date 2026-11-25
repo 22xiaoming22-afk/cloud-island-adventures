@@ -30,8 +30,10 @@ export function notePlayWord(slot,word,outcome,storage){
  try{
   const target=storage??globalThis.localStorage,rows=readPlayVocabulary(slot,target);
   const row=rows[word]??={heard:false,right:0,miss:0};
-  if(outcome==='heard'){if(row.heard)return;row.heard=true;}
+  if(outcome==='heard'){row.heard=true;}
   else row[outcome]=Math.min(999,row[outcome]+1);
+  // Store the most recently practiced word last, including repeat visits.
+  delete rows[word];rows[word]=row;
   target.setItem(key(slot),JSON.stringify(rows));
  }catch{/* Never block a reward or mark an answer failed because storage is unavailable. */}
 }

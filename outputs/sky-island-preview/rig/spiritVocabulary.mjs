@@ -1,5 +1,4 @@
 import audio from './spiritVocabularyAudio.mjs';
-import {DEVICE_OWNER_KEY} from './parentDevicePolicy.mjs';
 
 export const spiritVocabulary=Object.freeze({
  "Stone Cub":{"word":"bear","group":2,"zh":"熊","image":"/assets/cultivation/stone-cub.png"},
@@ -72,8 +71,8 @@ export function spiritWordCue(name){
 }
 
 export const trailPreviewKey=scope=>'skysprig.lantern-review.preview.v1:'+scope;
-export function onlineVocabularyScope(storage){
- try{const id=storage.getItem(DEVICE_OWNER_KEY);return /^[0-9a-f-]{36}$/i.test(id||'')?'online:'+id+':1':'';}catch{return '';}
+export function onlineVocabularyScope(accountId){
+ return /^[0-9a-f-]{36}$/i.test(accountId||'')?'online:'+accountId+':1':'';
 }
 export function recordSpiritExposure(scope,word,storage){
  if(!Object.hasOwn(spiritReviewWords,word)||!(['1','2','3','test'].includes(scope)||/^online:[a-f0-9-]{36}:1$/i.test(scope)))return;

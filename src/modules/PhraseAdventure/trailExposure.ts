@@ -15,7 +15,7 @@ function read(storage:Pick<Storage,'getItem'>,slot:string){
 }
 export function noteTrailPreview(slot:string,words:string[],storage:Storage=localStorage){
  if(!validTrailScope(slot))return;
- try{storage.setItem(trailPreviewKey(slot),JSON.stringify([...new Set([...read(storage,slot),...words.filter(word=>known.has(word))])]));}catch{/* Progress and questions still work if storage is disabled. */}
+ try{const latest=new Set(words.filter(word=>known.has(word)));storage.setItem(trailPreviewKey(slot),JSON.stringify([...read(storage,slot).filter(word=>!latest.has(word)),...latest]));}catch{/* Progress and questions still work if storage is disabled. */}
 }
 export function trailExposure(slot:string,progress:unknown,storage:Pick<Storage,'getItem'>=localStorage):Exposure{
  const result:Exposure={words:{},sentences:[]};

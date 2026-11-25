@@ -49,7 +49,15 @@ new MutationObserver(()=>{if(document.querySelector('#build').getAttribute('aria
   else{
    if(selector==='.exploration-panel'){
     drawer.classList.add('places-directory');
-    drawer.append(document.querySelector('.travel'));
+    const travel=document.querySelector('.travel');
+    if(online){
+     element.remove();
+     const secret=travel.querySelector('.legacy-secret-travel'),flight=secret?.querySelector('[data-sword-travel]');
+     if(flight)secret.replaceWith(flight);else secret?.remove();
+     travel.querySelectorAll('[data-go],.stormhorn-locator,#map-position').forEach(node=>node.remove());
+     if(!travel.querySelector(':scope > div > button'))travel.querySelector(':scope > div')?.remove();
+    }
+    drawer.append(travel);
    }
    more.append(drawer);
   }

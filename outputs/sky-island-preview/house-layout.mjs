@@ -37,7 +37,35 @@ export function layoutForHome(s,id){
  return {width,height,cells,exit,stairs,origin:{x:minX,y:minY}};
 }
 export function enclosedHome(s,group){const keys=new Set(group);return group.every(k=>{const[x,y]=k.split(',').map(Number),t=s.tiles.get(k),mask=wallMask(t.wall);return [[0,-1,0],[-1,0,1],[0,1,2],[1,0,3]].every(([dx,dy,d])=>keys.has(`${x+dx},${y+dy}`)||t.gate||!!(mask&(1<<d)));});}
-export function indoorLayout(home){return home?.layout||{width:6,height:6,cells:Array.from({length:36},(_,i)=>({x:i%6,y:Math.floor(i/6)})),stairs:{x:0,y:0},exit:{x:2,y:5}};}
+const legacyRoom = {width:6,height:6,cells:Array.from({length:36},(_,i)=>({x:i%6,y:Math.floor(i/6)})),stairs:{x:0,y:0},exit:{x:2,y:5}};
+const interiorCache = new WeakMap();
+export function previousIndoorLayout(home) {
+ const plan = home?.layout || legacyRoom;
+ if (interiorCache.has(plan)) return interiorCache.get(plan);
+ // Keep old coordinates valid. Extend the outer rows and columns of the
+ // footprint, including in L-shaped rooms. The outdoor building stays the same.
+ const extraX = Math.min(4,12-plan.width), extraY = Math.min(4,12-plan.height);
+ const cells = [...plan.cells];
+ for (const p of plan.cells) {
+  const w = p.x===plan.width-1 ? extraX : 0, h = p.y===plan.height-1 ? extraY : 0;
+  for(let y=0;y<=h;y++) for(let x=0;x<=w;x++) if(x||y) cells.push({x:p.x+x,y:p.y+y});
+ }
+ const exit = {...plan.exit};
+ if(exit.x===plan.width-1) exit.x+=extraX;
+ if(exit.y===plan.height-1) exit.y+=extraY;
+ const room={...plan,width:plan.width+extraX,height:plan.height+extraY,cells,exit};
+ interiorCache.set(plan,room);
+ return room;
+}
+const familyCells = Array.from({length:24},(_,i)=>({x:i%6,y:Math.floor(i/6)}));
+export function isFamilyRoom(home) {
+ const p=home?.layout;
+ return p?.width===4 && p.height===4 && Array.isArray(p.cells) && p.cells.length===16;
+}
+export function indoorLayout(home) {
+ if(!isFamilyRoom(home))return previousIndoorLayout(home);
+ return {width:6,height:4,cells:familyCells,stairs:{x:0,y:0},exit:{x:2,y:3}};
+}
 export function roofGroups(s){
  const seen=new Set(),groups=[];
  for(const[k,t]of s.tiles){if(!t.roof||seen.has(k))continue;const queue=[k],cells=[];for(let i=0;i<queue.length;i++){const id=queue[i];if(seen.has(id)||!s.tiles.get(id)?.roof)continue;seen.add(id);const[x,y]=id.split(',').map(Number);cells.push({x,y});for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])queue.push(`${x+dx},${y+dy}`);}

@@ -1,3 +1,5 @@
+import {isFamilyRoom} from '../../../outputs/sky-island-preview/house-layout.mjs';
+import {normalizeHomestead} from '../../../outputs/sky-island-preview/homestead.mjs';
 // Server adapter; private worker RPCs are not exposed to the player. Persist portable
 // JSON rather than a browser's save or a process-specific binary serialization.
 import {applyWorldIntent,freshServerWorld} from './world-engine.mjs';
@@ -28,11 +30,15 @@ export function packWorld(world){
  if(cave){const {run,outside,...scene}=cave;savedCave={...scene,run:packSceneRun(run),...(outside?{outside:packSceneRun(outside)}:{})};}
  return {...meta,island,cave:savedCave};
 }
+function worldWithCurrentHomes(world){
+ if(!Object.values(world?.homestead?.homes||{}).some(home=>isFamilyRoom(home)&&home.roomFormat!==24))return world;
+ return {...world,homestead:normalizeHomestead(world.homestead)};
+}
 export function unpackWorld(snapshot){
  if(snapshot?.version!==1)throw Error('unsupported_snapshot');
  const {version,last,nextStep,nextHit,island,cave}=snapshot;
  const {world:w,defense:d}=validateSaveSnapshot(JSON.stringify(island));
- const state={...w,tiles:new Map(w.tiles),freeParts:new Set(w.freeParts),gardenTimers:new Map(w.gardenTimers)};
+ const state={...worldWithCurrentHomes(w),tiles:new Map(w.tiles),freeParts:new Set(w.freeParts),gardenTimers:new Map(w.gardenTimers)};
  const actors=new Map(w.objects.map(o=>[o.id,o]));
  const defense={...d,cooldowns:new Map(d.cooldowns),damage:new Map(d.damage),shots:d.shots.map(p=>({...p,target:actors.get(p.target)})).filter(p=>p.target)};
  return {version,last,nextStep,nextHit,...(Array.isArray(snapshot.buildHistory)?{buildHistory:snapshot.buildHistory}:{}),...(snapshot.flight?{flight:snapshot.flight}:{}),...(snapshot.trailFinds?{trailFinds:structuredClone(snapshot.trailFinds)}:{}),combat:snapshot.combat??{immune:0,shots:[]},state,defense,cave:unpackScene(cave)};
@@ -45,7 +51,11 @@ export function bindWorldRoom(s,room){
 }
 // Undo history stays private; the HUD only needs to know if a change exists.
 export function visibleWorldSnapshot({buildHistory,live,...snapshot}){
- void live;return {...snapshot,canUndoBuild:!!buildHistory?.length};
+ void live;
+ const w=snapshot.island?.world;
+ const updated=worldWithCurrentHomes(w);
+ if(w!==updated)snapshot.island={...snapshot.island,world:updated};
+ return {...snapshot,canUndoBuild:!!buildHistory?.length};
 }
 // io.load and io.commit are bound to a verified user and session outside this function.
 export async function executeWorld(io,{requestId,revision,command},{delta=false}={}){

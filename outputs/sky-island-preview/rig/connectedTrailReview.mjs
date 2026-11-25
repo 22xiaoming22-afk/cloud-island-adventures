@@ -2,13 +2,11 @@ import {mountTrailReview} from './trailReviewUI.mjs';
 import {mountTrailMaterialDrop} from './trailMaterialDrop.mjs';
 import {normalizeTrailExposure,normalizeTrailReview} from './trailReview.mjs';
 import {maxHeroHp} from './speakingHealth.mjs';
-import {DEVICE_OWNER_KEY} from './parentDevicePolicy.mjs';
 const object=value=>value&&typeof value==='object'?value:{};
 const load=key=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}};
 const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{/* Browser-local practice can continue. */}};
-export function mountConnectedTrail({canvas,view,go,send,notify,locate,pause,resume,ready,moving}){
+export function mountConnectedTrail({canvas,scope,view,go,send,notify,locate,pause,resume,ready,moving}){
  let account='',exposure=normalizeTrailExposure(null),source='',nextRead=0,reviewWorld={hero:{x:0,y:0},materials:{},hp:0},pickers=new Map();
- const scope=()=>{try{const id=localStorage.getItem(DEVICE_OWNER_KEY);return /^[0-9a-f-]{36}$/i.test(id||'')?'online:'+id+':1':'';}catch{return '';}};
  const reviewKey=()=> 'skysprig.trail.review.v1:'+account;
  function prepare(){
   const id=scope(),v=view();

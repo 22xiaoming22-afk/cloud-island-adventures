@@ -1293,3 +1293,66 @@ html[data-game-theme="ink-jade"] .island-masthead .audio-drawer>.audio-options{b
  html[data-game-theme="ink-jade"] .island-masthead .island-masthead-title{font-size:19px}
  html[data-game-theme="ink-jade"] .island-masthead>.preview-home>span{display:none}
 }
+
+/* The floor stays the main play surface. Open the workbench below it. */
+.homestead-scene .indoor-layout{display:block}
+.homestead-scene .indoor-layout>details,.homestead-scene .indoor-layout>div>details{margin:.6rem 0}
+.homestead-tools summary{display:flex;align-items:center;gap:.6em;width:fit-content;min-height:44px;cursor:pointer;font-weight:700}
+.homestead-tools summary::after{content:'▸'}
+.homestead-tools details[open]>summary::after{content:'▾'}
+.homestead-tools .room-icon{height:36px;width:44px;object-fit:contain;vertical-align:middle;margin-right:.4em}
+.homestead-tools .recipes{display:flex;gap:8px;flex-wrap:wrap}
+.homestead-tools .recipes button{width:auto;min-height:46px;font-size:15px}
+.homestead-scene .indoor-heading{flex-wrap:wrap;gap:.5rem}
+.homestead-scene .indoor-heading h2{margin:0;font-size:clamp(19px,3vw,32px)}
+.homestead-scene .indoor-heading small,.home-adventure p:empty,.home-adventure small:empty{display:none}
+.homestead-scene .indoor-status{margin:.4rem 0}
+.home-practice{width:min(470px,92vw);box-sizing:border-box;border:1px solid #95825a;border-radius:20px;background:#202828;color:#fff1d6;padding:18px;font:600 17px/1.4 system-ui}
+.home-practice::backdrop{background:#101b1ad1}
+.home-practice header{display:flex;gap:10px;align-items:center;position:static;background:none;padding:0}
+.home-practice h2{margin:0;flex:1;font-size:1.3em}
+.home-practice header img{width:56px;height:56px;object-fit:contain}
+.home-practice button{color:inherit;background:#34403c;border:1px solid #a89673;border-radius:12px;min-height:44px;padding:.4em .8em}
+.home-answers{display:flex;gap:8px;margin-top:1em}
+.home-answers button{flex:1;min-width:0;padding:4px}
+.home-answers img{width:100%;aspect-ratio:1;object-fit:contain;display:block;border-radius:8px}
+.home-answers .found{outline:3px solid #a4dcaf}
+
+/* The island and its interior share one stage and one inventory column. */
+body.inside-homestead .stage > :not(.homestead-scene){visibility:hidden!important;pointer-events:none!important}
+body.inside-homestead main > aside > :not(.homestead-tools){display:none!important}
+.homestead-scene[hidden],.homestead-tools[hidden]{display:none!important}
+.stage>.homestead-scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;overflow:auto;background:#22221f;color:#fff6dc}
+.homestead-scene .indoor-heading,.homestead-scene .indoor-status{padding:.4rem .7rem}
+.homestead-scene .indoor-heading>div{margin-right:auto}
+.homestead-scene .indoor-layout{min-width:0}
+.stage .homestead-scene canvas{position:static;display:block;margin:auto;width:min(100%,calc((100dvh - 210px)*1.9));height:auto;aspect-ratio:19/10;cursor:pointer;touch-action:manipulation}
+.homestead-scene p.indoor-status{color:#fff2cc}
+.homestead-scene .indoor-siege,.homestead-scene .indoor-recovery{margin:0 .6rem}
+.homestead-tools{padding:.75rem}
+.homestead-tools summary,.homestead-tools button{min-height:44px}
+.homestead-tools summary{cursor:pointer}
+.homestead-tools aside{position:static;width:auto;height:auto;padding:0}
+@media(max-height:560px){.stage>.homestead-scene{justify-content:flex-start}.stage .homestead-scene canvas{width:min(100%,max(330px,calc((100dvh - 130px)*1.9)))}}
+
+body.island-house-open .stage>#world{visibility:visible!important;pointer-events:auto!important}
+body.island-house-open .stage>.homestead-scene{inset:auto 8px 8px;width:fit-content;max-width:calc(100% - 16px);display:block;border-radius:12px;background:#172320ec;padding:4px 6px;overflow:visible}
+body.island-house-open .homestead-scene .indoor-layout canvas,body.island-house-open .homestead-scene .indoor-heading small{display:none}
+body.island-house-open .homestead-scene h2{font-size:1rem}
+body.island-house-open .homestead-scene .indoor-heading{gap:.4rem;padding:0}
+body.island-house-open .homestead-scene .indoor-siege,body.island-house-open .homestead-scene .indoor-recovery{margin:3px 0!important;padding:4px 8px!important;font-size:.9rem!important}
+@media(max-width:650px){body.island-house-open .homestead-scene .indoor-heading h2{font-size:.85rem}body.island-house-open .homestead-scene .indoor-heading button{font-size:.8rem;min-height:40px;padding:3px 8px}}
+
+body.island-house-open .homestead-scene .indoor-status{margin:0;min-height:0;font-size:.85rem}
+
+body.inside-homestead .stage>.house-stair-target:not([hidden]){
+ position:absolute;z-index:4;display:flex;align-items:stretch;transform:translate(-50%,-100%);
+ visibility:visible!important;pointer-events:auto!important
+}
+.house-stair-target[hidden],.house-stair-target button[hidden]{display:none!important}
+.stage .house-stair-target button{
+ flex:1;display:flex;align-items:flex-start;justify-content:center;min-width:44px;min-height:44px;
+ padding:0;border:0;background:transparent;box-shadow:none;color:#fff4cc;
+ font:bold 21px/1 system-ui;text-shadow:0 1px 3px #171717,1px 0 2px #171717;cursor:pointer
+}
+.stage .house-stair-target button:focus-visible{outline:2px solid #ffe09a;border-radius:6px}
