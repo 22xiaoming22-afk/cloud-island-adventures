@@ -109,3 +109,10 @@ Original score
 music/cloudrunner-battle-v1.wav: Cloudrunner Battle, composed for SkySprig.
 The melody and percussion were synthesized from oscillators and generated noise.
 No third-party recordings, loops or samples were used.
+
+music/bamboo-charge-v1.m4a: Bamboo Charge (竹影急陣), original 150 BPM
+combat cue for SkySprig. All melody, percussion, instruments and effects are
+synthesized by scripts/build-cloudhaven-battle-music.mjs. No outside recordings,
+soundfonts, loops, compositions or samples were used; no third-party audio
+license or royalties apply. 25.6 seconds, stereo AAC-LC; the PCM master wraps
+instrument tails across the loop and is generated locally, not shipped.

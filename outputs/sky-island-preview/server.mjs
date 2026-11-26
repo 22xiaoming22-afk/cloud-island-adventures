@@ -48,7 +48,7 @@ for(const name of ['adventure','build','gear','spirits'])for(const suffix of ['-
 for(const name of ['soft-leaves','warm-stone'])allowed.add(`/assets/room/cloudhaven-story/${name}-v1.png`);
 for(const name of ['hero-combat-v1','hero-fan-v1','hero-fan-v2','hero-ice-v1','creature-walk-v1','village-props-v1','ground-materials-v1'])allowed.add(`/assets/room/cloudhaven-preview/${name}.png`);
 const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.ogg':'audio/ogg','.wav':'audio/wav','.flac':'audio/flac','.mp3':'audio/mpeg'};
-Object.assign(types,{'.svg':'image/svg+xml','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'});
+Object.assign(types,{'.svg':'image/svg+xml','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.m4a':'audio/mp4'});
 return (req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');
@@ -75,6 +75,7 @@ return (req,res)=>{
   if(/^\/assets\/room\/cloudhaven-audio\/(impact|rpg|music)\/[A-Za-z0-9_-]+\.ogg$/.test(url.pathname))requestAllowed.add(url.pathname);
   if(/^\/assets\/room\/cloudhaven-audio\/music\/[A-Za-z0-9_-]+\.mp3$/.test(url.pathname))requestAllowed.add(url.pathname);
   if(url.pathname==='/assets/room/cloudhaven-audio/music/cloudrunner-battle-v1.wav')requestAllowed.add(url.pathname);
+  if(url.pathname==='/assets/room/cloudhaven-audio/music/bamboo-charge-v1.m4a')requestAllowed.add(url.pathname);
   if(/^\/assets\/room\/cloudhaven-audio\/creatures\/[A-Za-z0-9_-]+\.(wav|ogg|flac)$/.test(url.pathname))requestAllowed.add(url.pathname);
   if(/^\/assets\/cultivation\/snow-island\/[a-zA-Z0-9_-]+\.png$/.test(url.pathname))requestAllowed.add(url.pathname);
   if(/^\/assets\/cultivation\/guided-adventure\/[a-zA-Z0-9_-]+\.png$/.test(url.pathname))requestAllowed.add(url.pathname);
@@ -143,7 +144,19 @@ if(url.pathname==='/gender-fit.html'||url.pathname==='/speaking-friends.html'||u
    const isArt=url.pathname.startsWith('/assets/'),etag=`"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`,kind=path.extname(file);
    const compressible=!isArt&&kind==='.mjs'&&stat.size>=12288,gzip=compressible&&acceptsGzip(req.headers['accept-encoding']);
    const headers={'Content-Type':types[kind]||'text/plain','Cache-Control':isArt?'private, max-age=0, must-revalidate':'no-store',...(isArt?{'ETag':etag,'Vary':'Accept'}:compressible?{'Vary':'Accept-Encoding'}:{})};
+   if(kind==='.m4a')headers['Accept-Ranges']='bytes';
    if(isArt&&req.headers['if-none-match']===etag){res.writeHead(304,headers);res.end();return;}
+   // WebKit probes audio with a byte range; keep this limited to the AAC cue.
+   if(kind==='.m4a'&&req.method==='GET'&&(!req.headers['if-range']||req.headers['if-range']===etag)){
+    const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||'');
+    if(range&&(range[1]||range[2])){
+     const start=range[1]?Number(range[1]):Math.max(0,stat.size-Number(range[2]));
+     const end=Math.min(stat.size-1,range[1]&&range[2]?Number(range[2]):stat.size-1);
+     if(!Number.isSafeInteger(start)||start>end){res.writeHead(416,{...headers,'Content-Range':`bytes */${stat.size}`});res.end();return;}
+     res.writeHead(206,{...headers,'Content-Range':`bytes ${start}-${end}/${stat.size}`,'Content-Length':end-start+1});
+     pipeline(fs.createReadStream(file,{start,end}),res,()=>{});return;
+    }
+   }
    res.writeHead(200,{...headers,...(gzip?{'Content-Encoding':'gzip'}:{'Content-Length':stat.size})});if(req.method==='HEAD'){res.end();return;}
    const stream=fs.createReadStream(file);if(gzip)pipeline(stream,createGzip({level:4}),res,()=>{});else pipeline(stream,res,()=>{});});
 };

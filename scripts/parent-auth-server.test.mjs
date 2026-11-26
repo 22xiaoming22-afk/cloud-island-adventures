@@ -320,6 +320,24 @@ test('authorized island document routes preserve refreshed cookies and inject th
  assert.ok(callNames(f).indexOf('getUser')<callNames(f).indexOf('islandProxy'));
 });
 
+test('activity is enabled only on authenticated real island document routes',async()=>{
+ const enabled={SKYSPRIG_OPERATOR_ENABLED:'1',SKYSPRIG_ACTIVITY_ENABLED:'1'};
+ for(const [url,path,marked] of [
+  ['/island/',[],true],['/island/index.html?slot=1',['index.html'],true],
+  ['/island/index.html?slot=2',['index.html'],false],
+  ['/island/index.html?slot=test',['index.html'],false],
+  ['/island/index.html?tour=meadow',['index.html'],false],
+  ['/island/starter.html',['starter.html'],false],
+ ]){
+  const f=fixture({active:true,env:enabled}),route=f.load('src/app/island/[[...path]]/route.ts');
+  const response=await route.GET(f.request(url),{params:Promise.resolve({path})});
+  assert.equal((await response.text()).includes('data-ops-activity="true"'),marked,url);
+ }
+ const f=fixture({active:true,env:{...enabled,SKYSPRIG_ACTIVITY_ENABLED:'0'}});
+ const response=await f.load('src/app/island/[[...path]]/route.ts').GET(f.request('/island/'),{params:Promise.resolve({path:[]})});
+ assert.doesNotMatch(await response.text(),/data-ops-activity/);
+});
+
 test('island static dependencies skip Auth but unexpected HTML cannot become a second entry',async()=>{
  const asset=fixture({user:null,upstreamType:'text/javascript',upstreamBody:'export const synthetic=true;'}),assetRoute=asset.load('src/app/island/[[...path]]/route.ts');
  const response=await assetRoute.GET(asset.request('/island/rig/synthetic.mjs'),{params:Promise.resolve({path:['rig','synthetic.mjs']})});

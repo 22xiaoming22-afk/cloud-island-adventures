@@ -9,6 +9,7 @@ import {createIslandServer,islandServerSettings} from '../outputs/sky-island-pre
 import {createNextConfig} from '../next.config.mjs';
 import {networkSettings,runNetwork} from './start-network.mjs';
 import {islandProxyPort,proxyIslandRequest} from '../src/modules/Network/islandProxy.mjs';
+import {musicTracks} from '../outputs/sky-island-preview/rig/music.mjs';
 
 function writeFixture(root,name,content){
  const target=path.join(root,name);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,content);
@@ -25,6 +26,7 @@ async function fixtureServer(t,networkPreview=true){
  writeFixture(publicRoot,'jade-ui.css','body{background:green}');
  writeFixture(publicRoot,'assets/cultivation/field-guide-v1/mist-bat.webp','small creature thumbnail');
  writeFixture(publicRoot,'assets/room/catalog-card-v1/cultivation/cave-glowtail-rescued-v1.webp','small cave thumbnail');
+ writeFixture(publicRoot,musicTracks.battle.slice(1),'0123456789');
  writeFixture(publicRoot,'assets/room/companions/cloud-fox-v2.png','original-png');
  writeFixture(publicRoot,'assets/room/accessories/synthetic.png','original-alpha');
  writeFixture(publicRoot,'assets/optimized/synthetic.webp','optimized-webp');
@@ -54,6 +56,22 @@ test('island server delivers the small creature and cave cards as WebP',async t=
    assert.equal(result.status,200,path);
    assert.equal(result.headers['content-type'],'image/webp',path);
   }
+ }
+});
+
+test('the island serves the new battle cue as AAC with WebKit byte-range support',async t=>{
+ for(const online of [false,true]){
+  const port=await fixtureServer(t,online),url=musicTracks.battle;
+  const info=await request(port,url,{method:'HEAD'});
+  assert.equal(info.status,200);assert.equal(info.headers['content-type'],'audio/mp4');
+  assert.equal(info.headers['accept-ranges'],'bytes');assert.equal(info.headers['content-length'],'10');
+  const partial=await request(port,url,{headers:{range:'bytes=0-1'}});
+  assert.equal(partial.status,206);assert.equal(partial.headers['content-range'],'bytes 0-1/10');assert.equal(partial.body,'01');
+  const end=await request(port,url,{headers:{range:'bytes=-3'}});
+  assert.equal(end.status,206);assert.equal(end.body,'789');
+  const missing=await request(port,url,{headers:{range:'bytes=10-'}});
+  assert.equal(missing.status,416);assert.equal(missing.headers['content-range'],'bytes */10');
+  assert.equal((await request(port,url,{headers:{range:'bytes=0-1','if-range':'"old"'}})).body,'0123456789');
  }
 });
 

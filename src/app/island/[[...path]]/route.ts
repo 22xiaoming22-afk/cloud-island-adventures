@@ -24,6 +24,13 @@ async function proxy(request:Request,context:Context){
   if(process.env.SKYSPRIG_OPERATOR_ENABLED==='1'&&process.env.SKYSPRIG_OPERATIONS_INSIGHTS_ENABLED==='1'){
    html=html.replace('<html ','<html data-ops-insights="true" ');
   }
+  const entry=path.length===0||path.length===1&&path[0]==='index.html';
+  const search=[...routeRequest.nextUrl.searchParams];
+  const normalSlot=search.length===0||search.length===1&&search[0][0]==='slot'&&search[0][1]==='1';
+  if(entry&&normalSlot&&
+     process.env.SKYSPRIG_OPERATOR_ENABLED==='1'&&process.env.SKYSPRIG_ACTIVITY_ENABLED==='1'){
+   html=html.replace('<html ','<html data-ops-activity="true" ');
+  }
   if(process.env.NODE_ENV==='production'&&html.includes('src="./rig/gameBootstrap.mjs"')){
    html=html.replace('<head>','<head><link rel="preload" as="script" href="/island-client/engine.js">').replace('src="./rig/gameBootstrap.mjs"','src="/island-client/loader.js"');
   }

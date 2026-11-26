@@ -22,7 +22,7 @@ async function coinPanel(){
   return <SpeakingCoinPanel email={operator.email} balance={await readOwnCoinWallet(client)}/>;
  }catch{return null;}
 }
-const areas:Record<string,string>={lobby:'遊戲入口',story:'英文故事',island:'空島',cave:'洞穴',room:'房間',speaking:'口說練習'};
+const areas:Record<string,string>={lobby:'遊戲入口',story:'燈籠小徑',island:'空島',cave:'洞穴',room:'房間',speaking:'口說練習'};
 const taipei=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',dateStyle:'medium',timeStyle:'short'});
 const number=(n:number|null)=>n===null?'尚無紀錄':new Intl.NumberFormat('zh-TW').format(n);
 export default async function OperationsPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){

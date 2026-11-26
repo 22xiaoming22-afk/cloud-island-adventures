@@ -19,9 +19,10 @@ import {describeBuildSelection,mountBuildingConfirmation} from './buildingEditor
 import {previewBlueprint} from '../building.mjs';
 // Drive the original canvas via server-acknowledged commands. The legacy
 // simulation/input handlers must not also award a hit under the same pointer.
-export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,world,air,edge,canFly,cave,nearCave,nearRealm,defense,planCave,pick,tile,arrival,houseAt=()=>null,groundMoving=()=>false,apply,message,phase,routeTo,animateStep,windup=()=>{},pendingStrike=()=>{},selectGroundTarget=()=>{},pickBuilding=()=>null,buildingEditor,onBuildingChange=()=>{}}){
+export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,world,air,edge,canFly,cave,nearCave,nearRealm,defense,planCave,pick,tile,arrival,canEnterAdventure=()=>true,groundMoving=()=>false,apply,message,phase,routeTo,animateStep,windup=()=>{},pendingStrike=()=>{},selectGroundTarget=()=>{},pickBuilding=()=>null,buildingEditor,onBuildingChange=()=>{}}){
  let caveDir={x:0,y:0},pulseDue=0,lastCaveId=null;
  let thumb={x:0,y:0},alt=false,queuedSwing=null;
+ const entersScene=kind=>kind==='home_enter'||kind==='realm_enter'||kind==='cave_enter';
  const sceneKey=()=>cave()?.id??(air()?.active?'flight':'island');
  function touchMove(x,y){if(needsCheck||stopped)return;thumb=gridAxes(x,y);if(x||y){route=[];after=null;snowTrip=null;alt=false;}}
  function touchAttack(){if(!ready()||needsCheck||stopped||build)return;if(air()?.active)skySwing();else if(cave())caveSwing();else key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});}
@@ -190,6 +191,12 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  function visibility(){if(document.hidden)leaveView();else returnToView();}
  function skySwing(){const f=air();if(!f?.active)return;const o=f.foes.filter(o=>o.hp>0).sort((a,b)=>Math.hypot(a.x-f.position.x,a.y-f.position.y)-Math.hypot(b.x-f.position.x,b.y-f.position.y))[0];if(o)queueSwing('sky_attack',o.id);else windup(null,'sky_attack');}
  function caveSwing(){const r=cave()?.run;if(!r)return;const o=r.enemies.filter(a=>a.hp>0).sort((a,b)=>Math.hypot(a.x-r.hero.x,a.y-r.hero.y)-Math.hypot(b.x-r.hero.x,b.y-r.hero.y))[0];if(o)queueSwing('cave_attack',o.id);else windup(null,'cave_attack');}
+ function walkToEntrance(entrance){
+  const {kind,id}=entrance;
+  if(defense().paused){message('Unpause to continue.');return;}
+  if(kind!=='home_enter'&&!canEnterAdventure()){message('Help your island friends first.');return;}
+  void walk(entrance,{kind,id:kind==='home_enter'?homeDoorId(entrance):id});
+ }
  function pointer(e){
   if(world().homestead?.location?.kind==='house')return;
   if(e.target.closest('.cave-menu-open canvas,.realm-menu-open canvas')){e.preventDefault();e.stopImmediatePropagation();return;}
@@ -211,7 +218,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
    return;
   }
   snowTrip=null;
-  const entrance=arrival(e);if(entrance){void walk(entrance,{kind:entrance.kind||'cave_enter',id:entrance.kind==='home_enter'?homeDoorId(entrance):entrance.id});return;}
+  const entrance=arrival(e);if(entrance){walkToEntrance(entrance);return;}
   if(!actor&&world().tiles.get(p.x+','+p.y)?.garden){void walk(p,{kind:'harvest_garden',x:p.x,y:p.y});return;}
   if(actor){void walk(actor,{kind:actor.type==='slime'?'attack':'gather',target:actor.id});return;}
   const home=homeAtApproach(world(),p);
@@ -221,8 +228,8 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  function click(e){
   if(e.target.closest('.quest-home button,.quest-stage-guide button,[data-cave-guide]'))return;
   if(e.detail&&e.target.closest('.trail-map-pile')&&ready()&&!stopped&&!needsCheck&&!build&&!cave()&&!air()?.active&&!world().homestead?.location){
-   const home=houseAt(e);
-   if(home){e.preventDefault();e.stopImmediatePropagation();canvas.focus();void walk(home,{kind:'home_enter',id:homeDoorId(home)});return;}
+   const entrance=arrival(e);
+   if(entrance){e.preventDefault();e.stopImmediatePropagation();canvas.focus();walkToEntrance(entrance);return;}
   }
   if(e.target.closest('.house-stair-target,.homestead-scene,.homestead-tools,.home-word-game,.home-story-action,.homestead-panel,[data-piece-group],#builder-meadow,.quest-open,[data-quest-id=snow-island],.snow-island,.snow-travel,.trail-map-pile,.trail-review-dialog,.trail-review-friend,[data-trail-album]'))return;
   if(stopped||e.target.closest('.entry-screen,.cave-pocket-toggle,.realm-pocket-toggle,.realm-tablet,.practice-mode-switch,.child-symbol-key,.child-readable-hint button,.island-pocket-menu,.touch-pilot,.world-command-bar,.world-connection-notice,dialog[open],.workspace-tabs button,summary,.parent-settings-link,.parent-category-tabs,.parent-language-switch,#roofs,.audio-drawer #island-music-toggle,.audio-drawer #sound-toggle,.audio-drawer input[type=range]'))return;
@@ -320,7 +327,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
    return await send(command);
   }finally{externalAction=false;}
  }
- return {send,sceneAction,attackInScene:caveSwing,goTo:(point,action=null)=>{if(action){clearDirection();build=false;phase('explore');}return walk(point,action);},visitQuest,visitSnowGate,walkToMeadow(point){
+ return {send,sceneAction,entering:()=>entersScene(after?.kind)||entersScene(activeKind),attackInScene:caveSwing,goTo:(point,action=null)=>{if(action){clearDirection();build=false;phase('explore');}return walk(point,action);},visitQuest,visitSnowGate,walkToMeadow(point){
   clearDirection();build=false;edit=null;plan=null;preview(null);phase('explore');void walk(point,null);
  },stopForReview(){clearDirection();stopRoute();},pump(ms){const current=cave(),cid=current?.id??null;if(cid!==lastCaveId){lastCaveId=cid;const header=cid?document.querySelector(current.realm?'.realm-overlay:not([hidden]) header':'.cave-overlay:not([hidden]) header'):document.querySelector('body>header');header?.append(bar);caveDir={x:0,y:0};}const q=nearbyRescue(current,world().caveAdventure);help.hidden=!q;if(q&&help.textContent!=='Help '+q.name)help.textContent='Help '+q.name;more.hidden=!current?.realm||world().realmProgress?.runs?.[cid]?.phase==='talk'||!besideRealmFriend(cid,{...current?.run,layout:layouts.get(cid)});if(dialog.open||realmCards.active()||openingQuestion||reviewBlocking()||externalAction)return;const flying=!!air()?.active;fly.hidden=!!current||(!flying&&(build||!canFly()||!edge(motion.end())));const flyLabel=flying?'Land on island':'Ride a flying sword';if(fly.textContent!==flyLabel)fly.textContent=flyLabel;if(pocketFly.hidden!==fly.hidden)pocketFly.hidden=fly.hidden;if(pocketFly.textContent!==(flying?'Land':'Fly'))pocketFly.textContent=flying?'Land':'Fly';if(pendingLand&&!busy){pendingLand=false;if(flying)void send({kind:'land'});return;}const near=nearCave()||nearRealm();enter.hidden=!near||!!cave()||flying;if(near&&enter.textContent!=='Enter '+near.name)enter.textContent='Enter '+near.name;if(!ready()||needsCheck)return;
 

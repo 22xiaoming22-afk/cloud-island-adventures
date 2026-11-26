@@ -15,7 +15,7 @@ const compiled=ts.transpileModule(fs.readFileSync(source,'utf8'),{
 }).outputText;
 
 function fixture(progress,chinese=true,phonicsSaveKey,storage=new Map()){
- const states=[],refs=[],played=[],rates=[];let state=0,ref=0,currentAudio;
+ const states=[],refs=[],played=[],rates=[],activity=[];let state=0,ref=0,currentAudio;
  class Audio {
   constructor(src){this.src=src;currentAudio=this;}
   play(){played.push(this.src);rates.push(this.playbackRate);return Promise.resolve();}
@@ -31,6 +31,7 @@ function fixture(progress,chinese=true,phonicsSaveKey,storage=new Map()){
  const deps={
   react,'react/jsx-runtime':require('react/jsx-runtime'),
   '@/modules/Operations/InsightsContext':{useInsights:()=>null},
+  '@/modules/Operations/ActivityPing':{useActivityArea:area=>activity.push(area)},
   '../../../outputs/sky-island-preview/rig/spiritVocabularyAudio.mjs':require('../outputs/sky-island-preview/rig/spiritVocabularyAudio.mjs'),
   './content.mjs':content,'./storyTrail.mjs':trail,'./storyTrailGloss.mjs':{storyGloss:{}},'./lanternPhonics.mjs':phonics,
   '../Adventure/ChineseHints':{useChineseHints:()=>[true,()=>{}],bilingual:(_zh,en)=>en,ChineseHintsSwitch:()=>null},
@@ -45,7 +46,7 @@ function fixture(progress,chinese=true,phonicsSaveKey,storage=new Map()){
  }});
  const render=()=>{state=ref=0;return module.exports.StoryTrailAdventure({progress,chinese,phonicsSaveKey,onProgress:next=>{progress=next;},onBack:()=>{}});};
  const button=(tree,predicate)=>nodes(tree,node=>node.type==='button'&&predicate(node))[0];
- return {render,played,rates,finishAudio(){currentAudio?.onended?.();},async click(predicate){const selected=button(render(),predicate);assert.ok(selected);await selected.props.onClick();}};
+ return {render,played,rates,activity,finishAudio(){currentAudio?.onended?.();},async click(predicate){const selected=button(render(),predicate);assert.ok(selected);await selected.props.onClick();}};
 }
 
 function nodes(tree,predicate){
@@ -64,6 +65,12 @@ const speakers=tree=>nodes(tree,n=>n.props?.className==='linePlay');
 const choice=(tree,index)=>nodes(tree,n=>n.props?.['data-answer-choice']===true)[index];
 const hasReview=tree=>nodes(tree,n=>n.props?.className==='answerReview').length>0;
 const ready=trail.storyLevels.find(level=>level.title==='Ready for School');
+
+test('both the Lantern Trail map and active story report the Lantern Trail area',async()=>{
+ const f=fixture();
+ f.render();await f.click(caption(ready.title));f.render();
+ assert.deepEqual(f.activity,['story','story','story']);
+});
 
 test('the opening plays on level entry, and listening questions play on start, next and resume, while a confirmed question stays quiet',async()=>{
  const f=fixture();

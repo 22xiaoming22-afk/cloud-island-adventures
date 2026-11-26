@@ -9,6 +9,7 @@ import {storyGloss} from './storyTrailGloss.mjs';
 import {firstSounds,newWordReads,phonicsArt,phonicsBadgeStories,phonicsLetterSound,phonicsReviewStories,phonicsReviews,phonicsVoice,practiceAnswer,spellLetters,spellRounds,type PhonicsPrompt} from './lanternPhonics.mjs';
 import {LegacyTrailAdventure,type TrailProps} from './TrailAdventure';
 import {useInsights} from '@/modules/Operations/InsightsContext';
+import {useActivityArea} from '@/modules/Operations/ActivityPing';
 import {PhraseAdventure} from './PhraseAdventure';
 import spiritAudio from '../../../outputs/sky-island-preview/rig/spiritVocabularyAudio.mjs';
 import recordings from './phraseLineAudio.json';
@@ -122,6 +123,7 @@ function OnsetPrompt({row,selected,zh,onChoose,onListen}:{row:PhonicsPrompt;sele
  </>;
 }
 export function StoryTrailAdventure(props:TrailProps){
+ useActivityArea('story');
  const insights=useInsights();
  const [preference,setPreference]=useChineseHints();
  const zh=props.chinese??preference;

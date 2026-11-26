@@ -11,7 +11,7 @@ const DELIVERY=ISLAND+'/artwork-delivery.json';
 const FONT_CSS='public/fonts/game-fonts.css';
 const TTS=['speech-mini-v1','speech-zh-TW-v1'].map(name=>'public/assets/cultivation/'+name+'/manifest.json');
 const CODE=/\.(?:[cm]?[jt]sx?|css|html|json)$/;
-const ASSET=/\.(?:png|webp|svg|wav|ogg|mp3|flac|woff2|css|json)$/i;
+const ASSET=/\.(?:png|webp|svg|wav|ogg|mp3|m4a|flac|woff2|css|json)$/i;
 const IGNORED=new Set(['.git','.next','node_modules','docs','backups']);
 const hash=text=>createHash('sha256').update(text).digest('hex');
 const unique=values=>[...new Set(values)].sort();
@@ -129,7 +129,7 @@ export function buildRuntimeBaseline({root}){
  // Sample banks join a URL prefix with nested relative paths. Keep their
  // reviewed runtime-ready media, not source downloads or prototype models.
  const audioPrefix='/assets/room/cloudhaven-audio/';
- if([...current.texts].some(([file,text])=>current.active.has(file)&&text.includes(audioPrefix)))for(const url of publicUrls)if(url.startsWith(audioPrefix)&&/\.(wav|ogg|mp3|flac)$/.test(url)&&!url.includes('/sources-v2/'))assets.add(url);
+ if([...current.texts].some(([file,text])=>current.active.has(file)&&text.includes(audioPrefix)))for(const url of publicUrls)if(url.startsWith(audioPrefix)&&/\.(wav|ogg|mp3|m4a|flac)$/.test(url)&&!url.includes('/sources-v2/'))assets.add(url);
  const expected={deliveryMappings:Object.keys(jsonMetadata(ctx,DELIVERY).assets||{}).length,tts:Object.fromEntries(TTS.map(file=>[file,Object.keys(jsonMetadata(ctx,file).entries||{}).length])),fontUrls:[...ctx.read(FONT_CSS).matchAll(/url\(/g)].length};
  return{version:1,maintenance:'Generated from current runtime code and metadata. Never regenerate automatically in CI. After intentional asset changes, use --write-baseline, review added/removed URLs, validate, and smoke-test before committing.',expected,patterns:[...patterns].sort(),generators,assets:[...assets].sort()};
 }

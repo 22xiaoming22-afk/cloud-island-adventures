@@ -8,7 +8,7 @@ function request(id){if(images[id].naturalWidth||pending.has(id))return;const sr
 export function createExplorationScenery(getState){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  return{
- interaction(mx,my,point,z){for(const t of ISLAND_TASKS.filter(t=>t.art).sort((a,b)=>(b.x+b.y)-(a.x+a.y))){const p=point(t.x,t.y),im=images[t.art],w=(t.art==='waterfall'?320:285)*z,h=im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w;if(Math.abs(mx-p.x)<w*.42&&my>p.y-h*.82&&my<p.y+48*z)return {...t,kind:'entrance',label:'Enter '+t.name,size:160};}return null;},
+ interaction(mx,my,point,z){for(const t of ISLAND_TASKS.filter(t=>t.art).sort((a,b)=>(b.x+b.y)-(a.x+a.y))){const p=point(t.x,t.y),im=images[t.art],w=(t.art==='waterfall'?320:285)*z,h=im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w;if(Math.abs(mx-p.x)<w*.42&&my>p.y-h*.82&&my<p.y+20*z+Math.max(20,Math.min(28,18*z))+16)return {...t,kind:'entrance',label:'Enter '+t.name,size:160};}return null;},
  actors(c,point,z){const s=getState(),q=normalizeIslandTasks(s.islandTasks),actors=ISLAND_TASKS.filter(t=>t.art).map(t=>({depth:t.x+t.y-1,draw(){
  const p=point(t.x,t.y),done=taskWorldDone(s,t.id)||q.active?.id===t.id&&q.active.phase==='return',im=t.art==='ruins'&&done&&images.ruinsOpen.naturalWidth?images.ruinsOpen:images[t.art];
  if(p.x<-360*z||p.y<-360*z||p.x>c.canvas.clientWidth+360*z||p.y>c.canvas.clientHeight+360*z)return;request(t.art==='ruins'&&done?'ruinsOpen':t.art);if(!im.naturalWidth)return;

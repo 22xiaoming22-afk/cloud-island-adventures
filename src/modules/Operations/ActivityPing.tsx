@@ -1,25 +1,24 @@
 'use client';
-import {useEffect} from 'react';
+import {createContext,useCallback,useContext,useEffect,useRef,type ReactNode} from 'react';
+import {createActivityReporter,type ActivityArea} from '../../../outputs/sky-island-preview/rig/activityReporter.mjs';
 
-export function ActivityPing({area}:{area:'lobby'|'story'|'island'|'cave'|'room'|'speaking'}){
+const SetArea=createContext<((area:ActivityArea)=>()=>void)|null>(null);
+
+export function ActivityScope({enabled,area,children}:{enabled:boolean;area:ActivityArea|null;children:ReactNode}){
+ const override=useRef<{area:ActivityArea}|null>(null);
+ const enter=useCallback((area:ActivityArea)=>{
+  const scene={area};override.current=scene;
+  return ()=>{if(override.current===scene)override.current=null;};
+ },[]);
  useEffect(()=>{
-  const controller=new AbortController();
-  let lastInput=performance.now(),lastSend=-Infinity,pending=false,blocked=false;
-  const inputs=['pointerdown','keydown','touchstart'] as const;
-  const pulse=async()=>{
-   const now=performance.now();
-   if(blocked||pending||document.visibilityState!=='visible'||now-lastInput>90000||now-lastSend<50000)return;
-   pending=true;lastSend=now;
-   try{
-    const r=await fetch('/api/operations/activity',{method:'POST',credentials:'same-origin',headers:{'x-skysprig-area':area},signal:controller.signal,cache:'no-store'});
-    if([401,403,404].includes(r.status))blocked=true;
-   }catch{/* Metrics must not interrupt play. */}finally{pending=false;}
-  };
-  const noteInput=(event:Event)=>{if(event.isTrusted){lastInput=performance.now();void pulse();}};
-  const interval=window.setInterval(pulse,15000);
-  for(const type of inputs)window.addEventListener(type,noteInput,{passive:true});
-  void pulse();
-  return ()=>{controller.abort();clearInterval(interval);for(const type of inputs)window.removeEventListener(type,noteInput);};
- },[area]);
- return null;
+  if(!enabled)return;
+  const reporter=createActivityReporter(window,()=>override.current?.area??area);
+  return ()=>reporter.destroy();
+ },[enabled,area]);
+ return <SetArea.Provider value={enabled?enter:null}>{children}</SetArea.Provider>;
+}
+
+export function useActivityArea(area:ActivityArea){
+ const enter=useContext(SetArea);
+ useEffect(()=>enter?.(area),[enter,area]);
 }

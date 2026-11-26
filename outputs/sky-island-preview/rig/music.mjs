@@ -2,7 +2,7 @@
 import {isHintNarrationActive} from './hintNarration.mjs';
 import {isFixedSpeechActive} from './fixedHintSpeech.mjs';
 export const musicSceneGain={day:1,night:1,cave:.85,snow:.55,battle:.78};
-export const musicTracks={day:'/assets/room/cloudhaven-audio/music/town-village-v2.mp3',night:'/assets/room/cloudhaven-audio/music/harp-night-v2.mp3',cave:'/assets/room/cloudhaven-audio/music/glow-cave-v2.mp3',snow:'/assets/room/cloudhaven-audio/music/snow-garden-v2.mp3',battle:'/assets/room/cloudhaven-audio/music/cloudrunner-battle-v1.wav'};
+export const musicTracks={day:'/assets/room/cloudhaven-audio/music/town-village-v2.mp3',night:'/assets/room/cloudhaven-audio/music/harp-night-v2.mp3',cave:'/assets/room/cloudhaven-audio/music/glow-cave-v2.mp3',snow:'/assets/room/cloudhaven-audio/music/snow-garden-v2.mp3',battle:'/assets/room/cloudhaven-audio/music/bamboo-charge-v1.m4a'};
 export function sceneMusicPhase({snow=false,indoor=false,cave=false,phase='day'}={}){
  return cave||snow&&indoor?'cave':snow?'snow':phase;
 }

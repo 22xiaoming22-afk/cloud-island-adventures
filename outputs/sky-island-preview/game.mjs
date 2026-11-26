@@ -1,4 +1,5 @@
 import {islandHouseView} from './rig/islandHouseView.mjs';
+import {createActivityReporter,islandActivityArea} from './rig/activityReporter.mjs';
 import {maxHeroHp} from './rig/speakingHealth.mjs';
 import {mountLearningHealth,syncActiveSceneHealth} from './rig/heroHealth.mjs';
 import {sceneryCell,sceneryVisible} from './rig/scenerySprites.mjs';
@@ -485,6 +486,7 @@ const islandSpiritVoice=createSpiritEncounter({
   &&$('sound-toggle')?.getAttribute('aria-pressed')!=='false',
 });
 function nearbySpiritVocabulary(){
+ if(cloudActions?.entering())return;
  const nearby=spiritActors.filter(actor=>Math.hypot(s.hero.x-actor.x,s.hero.y-actor.y)<=2.5);
  for(const actor of nearby)if(islandSpiritVoice.meet(actor.name))break;
 }
@@ -927,6 +929,16 @@ function houseAtPointer(x,y){
  }
  return null;
 }
+function mapEntranceAt(x,y){
+ const home=houseAtPointer(x,y);
+ if(home)return {...home,kind:'home_enter'};
+ if(snowUI?.gateAt(x,y,point,zoom))return {id:'snow-island',x:27,y:11,kind:'cave_enter'};
+ const site=islandTasks?.entranceInteraction(x,y,point,zoom);
+ if(site)return {...site,kind:'realm_enter'};
+ const found=caveUI?.interaction(x,y,point,zoom);
+ const cave=found&&onlineCaves.find(c=>c.name===found.label);
+ return cave?{...cave,kind:'cave_enter'}:null;
+}
 function attachCloudScene(){
  const coord=e=>{const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];};
  const plan=(goal,action,start=s.hero)=>{let ends;
@@ -939,13 +951,17 @@ function attachCloudScene(){
   if(action?.kind==='realm_enter'&&Math.hypot(start.x-goal.x,start.y-goal.y)<4)return [];
   const clear=collisionSnapshot(s);
   if(action?.kind==='attack')ends=attackPositions(goal,currentWeapon(s).range,clear);
+  else if(action?.kind==='realm_enter'){
+   ends=[];
+   for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++)if(Math.hypot(dx,dy)<4)ends.push({x:goal.x+dx,y:goal.y+dy});
+  }
   else if(action)ends=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:Math.round(goal.x)+x,y:Math.round(goal.y)+y}));
   else ends=[goal];const result=routeToAny(s,start,ends,clear);return result.found?result.path:null;};
  cloudActions=mountWorldInput({client:cloudWorld,canvas,reviewBlocking:()=>connectedTrail?.blocking()===true,ready:()=>entryGate.ready&&!document.hidden&&document.documentElement.dataset.parentSessionPaused!=='true',world:()=>s,air:()=>cloudView?.flight,edge:(p=s.hero)=>nearIslandEdge(p),canFly:()=>starterTools(s).flight,cave:()=>cloudView?.cave,defense:()=>defense,nearCave:()=>onlineCaves.find(c=>Math.hypot(s.hero.x-c.x,s.hero.y-c.y)<=2.5),nearRealm:()=>ISLAND_TASKS.find(t=>['mist-trail','sky-seals','waterfall-garden'].includes(t.id)&&Math.hypot(t.x-s.hero.x,t.y-s.hero.y)<4),planCave:e=>cloudView?.cave?.realm?realmUI?.cloudHit(e):caveUI?.cloudHit(e),windup:onlineWindup,pendingStrike,selectGroundTarget:id=>{onlineGroundTarget=id;},animateStep:animateGroundStep,apply:acceptOnlineWorld,message,routeTo:plan,
- houseAt:e=>houseAtPointer(...coord(e)),groundMoving:()=>!!cloudTween,
+ canEnterAdventure:()=>starterTools(s).fight,groundMoving:()=>!!cloudTween,
  tile:e=>tileAt(...coord(e)),pick:e=>{const [x,y]=coord(e);return islandFlight.active?enemyHits.hit(x,y,o=>o.hp>0&&islandFlight.foes.includes(o)):pickInteraction(s,x,y,tileAt(x,y),point,zoom,null,enemyHits)?.object;},
  pickBuilding:e=>{const [x,y]=coord(e),hit=pickInteraction(s,x,y,tileAt(x,y),point,zoom,null,enemyHits);return hit?.kind==='building'?hit.key:null;},buildingEditor,onBuildingChange:updateBuildingCatalog,
- arrival:e=>{const home=houseAtPointer(...coord(e));if(home)return {...home,kind:'home_enter'};if(snowUI?.gateAt(...coord(e),point,zoom))return {id:'snow-island',x:27,y:11};const found=caveUI?.interaction(...coord(e),point,zoom);return found&&onlineCaves.find(c=>c.name===found.label);},
+ arrival:e=>mapEntranceAt(...coord(e)),
  phase:(next,selection)=>{mode=next;blueprint=selection?.plan??null;tool=selection?.piece??null;if(selection)rotation=selection.turn;if(next==='build')onlineGroundTarget=null;$('explore').setAttribute('aria-pressed',String(mode==='explore'));$('build').setAttribute('aria-pressed',String(mode==='build'));updateBuildingCatalog();}});
  connectedTrail=mountConnectedTrail({canvas,scope:cloudVocabularyScope,view:()=>cloudView,ready:()=>entryGate.ready&&document.documentElement.dataset.parentSessionPaused!=='true',moving:()=>cloudView?.cave?.snow?!!cloudView.cave.run.moving:!!cloudTween,notify:message,locate:()=>{const p=point(s.hero.x,s.hero.y),r=canvas.getBoundingClientRect();return{x:p.x+r.left,y:p.y+r.top};},pause:()=>cloudActions.stopForReview(),resume:()=>canvas.focus(),send:command=>cloudActions.send(command),go:(scene,pile)=>{if(scene==='snow'){void cloudActions.sceneAction({kind:'snow_walk',x:pile.x,y:pile.y});return true;}cloudActions.goTo(pile);return true;}});
  document.documentElement.dataset.worldAuthority='server';acceptOnlineWorld(cloudWorld.current());
@@ -1073,7 +1089,9 @@ function tapSpiritVocabulary(event){
   const screen=point(row.x,row.y);
   return Math.abs(x-screen.x)<36*zoom&&y>screen.y-86*zoom&&y<screen.y+12*zoom;
  });
- if(actor&&!houseAtPointer(x,y))islandSpiritVoice.meet(actor.name,{replay:true});
+ if(!actor)return;
+ if(mapEntranceAt(x,y)){islandSpiritVoice.stop();return;}
+ islandSpiritVoice.meet(actor.name,{replay:true});
 }
 window.addEventListener('pointerdown',tapSpiritVocabulary,true);
 if(!cloudWorld)updateEarnings=mountEarnings(()=>s,()=>saveWorld(true),message);
@@ -1232,6 +1250,13 @@ if(cloudWorld){
   for(const [key,element] of pressed)if(!next.includes(key)){keyEvent(element,'keyup',key);pressed.delete(key);}
   const active=scene();if(active)for(const key of next)if(!pressed.has(key)){pressed.set(key,active.canvas);keyEvent(active.canvas,'keydown',key);}
  },attack(){if(cloudActions){cloudActions.touchAttack();return;}const active=scene();if(active){keyEvent(active.canvas,'keydown',' ');keyEvent(active.canvas,'keyup',' ');}},cancel:()=>cloudActions?.cancelTouch()});
+}
+if(document.documentElement.dataset.opsActivity==='true'){
+ createActivityReporter(window,()=>{
+  const cave=cloudWorld?!!cloudView?.cave&&!cloudView.cave.snow&&!cloudView.cave.realm:!!caveUI?.isOpen();
+  return islandActivityArea({ready:entryGate.ready,preview:!!tourPoint,returning:!!returnPreparation,cave,
+   caveReady:caveUI?.readyForActivity()});
+ });
 }
 sounds.mount();creatureAudio(s);updateUI();updateExploration();if(tourPoint&&!cloudWorld){for(const id of ['save-now','export-save','import-save','save-file','reset'])$(id).disabled=true;$('save-status').textContent='Scenery tour · saving and importing are disabled.';}resize();requestAnimationFrame(tick);
 import {mountPracticeModes,speakingAllowed,verifySpeakingAccess} from './rig/speakingAccessUI.mjs';
