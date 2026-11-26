@@ -118,32 +118,41 @@ test('browser reporter sends only a validated, bodyless signal and stops when th
  assert.equal(validOpsMetric('trail_done','41','none'),false);
 });
 
-test('production-style empty POST streams reach the authenticated RPC; nonempty requests do not',async()=>{
- const ts=require('typescript'),calls=[];
- const code=ts.transpileModule(await source('src/app/api/operations/insights/route.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
- const api={exports:{}};
- const base='https://ops.example.test',env={SKYSPRIG_OPERATOR_ENABLED:'1',SKYSPRIG_OPERATIONS_INSIGHTS_ENABLED:'1'};
- let allowed=false;
- new Function('require','module','exports','process',code)(name=>{
-  if(name==='@/modules/ParentAccess/requests')return {
-   privateParentResponse:r=>r,parentRequestContext:async()=>({
-    config:{configured:true,siteUrl:base},finish:r=>r,
-    client:{rpc:async(...args)=>{calls.push(args);return allowed?{data:true,status:200,error:null}:{data:null,status:401,error:{code:'42501'}};}},
-   }),
-  };
-  if(name.endsWith('/opsMetrics.mjs'))return {validOpsMetric};
-  return require(name);
- },api,api.exports,{env});
- const payload={method:'POST',headers:{origin:base,'x-skysprig-event':'journey_lobby:first:none','content-length':'0'}};
- const invoke=init=>api.exports.POST(new Request(base+'/api/operations/insights',init));
- const empty=()=>new ReadableStream({start(controller){controller.close();}});
- const bytes=()=>new ReadableStream({start(controller){controller.enqueue(new Uint8Array([1]));controller.close();}});
- assert.equal((await invoke({...payload,body:empty(),duplex:'half'})).status,403);
- allowed=true;
- assert.equal((await invoke({...payload,body:empty(),duplex:'half'})).status,200);
- const {headers,...rest}=payload,{['content-length']:_length,...streamHeaders}=headers;
- assert.equal((await invoke({...rest,headers:streamHeaders,body:bytes(),duplex:'half'})).status,400);
- assert.equal((await invoke({...payload,headers:{...headers,'content-length':'1'},body:'x'})).status,400);
- assert.equal((await invoke({...payload,headers:{...headers,origin:'https://other.example.test'}})).status,403);
- assert.deepEqual(calls,[['ops_record_insight',{event_kind:'journey_lobby',subject:'first',device_class:'none'}],['ops_record_insight',{event_kind:'journey_lobby',subject:'first',device_class:'none'}]]);
-});
+for(const [routeName,flag,header,value,rpc,payloadFields] of [
+ ['insights','SKYSPRIG_OPERATIONS_INSIGHTS_ENABLED','x-skysprig-event','journey_lobby:first:none','ops_record_insight',{event_kind:'journey_lobby',subject:'first',device_class:'none'}],
+ ['activity','SKYSPRIG_ACTIVITY_ENABLED','x-skysprig-area','cave','ops_record_presence',{place:'cave'}],
+]){
+ test(routeName+' accepts production-style empty streams and rejects unexpected data',async()=>{
+  const ts=require('typescript'),calls=[];
+  const compile=text=>ts.transpileModule(text,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+  const bodyModule={exports:{}};
+  new Function('require','module','exports',compile(await source('src/modules/Operations/emptyBody.ts')))(require,bodyModule,bodyModule.exports);
+  const code=compile(await source('src/app/api/operations/'+routeName+'/route.ts'));
+  const api={exports:{}};
+  const base='https://ops.example.test',env={SKYSPRIG_OPERATOR_ENABLED:'1',[flag]:'1'};
+  let allowed=false;
+  new Function('require','module','exports','process',code)(name=>{
+   if(name==='@/modules/ParentAccess/requests')return {
+    privateParentResponse:r=>r,parentRequestContext:async()=>({
+     config:{configured:true,siteUrl:base},finish:r=>r,
+     client:{rpc:async(...args)=>{calls.push(args);return allowed?{data:true,status:200,error:null}:{data:null,status:401,error:{code:'42501'}};}},
+    }),
+   };
+   if(name==='@/modules/Operations/emptyBody')return bodyModule.exports;
+   if(name.endsWith('/opsMetrics.mjs'))return {validOpsMetric};
+   return require(name);
+  },api,api.exports,{env});
+  const payload={method:'POST',headers:{origin:base,[header]:value,'content-length':'0'}};
+  const invoke=init=>api.exports.POST(new Request(base+'/api/operations/'+routeName,init));
+  const empty=()=>new ReadableStream({start(controller){controller.close();}});
+  const bytes=()=>new ReadableStream({start(controller){controller.enqueue(new Uint8Array([1]));controller.close();}});
+  assert.equal((await invoke({...payload,body:empty(),duplex:'half'})).status,403);
+  allowed=true;
+  assert.equal((await invoke({...payload,body:empty(),duplex:'half'})).status,200);
+  const {headers,...rest}=payload,{['content-length']:_length,...streamHeaders}=headers;
+  assert.equal((await invoke({...rest,headers:streamHeaders,body:bytes(),duplex:'half'})).status,400);
+  assert.equal((await invoke({...payload,headers:{...headers,'content-length':'1'},body:'x'})).status,400);
+  assert.equal((await invoke({...payload,headers:{...headers,origin:'https://other.example.test'}})).status,403);
+  assert.deepEqual(calls,[[rpc,payloadFields],[rpc,payloadFields]]);
+ });
+}
