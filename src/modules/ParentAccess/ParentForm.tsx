@@ -24,12 +24,6 @@ const messages:Record<string,string>={
  session_expired:'登入已逾時，請重新登入。',
  verification_required:'請先完成家長信箱驗證，再登入。',
  email_unconfirmed:'請先完成家長信箱驗證，再登入。',
- invite_required:'登入後仍需兌換有效邀請，才能進入遊戲。',
- invalid_invite:'邀請未兌換，請確認邀請碼或向提供者詢問。',
- invalid_code:'邀請未兌換，請確認邀請碼或向提供者詢問。',
- invite_invalid:'邀請未兌換，請確認邀請碼或向提供者詢問。',
- invite_expired:'邀請未兌換，請向提供者確認目前可用的邀請。',
- invite_used:'邀請未兌換，請向提供者確認目前可用的邀請。',
  consent_required:'請先閱讀並勾選家長聲明。',
  rate_limited:'操作較頻繁，請稍候再試。',
  not_configured:'家長帳號服務尚未連接，暫時無法登入。',
@@ -56,7 +50,7 @@ export function ParentScreen({title,intro,message,children,audience='parent'}:{t
   return <main className={styles.shell} lang="zh-Hant"><section className={styles.card}><p className={styles.brand}>SKYSPRIG · {audience==='player'?'玩家入口':'家長入口'}</p><h1>{title}</h1>{intro&&<p>{intro}</p>}{message&&<p className={styles.notice} role="status">{message}</p>}{children}<p className={styles.privacy}>只填寫家長資料，不需要孩子的真名、生日或電子郵件。進度會先保存在本機；另行啟用自動雲端存檔後才同步到帳號，口說歷程不會上傳。兒童即時語音尚未開放。{insights&&' 為改善遊戲，系統會按帳號與日期記錄關卡里程碑及連線問題，供管理員查看彙總，不記錄逐筆答案或錄音。'}</p></section></main>;
 }
 
-export function ParentForm({action,next='/play',children}:{action:'login'|'signup'|'recover'|'reset-password'|'redeem'|'logout'|'claim-username';next?:string;children:ReactNode}){
+export function ParentForm({action,next='/play',children}:{action:'login'|'signup'|'recover'|'reset-password'|'logout'|'claim-username';next?:string;children:ReactNode}){
  return <form action="/parents/actions" method="post" className={styles.form}><ParentAuthSignal/>{action==='login'&&<LoginWait/>}<input type="hidden" name="action" value={action}/><input type="hidden" name="next" value={safeReturnPath(next)}/>{children}</form>;
 }
 

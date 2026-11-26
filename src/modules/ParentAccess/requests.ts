@@ -71,7 +71,7 @@ export async function readParentForm(request:Request,env:ParentEnvironment=proce
   const bytes=new Uint8Array(size);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.byteLength;}
   let text:string;try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{throw new ParentRequestError(400);}
   const form=new URLSearchParams(text);
-  for(const field of ['action','identifier','username','email','password','consent','next','invite_code','auth_transition'])if(form.getAll(field).length>1)throw new ParentRequestError(400);
+  for(const field of ['action','identifier','username','email','password','consent','next','auth_transition'])if(form.getAll(field).length>1)throw new ParentRequestError(400);
   return form;
 }
 
@@ -97,7 +97,7 @@ export async function authorizeParentDocument(request:NextRequest,env:ParentEnvi
     finish=(response:Response)=>context.finish(new NextResponse(response.body,{status:response.status,statusText:response.statusText,headers:response.headers}));
     const access=await getParentAccess(context.client,env);
     if(access.active&&access.userId)return {response:null,finish};
-    const target=destination(access.userId?'/parents/invite':'/login');
+    const target=destination(access.userId?'/parents/game-access':'/login');
     target.searchParams.set('next',returnTo);
     if(access.status==='unavailable')target.searchParams.set('error','unavailable');
     return {response:context.finish(NextResponse.redirect(target,303)),finish};
@@ -137,7 +137,7 @@ export async function authorizeParentRequest(request:NextRequest,env:ParentEnvir
     const access=await getParentAccess(context.client,env);
     if(gameEntry&&context.client&&access.active&&access.userId)return {response:context.finish(next(access.userId)),userId:access.userId,verifiedClient:context.client};
     if(parentPage)return {response:context.finish(next())};
-    const target=destination(access.userId?'/parents/invite':'/login');
+    const target=destination(access.userId?'/parents/game-access':'/login');
     target.searchParams.set('next',returnTo);
     if(access.status==='unavailable')target.searchParams.set('error','unavailable');
     return {response:context.finish(NextResponse.redirect(target,303))};

@@ -1,7 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {parentRequestContext,privateParentResponse} from '@/modules/ParentAccess/requests';
 import {parentConfig} from '@/modules/ParentAccess/policy.mjs';
-import {playerLoginConfigured} from '@/modules/ParentAccess/player-login';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -23,6 +22,6 @@ export async function GET(request:NextRequest){
     // A pre-existing login is not a fallback for a missing/expired PKCE
     // verifier. A successful code exchange must supply its own valid session.
     const failed=error||!data.session||!data.user;
-    return context.finish(redirect(failed?'/login?error=confirmation_failed':flow==='recovery'?'/parents/reset-password':playerLoginConfigured()?'/account':'/parents/invite'));
+    return context.finish(redirect(failed?'/login?error=confirmation_failed':flow==='recovery'?'/parents/reset-password':'/parents/game-access'));
   }catch{return finish(redirect('/login?error=confirmation_failed'));}
 }

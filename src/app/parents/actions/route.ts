@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {getParentAccess} from '@/modules/ParentAccess/server';
 import {parentRequestContext,privateParentResponse,markAuthCompletion,readParentForm,ParentRequestError} from '@/modules/ParentAccess/requests';
-import {parentConfig,safeReturnPath,normalizeInviteCode,PARENT_POLICY_VERSION} from '@/modules/ParentAccess/policy.mjs';
+import {parentConfig,safeReturnPath} from '@/modules/ParentAccess/policy.mjs';
 import {lookupPlayerLogin,playerLoginConfigured} from '@/modules/ParentAccess/player-login';
 import {normalizePlayerUsername,playerUsernameReserved,PLAYER_USERNAME_POLICY_VERSION} from '@/modules/ParentAccess/username-policy.mjs';
 
@@ -12,18 +12,16 @@ const fields:Record<string,Set<string>>={
  signup:new Set(['action','next','email','password','consent']),
  recover:new Set(['action','next','email']),
  'reset-password':new Set(['action','next','password']),
- redeem:new Set(['action','next','invite_code','consent']),
  logout:new Set(['action','next']),
  'claim-username':new Set(['action','next','username','consent']),
 };
 const emailOK=(value:string)=>value.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const passwordOK=(value:string,minimum:number)=>value.length>=minimum&&value.length<=128;
-const reasons=new Set(['ok','unauthenticated','email_unconfirmed','consent_required','access_revoked','invalid_code','rate_limited']);
 
 export async function POST(request:NextRequest){
   const config=parentConfig(process.env);
   let transition:string|null=null, destination='/play';
-  const redirect=(path:string,field?:'status'|'error',code?:string)=>{const url=new URL(path,config.configured?config.siteUrl:request.url);if(field&&code)url.searchParams.set(field,code);if(destination!=='/play'&&(path==='/parents/invite'||(path==='/login'&&field==='error')))url.searchParams.set('next',destination);return markAuthCompletion(privateParentResponse(NextResponse.redirect(url,303)),transition,url.protocol==='https:');};
+  const redirect=(path:string,field?:'status'|'error',code?:string)=>{const url=new URL(path,config.configured?config.siteUrl:request.url);if(field&&code)url.searchParams.set(field,code);if(destination!=='/play'&&(path==='/parents/game-access'||(path==='/login'&&field==='error')))url.searchParams.set('next',destination);return markAuthCompletion(privateParentResponse(NextResponse.redirect(url,303)),transition,url.protocol==='https:');};
   if(!config.configured)return redirect('/parents/setup');
   let form:URLSearchParams;
   try{form=await readParentForm(request);}catch(error){return privateParentResponse(NextResponse.json({error:'request_rejected'},{status:error instanceof ParentRequestError?error.status:400}));}
@@ -37,9 +35,6 @@ export async function POST(request:NextRequest){
   if(['signup','recover'].includes(action)&&!emailOK(email))return redirect(action==='signup'?'/signup':'/forgot-password','error','invalid_request');
   if(['login','signup','reset-password'].includes(action)&&!passwordOK(password,action==='login'?8:12))return redirect((action==='reset-password'?'/parents/reset-password':action==='signup'?'/signup':'/login'),'error','invalid_password');
   if(action==='signup'&&form.get('consent')!=='on')return redirect('/signup','error','consent_required');
-  if(action==='redeem'&&form.get('consent')!=='on')return redirect('/parents/invite','error','consent_required');
-  const invite=action==='redeem'?normalizeInviteCode(form.get('invite_code')):null;
-  if(action==='redeem'&&!invite)return redirect('/parents/invite','error','invalid_code');
   const username=action==='claim-username'?normalizePlayerUsername(form.get('username')):null;
   if(action==='claim-username'){
     if(!playerLoginConfigured())return redirect('/account','error','username_unavailable');
@@ -73,7 +68,7 @@ export async function POST(request:NextRequest){
       if(access.status==='unverified')return failed(resolved?'login_failed':'email_unconfirmed');
       if(access.status==='unavailable')return failed();
       loginPending=false;
-      return go(access.active?next:'/parents/invite');
+      return go(access.active?next:'/parents/game-access');
     }
     if(action==='signup'){
       const {error}=await client.auth.signUp({email,password,options:{emailRedirectTo:new URL('/auth/confirm?flow=signup',config.siteUrl).href}});
@@ -106,11 +101,6 @@ export async function POST(request:NextRequest){
       const code=result?.reason==='rate_limited'?'rate_limited':result?.reason==='taken'?'username_taken':'username_unavailable';
       return go('/account','error',code);
     }
-    const {data,error}=await client.rpc('redeem_parent_invite',{invite_code:invite,policy_version:PARENT_POLICY_VERSION,consent:true});
-    const result=data&&typeof data==='object'&&!Array.isArray(data)?data as {ok?:unknown;reason?:unknown}:null;
-    if(error||!result||typeof result.ok!=='boolean'||typeof result.reason!=='string'||!reasons.has(result.reason))return go('/parents/invite','error','unavailable');
-    if(!result.ok||result.reason!=='ok')return go('/parents/invite','error',result.reason==='ok'?'unavailable':result.reason);
-    const refreshed=await getParentAccess(client);
-    return refreshed.active?go(next):go('/parents/invite','error','unavailable');
+    return go('/login','error','invalid_request');
   }catch{if(loginPending)clearAuthSessionCookies();return finish(redirect('/login','error',loginPending?'login_failed':'unavailable'));}
 }

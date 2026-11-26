@@ -40,7 +40,7 @@ npm run start:network
 
 本機預設入口仍是 `http://localhost:3000`，但透過 `start:network` 時走同源 `/island/`。對外 HTTPS 必須由主機平台／反向代理提供，這個命令不會購買網域、申請憑證或自行部署。開發驗證可用 `npm run dev:network`。設定、限制及驗證方法見 [NETWORK-PREVIEW.md](NETWORK-PREVIEW.md)。
 
-網路／production 模式會要求已確認 email 並取得邀請資格的家長登入；未設定 Supabase 伺服器環境時會導向設定說明，不會自動放行。舊本機雙埠 development 模式仍保留。詳見 [PARENT-ACCESS.md](PARENT-ACCESS.md)。
+網路／production 模式會要求已確認 email 並完成家長聲明的家長登入；未設定 Supabase 伺服器環境時會導向設定說明，不會自動放行。舊本機雙埠 development 模式仍保留。詳見 [PARENT-ACCESS.md](PARENT-ACCESS.md)。
 
 網路／production 預覽的即時語音暫時關閉，固定示範錄音仍可播放。家長登入程式不等於已完成公開流量的用量防護、兒童資料處理條件或 ZDR 核實，不能因此開放兒童雲端語音。口說完成、口說獎勵與必答關卡不會因為預覽而自動給分或跳過。
 

@@ -11,5 +11,5 @@ export async function requireParentGameAccess(returnTo='/play',env:ParentEnviron
   if(access.active&&access.userId)return access.userId;
   const query=new URLSearchParams({next:safeReturnPath(returnTo)});
   if(access.status==='unavailable')query.set('error','unavailable');
-  redirect((access.userId?'/parents/invite':'/login')+'?'+query.toString());
+  redirect((access.userId?'/parents/game-access':'/login')+'?'+query.toString());
 }

@@ -74,8 +74,8 @@ test('the old manual save form is collapsed and no longer the destination after 
  const panel=read('src/modules/CloudSave/CloudSavePanel.tsx');
  assert.match(panel,/<details className=\{styles\.legacyTools\}><summary>展開舊版備份工具<\/summary>[\s\S]*type="file"/);
  assert.doesNotMatch(panel,/<details[^>]*\bopen\b/);
- assert.match(read('src/app/parents/activate/route.ts'),/data\?\.active===true\?'\/play'/);
- assert.match(read('src/app/parents/game-access/page.tsx'),/if\(access\.active\)redirect\('\/play'\)/);
+ assert.match(read('src/app/parents/activate/route.ts'),/\?next:'\/parents\/game-access/);
+ assert.match(read('src/app/parents/game-access/page.tsx'),/if\(access\.active\)redirect\(next\)/);
  assert.doesNotMatch(read('src/modules/ServerProgress/OnlineAdventure.tsx'),/href="\/parents\/cloud-save"/);
 });
 test('ordinary Parent Dashboard keeps backups and phrase progress but excludes oral controls, words and transcripts',()=>{

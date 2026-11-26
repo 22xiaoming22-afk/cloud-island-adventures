@@ -300,7 +300,7 @@ test('React retains the visible game during routine rechecks, inert until verifi
 
 test('unauthenticated, uninvited and failed sessions never touch device or island storage',async()=>{
  for(const [access,failure,target] of [[{configured:true,authenticated:false,active:false},false,'login'],[{configured:true,authenticated:true,active:false},false,'invite'],[active,true,'login'],[null,false,'login']]){
-  const fixture=guardFixture(access,{failure});assert.equal(await fixture.run(),false);assert.equal(fixture.storageCalls(),0);assert.deepEqual(fixture.redirects,[(target==='login'?'/login':'/parents/invite')+'?next=%2Fisland%2Fstarter.html']);
+  const fixture=guardFixture(access,{failure});assert.equal(await fixture.run(),false);assert.equal(fixture.storageCalls(),0);assert.deepEqual(fixture.redirects,[(target==='login'?'/login':'/parents/game-access')+'?next=%2Fisland%2Fstarter.html']);
  }
 });
 
@@ -330,7 +330,7 @@ test('invalid, duplicate, oversized and inherited slot selectors are never forwa
 
 test('invite and device redirects keep only their validated slot context',async()=>{
  const invite=guardFixture({configured:true,authenticated:true,active:false},{search:'?slot=3&nickname=synthetic-private'});
- assert.equal(await invite.run(),false);assert.deepEqual(invite.redirects,['/parents/invite?next='+encodeURIComponent('/island/starter.html?slot=3')]);assert.equal(invite.storageCalls(),0);
+ assert.equal(await invite.run(),false);assert.deepEqual(invite.redirects,['/parents/game-access?next='+encodeURIComponent('/island/starter.html?slot=3')]);assert.equal(invite.storageCalls(),0);
  const device=guardFixture(active,{storage:storageFixture([[DEVICE_OWNER_KEY,PARENT_B]]),search:'?slot=test&nickname=synthetic-private'});
  assert.equal(await device.run(),false);assert.deepEqual(device.redirects,['/parents/device?next='+encodeURIComponent('/island/starter.html?slot=test')]);assert.equal(device.storage.writes.length,0);
 });
@@ -358,11 +358,12 @@ test('generated island policy stays byte-identical and both entry points gate be
  assert.ok(starter.indexOf('if(!await requireParentDevice())')<starter.indexOf('await openIslandStore('));
 });
 
-test('invite and shared forms match the server POST field contract without echoing a code',()=>{
+test('the legacy invite page redirects without rendering or forwarding the code',()=>{
  const invite=fs.readFileSync(new URL('../src/app/parents/invite/page.tsx',import.meta.url),'utf8');
  const shared=fs.readFileSync(new URL('../src/modules/ParentAccess/ParentForm.tsx',import.meta.url),'utf8');
- assert.match(invite,/name="invite_code"/);assert.doesNotMatch(invite,/name="inviteCode"/);
- assert.match(invite,/<ParentForm action="redeem"/);assert.doesNotMatch(invite,/defaultValue=|query\.(?:code|invite)|searchParams\.(?:code|invite)/);
+ assert.match(invite,/\/parents\/game-access\?next=/);
+ assert.match(invite,/safeReturnPath\(next\)/);
+ assert.doesNotMatch(invite,/invite_code|<ParentForm/);
  assert.match(shared,/action="\/parents\/actions" method="post"/);assert.match(shared,/name="consent" value="on"/);
  assert.match(shared,/Object\.prototype\.hasOwnProperty\.call\(messages,rawStatus\)/);
 });

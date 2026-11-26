@@ -17,6 +17,7 @@ before(async()=>{
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;`);
  await db.exec(original);await db.exec(sql);
+ await db.exec(migrations.find(sql=>sql.includes('Confirmed parent accounts may opt in')));
 });
 after(async()=>db?.close());
 async function user({active=true,verified=true,anonymous=false}={}){const uid=id();await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values($1,$2,case when $3 then now() else null end,$4)',[uid,'synthetic@example.invalid',verified,anonymous]);if(active)await db.query("insert into public.parent_access(user_id,state,policy_version,consented_at) values($1,'active','synthetic',now())",[uid]);return uid;}
@@ -51,12 +52,19 @@ test('cloud access requires actual confirmed, nonanonymous, active account; edit
  for(const uid of [null,await user({active:false}),await user({verified:false}),await user({anonymous:true})])await assert.rejects(read(uid),e=>e.code==='42501');
  const uid=await user({active:false});await db.query(`update auth.users set raw_user_meta_data='{"role":"admin","active":true}' where id=$1`,[uid]);await assert.rejects(read(uid),e=>e.code==='42501');
 });
-test('operator admission is not fabricated consent; only that verified parent can explicitly activate',async()=>{
- const uid=await user({active:false}),other=await user({active:false});await db.query('insert into private.game_admissions(user_id) values($1)',[uid]);
+test('verified parents can activate without an invitation, with explicit consent and revocation preserved',async()=>{
+ const uid=await user({active:false}),other=await user({active:false});
  const activate=(u,accept,p='game-access-v2-20261101')=>as(u,'select public.game_admission($1,$2) as result',[accept,p]).then(r=>r[0].result);
  assert.deepEqual(await activate(uid,false),{ok:true,active:false,eligible:true});
  assert.equal((await db.query('select count(*)::int as n from public.parent_access where user_id=$1',[uid])).rows[0].n,0);
- assert.equal((await activate(other,true)).eligible,false);assert.equal((await activate(uid,true,'wrong')).reason,'consent_required');
+ assert.equal((await activate(other,false)).eligible,true);
+ assert.equal((await activate(await user({active:false,verified:false}),true)).reason,'unverified');
+ assert.equal((await activate(await user({active:false,anonymous:true}),true)).reason,'unverified');
+ assert.equal((await activate(null,true)).reason,'unverified');
+ await assert.rejects(as(uid,'select public.redeem_parent_invite(null,null,false)'),e=>e.code==='42501');
+ await db.query("insert into private.game_admissions(user_id,revoked_at) values($1,now())",[other]);
+ assert.equal((await activate(other,true)).reason,'revoked');
+ assert.equal((await activate(uid,true,'wrong')).reason,'consent_required');
  assert.equal((await activate(uid,true)).active,true);assert.equal((await activate(uid,true)).active,true);
  await db.query("update public.parent_access set state='revoked' where user_id=$1",[uid]);assert.equal((await activate(uid,true)).reason,'revoked');
 });

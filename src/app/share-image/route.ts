@@ -74,7 +74,7 @@ export function GET() {
       src: copy,
       width: 1200,
       height: 630,
-      alt: "Skysprig. A little world above the clouds. Invited preview. skysprig.com",
+      alt: "Skysprig. A little world above the clouds. skysprig.com",
       style: { position: "absolute", inset: 0 },
     }),
     createElement("img", {

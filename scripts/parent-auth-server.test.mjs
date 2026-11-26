@@ -57,7 +57,7 @@ function fixture(options={}){
        calls.push(['from',table]);const filters=[];
        return{select(columns){calls.push(['select',columns]);return{eq(key,value){filters.push([key,value]);return this;},async maybeSingle(){calls.push(['membership',filters]);if(scenario.throwOn==='membership')throw Error('synthetic membership outage');return{data:member?{user_id:scenario.membershipUser??UID,state:'active'}:null,error:scenario.membershipError?{message:'synthetic'}:null};}};} };
      },
-     async rpc(name,args){if(name==='current_game_session'){calls.push(['game-session']);return{data:scenario.currentGameSession??true,error:scenario.sessionCheckError??null};}calls.push(['rpc',name,args]);if(scenario.throwOn==='rpc')throw Error('synthetic RPC outage');if(name==='redeem_parent_invite'&&(scenario.rpcResult?.ok||!scenario.rpcResult))member=true;return{data:scenario.rpcResult??{ok:true,reason:'ok'},error:scenario.rpcError?{message:'private provider error'}:null};},
+     async rpc(name,args){if(name==='current_game_session'){calls.push(['game-session']);return{data:scenario.currentGameSession??true,error:scenario.sessionCheckError??null};}calls.push(['rpc',name,args]);if(scenario.throwOn==='rpc')throw Error('synthetic RPC outage');if(name==='game_admission'&&scenario.rpcResult?.active===true)member=true;return{data:scenario.rpcResult??{ok:true,reason:'ok'},error:scenario.rpcError?{message:'private provider error'}:null};},
    };
  };
  function load(relative){
@@ -112,7 +112,7 @@ test('island and palace keep the destination through login, retry and invite; a 
   const retry=location(await route.POST(f.post({...fields,password:'bad'})));
   assert.equal(retry.pathname,'/login');assert.equal(retry.searchParams.get('next'),next);
   const uninvited=fixture(),invite=location(await uninvited.load('src/app/parents/actions/route.ts').POST(uninvited.post(fields)));
-  assert.equal(invite.pathname,'/parents/invite');assert.equal(invite.searchParams.get('next'),next);
+  assert.equal(invite.pathname,'/parents/game-access');assert.equal(invite.searchParams.get('next'),next);
   assert.equal(f.load('src/modules/ParentAccess/requests.ts').protectedParentEntry(next),true);
  }
 });
@@ -172,8 +172,11 @@ test('own username reader accepts only canonical own-RPC shape and hides provide
  }
  const f=fixture({throwOn:'rpc'});assert.deepEqual(JSON.parse(JSON.stringify(await f.load('src/modules/ParentAccess/username-account.ts').getOwnPlayerUsername())),{available:false,username:null});
 });
-test('successful signup confirmation chooses account setup only when username service is configured',async()=>{
- const f=fixture({usernames:true}),response=await f.load('src/app/auth/confirm/route.ts').GET(f.request('/auth/confirm?code='+code+'&flow=signup',{headers:{Cookie:'sb-synthetic-auth-token-code-verifier=synthetic-pkce-verifier'}}));assert.equal(location(response).pathname,'/account');privateHeaders(response);
+test('verified signup goes straight to game activation even when login names are available',async()=>{
+ const f=fixture({usernames:true});
+ const response=await f.load('src/app/auth/confirm/route.ts').GET(f.request('/auth/confirm?code='+code+'&flow=signup',{headers:{Cookie:'sb-synthetic-auth-token-code-verifier=synthetic-pkce-verifier'}}));
+ assert.equal(location(response).pathname,'/parents/game-access');
+ privateHeaders(response);
 });
 function privateHeaders(response){assert.match(response.headers.get('cache-control'),/private.*no-store/);assert.equal(response.headers.get('referrer-policy'),'no-referrer');}
 
@@ -200,7 +203,7 @@ test('unverified, anonymous, revoked and unavailable identities cannot become ac
 test('refreshed cookies are HttpOnly, host-only, secure on HTTPS, and survive redirects',async()=>{
  const f=fixture({refresh:true}),request=f.request('/labs/cloudhaven-link',{headers:{'x-cloud-parent-id':OTHER}});
  const {response}=await f.load('src/modules/ParentAccess/requests.ts').authorizeParentRequest(request,f.env);
- assert.equal(response.status,303);assert.equal(location(response).pathname,'/parents/invite');
+ assert.equal(response.status,303);assert.equal(location(response).pathname,'/parents/game-access');
  const cookie=response.headers.get('set-cookie');assert.match(cookie,/HttpOnly/);assert.match(cookie,/Secure/);assert.match(cookie,/SameSite=lax/i);assert.match(cookie,/Path=\//);assert.ok(!cookie.includes('Domain='));assert.ok(!cookie.includes('/unsafe'));privateHeaders(response);
 });
 test('only verified active parents inject an ID; spoofed headers and static requests never authorize',async()=>{
@@ -245,11 +248,26 @@ test('recovery is neutral and password updates require a verified server user',a
  const signedOut=fixture({user:null}),route=signedOut.load('src/app/parents/actions/route.ts');assert.equal(location(await route.POST(signedOut.post({action:'reset-password',password}))).pathname,'/login');assert.ok(!callNames(signedOut).includes('reset'));
  const active=fixture({active:true}),updated=await active.load('src/app/parents/actions/route.ts').POST(active.post({action:'reset-password',password}));assert.equal(location(updated).pathname,'/account');assert.equal(location(updated).searchParams.get('status'),'password_updated');
 });
-test('invite redemption accepts only verified parents, normalized code, exact policy and consent',async()=>{
- for(const options of [{user:null},{user:{...user,email_confirmed_at:null}}]){const f=fixture(options),response=await f.load('src/app/parents/actions/route.ts').POST(f.post({action:'redeem',invite_code:invite,consent:'on'}));assert.equal(response.status,303);assert.ok(!callNames(f).includes('rpc'));}
- const f=fixture(),response=await f.load('src/app/parents/actions/route.ts').POST(f.post({action:'redeem',invite_code:invite.toUpperCase(),consent:'on',next:'/island/'}));
- const rpc=f.calls.find(c=>c[0]==='rpc');assert.equal(rpc[1],'redeem_parent_invite');assert.deepEqual(JSON.parse(JSON.stringify(rpc[2])),{invite_code:invite,policy_version:policy.PARENT_POLICY_VERSION,consent:true});assert.equal(location(response).pathname,'/island/');
- const limited=fixture({rpcResult:{ok:false,reason:'rate_limited'}}),denied=await limited.load('src/app/parents/actions/route.ts').POST(limited.post({action:'redeem',invite_code:invite,consent:'on'}));assert.equal(location(denied).searchParams.get('error'),'rate_limited');assert.ok(!denied.headers.get('location').includes(invite));
+test('legacy invite submission cannot call a redemption RPC',async()=>{
+ const f=fixture(),response=await f.load('src/app/parents/actions/route.ts').POST(f.post({action:'redeem',invite_code:invite,consent:'on'}));
+ assert.equal(location(response).searchParams.get('error'),'invalid_request');
+ assert.ok(!callNames(f).includes('rpc'));
+ assert.ok(!response.headers.get('location').includes(invite));
+});
+test('verified inactive parents can confirm consent without a code and continue to the requested game',async()=>{
+ const next='/island/';
+ const payload={policy:'game-access-v2-20261101',consent:'on',next};
+ const f=fixture({active:false,rpcResult:{ok:true,active:true}});
+ const response=await f.load('src/app/parents/activate/route.ts').POST(f.post(payload));
+ assert.equal(location(response).pathname,next);
+ assert.deepEqual(JSON.parse(JSON.stringify(f.calls.find(c=>c[0]==='rpc'))),['rpc','game_admission',{accept:true,policy:payload.policy}]);
+ for(const options of [{user:null},{user:{...user,email_confirmed_at:null}},{active:true,currentGameSession:false}]){
+  const blocked=fixture(options);
+  assert.equal((await blocked.load('src/app/parents/activate/route.ts').POST(blocked.post(payload))).status,403);
+  assert.ok(!callNames(blocked).includes('rpc'));
+ }
+ const noConsent=fixture();
+ assert.equal((await noConsent.load('src/app/parents/activate/route.ts').POST(noConsent.post({...payload,consent:'off'}))).status,400);
 });
 test('logout changes only auth cookies and never claims success on a provider failure',async()=>{
  const f=fixture(),response=await f.load('src/app/parents/actions/route.ts').POST(f.post({action:'logout'}));assert.equal(location(response).searchParams.get('status'),'signed_out');assert.match(response.headers.get('set-cookie'),/Max-Age=0/);assert.equal(f.calls.find(c=>c[0]==='logout')[1].scope,'local');
@@ -259,7 +277,7 @@ test('confirmation exchanges only a single PKCE code with an allowed flow and cl
  const head=fixture(),inspected=await head.load('src/app/auth/confirm/route.ts').HEAD();assert.equal(inspected.status,200);assert.deepEqual(head.calls,[]);privateHeaders(inspected);
  const invalid=['token_hash=legacy&type=signup','code='+code+'&flow=email','code='+code+'&flow=unknown','code='+code+'&flow=signup&next=https://evil.example','code='+code+'&code=duplicate&flow=signup','code='+code+'&flow=signup&flow=recovery','flow=signup','code=&flow=signup','code='+code+'&flow=signup&token_hash=legacy'];
  for(const query of invalid){const f=fixture(),response=await f.load('src/app/auth/confirm/route.ts').GET(f.request('/auth/confirm?'+query));assert.equal(location(response).searchParams.get('error'),'confirmation_failed');assert.deepEqual(f.calls,[]);assert.ok(!response.headers.get('location').includes(code));}
- for(const flow of ['signup','recovery']){const f=fixture(),response=await f.load('src/app/auth/confirm/route.ts').GET(f.request('/auth/confirm?code='+code+'&flow='+flow,{headers:{Cookie:'sb-synthetic-auth-token-code-verifier=synthetic-pkce-verifier'}}));assert.equal(response.status,303);assert.equal(location(response).pathname,flow==='signup'?'/parents/invite':'/parents/reset-password');assert.ok(!response.headers.get('location').includes(code));assert.match(response.headers.get('set-cookie'),/HttpOnly/);assert.equal(f.calls.find(c=>c[0]==='confirm')[1],code);privateHeaders(response);}
+ for(const flow of ['signup','recovery']){const f=fixture(),response=await f.load('src/app/auth/confirm/route.ts').GET(f.request('/auth/confirm?code='+code+'&flow='+flow,{headers:{Cookie:'sb-synthetic-auth-token-code-verifier=synthetic-pkce-verifier'}}));assert.equal(response.status,303);assert.equal(location(response).pathname,flow==='signup'?'/parents/game-access':'/parents/reset-password');assert.ok(!response.headers.get('location').includes(code));assert.match(response.headers.get('set-cookie'),/HttpOnly/);assert.equal(f.calls.find(c=>c[0]==='confirm')[1],code);privateHeaders(response);}
 });
 test('missing verifier or failed/empty exchanges cannot borrow an existing authenticated session',async()=>{
  for(const options of [{active:true},{active:true,errors:{confirm:true}},{active:true,emptySession:true},{active:true,throwOn:'confirm'}]){
@@ -278,7 +296,7 @@ test('membership outages stay unavailable rather than pretending the verified pa
  const f=fixture({throwOn:'membership'}),response=await f.load('src/app/parents/session/route.ts').GET(f.request('/parents/session')),json=await response.json();assert.equal(json.status,'unavailable');assert.equal(json.authenticated,true);assert.equal(json.active,false);assert.equal('userId' in json,false);
 });
 test('refreshed cookies remain on error redirects after a provider exception',async()=>{
- const f=fixture({refresh:true,throwOn:'rpc'}),response=await f.load('src/app/parents/actions/route.ts').POST(f.post({action:'redeem',invite_code:invite,consent:'on'}));assert.equal(location(response).searchParams.get('error'),'unavailable');assert.match(response.headers.get('set-cookie'),/synthetic-refreshed-cookie/);privateHeaders(response);
+ const f=fixture({refresh:true,throwOn:'rpc',active:false}),response=await f.load('src/app/parents/activate/route.ts').POST(f.post({policy:'game-access-v2-20261101',consent:'on'}));assert.equal(response.status,503);assert.match(response.headers.get('set-cookie'),/synthetic-refreshed-cookie/);privateHeaders(response);
 });
 
 test('server component entrance validates Auth and membership without trusting any Proxy header',async()=>{
@@ -286,7 +304,7 @@ test('server component entrance validates Auth and membership without trusting a
   const f=fixture(options),entry=f.load('src/modules/ParentAccess/entry.ts');
   await assert.rejects(entry.requireParentGameAccess('/labs/cloudhaven-link?slot=1',f.env),error=>{
    const url=new URL(error.destination,'https://parents.example');
-   assert.equal(url.pathname,options.user===null?'/login':'/parents/invite');
+   assert.equal(url.pathname,options.user===null?'/login':'/parents/game-access');
    assert.equal(url.searchParams.get('next'),'/labs/cloudhaven-link?slot=1');
    return true;
   });
@@ -303,7 +321,7 @@ test('server component entrance validates Auth and membership without trusting a
 
 test('direct island document route rejects bypassed Proxy requests before contacting the island server',async()=>{
  for(const method of ['GET','HEAD']){
-  for(const [options,destination] of [[{user:null},'/login'],[{active:false},'/parents/invite'],[{env:{SUPABASE_URL:undefined}},'/parents/setup']]){
+  for(const [options,destination] of [[{user:null},'/login'],[{active:false},'/parents/game-access'],[{env:{SUPABASE_URL:undefined}},'/parents/setup']]){
    const f=fixture(options),route=f.load('src/app/island/[[...path]]/route.ts');
    const response=await route[method](f.request('/island/starter.html?slot=1',{method,headers:{'x-cloud-parent-id':OTHER}}),{params:Promise.resolve({path:['starter.html']})});
    assert.equal(response.status,303);assert.equal(location(response).pathname,destination);
@@ -404,7 +422,7 @@ test('pending and signed-out account pages stay reachable but protected play/roo
   }
   for(const path of ['/play','/room']){
    const f=fixture(options),result=await f.load('src/modules/ParentAccess/requests.ts').authorizeParentRequest(f.request(path),f.env);
-   assert.equal(result.response.status,303);assert.equal(location(result.response).pathname,options.user===null?'/login':'/parents/invite');assert.equal(location(result.response).searchParams.get('next'),path);privateHeaders(result.response);
+   assert.equal(result.response.status,303);assert.equal(location(result.response).pathname,options.user===null?'/login':'/parents/game-access');assert.equal(location(result.response).searchParams.get('next'),path);privateHeaders(result.response);
   }
  }
 });

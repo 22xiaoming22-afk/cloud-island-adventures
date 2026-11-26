@@ -19,7 +19,7 @@ export async function requireParentDevice({document=globalThis.document,window=g
  const next=encodeURIComponent(ownIslandPath(location));
  const leave=path=>{try{location.replace(path+'?next='+next);}catch{}return false;};
  const access=await readParentSession(fetcher);
- if(access.status!=='allowed')return leave(access.status==='inactive'?'/parents/invite':'/login');
+ if(access.status!=='allowed')return leave(access.status==='inactive'?'/parents/game-access':'/login');
  if(!isParentUserId(access.userId))return leave('/login');
  const browser=window?.addEventListener&&document?.createElement;
  // Resolve server authority before consulting the legacy device owner. An
@@ -94,7 +94,7 @@ export function mountParentIslandLifecycle({document:doc=globalThis.document,win
   heading.textContent=offline?'網路連線中斷':'確認家長登入';
   retry.textContent=offline?'重新連線':'重新載入並確認';
   curtain.style.background=offline?'rgba(23,25,27,.35)':'#17191b';
-  note.textContent=status==='replaced'?'帳號已在另一台裝置登入，此處遊戲已停止。請重新登入才能換回這台。':waiting?'正在確認原本的家長登入。確認完成前，遊戲已暫停，不能操作。':status==='auth-change'?'另一個頁面正在進行家長帳號操作。請完成後重新載入；原有進度沒有被清除。':'原本的家長登入或邀請資格已改變，或目前無法確認。請重新載入或回家長中心，原有進度沒有被清除。';
+  note.textContent=status==='replaced'?'帳號已在另一台裝置登入，此處遊戲已停止。請重新登入才能換回這台。':waiting?'正在確認原本的家長登入。確認完成前，遊戲已暫停，不能操作。':status==='auth-change'?'另一個頁面正在進行家長帳號操作。請完成後重新載入；原有進度沒有被清除。':'原本的家長登入或遊戲資格已改變，或目前無法確認。請重新載入或回家長中心，原有進度沒有被清除。';
   if(offline)note.textContent='遊戲已暫停，進度沒有重設。網路恢復後會重新確認連線，也可以按「重新連線」。';
   retry.hidden=waiting;center.hidden=waiting||offline;setPaused(status!=='allowed',status,reason);
  }});
