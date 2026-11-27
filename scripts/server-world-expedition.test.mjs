@@ -4,7 +4,7 @@ import {applyWorldIntent,freshServerWorld} from '../src/modules/ServerProgress/w
 import {atFlightEdge} from '../src/modules/ServerProgress/world-flight.mjs';
 import {packWorld,unpackWorld} from '../src/modules/ServerProgress/world-service.mjs';
 import {blocked,land,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
-import {flightState,startIslandFlight,shouldAutoLand,predictFlightDisplay,createFlightPresentation,FLIGHT_LIFT_MS,FLIGHT_TOUCHDOWN_MS} from '../outputs/sky-island-preview/rig/islandFlight.mjs';
+import {flightState,startIslandFlight,shouldAutoLand,predictFlightDisplay,createFlightPresentation,flyingSwordAngle,SWORD_ROTATION_SECONDS,FLIGHT_LIFT_MS,FLIGHT_TOUCHDOWN_MS} from '../outputs/sky-island-preview/rig/islandFlight.mjs';
 
 test('flight presentation eases up and down; the sword is gone on the touchdown frame',()=>{
  const pose=createFlightPresentation();
@@ -40,7 +40,27 @@ test('flight display moves every frame before replies, with a bounded visual lea
  for(let i=0;i<25;i++){const next=predictFlightDisplay(p,anchor,dir,.016,100,100);assert.ok(next.x<p.x);p=next;}
  for(let i=0;i<120;i++)p=predictFlightDisplay(p,anchor,dir,.016,100,100);
  assert.ok(Math.abs(p.x-anchor.x)<=2.600001);
- assert.deepEqual(predictFlightDisplay(p,anchor,{x:0,y:0},.016,100,100),anchor);
+ assert.deepEqual(predictFlightDisplay(p,anchor,{x:0,y:0},.016,100,100,dir),p);
+ const stopped=predictFlightDisplay(p,anchor,{x:0,y:0},.016,100,100);
+ assert.ok(stopped.x>p.x&&stopped.x<anchor.x);
+});
+test('delayed flight receipts must not pull the rider opposite held input',()=>{
+ for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+  const d=Math.hypot(x,y),anchor={x:50,y:50},p={x:anchor.x+x/d*2.6,y:anchor.y+y/d*2.6};
+  const stale={x:anchor.x-(x+y)/d*.35,y:anchor.y-(y-x)/d*.35};
+  const next=predictFlightDisplay(p,stale,{x,y},.016,100,100);
+  assert.deepEqual(next,p);
+  const catchingUp={x:anchor.x+x/d,y:anchor.y+y/d};
+  const resumed=predictFlightDisplay(next,catchingUp,{x,y},.016,100,100);
+  assert.ok((resumed.x-p.x)*x+(resumed.y-p.y)*y>0);
+  const turned=predictFlightDisplay(resumed,catchingUp,{x:-x,y:-y},.016,100,100);
+  assert.ok((turned.x-resumed.x)*x+(turned.y-resumed.y)*y<0);
+ }
+});
+test('the sword spins a full turn on a local clock, independent of character facing',()=>{
+ const q=SWORD_ROTATION_SECONDS/4;
+ assert.deepEqual([0,q,2*q,3*q,4*q].map((t,i)=>flyingSwordAngle(t,['left','right','back','front'][i%4])),[0,Math.PI/2,Math.PI,3*Math.PI/2,0]);
+ assert.equal(flyingSwordAngle(q,'back',true),flyingSwordAngle(2*q,'back',true));
 });
 const reload=s=>unpackWorld(JSON.parse(JSON.stringify(packWorld(s))));
 test('takeoff can hover on its shore tile, but inland or a return from open sky lands even at rest',()=>{

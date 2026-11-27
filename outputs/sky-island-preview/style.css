@@ -1224,13 +1224,22 @@ html[data-game-theme="ink-jade"] .sky-guide-card strong{
  .stage:has(>.touch-pilot:not([hidden]))>.child-symbol-key,.cave-overlay:has(>.touch-pilot:not([hidden]))>.child-symbol-key,.realm-overlay:has(>.touch-pilot:not([hidden]))>.child-symbol-key{right:132px!important}
 }
 .pocket-flight{display:none}
-@media (any-pointer:coarse), (max-width:760px){
- html:not(.pocket-open) body:not(.island-house-open) .stage:has(>#world[data-entry-state=ready]):not(:has(#build[aria-pressed=true]))>.pocket-flight:not([hidden]){
-  display:inline-flex;align-items:center;gap:6px;position:absolute;top:max(10px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 86px);z-index:12;
-  min-height:46px;padding:8px 14px;background:#ffe3a1;color:#30220f;border:2px solid #6b5027;border-radius:14px;
-  box-shadow:0 2px 6px #0006;font-size:16px;font-weight:750;
- }
- .pocket-flight::before{content:"";width:22px;height:22px;background:url("/assets/ui/jade-v1/attack.webp") center/contain no-repeat;}
+html:not(.pocket-open) body:not(.island-house-open) .stage:has(>#world[data-entry-state=ready]):not(:has(#build[aria-pressed=true]))>.pocket-flight:not([hidden]){
+ display:grid;justify-items:center;align-content:center;gap:1px;position:absolute;
+ top:43%;right:max(12px,env(safe-area-inset-right));transform:translateY(-50%);z-index:12;
+ min-width:88px;min-height:78px;padding:4px 10px 7px;touch-action:manipulation;
+ border:2px solid #f2d48e;border-radius:18px;color:#fff5d5;background:linear-gradient(#294d49,#183330);
+ box-shadow:0 3px 9px #10221fb3,inset 0 0 0 1px #52766a;font:700 15px/1.15 system-ui,sans-serif;
+}
+.pocket-flight::before,:is(.flight-menu-button,details [data-sword-travel])::before{
+ content:"";display:inline-block;background:url("/assets/ui/jade-v1/sword-flight.webp") center/contain no-repeat;
+}
+.pocket-flight::before{width:60px;height:46px}
+:is(.flight-menu-button,details [data-sword-travel])::before{width:30px;height:26px;vertical-align:middle;margin-right:6px}
+.pocket-flight:focus-visible{outline:3px solid white;outline-offset:2px}
+@media(max-height:500px){
+ html:not(.pocket-open) body:not(.island-house-open) .stage:has(>#world[data-entry-state=ready]):not(:has(#build[aria-pressed=true]))>.pocket-flight:not([hidden]){top:38%;min-height:58px;min-width:72px;font-size:14px}
+ .pocket-flight::before{width:42px;height:32px}
 }
 .island-pocket-menu,details.audio-drawer:not([open])>.audio-options{display:none!important}
 @media(any-pointer:coarse) and (max-width:1400px){

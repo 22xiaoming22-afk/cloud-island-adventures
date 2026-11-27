@@ -6,6 +6,7 @@ import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/w
 import {packWorld} from '../src/modules/ServerProgress/world-service.mjs';
 import {CAVES} from '../outputs/sky-island-preview/cave/caveContent.mjs';
 import {flightState} from '../outputs/sky-island-preview/rig/islandFlight.mjs';
+import {newSnowRun} from '../outputs/sky-island-preview/cave/snowIsland.mjs';
 
 const accountId='11111111-1111-4111-8111-111111111111',sessionId='22222222-2222-4222-8222-222222222222';
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
@@ -42,6 +43,23 @@ test('flight keeps held direction through delayed refresh; landing clears it imm
  assert.equal(actor.accept(packet(2,{kind:'land'})).ok,true);
  const landed=actor.current().snapshot.flight;
  assert.equal(landed.active,false);assert.equal(landed.position,null);assert.deepEqual(landed.input,{x:0,y:0});
+});
+test('Snow Island keeps walking through a delayed receipt and follows a tapped route after input expires',async()=>{
+ const initial=freshServerWorld(1000),run=newSnowRun();
+ initial.cave={id:'snow-island',snow:true,hall:false,input:null,run};
+ const f=fixture(initial),actor=await f.open();
+ const tick=time=>{f.setTime(time);actor.presence(true);actor.tick();return actor.current().snapshot.cave.run.hero.x;};
+ assert.ok(actor.accept(packet(1,{kind:'cave_input',x:1,y:0})).ok);
+ const at800=tick(1800),at1200=tick(2200);
+ assert.ok(at1200>at800);
+ const atExpiry=tick(2800);assert.equal(atExpiry,at1200);
+ assert.ok(actor.accept(packet(2,{kind:'snow_walk',x:19,y:38})).ok);
+ const routeStart=tick(3000);
+ assert.ok(tick(3400)>routeStart);
+ const stopped=actor.current().snapshot.cave.run.hero.x;
+ actor.presence(false);f.setTime(3800);actor.presence(true);
+ assert.equal(tick(4000),stopped);
+ await actor.close();
 });
 test('live actor acknowledges legal input while DB is stalled, without claiming a durable save',async()=>{
  const f=fixture(),actor=await f.open();const starting=actor.current().snapshot.island.world.hero;

@@ -1,6 +1,6 @@
 import {transition} from './browserQuestTransition.mjs';
 // Smooth the display between confirmed poses without inventing attacks, hits or paths.
-export function actorFrames({pace}={}){
+export function actorFrames({pace,walkScale=4}={}){
  let previous=new Map(),at=null,duration=0;
  const mix=(a,b,t)=>a+(b-a)*t;
  function pose(actor,now){
@@ -12,14 +12,14 @@ export function actorFrames({pace}={}){
    const v=from.view,dx=actor.x-v.x,dy=actor.y-v.y,d=Math.hypot(dx,dy);
    const elapsed=Math.min(50,Math.max(0,now-from.sample));from.sample=Math.max(now,from.sample);
    const step=Math.min(d,elapsed*.001*pace(actor));
-   if(step>0){v.x+=dx/d*step;v.y+=dy/d*step;v.walk+=step*4;}
+   if(step>0){v.x+=dx/d*step;v.y+=dy/d*step;v.walk+=step*walkScale;}
    if(elapsed>0)v.moving=step>.00001;
    return v;
   }
   const t=transition(now,at,duration,0,1);
   const v=from.view;v.x=mix(from.x,actor.x,t);v.y=mix(from.y,actor.y,t);
   // Drive feet with displayed travel, including the final step into an idle pose.
-  v.walk=from.walk+t*from.travel*4;v.moving=t<1&&from.travel>.005;return v;
+  v.walk=from.walk+t*from.travel*walkScale;v.moving=t<1&&from.travel>.005;return v;
  }
  function accept(actors,now){
   const next=new Map();

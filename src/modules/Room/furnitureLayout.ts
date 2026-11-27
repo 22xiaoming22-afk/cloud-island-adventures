@@ -57,7 +57,7 @@ export function furnitureAnchor(theme: string, id: string, slot?: number): Ancho
 }
 export function furnitureSlot(id: string) { return FURNITURE_ORDER.indexOf(id); }
 
-type FloorItem={id:string;slot:number;size?:'small'|'large'|'rug';preview:boolean;ratio?:number;interactive?:boolean};
+type FloorItem={id:string;slot:number;size?:'small'|'large'|'rug';ratio?:number;interactive?:boolean};
 type Bounds={left:number;right:number;top:number;bottom:number};
 const bounds=([x,y,w,h]:Anchor):Bounds=>({left:x-w/2,right:x+w/2,top:y-h,bottom:y});
 const intersection=(a:Bounds,b:Bounds,gap=0)=>Math.max(0,Math.min(a.right+gap,b.right)-Math.max(a.left-gap,b.left))*Math.max(0,Math.min(a.bottom+gap,b.bottom)-Math.max(a.top-gap,b.top));
@@ -65,21 +65,27 @@ export const roomFriendLane={left:65,right:74};
 
 // Pack the visible items, without migrating saved slots. Chosen floor
 // spots take priority; the usual spots are preferences, not fixed positions.
-export function roomFurnitureLayout(theme:string,items:FloorItem[],hasFriend:boolean,stageWidth:number,stageHeight:number){
+export function roomFurnitureLayout(theme:string,items:FloorItem[],hasFriend:boolean,stageWidth:number,stageHeight:number,fixed?:ReadonlyMap<number,Anchor>){
  const placements=new Map<number,Anchor>();
  const occupied:Bounds[]=[{left:40,right:60,top:32,bottom:100},{left:0,right:16,top:84,bottom:100},{left:86,right:100,top:80,bottom:90}];
  if(hasFriend)occupied.push({left:roomFriendLane.left-7,right:roomFriendLane.right+7,top:33,bottom:91});
  const floor=theme==='forest'?61:theme==='cloud'||theme==='starlight'?65:68;
- const usual=items.map(item=>{
+ const usual=items.flatMap(item=>{
+  const previous=fixed?.get(item.slot);
+  if(previous){
+   placements.set(item.slot,previous);
+   if(item.size!=='rug')occupied.push(bounds(previous));
+   return [];
+  }
   const anchor:Anchor=[...furnitureAnchor(theme,item.id,item.slot)];
   if(item.ratio&&stageWidth&&stageHeight&&item.size!=='rug'){
    const ratio=item.ratio*stageHeight/stageWidth;
    anchor[2]=Math.min(anchor[2],anchor[3]*ratio);
    anchor[3]=Math.min(anchor[3],anchor[2]/ratio);
   }
-  return {item,anchor};
+  return [{item,anchor}];
  });
- usual.sort((a,b)=>Number(a.item.preview)-Number(b.item.preview)||Number(b.item.size==='large')-Number(a.item.size==='large')||Number(b.item.slot>=10)-Number(a.item.slot>=10)||b.anchor[2]*b.anchor[3]-a.anchor[2]*a.anchor[3]||a.item.slot-b.item.slot);
+ usual.sort((a,b)=>Number(b.item.size==='large')-Number(a.item.size==='large')||Number(b.item.slot>=10)-Number(a.item.slot>=10)||b.anchor[2]*b.anchor[3]-a.anchor[2]*a.anchor[3]||a.item.slot-b.item.slot);
  for(const {item,anchor} of usual){
   if(item.size==='rug'){placements.set(item.slot,anchor);continue;}
   const [preferredX,preferredY,width,height]=anchor;
@@ -120,6 +126,7 @@ export function furnitureImage(theme: string, id: string) {
   if (extra) return extra.image;
   if (["lotus-bowl", "jade-rabbit", "toy-basket", "little-drum", "tea-table", "folding-screen", "spinning-top", "brocade-ball", "rocking-deer", "ring-toss"].includes(id)) return `/assets/room/decorations/${id}-v1.png`;
   const variant = ["forest", "bamboo", "snow", "maple"].includes(theme) ? "forest" : ["cloud", "starlight"].includes(theme) ? "moon" : "jade";
+  if (variant === "moon" && id === "fox-plush") return "/assets/room/decorations/moon-fox-plush-v9.png";
   return `/assets/room/decorations/${variant}-${id}-v8.png`;
 }
 

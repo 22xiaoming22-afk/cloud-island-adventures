@@ -4,7 +4,9 @@ import {beginSkyAttack,releaseSkyAttack,stepSkyDash,stepSkyShots,clearSkyAttack}
 // Flight is transient: saves always restore the last safe island position.
 export function flightState(){return {active:false,anchor:null,goal:null,target:null,foes:[],seeded:false,cooldown:0,invulnerable:0,age:0,patrolAge:0,angle:0,landing:0,attackers:[],patrolOrigin:null,skyWorld:null};}
 export function flightHeading(facing){return {right:0,left:Math.PI,front:Math.PI/2,back:-Math.PI/2}[facing]??0;}
-export function turnFlightSword(f,facing,dt){const wanted=flightHeading(facing),delta=Math.atan2(Math.sin(wanted-f.angle),Math.cos(wanted-f.angle));f.angle+=delta*Math.min(1,Math.max(0,dt)*12);return f.angle;}
+export const SWORD_ROTATION_SECONDS=4;
+// Only the mount spins. Its phase must not depend on server snapshots or steering.
+export const flyingSwordAngle=(time,facing,reduced=false)=>reduced?flightHeading(facing):(time%SWORD_ROTATION_SECONDS)*2*Math.PI/SWORD_ROTATION_SECONDS;
 export function isFlightShore(p,isLand){
  const x=Math.round(p.x),y=Math.round(p.y);
  return isLand(x,y)&&(!isLand(x+1,y)||!isLand(x-1,y)||!isLand(x,y+1)||!isLand(x,y-1));
@@ -43,13 +45,26 @@ export function createFlightPresentation(){
 }
 // Visual only: keep the same speed as the server, with a bounded lead.
 // Never predict landing or allow flight to continue while a landing is pending.
-export function predictFlightDisplay(position,anchor,input,dt,width,height){
- const d=Math.hypot(input.x,input.y);
- if(!d||!Number.isFinite(dt)||dt<=0)return anchor;
- const x=position.x+input.x/d*FLIGHT_SPEED*Math.min(.05,dt),y=position.y+input.y/d*FLIGHT_SPEED*Math.min(.05,dt);
- if(!flightBounds({x,y},width,height))return position;
- const dx=x-anchor.x,dy=y-anchor.y,lead=Math.hypot(dx,dy),scale=lead>2.6?2.6/lead:1;
- return {x:anchor.x+dx*scale,y:anchor.y+dy*scale};
+export function predictFlightDisplay(position,anchor,input,dt,width,height,serverDirection){
+ if(!Number.isFinite(dt)||dt<=0)return position;
+ const distance=Math.hypot(input.x,input.y),step=FLIGHT_SPEED*Math.min(.05,dt);
+ const dx=position.x-anchor.x,dy=position.y-anchor.y;
+ if(!distance){
+  // A release is not confirmed while the server still reports the earlier
+  // held direction. Don't pull back toward a position it is still advancing.
+  if(serverDirection&&dx*serverDirection.x+dy*serverDirection.y>0)return position;
+  const gap=Math.hypot(dx,dy);
+  if(gap<=step)return anchor;
+  return {x:position.x-dx/gap*step,y:position.y-dy/gap*step};
+ }
+ const ux=input.x/distance,uy=input.y/distance;
+ const lead=FLIGHT_SPEED*.5,along=dx*ux+dy*uy,across=dx*uy-dy*ux;
+ // Cap the step along the player's heading. Snapping the proposed point onto
+ // a circle around a stale receipt can otherwise pull the rider backwards.
+ const room=Math.sqrt(Math.max(0,lead*lead-across*across))-along;
+ const travel=Math.min(step,Math.max(0,room));
+ const next={x:position.x+ux*travel,y:position.y+uy*travel};
+ return flightBounds(next,width,height)?next:position;
 }
 export const SKY_PATROL_COUNT=24;
 export const SKY_RESPAWN_SECONDS=120;

@@ -24,6 +24,7 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
   let previewDecorationId: string | null = null, previewSlot = 0;
   let movingFriend: ReturnType<typeof createCompanion> | null = null;
   let reflowDecorations=()=>{};
+  let furniturePlacement: {scene: string; slots: readonly string[]; anchors: ReturnType<typeof roomFurnitureLayout>; locked: boolean} | undefined;
   const artworkRatios=new Map<string,number>();
   const decorationObserver=new ResizeObserver(()=>reflowDecorations());
   decorationObserver.observe(stage);
@@ -97,23 +98,35 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
     if (!savedRoom) return;
     const previewItem = ROOM_DECORATIONS.find(item => item.id === previewDecorationId);
     const layout = displayedTheme === savedRoom.theme ? savedRoom.decorations : savedRoom.decorationLayouts?.[displayedTheme] ?? [];
-    const visible=ROOM_SPOTS.flatMap((_, index) => {
-      const id = previewItem && previewSlot === index ? previewItem.id : layout[index];
-      const isPreview = Boolean(previewItem && previewSlot === index);
-      if (!isPreview && (id === previewItem?.id || !savedRoom!.unlockedDecorationIds.includes(id))) return [];
+    const renderItems=(preview=false)=>ROOM_SPOTS.flatMap((_, index) => {
+      const candidate = preview ? previewItem : undefined;
+      const id = candidate && previewSlot === index ? candidate.id : layout[index];
+      const isPreview = Boolean(candidate && previewSlot === index);
+      if (!isPreview && (id === candidate?.id || !savedRoom!.unlockedDecorationIds.includes(id))) return [];
       const item = ROOM_DECORATIONS.find(item => item.id === id);
-      return item?[{item,id:item.id,slot:index,size:item.size,preview:isPreview,interactive:Boolean(onFurniture&&!isPreview&&roomItemCue(item,false))}]:[];
+      return item?[{item,id:item.id,slot:index,size:item.size,preview:isPreview,interactive:Boolean(onFurniture&&roomItemCue(item,false))}]:[];
     });
+    const savedItems=renderItems(),visible=previewItem?renderItems(true):savedItems;
     const nodes=new Map<number,HTMLElement>();
     let pendingArt=0;
     reflowDecorations=()=>{
-      const placements=roomFurnitureLayout(displayedTheme,visible.map(entry=>({...entry,ratio:artworkRatios.get(furnitureImage(displayedTheme,entry.id))})),Boolean(movingFriend),stage.clientWidth,stage.clientHeight);
+      const width=stage.clientWidth,height=stage.clientHeight,hasFriend=Boolean(movingFriend);
+      const scene=JSON.stringify([displayedTheme,width,height,hasFriend]);
+      const prior=furniturePlacement?.scene===scene?furniturePlacement:undefined;
+      // Keep the existing footprints through preview and commit. A different
+      // room or viewport still gets a layout sized for that view.
+      const replaced=savedItems.some(({id,slot})=>prior?.anchors.has(slot)&&prior.slots[slot]!==id);
+      const locked=Boolean(prior?.locked||replaced);
+      const arrange=(items:typeof visible,fixed?:ReturnType<typeof roomFurnitureLayout>)=>roomFurnitureLayout(displayedTheme,items.map(entry=>({...entry,ratio:artworkRatios.get(furnitureImage(displayedTheme,entry.id))})),hasFriend,width,height,fixed);
+      const anchors=arrange(savedItems,locked?prior?.anchors:undefined);
+      furniturePlacement={scene,slots:layout,anchors,locked};
+      const placements=previewItem?arrange(visible,locked||anchors.has(previewSlot)?anchors:undefined):anchors;
       for(const [index,[x,y,width,height]] of placements){
         Object.assign(nodes.get(index)!.style,{left:`${x}%`,bottom:`${100-y}%`,width:`${width}%`,height:`${height}%`});
       }
     };
     for(const {item,slot:index,preview:isPreview,interactive} of visible) {
-      const el=interactive?document.createElement('button'):document.createElement('div');
+      const el=interactive&&!isPreview?document.createElement('button'):document.createElement('div');
       if(onFurniture&&el instanceof HTMLButtonElement){
         el.type='button';el.dataset.roomListen='';el.setAttribute('aria-label',`Hear ${item.name}`);el.onclick=()=>onFurniture(item);
       }

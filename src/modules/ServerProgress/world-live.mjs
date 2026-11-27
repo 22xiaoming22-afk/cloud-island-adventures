@@ -120,9 +120,12 @@ export async function openLiveWorld({accountId,sessionId,io,clock=Date.now,makeI
   if(dirtySince!==null&&now-dirtySince>=maxUnsavedMs){if(phase!=='saving')publish({type:'save_pending',error:'save_timeout'});phase='saving';active=false;clearControls(world);}
   if(!background&&now-lastPulse>3000){active=false;clearControls(world);}
   if(active&&phase==='active'&&now-world.last>=200){
-   // Flight direction is refreshed by ordered network intents. Give it room
-   // for a delayed reply without extending cave controls or tab/disconnect safety.
-   if(now-lastInput>(world.flight?.active?1600:800))clearControls(world);
+   // Snow and flight can hold a direction through a delayed command receipt.
+   // An explicitly requested snow route is already managed by the server.
+   if(now-lastInput>(world.flight?.active||world.cave?.snow?1600:800)){
+    if(world.cave?.snow)world.cave.input=null;
+    else clearControls(world);
+   }
    const command=world.cave?{kind:'cave_input',x:world.cave.input?.x||0,y:world.cave.input?.y||0}:world.flight?.active?{kind:'flight_input',x:world.flight.input?.x||0,y:world.flight.input?.y||0}:{kind:'outdoor_tick'};
    const result=applyWorldIntent(world,command,now,{trailActive:!background});if(result.ok)changed(result.next);
   }

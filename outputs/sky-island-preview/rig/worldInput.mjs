@@ -79,7 +79,15 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  const buildingCommands=new Set(['build','blueprint','move_building','rotate_building','remove','undo_build']);
  const friendly={wrong_answer:'Try another phrase.',not_alive:'Return to your friend and try again.',protected:'Walk into the wild to fight.',out_of_range:'Move closer first.',blocked:'That path is blocked.',unknown_target:'That target is gone.',cooldown:'Almost ready. Try again.',invalid_construction:'That piece cannot go here.',conflict:'Your cloud progress changed. Check your connection to reload it.'};
  function show(envelope,keep=false){if(undoButton)undoButton.hidden=!envelope.snapshot?.canUndoBuild;if(selected&&!envelope.snapshot.island.world.tiles.some(([key])=>key===selected.x+','+selected.y))clearSelection();if(pendingBuild&&!client.live&&envelope.revision!==pendingBuild.revision)preview(null);if(!keep)motion.clear(envelope.snapshot.island.world.hero);apply(envelope,keep);if(pendingBuild&&client.live&&buildingVersion()!==pendingBuild.revision)preview(null);connection.clear();needsCheck=false;checkSessionOnly=false;}
- const unsubscribe=client.subscribe?.(envelope=>{if(stopped||busy||needsCheck)return;const hero=envelope.snapshot.island.world.hero;
+ const unsubscribe=client.subscribe?.(envelope=>{if(stopped||needsCheck)return;
+  if(busy){
+   // A movement receipt can wait while state frames keep arriving. Paint
+   // those snow poses without acknowledging, clearing, or reordering input.
+   const current=cave(),next=envelope.snapshot.cave;
+   if(activeKind==='cave_input'&&current?.snow&&next?.snow&&current.hall===next.hall)apply(envelope,true);
+   return;
+  }
+  const hero=envelope.snapshot.island.world.hero;
   const base=motion.base(),samePosition=hero.x===base.x&&hero.y===base.y;
   if(snowTrip&&!samePosition&&!retrySnowTrip()){stopRoute();message("Could not reach the Snow Island gate.");}
   const keep=!!motion.pending()&&samePosition;
@@ -314,7 +322,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  const more=document.createElement('button');more.textContent='Practise more phrases';more.type='button';more.hidden=true;bar.append(more);
  async function openRealmCards(){if(openingQuestion||!ready()||needsCheck)return;openingQuestion=true;clearDirection();try{while(busy&&ready()&&!stopped)await wait(25);const v=cave();if(v?.realm&&await send({kind:'realm_begin'}))realmCards.open(v.id);}finally{openingQuestion=false;}}
  more.onclick=openRealmCards;const layouts=new Map(REALMS.map(r=>[r.id,realmLayout(r.id)]));
- const fly=document.createElement('button');fly.type='button';bar.append(fly);fly.onclick=travel;
+ const fly=document.createElement('button');fly.type='button';fly.className='flight-menu-button';bar.append(fly);fly.onclick=travel;
  const pocketFly=document.createElement('button');pocketFly.className='pocket-flight';pocketFly.type='button';pocketFly.dataset.swordTravel='1';pocketFly.hidden=true;document.querySelector('.stage').append(pocketFly);
  let pendingLand=false;
  function travel(){if(!ready()||stopped||needsCheck||cave())return;
@@ -399,11 +407,11 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
     if(!busy&&!motion.pending()&&!route.length&&after&&(after.kind!=='home_enter'||!groundMoving())){const action=after;after=null;if(action.kind==='attack')windup(world().objects.find(o=>o.id===action.target),'attack');void send(action).then(ok=>{if(ok&&action.kind==='cave_enter'&&action.id==='snow-island')snowTrip=null;});return;}
    }else if(build){stopRoute();if(!busy){const batch=motion.next(ms,true);if(batch){void send(batch);return;}
     if(placements.length&&!motion.pending()){const cmd=placements[0];void send(cmd).finally(()=>{if(placements[0]===cmd)placements.shift();});return;}}}
-   const wanted=thumb.x||thumb.y?thumb:caveDir,confirmedDirection=flying?air().input:current&&!current.realm?current.input:null;
+   const wanted=thumb.x||thumb.y?thumb:current?.snow?held.read():caveDir,confirmedDirection=flying?air().input:current&&!current.realm?current.input:null;
    const changed=(flying||current&&!current.realm)&&(wanted.x!==(confirmedDirection?.x||0)||wanted.y!==(confirmedDirection?.y||0));
    if(busy||motion.pending()||ms<pulseDue&&!changed)return;
    if(queuedSwing){const targetScene=queuedSwing;queuedSwing=null;if(targetScene===sceneKey()){key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});return;}}
-   const dir=thumb.x||thumb.y?thumb:caveDir;
+   const dir=wanted;
    if(flying){if(changed||dir.x||dir.y){pulseDue=ms+300;void send({kind:'flight_input',...dir});}}
    else if(current&&(dir.x||dir.y||current.input||current.run.path?.length||current.run.strike||current.run.enemies.some(e=>e.hp>0))){pulseDue=ms+410;void send({kind:'cave_input',...dir});}
    else if(client.live)return; // The live worker, not client polling, advances monsters.
