@@ -28,11 +28,13 @@ function DecorationArt({source, name, index}: {source: string; name: string; ind
     onError={useThumb ? () => setFailed(thumb) : undefined} />;
 }
 
-export function DecorationCollection({room, coins, onChange, onBuyDecoration, kind, onSlot, preview, onPreview, onNotice, onListen, previewingRoom, displayTheme}: Props) {
+export function DecorationCollection({room, coins, onChange, onBuyDecoration, kind, slot: previewSlot, onSlot, preview, onPreview, onNotice, onListen, previewingRoom, displayTheme}: Props) {
   const [selectedSpot, setSelectedSpot] = useState(-1);
   const shelf = useRef<HTMLElement>(null);
   const showThumbnail=useShelfArt(shelf,kind,"data-furniture-art");
   const items = ROOM_DECORATIONS.filter(item => kind === "all" || (item.kind ?? "furniture") === kind);
+  const firstOpen = Array.from({length: 10}, (_, i) => room.decorations[i] ?? "none").indexOf("none");
+  const placedItems = room.decorations.map(id => ROOM_DECORATIONS.find(other => other.id === id));
   return <section ref={shelf} aria-label="Furniture and floor toys">
     <p className="sanctuary-footnote">Tap a picture to listen. Tap an easy word again to hear a short line.</p>
     <div className="sanctuary-filters" aria-label="Choose a floor spot">
@@ -46,13 +48,14 @@ export function DecorationCollection({room, coins, onChange, onBuyDecoration, ki
     {preview && <button className="sanctuary-wide" onClick={() => onPreview(null)}>End room preview</button>}
     {items.map((item,index) => {
       const existingSlot = room.decorations.indexOf(item.id);
-      const slot = selectedSpot >= 10 ? selectedSpot : existingSlot >= 0 && existingSlot < 10 ? existingSlot : Array.from({length: 10}, (_, i) => room.decorations[i] ?? "none").findIndex(id => id === "none");
-      const occupied = slot >= 0 && Boolean(room.decorations[slot] && room.decorations[slot] !== "none" && room.decorations[slot] !== item.id);
+      const autoSlot = existingSlot >= 0 && existingSlot < 10 ? existingSlot : firstOpen;
+      const chooseReplacement = selectedSpot < 0 && autoSlot < 0;
+      const slot = selectedSpot >= 0 ? selectedSpot : chooseReplacement && preview === item.id ? previewSlot : autoSlot;
+      const displaced = placedItems[slot]?.id !== item.id ? placedItems[slot] : undefined;
       const fits = slot < 10 || canUseFloorSpot(item.id);
       const owned = room.unlockedDecorationIds.includes(item.id);
-      const placed = room.decorations.includes(item.id);
+      const placed = existingSlot >= 0;
       const atTarget = placed && existingSlot === slot;
-      const elsewhere = room.decorations.includes(item.id);
       const showArt = showThumbnail(item.id,index);
       return <article key={item.id} className={`sanctuary-item ${placed ? "sanctuary-item--equipped" : ""}`} data-furniture-art={showArt ? undefined : item.id}>
         <button type="button" className="sanctuary-art-listen" aria-label={`Hear ${item.name}`} onClick={()=>onListen(item)}>
@@ -61,15 +64,33 @@ export function DecorationCollection({room, coins, onChange, onBuyDecoration, ki
         </button>
         <div><small>{placed ? "PLACED HERE" : owned ? "OWNED" : `${item.cost} COINS`}</small><h3>{item.name}</h3>
           <div className="sanctuary-item-actions">
-            <button disabled={!fits || occupied || slot < 0} aria-pressed={preview === item.id} onClick={() => { onSlot(slot); onPreview(preview === item.id ? null : item.id); }}>{preview === item.id ? "End preview" : "Preview"}</button>
+            {chooseReplacement && <label className="room-replace-picker">Replace which item?{" "}
+              <select aria-label={`Choose what to replace with ${item.name}`} value={slot} onChange={event => {
+                const index = Number(event.target.value);
+                if (index >= 0) onSlot(index);
+                onPreview(index >= 0 ? item.id : null);
+              }}>
+                <option value={-1}>Choose furniture…</option>
+                {placedItems.map((old, index) => {
+                  if (index >= 10 && !canUseFloorSpot(item.id)) return null;
+                  if (old?.id === item.id) return null;
+                  return old && <option value={index} key={index}>{old.name}</option>;
+                })}
+              </select>
+            </label>}
+            {!chooseReplacement && <button disabled={!fits || slot < 0} aria-pressed={preview === item.id} onClick={() => { onSlot(slot); onPreview(preview === item.id ? null : item.id); }}>{preview === item.id ? "End preview" : "Preview"}</button>}
             {placed && <button disabled={previewingRoom} onClick={async () => { const next = placeDecoration(room, "none", room.decorations.indexOf(item.id)); if (next && await onChange(next)!==false) { onPreview(null); onNotice("Put away · still yours"); } }}>Put away</button>}
-            <button className="primary" disabled={previewingRoom || atTarget || occupied || !fits || slot < 0 || (!owned && coins < item.cost)} onClick={async () => {
-              onPreview(null);
+            <button className="primary" disabled={previewingRoom || atTarget || !fits || slot < 0 || (!owned && coins < item.cost)} onClick={async () => {
               if (owned) {
                 const next = placeDecoration(room, item.id, slot);
-                if (next && await onChange(next)!==false) onNotice("Room saved");
-              } else if(await onBuyDecoration(item, slot)!==false) onNotice(`${item.name} is yours!`, true);
-            }}>{!fits ? "Use auto arrange" : occupied ? "Spot full · put item away" : atTarget ? "Placed" : slot < 0 ? "Room full · put one away" : owned ? elsewhere ? "Move here" : "Place here" : `Buy · ${item.cost} ◈`}</button>
+                if (!next || await onChange(next) === false) return;
+                onNotice(displaced ? `${displaced.name} put away · still yours` : "Room saved");
+              } else {
+                if (await onBuyDecoration(item, slot) === false) return;
+                onNotice(displaced ? `${item.name} is yours! ${displaced.name} put away.` : `${item.name} is yours!`, true);
+              }
+              onPreview(null);
+            }}>{!fits ? "Use auto arrange" : atTarget ? "Placed" : chooseReplacement || displaced ? owned ? "Replace" : `Buy & replace · ${item.cost} ◈` : owned ? placed ? "Move here" : "Place here" : `Buy · ${item.cost} ◈`}</button>
           </div>
         </div>
       </article>;

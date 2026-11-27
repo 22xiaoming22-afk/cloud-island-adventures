@@ -5,7 +5,7 @@ import {once} from 'node:events';
 import sharp from 'sharp';
 import {createIslandServer} from '../outputs/sky-island-preview/server.mjs';
 import {newSnowRun,newSnowHallRun} from '../outputs/sky-island-preview/cave/snowIsland.mjs';
-import {snowDeliveryImages,snowEntryArtwork,snowApproachArtwork,prepareSnowVisit} from '../outputs/sky-island-preview/rig/snowPreparation.mjs';
+import {snowDeliveryImages,snowEntryArtwork,snowApproachArtwork,loadConnectedSnowArtwork,prepareSnowVisit} from '../outputs/sky-island-preview/rig/snowPreparation.mjs';
 import {snowMotionPlacement} from '../outputs/sky-island-preview/rig/snowMotion.mjs';
 import {SNOW_MOTION_FITS} from '../outputs/sky-island-preview/rig/snowMotionFits.mjs';
 import {islandEntryImages} from './island-entry-images.mjs';
@@ -30,6 +30,25 @@ test('pending walk keeps the real creature visible, with its original action pos
  const args=[{x:20,y:30},100,0,{'snow-puff':im},SNOW_MOTION_FITS];
  assert.deepEqual(snowMotionPlacement(enemy,...args).pose,{bank:'action',frame:0});
  assert.deepEqual(snowMotionPlacement({...enemy,warn:.5},...args).pose,{bank:'action',frame:3});
+});
+
+test('connected Snow Island and Ice Hall can open before optional walk frames download',async()=>{
+ for(const run of [newSnowRun(5),newSnowHallRun(5)]){
+  const requests=[];
+  assert.equal(await loadConnectedSnowArtwork(run,async id=>{
+   requests.push(id);
+   return id.endsWith('-walk')?new Promise(()=>{}):true;
+  },50),true);
+  assert.ok(requests.includes(run.layout.id==='snow-hall'?'hall-ground':'ground-soft'));
+  assert.ok(requests.every(id=>!id.endsWith('-walk')));
+ }
+});
+
+test('connected snow preparation times out and can retry a missing essential image',async()=>{
+ const run=newSnowRun(5);
+ assert.equal(await loadConnectedSnowArtwork(run,id=>id==='ground-soft'?new Promise(()=>{}):true,5),false);
+ assert.equal(await loadConnectedSnowArtwork(run,async id=>id!=='ground-soft'),false);
+ assert.equal(await loadConnectedSnowArtwork(run,async()=>true),true);
 });
 
 test('a failed or cancelled loading stage does not release the scene',async()=>{

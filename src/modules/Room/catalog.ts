@@ -121,7 +121,6 @@ export const ROOM_DECORATIONS: RoomDecoration[] = [
 export const ROOM_SPOTS = ["Plant corner", "Rug area", "Bookcase wall", "Lantern corner", "Cushion area", "Boat area", "Bed area", "Train area", "Plush area", "Blocks area", ...EXTRA_FLOOR_SPOTS.map(spot => spot.name)];
 export function placeDecoration(room: RoomProgress, id: string, slot: number): RoomProgress | null {
   if (slot >= 10 && id !== "none" && !canUseFloorSpot(id)) return null;
-  if (slot >= 10 && id !== "none" && room.decorations[slot] && room.decorations[slot] !== "none" && room.decorations[slot] !== id) return null;
   if (!Number.isInteger(slot) || slot < 0 || slot >= ROOM_SPOTS.length || (id !== "none" && (!ROOM_DECORATIONS.some(item => item.id === id) || !room.unlockedDecorationIds.includes(id)))) return null;
   const decorations = Array.from({length: ROOM_SPOTS.length}, (_, index) => room.decorations[index] ?? "none");
   // One purchase owns one reusable object, not six copies of it.

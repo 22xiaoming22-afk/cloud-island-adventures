@@ -2,8 +2,9 @@ import {islandURL} from './siteRuntime.mjs';
 import {drawPlayerOverhead} from './playerOverhead.mjs';
 import {maxHeroHp} from './speakingHealth.mjs';
 import {syncRunHeroHealth,syncRunHealthToWorld} from './heroHealth.mjs';
-import {SNOW_ART,SNOW_START,SNOW_GATE,SNOW_REGIONS,SNOW_BOSS_HP,SNOW_BUILDINGS,SNOW_HALL_START,snowLand,newSnowHallRun,claimSnowHallVictory,newSnowRun,stepSnow,snowCreature,claimSnowVictory,normalizeSnowProgress} from '../cave/snowIsland.mjs';
-import {caveRoute,caveAttack} from '../cave/caveEngine.mjs';
+import {SNOW_ART,SNOW_START,SNOW_GATE,SNOW_REGIONS,SNOW_BOSS_HP,SNOW_BUILDINGS,SNOW_HALL_START,snowLand,newSnowHallRun,claimSnowHallVictory,newSnowRun,stepSnow,snowCreature,snowTravelPace,claimSnowVictory,normalizeSnowProgress} from '../cave/snowIsland.mjs';
+import {caveRoute,caveAttack,CAVE_WALK_SPEED} from '../cave/caveEngine.mjs';
+import {caveDisplayMotion} from './caveDisplayMotion.mjs';
 import {adventureArtwork} from './decodedArtwork.mjs';
 import {createAdventureRig} from './adventureRig.mjs';
 import {rareArmorLoadout,rareDamage,rareGuard} from './snowIslandWear.mjs';
@@ -30,11 +31,11 @@ import {drawSnowLake} from './snowLake.mjs';
 import {heroDrawSize} from './heroSize.mjs';
 import {createHeroHitFeedback} from './heroHitFeedback.mjs';
 import {snowMainTrail,snowTrailScenery} from './snowTrailScenery.mjs';
-import {SNOW_REQUIRED_ART,SNOW_ICE_GATE,snowEntryArtwork,snowApproachArtwork,prepareSnowVisit} from './snowPreparation.mjs';
+import {SNOW_REQUIRED_ART,SNOW_ICE_GATE,snowEntryArtwork,snowApproachArtwork,loadConnectedSnowArtwork,prepareSnowVisit} from './snowPreparation.mjs';
 
 // Independent scene: world coordinates, actors and transient combat never
 // replace the home island's hero, objects, buildings or active save key.
-export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDefeat=()=>{},getWorldScale=()=>1,canEnter=()=>true,preview=false,sharedHero,cloudSend=null,cloudAttack=()=>{},drawTrail=()=>[]}){
+export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDefeat=()=>{},getWorldScale=()=>1,canEnter=()=>true,preview=false,sharedHero,cloudSend=null,cloudAttack=()=>{},readDirection=()=>({x:0,y:0}),drawTrail=()=>[]}){
  const css=document.createElement('link');css.rel='stylesheet';css.href=islandURL('/snow-island.css');document.head.append(css);
  const overlay=document.createElement('section');overlay.className='snow-island';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Snow Island');
  overlay.innerHTML='<header><div><small>A NEW BIG ISLAND</small><h2>Snow Island</h2></div><strong data-health></strong><button data-pause>Pause</button><button data-leave data-action-icon="home">Go home</button></header><div class="snow-boss" hidden><b>Snow King</b><progress max="30" value="30"></progress><span></span></div><canvas tabindex="0" role="img" aria-label="Snow Island map. Click to walk. Click a monster to attack."></canvas><div class="snow-hint" role="status" aria-live="polite"></div><footer><span data-region>Snow Camp</span><button data-gate hidden>Enter Ice Hall</button><button data-attack>Attack · Space</button></footer><div class="snow-result" hidden role="dialog" aria-modal="true" aria-label="Snow Island result"><article><div class="snow-boss-picture"></div><small>SNOW ISLAND</small><h2></h2><p></p><button data-again>Keep exploring</button><button data-home data-action-icon="home">Go home</button></article></div>';
@@ -42,7 +43,11 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  const heroHitFeedback=createHeroHitFeedback(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const health=overlay.querySelector('[data-health]'),hint=overlay.querySelector('.snow-hint'),bossHud=overlay.querySelector('.snow-boss'),result=overlay.querySelector('.snow-result');
  const retry=document.createElement('button');retry.dataset.retry='';retry.textContent='Try loading again';retry.hidden=true;overlay.querySelector('footer').prepend(retry);
- retry.onclick=()=>{if(open&&!ready&&!retry.disabled){open=false;void enter();}};
+ retry.onclick=()=>{
+  if(!open||ready||retry.disabled)return;
+  if(cloudSend){void loadCloudScene();return;}
+  open=false;void enter();
+ };
  bossHud.querySelector('progress').max=SNOW_BOSS_HP;bossHud.querySelector('progress').value=SNOW_BOSS_HP;
  const bossAttack=document.createElement('button');bossAttack.textContent='Tap to attack';bossHud.append(bossAttack);
  bossAttack.onclick=()=>{if(open&&ready&&!paused&&result.hidden){const boss=run.enemies.find(e=>e.boss&&e.hp>0);if(boss){run.target=boss.id;attack();}}};
@@ -51,6 +56,8 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  const animation=createFrameLoop(frame),coasts=new Map(),terrainView=createTerrainViewport(),pictures=new Map(),lastFailure=new Map();let visit=0,changingHall=false,nextPrefetch=0;
  const pausePainting=createPausePainting();
  let run=null,open=false,paused=false,last=0,W=900,H=600,z=1,ox=0,oy=0,ready=false,hallTile=null,campHeal=0,saveAt=0,hintUntil=0,wasBoss=false;
+ const cloudHeroMotion=caveDisplayMotion((x,y)=>run.layout.floor.has(`${Math.round(x)},${Math.round(y)}`));
+ let cloudDirection=null;
  function load(id,priority=8){
   if(art[id])return Promise.resolve(art[id]);
   const url=SNOW_REQUIRED_ART[id];
@@ -63,7 +70,13 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
   pictures.set(id,job);return job;
  }
  function warmScene(scene){return Promise.all(snowEntryArtwork(scene).map(id=>load(id))).then(items=>items.every(Boolean));}
- function prefetch(ids){const now=performance.now();for(const id of ids)if(!art[id]&&!pictures.has(id)&&(!lastFailure.has(id)||now-lastFailure.get(id)>4000))void load(id,2);}
+ function prefetch(ids,limit=Infinity){
+  const now=performance.now();
+  for(const id of ids){
+   if(pictures.size>=limit)return;
+   if(!art[id]&&!pictures.has(id)&&(!lastFailure.has(id)||now-lastFailure.get(id)>4000))void load(id,2);
+  }
+ }
  function configureRun(next){heroHitFeedback.reset();run=next;const signature=run.layout.id+':'+[...run.layout.floor].join(';'),cached=coasts.get(signature);if(cached){coast=cached.coast;hallCoast=cached.hallCoast;}else{coast=inHall()?null:prepareOrganicSnowCoast(run.layout);hallCoast=inHall()?prepareSnowCoast(run.layout):null;coasts.set(signature,{coast,hallCoast});}if(art.cliff)prepareSnowCoastRaster(coast||hallCoast,art.cliff);run.damageRoll=id=>rareDamage(getState(),id);run.guard=()=>jump.dodging||Math.hypot(run.hero.x-run.layout.start.x,run.hero.y-run.layout.start.y)<(inHall()?2.5:5)||rareGuard(getState());}
  async function switchHall(){
   if(!open||!ready||changingHall||paused||!result.hidden)return;
@@ -123,7 +136,7 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
   if(preview)canvas.dataset.snowPreparation=JSON.stringify({milliseconds:+(last-started).toFixed(1),rig:prepared,cachedCoasts:coasts.size});
   say('Snow Camp is safe. Follow the blue path. Find Ice Wolf and Snow King.',10);animation.start();return true;
  }
- function closeCloudScene(){open=false;ready=false;visit++;animation.stop();keys.clear();overlay.hidden=true;entrance.setAttribute('aria-expanded','false');}
+ function closeCloudScene(){open=false;ready=false;visit++;animation.stop();cloudHeroMotion.reset();keys.clear();overlay.hidden=true;entrance.setAttribute('aria-expanded','false');}
  function leave(){if(!open)return;if(cloudSend){void cloudSend({kind:'cave_leave'});return;}syncRunHeroHealth(run,getState());const wasReady=ready;open=false;visit++;animation.stop();keys.clear();jump.reset();let committed=true;if(run&&wasReady){getState().hp=Math.max(1,run.hp);committed=save();}overlay.hidden=true;entrance.setAttribute('aria-expanded','false');onClose();void Promise.resolve(committed).then(ok=>notify(preview?'Back home. Preview only. Nothing was saved.':ok===false?'Could not save. Keep this page open and export a backup.':wasReady?'Back home. Your Snow Island progress is saved.':'Back home. Your island is unchanged.'));}
  function pause(){if(cloudSend)return;if(result.hidden&&!changingHall){paused=!paused;keys.clear();overlay.querySelector('[data-pause]').textContent=paused?'Resume':'Pause';canvas.focus();}}
  overlay.querySelector('[data-pause]').onclick=pause;overlay.querySelector('[data-leave]').onclick=leave;overlay.querySelector('[data-home]').onclick=leave;
@@ -149,8 +162,7 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  function label(text,x,y,fill='#244e65'){c.save();c.font=`700 ${Math.max(18,Math.min(27,18*z))}px Inter, Noto Sans TC, sans-serif`;const w=c.measureText(text).width+20;c.fillStyle=fill;c.beginPath();c.roundRect(x-w/2,y-25,w,36,10);c.fill();c.fillStyle='#fffdf1';c.textAlign='center';c.fillText(text,x,y);c.restore();}
  function drawTerrain(c,point,W,H){
  // Lake is genuine non-walkable terrain. No fog is laid over health/UI.
- if(!inHall())drawSnowCliffs(c,coast,point,z,{texture:art.cliff,width:W,height:H});
- if(inHall())drawSnowCliffs(c,hallCoast,point,z,{texture:art.cliff,width:W,height:H});
+ drawSnowCliffs(c,coast||hallCoast,point,z,{texture:art.cliff,width:W,height:H});
  if(inHall()){for(const t of run.layout.tiles){const p=point(t.x,t.y);if(p.x<-150||p.x>W+150||p.y<-120||p.y>H+180)continue;c.drawImage(hallTile[surfaceTileIndex(t.x,t.y)],p.x-44*z,p.y-24*z,88*z,48*z);}drawSurfacePlane(c,art['hall-ground'],run.layout.tiles,point,z,W,H);}
  else drawSnowSurface(c,coast,art['ground-soft'],point,z,W,H);
  if(inHall())drawFloorEdges(c,run.layout.tiles,run.layout.floor,point,z,W,H,true);
@@ -159,8 +171,8 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  // Clear blue stepping stones lead from the safe camp to each new region.
  c.strokeStyle=inHall()?'#99f1ef99':'#527c96b3';c.lineWidth=10*z;c.setLineDash([3*z,22*z]);c.lineCap='round';c.beginPath();for(const[p,i]of (inHall()?run.layout.lamps:snowMainTrail).map((p,i)=>[p,i])){const q=point(p.x,p.y);if(!i)c.moveTo(q.x,q.y);else c.lineTo(q.x,q.y);}c.stroke();c.setLineDash([]);
  }
- function draw(){const heroSize=heroDrawSize(getWorldScale()),heroScale=heroSize/198;const center=point(run.hero.x,run.hero.y);ox+=W/2-center.x;oy+=H*.58-center.y;c.clearRect(0,0,W,H);const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,inHall()?'#263f60':'#8eabc2');sky.addColorStop(.6,inHall()?'#52758c':'#b0c4d2');sky.addColorStop(1,inHall()?'#243d59':'#829fb9');c.fillStyle=sky;c.fillRect(0,0,W,H);
- if(!ready){label(canvas.dataset.snowLoadStatus==='failed'?'Tap Try loading again.':'Snow Island is loading…',W/2,H/2);return;}
+ function draw(confirmedHero=run.hero){const heroSize=heroDrawSize(getWorldScale()),heroScale=heroSize/198;const center=point(run.hero.x,run.hero.y);ox+=W/2-center.x;oy+=H*.58-center.y;c.clearRect(0,0,W,H);const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,inHall()?'#263f60':'#8eabc2');sky.addColorStop(.6,inHall()?'#52758c':'#b0c4d2');sky.addColorStop(1,inHall()?'#243d59':'#829fb9');c.fillStyle=sky;c.fillRect(0,0,W,H);
+ if(!ready){label(canvas.dataset.snowLoadStatus==='failed'?'Tap Try loading again.':inHall()?'Ice Hall is loading…':'Snow Island is loading…',W/2,H/2);return;}
  terrainView.draw(c,{key:run.layout,width:W,height:H,z,ratio:canvas.width/W,project:point,paint:drawTerrain});
  if(preview){canvas.dataset.snowTerrain=JSON.stringify(terrainView.stats());canvas.dataset.snowTarget=run.target||'';}
  if(preview)canvas.dataset.snowGait=JSON.stringify(run.enemies.filter(e=>e.hp>0).map(e=>({id:e.id,kind:e.kind,moving:e.moving,walk:e.walk,facing:e.facing,pose:snowMotionFrame(e,run.clock)})));
@@ -176,11 +188,44 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  c.fillStyle=inHall()?'#ffffffbc':'#dce8ef80';for(let i=0;i<38;i++){const x=(i*137+Math.sin(run.clock*.25+i)*20+run.clock*(inHall()?1:8))%W,y=(i*89+run.clock*(inHall()?1:9+i%5))%H;c.beginPath();c.arc(x,y,1+i%2,0,Math.PI*2);c.fill();}
  heroHitFeedback.draw(c,heroHud,heroSize,performance.now()/1000,{reduced:reduced.matches,width:W,height:H});
  minimap();health.textContent=`♥ ${run.hp} / ${run.maxHp}`;const king=run.enemies.find(e=>e.boss),near=king&&king.hp>0&&Math.hypot(king.x-run.hero.x,king.y-run.hero.y)<12;bossHud.hidden=!near;if(near){bossHud.querySelector('progress').max=king.maxHp;bossHud.querySelector('progress').value=king.hp;bossHud.querySelector('span').textContent=`${king.hp} / ${king.maxHp}`;}if(near&&!wasBoss)say((inHall()?'Ice Guard!':'Snow King!')+' Step out of the red circle.',8);wasBoss=near;
- const region=SNOW_REGIONS.reduce((a,b)=>Math.hypot(a.x-run.hero.x,a.y-run.hero.y)<Math.hypot(b.x-run.hero.x,b.y-run.hero.y)?a:b);overlay.querySelector('[data-region]').textContent=inHall()?'Ice Hall':region.name;const gate=overlay.querySelector('[data-gate]'),gatePoint=inHall()?SNOW_HALL_START:SNOW_ICE_GATE,nearGate=Math.hypot(run.hero.x-gatePoint.x,run.hero.y-gatePoint.y)<3;gate.hidden=!nearGate;gate.textContent=inHall()?'Leave Ice Hall':'Enter Ice Hall';if(inHall())gate.dataset.actionIcon='exit';else delete gate.dataset.actionIcon;if(nearGate){const p=point(gatePoint.x,gatePoint.y);label(inHall()?'Exit':'! Enter Ice Hall',p.x,p.y-36*z,'#695326');}if(run.clock>hintUntil)setHintText(hint,paused?'Paused. Tap Resume.':'Follow the blue path. ⚔ Tap a monster to fight.');
+ const region=SNOW_REGIONS.reduce((a,b)=>Math.hypot(a.x-run.hero.x,a.y-run.hero.y)<Math.hypot(b.x-run.hero.x,b.y-run.hero.y)?a:b);overlay.querySelector('[data-region]').textContent=inHall()?'Ice Hall':region.name;const gate=overlay.querySelector('[data-gate]'),gatePoint=inHall()?SNOW_HALL_START:SNOW_ICE_GATE,nearGate=Math.hypot(confirmedHero.x-gatePoint.x,confirmedHero.y-gatePoint.y)<3;gate.hidden=!nearGate;gate.textContent=inHall()?'Leave Ice Hall':'Enter Ice Hall';if(inHall())gate.dataset.actionIcon='exit';else delete gate.dataset.actionIcon;if(nearGate){const p=point(gatePoint.x,gatePoint.y);label(inHall()?'Exit':'! Enter Ice Hall',p.x,p.y-36*z,'#695326');}if(run.clock>hintUntil)setHintText(hint,paused?'Paused. Tap Resume.':'Follow the blue path. ⚔ Tap a monster to fight.');
  if(preview)canvas.dataset.snowView=JSON.stringify({hero:{tile:{...run.hero},hp:run.hp,maxHp:run.maxHp,size:heroSize,scale:heroScale,...point(run.hero.x,run.hero.y)},floor:run.layout.tiles.length,ready,artwork:Object.keys(art).sort(),errors:[...loadErrors],monsters:run.enemies.map(e=>({id:e.id,kind:e.kind,name:snowCreature(e.kind).name,hp:e.hp,maxHp:e.maxHp,tile:{x:e.x,y:e.y},...point(e.x,e.y)}))});
  }
- function minimap(){const w=150,h=118,x=W-w-20,y=20,sx=inHall()?4:1.85,sy=inHall()?3.6:1.8;c.save();c.fillStyle='#17384adf';c.beginPath();c.roundRect(x-8,y-8,w+16,h+38,14);c.fill();c.fillStyle='#cde8ed';for(const t of run.layout.tiles)c.fillRect(x+t.x*sx,y+t.y*sy,2.6,2.1);if(!inHall()){c.fillStyle='#638da4';c.beginPath();c.ellipse(x+35*sx,y+26*sy,13,7,0,0,Math.PI*2);c.fill();}for(const r of SNOW_REGIONS){c.fillStyle=r.name==='King Hill'?'#e66f7f':'#d3b96c';c.beginPath();c.arc(x+r.x*sx,y+r.y*sy,3,0,Math.PI*2);c.fill();}c.fillStyle='#214b6b';c.beginPath();c.arc(x+run.hero.x*sx,y+run.hero.y*sy,3.5,0,Math.PI*2);c.fill();c.fillStyle='#fff5d8';c.font='700 12px Inter, Noto Sans TC, sans-serif';c.fillText(inHall()?'ICE HALL · EXIT ↓':'BOSS ↑ · CAMP ↓',x+7,y+h+16);c.restore();}
-function frame(ms){if(!open)return;if(document.documentElement.dataset.parentSessionPaused==='true'){last=ms;keys.clear();return;}if(cloudSend){if(ready&&!document.hidden)draw();return;}if(syncRunHeroHealth(run,getState()))pausePainting.invalidate();if(changingHall){last=ms;keys.clear();return;}if(document.hidden){last=ms;keys.clear();return;}if(!frameReady(ms,last))return;if(!pausePainting.shouldPaint(paused)){last=ms;return;}const frameMs=ms-last,cpuStart=performance.now(),dt=Math.min(.05,Math.max(0,frameMs/1000));last=ms;if(ready&&!paused&&result.hidden){jump.step(dt);const sx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),sy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));run.moveSpeed=3.1;const hpBefore=run.hp;stepSnow(run,dt,currentWeapon(getState()),sx||sy?{x:sx+sy,y:sy-sx}:null);for(const event of run.events.splice(0)){if(event.name.startsWith("death:"))onDefeat();if(event.name==='release')sounds.play(weaponCue(event.weapon,'release'));else if(event.name==='hit'){sounds.play(weaponCue(event.weapon,'hit'));for(const e of run.enemies)if(e.hitTime>.15)effects.push({x:e.x,y:e.y,at:run.clock,weapon:event.weapon});effects=effects.filter(f=>run.clock-f.at<.32).slice(-24);}else if(event.name==='hurt'||event.name==='shield'){heroHitFeedback.record(hpBefore,run.hp,performance.now()/1000,jump.dodging?'dodge':event.name);sounds.play(event.name);}else if(event.name.includes(':')){const[type,kind]=event.name.split(':');sounds.play(`creature:${kind}:${type}`);}}
+ let minimapLayout,minimapLayer;
+ function minimap(){
+  const w=150,h=118,x=W-w-20,y=20,sx=inHall()?4:1.85,sy=inHall()?3.6:1.8;
+  if(minimapLayout!==run.layout){
+   minimapLayout=run.layout;
+   minimapLayer??=document.createElement('canvas');
+   minimapLayer.width=w+16;minimapLayer.height=h+38;
+   const map=minimapLayer.getContext('2d');map.translate(8,8);
+   map.fillStyle='#17384adf';map.beginPath();map.roundRect(-8,-8,w+16,h+38,14);map.fill();
+   map.fillStyle='#cde8ed';map.beginPath();
+   for(const t of run.layout.tiles)map.rect(t.x*sx,t.y*sy,2.6,2.1);
+   map.fill();
+   if(!inHall()){
+    map.fillStyle='#638da4';map.beginPath();map.ellipse(35*sx,26*sy,13,7,0,0,Math.PI*2);map.fill();
+    for(const r of SNOW_REGIONS){map.fillStyle=r.name==='King Hill'?'#e66f7f':'#d3b96c';map.beginPath();map.arc(r.x*sx,r.y*sy,3,0,Math.PI*2);map.fill();}
+   }
+  }
+  c.save();c.drawImage(minimapLayer,x-8,y-8);
+  c.fillStyle='#214b6b';c.beginPath();c.arc(x+run.hero.x*sx,y+run.hero.y*sy,3.5,0,Math.PI*2);c.fill();
+  c.fillStyle='#fff5d8';c.font='700 12px Inter, Noto Sans TC, sans-serif';
+  c.fillText(inHall()?'ICE HALL · EXIT ↓':'BOSS ↑ · CAMP ↓',x+7,y+h+16);c.restore();
+ }
+ function paintCloudScene(ms){
+  if(!ready||document.hidden||!frameReady(ms,last))return;
+  last=ms;
+  // Decode optional snow art one sheet at a time while movement is active.
+  if(ms>=nextPrefetch){nextPrefetch=ms+350;prefetch(snowApproachArtwork(run),1);}
+  const confirmed=run;
+  const state={...run.hero,hp:run.hp,walk:run.walk,face:run.face,facing:run.facing};
+  const pace=(run.moveSpeed||CAVE_WALK_SPEED)*snowTravelPace(run.strike);
+  const hero=cloudHeroMotion.step(state,readDirection(),ms,pace,true,!!cloudDirection);
+  run={...confirmed,hero,moving:hero.moving,walk:hero.walk,face:hero.face,facing:hero.facing};
+  try{draw(confirmed.hero);}finally{run=confirmed;}
+ }
+function frame(ms){if(!open)return;if(document.documentElement.dataset.parentSessionPaused==='true'){last=ms;keys.clear();return;}if(cloudSend){paintCloudScene(ms);return;}if(syncRunHeroHealth(run,getState()))pausePainting.invalidate();if(changingHall){last=ms;keys.clear();return;}if(document.hidden){last=ms;keys.clear();return;}if(!frameReady(ms,last))return;if(!pausePainting.shouldPaint(paused)){last=ms;return;}const frameMs=ms-last,cpuStart=performance.now(),dt=Math.min(.05,Math.max(0,frameMs/1000));last=ms;if(ready&&!paused&&result.hidden){jump.step(dt);const sx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),sy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));run.moveSpeed=3.1;const hpBefore=run.hp;stepSnow(run,dt,currentWeapon(getState()),sx||sy?{x:sx+sy,y:sy-sx}:null);for(const event of run.events.splice(0)){if(event.name.startsWith("death:"))onDefeat();if(event.name==='release')sounds.play(weaponCue(event.weapon,'release'));else if(event.name==='hit'){sounds.play(weaponCue(event.weapon,'hit'));for(const e of run.enemies)if(e.hitTime>.15)effects.push({x:e.x,y:e.y,at:run.clock,weapon:event.weapon});effects=effects.filter(f=>run.clock-f.at<.32).slice(-24);}else if(event.name==='hurt'||event.name==='shield'){heroHitFeedback.record(hpBefore,run.hp,performance.now()/1000,jump.dodging?'dodge':event.name);sounds.play(event.name);}else if(event.name.includes(':')){const[type,kind]=event.name.split(':');sounds.play(`creature:${kind}:${type}`);}}
  if(ms>=nextPrefetch){nextPrefetch=ms+350;prefetch(snowApproachArtwork(run));}
  if(!inHall()&&Math.hypot(run.hero.x-SNOW_START.x,run.hero.y-SNOW_START.y)<4&&run.hp<run.maxHp){campHeal+=dt;if(campHeal>3){run.hp++;campHeal=0;say('Warm camp. One heart is back.');}}else campHeal=0;
  const reward=inHall()?claimSnowHallVictory(getState(),run):claimSnowVictory(getState(),run);if(reward){save();paused=true;keys.clear();result.hidden=false;result.querySelector('h2').textContent=inHall()?'Ice Guard defeated!':'Snow King defeated!';result.querySelector('p').textContent=reward.first?`🎁 Your gift: 💎 ${reward.crystal} · 🪨 ${reward.stone}`:'You won again! You already have this gift.';result.querySelector('[data-again]').focus();}
@@ -190,6 +235,7 @@ function frame(ms){if(!open)return;if(document.documentElement.dataset.parentSes
  function applyCloudView(scene){
   if(!cloudSend)return;
   if(!scene?.snow){if(open)closeCloudScene();return;}
+  cloudDirection=scene.input;
   const layoutId=scene.hall?'snow-hall':'snow-island';
   if(open&&run?.layout.id===layoutId){
    const hit=heroHitFeedback.observe(scene.run.hp,performance.now()/1000);
@@ -197,18 +243,36 @@ function frame(ms){if(!open)return;if(document.documentElement.dataset.parentSes
    if(hit)sounds.play('hurt');
    return;
   }
-  const current=++visit,layout=(scene.hall?newSnowHallRun():newSnowRun()).layout;
+  const layout=(scene.hall?newSnowHallRun():newSnowRun()).layout;
   configureRun({...scene.run,layout,discovered:new Set(scene.run.discovered)});
   open=true;ready=false;keys.clear();overlay.hidden=false;result.hidden=true;
   overlay.querySelector('h2').textContent=scene.hall?'Ice Hall':'Snow Island';
   overlay.querySelector('[data-pause]').hidden=true;
   bossHud.querySelector('b').textContent=scene.hall?'Ice Guard':'Snow King';
-  say('Loading Snow Island…',60);resize();canvas.focus();
-  void warmScene(run).then(loaded=>{
-   if(current!==visit||!open)return;
-   if(!loaded){say('Snow Island could not load. Go home and try again.',60);return;}
-   ready=true;canvas.dataset.snowLoadStatus='ready';draw();animation.start();
-  });
+  void loadCloudScene();
+ }
+ async function loadCloudScene(){
+  const current=++visit,hall=inHall(),name=hall?'Ice Hall':'Snow Island';
+  animation.stop();cloudHeroMotion.reset();ready=false;last=0;nextPrefetch=0;
+  retry.hidden=true;retry.disabled=true;bossHud.hidden=true;
+  overlay.querySelector('[data-gate]').hidden=true;
+  const attackButton=overlay.querySelector('[data-attack]');attackButton.disabled=true;
+  health.textContent=`♥ ${run.hp} / ${run.maxHp}`;
+  canvas.dataset.snowLoadStatus='loading';
+  say(hall?'Getting Ice Hall ready…':'Loading Snow Island… Your save is safe.');
+  resize();draw();canvas.focus();
+  const loaded=await loadConnectedSnowArtwork(run,load);
+  if(current!==visit||!open)return;
+  if(!loaded){
+   canvas.dataset.snowLoadStatus='failed';retry.hidden=false;retry.disabled=false;
+   say(`${name} could not load. Tap Try loading again, or Go home. Your save is safe.`);
+   draw();return;
+  }
+  ready=true;canvas.dataset.snowLoadStatus='ready';attackButton.disabled=false;
+  // Give the first few steps to the player before decoding optional motion.
+  nextPrefetch=performance.now()+2500;
+  say(hall?'Ice Hall. Follow the lights. Find the Ice Guard.':'Snow Camp is safe. Follow the blue path. Find Ice Wolf and Snow King.');
+  draw();animation.start();
  }
  function gateAt(x,y,project,scale){const p=project(SNOW_GATE.x,SNOW_GATE.y);return Math.abs(x-p.x)<78*scale&&y>p.y-170*scale&&y<p.y+38*scale;}
  return{applyCloudView,gateAt,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),enter,isOpen:()=>open,fighting:()=>!!run?.strike?.target||heroHitFeedback.sample(performance.now()/1000)?.kind==='hurt',simulationPaused:()=>paused||!ready||changingHall||!result.hidden,isIndoor:inHall,prepare:()=>warmScene(newSnowRun(5)),drawGate(ctx,project,scale){const p=project(SNOW_GATE.x,SNOW_GATE.y);if(p.x < -180*scale||p.y < -60*scale||p.x>ctx.canvas.clientWidth+180*scale||p.y>ctx.canvas.clientHeight+190*scale)return;const portal=islandEntranceArt('snow');ctx.save();if(portal){const h=170*scale,w=h*portal.naturalWidth/portal.naturalHeight;ctx.drawImage(portal,p.x-w/2,p.y-h,w,h);}ctx.fillStyle='#202226';ctx.strokeStyle='#ad9860';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(p.x-75*scale,p.y+2*scale,150*scale,35*scale,14*scale);ctx.fill();ctx.stroke();ctx.fillStyle='#f3eee3';ctx.font=`750 ${18*scale}px Inter, Noto Sans TC, sans-serif`;ctx.textAlign='center';ctx.fillText('Snow Island',p.x,p.y+25*scale);ctx.restore();},hit(x,y,project,scale){const p=project(SNOW_GATE.x,SNOW_GATE.y);if(Math.abs(x-p.x)<78*scale&&y>p.y-170*scale&&y<p.y+38*scale){enter();return true;}return false;}};

@@ -5,6 +5,7 @@ import styles from "./AdventureHome.module.css";
 import {bilingual,ChineseHintsSwitch} from "./ChineseHints";
 
 type Destination = "room" | "settings" | "dashboard" | "cultivation" | "phrases";
+const SHOW_SPEAKING_STARTER_GUIDE = false;
 
 function PortalLabel({title,description,zhTitle,zhDescription,chinese}:{title:string;description:string;zhTitle:string;zhDescription:string;chinese:boolean}) {
   return <span className={styles.menuCopy}><span><strong>{bilingual(chinese,title,zhTitle)}</strong><small>{bilingual(chinese,description,zhDescription)}</small></span><span className={styles.menuArrow} aria-hidden="true">→</span></span>;
@@ -43,16 +44,13 @@ export function AdventureHome({ onGo, onSpiritRoom,playerName,accountId,directIs
           <span className={`${styles.placePicture} ${styles.roomArt}`} aria-hidden="true" />
           <PortalLabel chinese={chinese} title="My Room" zhTitle="我的房間" description="Dress up and decorate." zhDescription="換裝、布置你的房間。" />
         </button>
-        {oral?<Link prefetch={false} className={styles.menuPortal} href="/labs/cloudhaven-link?launch=1&path=start" aria-label="First time playing · Cloudhaven">
-          <span className={`${styles.placePicture} ${styles.guideArt}`} aria-hidden="true" />
-          <PortalLabel chinese={chinese} title="First time playing" zhTitle="新手引導" description="Follow your guide, one step at a time." zhDescription="跟著嚮導一步一步玩。" />
-        </Link>:<button type="button" className={styles.menuPortal} onClick={()=>onGo('phrases')} aria-label="First time playing · Sentence adventure">
-          <span className={`${styles.placePicture} ${styles.guideArt}`} aria-hidden="true" />
-          <PortalLabel chinese={chinese} title="First time playing" zhTitle="新手引導" description="Listen, choose, and help a friend." zhDescription="聽一聽、選一選，幫助朋友。" />
-        </button>}
       </div>
     </section>
     {speakingAllowed&&<section className={styles.privateArea} aria-label="Sky Palace and practice settings">
+      {SHOW_SPEAKING_STARTER_GUIDE&&oral&&<Link prefetch={false} className={`${styles.menuPortal} ${styles.palaceRow}`} href="/labs/cloudhaven-link?launch=1&path=start" aria-label={label('Speaking Mode Starter Guide','口說模式新手引導')}>
+        <span className={`${styles.placePicture} ${styles.guideArt}`} aria-hidden="true" />
+        <PortalLabel chinese={chinese} title="Speaking Mode Starter Guide" zhTitle="口說模式新手引導" description="Follow your guide, one step at a time." zhDescription="跟著嚮導一步一步玩。" />
+      </Link>}
       <Link prefetch={false} className={`${styles.menuPortal} ${styles.palaceRow}`} href="/play/sky-palace" onClick={()=>selectPracticeMode('speaking',true,undefined,accountId)} aria-label="Sky Palace · Speaking Adventure">
         <span className={`${styles.placePicture} ${styles.palaceArt}`} aria-hidden="true" />
         <PortalLabel chinese={chinese} title="Sky Palace" zhTitle="口說冒險" description="Enter the palace and meet a spirit." zhDescription="走進天宮，認識一隻靈獸。" />

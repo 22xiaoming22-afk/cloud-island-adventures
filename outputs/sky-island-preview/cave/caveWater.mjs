@@ -14,9 +14,14 @@ function shore(c,points){
 }
 export function createCaveWater(cells){
  const loops=waterContours(cells),center=cells.length?{x:cells.reduce((n,p)=>n+p.x,0)/cells.length,y:cells.reduce((n,p)=>n+p.y,0)/cells.length}:null;
+ // The shore is authored in tile coordinates. Smooth it once, not while walking.
+ const shores=loops.map(loop=>{
+  const cx=loop.reduce((n,v)=>n+v[0],0)/loop.length,cy=loop.reduce((n,v)=>n+v[1],0)/loop.length;
+  return loop.flatMap(([x,y],i)=>{const next=loop[(i+1)%loop.length];return [0,.5].map(t=>{const px=x+(next[0]-x)*t,py=y+(next[1]-y)*t,inset=.035+.085*(.5+.5*Math.sin(px*19.7+py*13.1));return [px+(cx-px)*inset,py+(cy-py)*inset];});});
+ });
  return {draw(c,point,scale,time,visible=()=>true){
   if(!center||!cells.some(visible))return;
-  const outlines=loops.map(loop=>loop.flatMap(([x,y],i)=>{const next=loop[(i+1)%loop.length],cx=loop.reduce((n,v)=>n+v[0],0)/loop.length,cy=loop.reduce((n,v)=>n+v[1],0)/loop.length;return [0,.5].map(t=>{const px=x+(next[0]-x)*t,py=y+(next[1]-y)*t,inset=.035+.085*(.5+.5*Math.sin(px*19.7+py*13.1));return point(px+(cx-px)*inset,py+(cy-py)*inset);});})),p=point(center.x,center.y),flat=outlines.flat();
+  const outlines=shores.map(loop=>loop.map(([x,y])=>point(x,y))),p=point(center.x,center.y),flat=outlines.flat();
   const minX=Math.min(...flat.map(p=>p.x)),maxX=Math.max(...flat.map(p=>p.x)),minY=Math.min(...flat.map(p=>p.y)),maxY=Math.max(...flat.map(p=>p.y));
   c.save();c.lineJoin='round';shore(c,outlines);c.fillStyle='#111e22';c.fill();
   c.strokeStyle='#101a1d99';c.lineWidth=10*scale;c.stroke();c.strokeStyle='#454d43aa';c.lineWidth=5*scale;c.stroke();

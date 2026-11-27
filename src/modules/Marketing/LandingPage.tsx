@@ -159,7 +159,6 @@ export function LandingPage() {
         </Link>
         <nav className={styles.navigation} aria-label="主要導覽">
           <a href="#worlds">探索世界</a>
-          <a href="#parents">給家長</a>
           <Link prefetch={false} className={styles.loginLink} href="/login">登入</Link>
           <Link prefetch={false} className={styles.navButton} href="/signup">建立家長帳號</Link>
         </nav>
@@ -251,11 +250,6 @@ export function LandingPage() {
           <div className={styles.screenshotGrid}>
             {gameplayImages.map((image) => <GameplayImage key={image.src} {...image} />)}
           </div>
-        </section>
-
-        <section id="parents" className={styles.parentSection} aria-labelledby="parents-title">
-          <h2 id="parents-title">給家長</h2>
-          <p>孩子會在故事和任務裡聽英文、找線索。第一次遊玩時，可以陪孩子熟悉操作。</p>
         </section>
 
         <section id="faq" className={styles.gameplaySection} aria-labelledby="faq-title">

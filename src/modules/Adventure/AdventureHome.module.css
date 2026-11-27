@@ -286,7 +286,7 @@
 }
 .otherAdventures { margin-top: 24px; }
 .otherAdventures h2 { margin: 0 0 10px; color: #e0c58c; font-size: 18px; font-weight: 700; }
-.placeGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.placeGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .placePicture { display: block; flex-shrink: 0; width: 100%; aspect-ratio: 2.65; background-position: center; background-size: cover; background-repeat: no-repeat; }
 .cloudArt { background: url('/assets/ink-jade-v1/island-card.webp') center 35% / contain no-repeat, radial-gradient(ellipse at 50% 100%, #385746, #1d2e32); }
 .roomArt { background-image: url('/assets/ink-jade-v1/room-card.webp'); }

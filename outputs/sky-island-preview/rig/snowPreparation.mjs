@@ -46,6 +46,17 @@ export function snowApproachArtwork(run){
  return [...ids];
 }
 
+export async function loadConnectedSnowArtwork(run,load,timeoutMs=20000){
+ let timer;
+ try{
+  const stills=snowEntryArtwork(run).filter(id=>!id.endsWith('-walk'));
+  return await Promise.race([
+   Promise.all(stills.map(id=>load(id))).then(images=>images.every(Boolean),()=>false),
+   new Promise(resolve=>{timer=setTimeout(()=>resolve(false),timeoutMs);}),
+  ]);
+ }finally{clearTimeout(timer);}
+}
+
 export async function prepareSnowVisit({loadArt,prepareBody,cancelled=()=>false}){
  try{
   const loaded=await loadArt();

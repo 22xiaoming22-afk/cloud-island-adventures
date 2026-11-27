@@ -43,10 +43,12 @@ test('normal game home opens sentence practice for everyone and never advertises
  const ordinary=renderToStaticMarkup(React.createElement(Home,{onGo(){},onSpiritRoom(){}}));
  assert.match(ordinary,/Phrase Adventure/);assert.match(ordinary,/50 stories/);assert.doesNotMatch(ordinary,/No microphone|path=start|Speaking mode|口說模式|nicolas|\bGM\b/);
  assert.doesNotMatch(ordinary,/role="switch"|Speaking Adventure|口說冒險/);
- assert.match(ordinary,/Lantern Trail[\s\S]*More places to explore[\s\S]*Cloudhaven[\s\S]*My Room[\s\S]*First time playing/);
+ assert.match(ordinary,/Lantern Trail[\s\S]*More places to explore[\s\S]*Cloudhaven[\s\S]*My Room/);
+ assert.doesNotMatch(ordinary,/First time playing|Speaking Mode Starter Guide/);
  const entitled=renderToStaticMarkup(React.createElement(Home,{speakingAllowed:true,onGo(){},onSpiritRoom(){}}));
  assert.match(entitled,/role="switch" aria-checked="false"/);assert.match(entitled,/口說冒險/);assert.match(entitled,/Phrase mode/);assert.doesNotMatch(entitled,/path=start/);
- assert.match(entitled,/First time playing[\s\S]*href="\/play\/sky-palace"[\s\S]*role="switch"/);
+ assert.match(entitled,/href="\/play\/sky-palace"[\s\S]*role="switch"/);
+ assert.doesNotMatch(entitled,/First time playing|Speaking Mode Starter Guide/);
 });
 test('Chinese assistance adds traditional Chinese beside English without granting speaking access',()=>{
  const Home=fixture().load('src/modules/Adventure/AdventureHome.tsx').AdventureHome;
@@ -55,7 +57,8 @@ test('Chinese assistance adds traditional Chinese beside English without grantin
  const on=renderToStaticMarkup(React.createElement(Home,{...props,chinese:true}));
  assert.match(off,/Chinese hints: Off/);
  assert.doesNotMatch(off,/我的房間|新手引導|家長專區/);
- assert.match(on,/My Room[\s\S]*我的房間[\s\S]*First time playing[\s\S]*新手引導/);
+ assert.match(on,/My Room[\s\S]*我的房間/);
+ assert.doesNotMatch(on,/新手引導/);
  assert.match(on,/Settings[\s\S]*設定[\s\S]*For parents[\s\S]*家長專區/);
  assert.doesNotMatch(on,/href="\/play\/sky-palace"/);
 });

@@ -41,11 +41,11 @@ export function hintPicture(text){
 export function setHintText(element, text) {
   if (!element) return false;
   const next = String(text ?? '');
-  const eligible=element.matches?.('#toast,.realm-objective,.realm-feedback,.cave-hint,.snow-hint');
+  const eligible=element.matches?.('#toast,.realm-objective,.realm-feedback,.cave-hint,.snow-hint,[data-cave-voice]');
   if(eligible){
    let view=hintViews.get(element);
    if(view?.source===next)return false;
-   const host=element.closest('.stage,.realm-overlay,.cave-overlay,.snow-island');
+   const host=element.matches('[data-cave-voice]')?null:element.closest('.stage,.realm-overlay,.cave-overlay,.snow-island');
    if(host&&!host.querySelector('.child-symbol-key')){
     const key=document.createElement('details');key.className='child-symbol-key';
     const title=document.createElement('summary');title.textContent='? Map signs';

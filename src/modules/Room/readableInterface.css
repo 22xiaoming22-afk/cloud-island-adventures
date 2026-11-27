@@ -108,3 +108,19 @@ html[data-game-theme="ink-jade"] .sanctuary-hero-label strong {
   pointer-events: none;
 }
 
+
+.room-replace-picker {
+  display: grid;
+  gap: 4px;
+  max-width: 100%;
+}
+.room-replace-picker select {
+  font: inherit;
+  color: inherit;
+  background: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 0 8px;
+}

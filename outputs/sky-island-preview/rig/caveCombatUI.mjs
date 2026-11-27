@@ -23,8 +23,8 @@ export function mountCaveHealthHUD(overlay,{dungeon=false,bossName='' }={}){
   const key=`${hp}/${maxHp}`;
   if(key!==lastHP){lastHP=key;health.querySelector('b').textContent=`${hp} / ${maxHp}`;health.querySelector('i').style.width=`${hp/maxHp*100}%`;const bar=health.querySelector('[role="progressbar"]');bar.setAttribute('aria-valuenow',String(hp));bar.setAttribute('aria-valuemax',String(maxHp));health.dataset.low=String(hp<=2);}
   if(dungeon&&visible&&enemy?.hp>0)revealed=true;
-  const show=dungeon&&revealed&&enemy?.hp>0;
-  boss.hidden=!show;overlay.dataset.bossActive=String(!!show);
+  const show=!!(dungeon&&revealed&&enemy?.hp>0);
+  if(boss.hidden===show){boss.hidden=!show;overlay.dataset.bossActive=String(show);}
   if(show){const key=`${enemy.hp}/${enemy.maxHp}`;if(key!==lastBoss){lastBoss=key;boss.querySelector('b').textContent=`${enemy.hp} / ${enemy.maxHp}`;boss.querySelector('i').style.width=`${Math.max(0,Math.min(1,enemy.hp/enemy.maxHp))*100}%`;const bar=boss.querySelector('[role="progressbar"]');bar.setAttribute('aria-valuenow',String(enemy.hp));bar.setAttribute('aria-valuemax',String(enemy.maxHp));}}
  }
  reset();return{reset,update};
