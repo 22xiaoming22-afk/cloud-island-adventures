@@ -1117,6 +1117,9 @@ spiritsUI=mountSpirits(()=>s,()=>saveWorld(true),message,(name)=>islandSpiritVoi
 function tapSpiritVocabulary(event){
  if(event.target!==canvas||event.button!==0)return;
  const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+ // A follower can stand against the hero. A tap on the boots is a ground tap.
+ const feet=heroHitPosition;
+ if(feet&&Math.abs(x-feet.x)<=24*zoom&&y>=feet.y-20*zoom&&y<=feet.y+10*zoom)return;
  const actor=spiritActors.find(row=>{
   const screen=point(row.x,row.y);
   return Math.abs(x-screen.x)<36*zoom&&y>screen.y-86*zoom&&y<screen.y+12*zoom;
