@@ -62,3 +62,6 @@ html[data-game-theme="ink-jade"] .snow-boss button {
 html[data-game-theme="ink-jade"] .snow-boss button:focus-visible {
     outline: 3px solid #897650
 }
+
+/* Keep a held thumb on the joystick when the player changes direction. */
+.snow-island .touch-pilot .pilot-stick{touch-action:none}

@@ -3,7 +3,8 @@ import {drawPlayerOverhead} from './playerOverhead.mjs';
 import {maxHeroHp} from './speakingHealth.mjs';
 import {syncRunHeroHealth,syncRunHealthToWorld} from './heroHealth.mjs';
 import {SNOW_ART,SNOW_START,SNOW_GATE,SNOW_REGIONS,SNOW_BOSS_HP,SNOW_BUILDINGS,SNOW_HALL_START,snowLand,newSnowHallRun,claimSnowHallVictory,newSnowRun,stepSnow,snowCreature,snowTravelPace,claimSnowVictory,normalizeSnowProgress} from '../cave/snowIsland.mjs';
-import {caveRoute,caveAttack,CAVE_WALK_SPEED} from '../cave/caveEngine.mjs';
+import {caveRoute,caveAttack} from '../cave/caveEngine.mjs';
+import {gridAxes,ISLAND_WALK_SPEED} from './steering.mjs';
 import {actorFrames} from './groundMotion.mjs';
 import {createSnowHeroMotion} from './snowDisplayMotion.mjs';
 import {adventureArtwork} from './decodedArtwork.mjs';
@@ -63,7 +64,7 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  const cloudEnemyFrames=actorFrames({pace:e=>Math.max(1,e.moveSpeed||1.4)*1.25,walkScale:9});
  let cloudDirection=null,cloudPaintedEnemies=null,cloudClock=0;
  function acceptCloudMotion(now){
-  cloudHeroMotion.accept({...run.hero,hp:run.hp,walk:run.walk,face:run.face,facing:run.facing},now);
+  cloudHeroMotion.accept({...run.hero,hp:run.hp,walk:run.walk,face:run.face,facing:run.facing},now,!!run.path?.length);
   cloudEnemyFrames.accept(run.enemies,now);
  }
  function resetCloudMotion(){cloudHeroMotion.reset();cloudEnemyFrames.reset();cloudPaintedEnemies=null;cloudClock=run?.clock||0;}
@@ -155,7 +156,12 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  window.addEventListener('keydown',e=>{if(cloudSend||document.querySelector('.beginner-guide[open]'))return;if(!open)return;if(e.target.closest('button')&&(e.key==='Enter'||e.key===' '))return;const key=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','escape'].includes(key)){e.preventDefault();e.stopImmediatePropagation();}if(key==='escape'){if(!e.repeat)pause();return;}if(paused||changingHall||!result.hidden||!ready)return;keys.add(key);if(key===' '&&!e.repeat)attack();},true);
  window.addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());});window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear();});
  const creaturePoint=(e,clock=run.clock)=>point(e.x,e.y,'flying'in snowCreature(e.kind)?36+Math.sin(clock*3+e.id.length)*2:0);
- canvas.addEventListener('pointerdown',e=>{if(!open||!ready||changingHall||paused||!result.hidden)return;const b=canvas.getBoundingClientRect(),p={x:e.clientX-b.left,y:e.clientY-b.top};canvas.focus();const clock=cloudSend?cloudClock:run.clock;const foe=pickSnowCreature(cloudPaintedEnemies||run.enemies,p,e=>creaturePoint(e,clock),e=>snowCreature(e.kind).size*z,clock,art,SNOW_MOTION_FITS);if(foe){if(cloudSend)void cloudSend({kind:'cave_attack',target:foe.id});else{run.target=foe.id;attack();}return;}const dest=toTile(p.x,p.y),rounded={x:Math.round(dest.x),y:Math.round(dest.y)};if(run.layout.floor.has(`${rounded.x},${rounded.y}`)){if(cloudSend)void cloudSend({kind:'snow_walk',...rounded});else{run.target=null;run.path=caveRoute(run.hero,rounded,run.layout);}}else say('Try the snow path, not the lake.');});
+ async function walkToSnowTile(tile){
+  const finish=cloudHeroMotion.previewWalk(hero=>caveRoute(hero,tile,run.layout));
+  let accepted=false;
+  try{accepted=await cloudSend({kind:'snow_walk',...tile});}finally{finish(accepted&&!!run.path?.length);}
+ }
+ canvas.addEventListener('pointerdown',e=>{if(!open||!ready||changingHall||paused||!result.hidden)return;const b=canvas.getBoundingClientRect(),p={x:e.clientX-b.left,y:e.clientY-b.top};canvas.focus();const clock=cloudSend?cloudClock:run.clock;const foe=pickSnowCreature(cloudPaintedEnemies||run.enemies,p,e=>creaturePoint(e,clock),e=>snowCreature(e.kind).size*z,clock,art,SNOW_MOTION_FITS);if(foe){if(cloudSend)void cloudSend({kind:'cave_attack',target:foe.id});else{run.target=foe.id;attack();}return;}const dest=toTile(p.x,p.y),rounded={x:Math.round(dest.x),y:Math.round(dest.y)};if(run.layout.floor.has(`${rounded.x},${rounded.y}`)){if(cloudSend)void walkToSnowTile(rounded);else{run.target=null;run.path=caveRoute(run.hero,rounded,run.layout);}}else say('Try the snow path, not the lake.');});
  const decor=[...snowTrailScenery(),...SNOW_BUILDINGS.map(b=>({...b,building:true}))];
  let hallDecor=[];
  function prepareHallDecor(layout){
@@ -234,13 +240,13 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
   // Decode optional snow art one sheet at a time while movement is active.
   if(ms>=nextPrefetch){nextPrefetch=ms+350;prefetch(snowApproachArtwork(run),1);}
   const confirmed=run;
-  const pace=(run.moveSpeed||CAVE_WALK_SPEED)*snowTravelPace(run.strike);
+  const pace=(run.moveSpeed||ISLAND_WALK_SPEED)*snowTravelPace(run.strike);
   const hero=cloudHeroMotion.step(readDirection(),cloudDirection,ms,pace);
   cloudPaintedEnemies=run.enemies.map(enemy=>cloudEnemyFrames.pose(enemy,ms));
   run={...confirmed,hero,enemies:cloudPaintedEnemies,moving:hero.moving,walk:hero.walk,face:hero.face,facing:hero.facing};
   try{draw(confirmed.hero);}finally{run=confirmed;}
  }
-function frame(ms){if(!open)return;if(document.documentElement.dataset.parentSessionPaused==='true'){last=ms;keys.clear();return;}if(cloudSend){paintCloudScene(ms);return;}if(syncRunHeroHealth(run,getState()))pausePainting.invalidate();if(changingHall){last=ms;keys.clear();return;}if(document.hidden){last=ms;keys.clear();return;}if(!frameReady(ms,last))return;if(!pausePainting.shouldPaint(paused)){last=ms;return;}const frameMs=ms-last,cpuStart=performance.now(),dt=Math.min(.05,Math.max(0,frameMs/1000));last=ms;if(ready&&!paused&&result.hidden){jump.step(dt);const sx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),sy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));run.moveSpeed=3.1;const hpBefore=run.hp;stepSnow(run,dt,currentWeapon(getState()),sx||sy?{x:sx+sy,y:sy-sx}:null);for(const event of run.events.splice(0)){if(event.name.startsWith("death:"))onDefeat();if(event.name==='release')sounds.play(weaponCue(event.weapon,'release'));else if(event.name==='hit'){sounds.play(weaponCue(event.weapon,'hit'));for(const e of run.enemies)if(e.hitTime>.15)effects.push({x:e.x,y:e.y,at:run.clock,weapon:event.weapon});effects=effects.filter(f=>run.clock-f.at<.32).slice(-24);}else if(event.name==='hurt'||event.name==='shield'){heroHitFeedback.record(hpBefore,run.hp,performance.now()/1000,jump.dodging?'dodge':event.name);sounds.play(event.name);}else if(event.name.includes(':')){const[type,kind]=event.name.split(':');sounds.play(`creature:${kind}:${type}`);}}
+function frame(ms){if(!open)return;if(document.documentElement.dataset.parentSessionPaused==='true'){last=ms;keys.clear();return;}if(cloudSend){paintCloudScene(ms);return;}if(syncRunHeroHealth(run,getState()))pausePainting.invalidate();if(changingHall){last=ms;keys.clear();return;}if(document.hidden){last=ms;keys.clear();return;}if(!frameReady(ms,last))return;if(!pausePainting.shouldPaint(paused)){last=ms;return;}const frameMs=ms-last,cpuStart=performance.now(),dt=Math.min(.05,Math.max(0,frameMs/1000));last=ms;if(ready&&!paused&&result.hidden){jump.step(dt);const sx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),sy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));const hpBefore=run.hp;stepSnow(run,dt,currentWeapon(getState()),sx||sy?gridAxes(sx,sy):null);for(const event of run.events.splice(0)){if(event.name.startsWith("death:"))onDefeat();if(event.name==='release')sounds.play(weaponCue(event.weapon,'release'));else if(event.name==='hit'){sounds.play(weaponCue(event.weapon,'hit'));for(const e of run.enemies)if(e.hitTime>.15)effects.push({x:e.x,y:e.y,at:run.clock,weapon:event.weapon});effects=effects.filter(f=>run.clock-f.at<.32).slice(-24);}else if(event.name==='hurt'||event.name==='shield'){heroHitFeedback.record(hpBefore,run.hp,performance.now()/1000,jump.dodging?'dodge':event.name);sounds.play(event.name);}else if(event.name.includes(':')){const[type,kind]=event.name.split(':');sounds.play(`creature:${kind}:${type}`);}}
  if(ms>=nextPrefetch){nextPrefetch=ms+350;prefetch(snowApproachArtwork(run));}
  if(!inHall()&&Math.hypot(run.hero.x-SNOW_START.x,run.hero.y-SNOW_START.y)<4&&run.hp<run.maxHp){campHeal+=dt;if(campHeal>3){run.hp++;campHeal=0;say('Warm camp. One heart is back.');}}else campHeal=0;
  const reward=inHall()?claimSnowHallVictory(getState(),run):claimSnowVictory(getState(),run);if(reward){save();paused=true;keys.clear();result.hidden=false;result.querySelector('h2').textContent=inHall()?'Ice Guard defeated!':'Snow King defeated!';result.querySelector('p').textContent=reward.first?`🎁 Your gift: 💎 ${reward.crystal} · 🪨 ${reward.stone}`:'You won again! You already have this gift.';result.querySelector('[data-again]').focus();}

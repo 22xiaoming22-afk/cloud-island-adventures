@@ -4,6 +4,7 @@ import {normalizeHomestead} from '../../../outputs/sky-island-preview/homestead.
 // JSON rather than a browser's save or a process-specific binary serialization.
 import {applyWorldIntent,freshServerWorld} from './world-engine.mjs';
 import {decodeSave,encodeSave,validateSaveSnapshot} from '../../../outputs/sky-island-preview/persistence.mjs';
+import {ISLAND_WALK_SPEED} from '../../../outputs/sky-island-preview/rig/steering.mjs';
 import {realmLayout} from '../../../outputs/sky-island-preview/rig/realmState.mjs';
 import {caveLayout,CAVE_WALK_SPEED} from '../../../outputs/sky-island-preview/cave/caveEngine.mjs';
 import {gearCatalog,syncRoomWeapon,normalizeBackpack} from '../../../outputs/sky-island-preview/equipment.mjs';
@@ -17,8 +18,8 @@ function packSceneRun({layout,discovered,guard,damageRoll,...run}){
 function unpackScene(cave){
  if(!cave)return null;
  const layout=cave.snow?(cave.hall?newSnowHallRun().layout:snowLayout()):cave.realm?realmLayout(cave.id):caveLayout(cave.id);
- return {...cave,run:{...cave.run,moveSpeed:CAVE_WALK_SPEED,layout,discovered:new Set(cave.run.discovered)},
-  ...(cave.outside?{outside:{...cave.outside,layout:snowLayout(),discovered:new Set(cave.outside.discovered)}}:{})};
+ return {...cave,run:{...cave.run,moveSpeed:cave.snow?ISLAND_WALK_SPEED:CAVE_WALK_SPEED,layout,discovered:new Set(cave.run.discovered)},
+  ...(cave.outside?{outside:{...cave.outside,moveSpeed:ISLAND_WALK_SPEED,layout:snowLayout(),discovered:new Set(cave.outside.discovered)}}:{})};
 }
 export function packWorld(world){
  const {state,defense,cave,...meta}=world;

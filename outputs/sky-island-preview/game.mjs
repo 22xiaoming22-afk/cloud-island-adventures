@@ -1274,6 +1274,11 @@ if(cloudWorld){
  const pressed=new Map();
  const scene=()=>{
   if(!entryGate.ready||mode!=='explore'||interactionModalOpen()||homesUI?.isOpen()||document.hidden||document.documentElement.dataset.parentSessionPaused==='true'||document.documentElement.dataset.cloudSyncPaused==='true'||document.querySelector('dialog[open],.cave-wait:not([hidden]):not(.cave-overlay[hidden] *),.realm-question:not([hidden]):not(.realm-overlay[hidden] *)'))return null;
+  if(snowUI?.isOpen()){
+   if(snowUI.simulationPaused())return null;
+   const overlay=document.querySelector('.snow-island:not([hidden])');
+   return {canvas:overlay.querySelector('canvas'),id:overlay,coversPocketMenu:true};
+  }
   const overlay=document.querySelector('.cave-overlay:not([hidden]),.realm-overlay:not([hidden])');
   if(overlay){if(overlay.matches('.cave-menu-open,.realm-menu-open')||caveUI?.simulationPaused()||realmUI?.simulationPaused())return null;return {canvas:overlay.querySelector('canvas'),id:overlay,tools:null};}
   return defense.paused?null:{canvas,id:islandFlight.active||cloudView?.flight?.active?'flight':'island',tools:document.querySelector('.bottom')};

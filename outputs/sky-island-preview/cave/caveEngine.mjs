@@ -121,7 +121,7 @@ export function caveTravelPace(strike) {
     // instead of jumping from .55 straight to full speed on the release frame.
     return .55 + .45 * recovery * recovery * (3 - 2 * recovery);
 }
-export function caveStep(run, dt, weapon, input = null, travelPace = caveTravelPace) {
+export function caveStep(run, dt, weapon, input = null, travelPace = caveTravelPace, moveHero = moveInput) {
     const caveTiles = run.layout.tiles, caveSight = (a, b) => sightInLayout(a, b, run.layout), caveRoute = (a, b) => routeInLayout(a, b, run.layout), caveWalkable = (x, y) => run.layout.floor.has(`${Math.round(x)},${Math.round(y)}`);
     dt = Math.min(.05, Math.max(0, dt));
     run.clock += dt;
@@ -132,7 +132,7 @@ export function caveStep(run, dt, weapon, input = null, travelPace = caveTravelP
     if (input) {
         run.target = null;
         run.path = [];
-        run.moving = moveInput(run.hero, input, speed, dt, run.layout);
+        run.moving = moveHero(run.hero, input, speed, dt, run.layout);
     }
     else
         run.moving = move(run.hero, run.path, speed, dt);

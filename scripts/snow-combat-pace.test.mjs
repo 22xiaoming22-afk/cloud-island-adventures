@@ -19,7 +19,7 @@ test('snow sword preserves keyboard and tap-path walking and does not change coo
  for(const create of [newSnowRun,newSnowHallRun])for(const usePath of [false,true]){
   const run=create();run.enemies=[];
   const start={...run.hero};
-  if(usePath)run.path.push({x:start.x+3,y:start.y});
+  if(usePath)run.path.push({x:start.x+4,y:start.y});
   assert.equal(caveAttack(run,sword),true);
   assert.equal(run.cooldown,.8);
   let minimum=1,releases=0;

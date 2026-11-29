@@ -1,3 +1,4 @@
+import {heading,ISLAND_WALK_SPEED,steerPoint} from '../outputs/sky-island-preview/rig/steering.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createSnowHeroMotion} from '../outputs/sky-island-preview/rig/snowDisplayMotion.mjs';
@@ -15,7 +16,7 @@ test('snow uses delayed position receipts without jumping backward or drifting o
   if(now===950||now===1000||now===1700){confirmed=actor(confirmed.x+1.2,0);motion.accept(confirmed,now);}
   const next=motion.step(east,now<950?null:east,now,3.1);
   assert.ok(next.x>=previous.x-1e-9&&next.x-previous.x<.04);
-  assert.ok(next.x<=confirmed.x+.210001);
+  assert.ok(next.x<=confirmed.x+3.1*1.2+1e-6);
   previous=next;
  }
  assert.ok(previous.x>3);
@@ -38,6 +39,28 @@ test('snow handles a delayed turn, stop and blocked corner without animating the
  for(let t=150;t<500;t+=10){const p=motion.step({x:1,y:1},{x:1,y:1},t,3.1);assert.ok(p.x<1&&p.y<1);}
 });
 
+test('holding right against a wall or while waiting for the server plays steps in place',()=>{
+ const right={x:1,y:-1};
+ for(const walkable of [()=>true,(x,y)=>x===0&&y===0]){
+  const motion=createSnowHeroMotion(walkable),confirmed={...actor(0,0),facing:'front'};
+  motion.accept(confirmed,0);
+  const first=motion.step(right,right,80,3.1);
+  for(let t=100;t<=1800;t+=20)motion.step(right,right,t,3.1);
+  const blocked=motion.step(right,right,1820,3.1);
+  const held=motion.step(right,right,1840,3.1);
+  assert.equal(held.x,blocked.x);
+  assert.equal(held.y,blocked.y);
+  assert.ok(held.walk>blocked.walk&&blocked.walk>first.walk);
+  assert.equal(held.facing,'right');
+  assert.equal(held.moving,true);
+  const released=motion.step(idle,right,1860,3.1);
+  assert.equal(released.moving,false);
+  assert.equal(released.walk,held.walk);
+  assert.equal(released.facing,'right');
+  assert.equal(confirmed.walk,0);
+ }
+});
+
 test('snow monster stride uses the displayed distance and snaps only on a genuine reset',()=>{
  const enemies=actorFrames({pace:()=>2,walkScale:9});
  const a={...actor(1,2),id:'wolf'},b={...a,x:1.8};
@@ -47,4 +70,40 @@ test('snow monster stride uses the displayed distance and snaps only on a genuin
  assert.equal(b.x,1.8);
  const respawn={...b,x:9};enemies.accept([respawn],500);
  assert.equal(enemies.pose(respawn,510).x,9);
+});
+
+test('a held snow direction keeps walking between regular position updates',()=>{
+ const motion=createSnowHeroMotion(()=>true),speed=3.1;
+ let previous=0;
+ for(let ms=0;ms<=1200;ms+=10){
+  if(ms%200===0)motion.accept(actor(speed*ms/1000,0),ms);
+  const p=motion.step(east,east,ms,speed);
+  if(ms>=200)assert.ok(p.x>previous,'paused at '+ms+'ms');
+  previous=p.x;
+ }
+ for(let ms=1210;ms<=3600;ms+=10){
+  assert.ok(motion.step(east,east,ms,speed).x<=speed*1.2+speed*1.2+1e-8);
+ }
+});
+
+test('snow matches outdoor steps before the first receipt, including an unacknowledged turn',()=>{
+ const motion=createSnowHeroMotion(()=>true);
+ let outdoor={x:0,y:0};
+ motion.accept(actor(0,0),0);
+ for(let i=1;i<=18;i++){
+  const input=i<=10?east:{x:-1,y:1};
+  outdoor=steerPoint(outdoor,heading(input.x,input.y),()=>false);
+  const snow=motion.step(input,null,i*50,ISLAND_WALK_SPEED);
+  assert.equal(snow.x,outdoor.x);
+  assert.equal(snow.y,outdoor.y);
+ }
+});
+
+test('a ground tap starts moving before the reply and a rejected preview reconciles',()=>{
+ const motion=createSnowHeroMotion(()=>true);
+ motion.accept(actor(0,0),0);
+ const cancel=motion.previewWalk(()=>[{x:1,y:0}]);
+ assert.ok(motion.step(idle,null,30,ISLAND_WALK_SPEED).x>0);
+ cancel();
+ assert.equal(motion.step(idle,null,80,ISLAND_WALK_SPEED).x,0);
 });

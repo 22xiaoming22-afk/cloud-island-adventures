@@ -1,3 +1,4 @@
+import {newSnowRun} from '../outputs/sky-island-preview/cave/snowIsland.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -27,6 +28,19 @@ test('live browser client applies full and delta frames, keeping acceptance sepa
  const first=await c.submit({kind:'step',x:1,y:0});assert.equal(first.saved,false);assert.equal(first.snapshot.island.world.hero.x,8);
  f.setTime(1800);const second=await c.submit({kind:'step',x:1,y:0});assert.equal(second.snapshot.island.world.hero.x,9);assert.equal(second.sequence,2);
  await f.actor().flush();await new Promise(r=>setTimeout(r,10));assert.equal(c.current().saved,true);assert.equal(c.current().durableSequence,2);
+});
+test('snow accepts a turn and stop before the first receipt and keeps later actions ordered',async t=>{
+ const initial=freshServerWorld(1000);
+ initial.cave={id:'snow-island',snow:true,hall:false,run:newSnowRun(),input:null};
+ const f=await fixture(t,{initial}),client=f.client();
+ const start=await client.refresh();
+ assert.equal(client.snowDirection(1,0),false);
+ client.presence(true);
+ for(const [x,y] of [[1,0],[0,1],[0,0]])assert.equal(client.snowDirection(x,y),true);
+ const next=await client.submit({kind:'snow_walk',x:12,y:38});
+ assert.equal(next.epoch,start.epoch);assert.equal(next.sequence,start.sequence+4);
+ assert.equal(next.snapshot.cave.input,null);
+ assert.deepEqual(next.snapshot.cave.run.path.at(-1),{x:12,y:38});
 });
 test('a client cannot accept a different account and cannot continue after close',async t=>{
  const f=await fixture(t),c=f.client('33333333-3333-4333-8333-333333333333');await assert.rejects(c.refresh(),{code:'invalid_response'});c.close();

@@ -4,7 +4,7 @@ export function stickAxes(dx,dy,r){
  const angle=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4;
  return [Math.round(Math.cos(angle))||0,Math.round(Math.sin(angle))||0];
 }
-export function gridAxes(sx,sy){return {x:Math.sign(sy+sx)||0,y:Math.sign(sy-sx)||0};}
+export {gridAxes} from './steering.mjs';
 export function groundStep(dir,alternate){return dir.x&&dir.y?(alternate?{x:0,y:dir.y}:{x:dir.x,y:0}):dir;}
 
 const touchPlaySurface='.stage,main>aside,.cave-overlay,.realm-overlay,.snow-island,.island-pocket-menu,.touch-pilot';
@@ -30,7 +30,10 @@ export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  function steer(x,y){if(axes[0]!==x||axes[1]!==y){axes=[x,y];move(x,y);}}
  function stop(){const id=pointer;pointer=null;if(id!==null&&stick.hasPointerCapture(id))stick.releasePointerCapture(id);steer(0,0);knob.style.transform='';}
  function layout(){
-  const s=media.matches&&!document.hidden&&!root.classList.contains('pocket-open')?scene():null;
+  const active=media.matches&&!document.hidden?scene():null;
+  const menuOpen=root.classList.contains('pocket-open');
+  if(menuOpen&&active?.coversPocketMenu){setMenu(false);return;}
+  const s=menuOpen?null:active;
   if(!s||s.canvas!==owner||s.id!==sceneId){stop();cancel();}
   owner=s?.canvas;sceneId=s?.id;
   if(!s){hud.hidden=true;return;}

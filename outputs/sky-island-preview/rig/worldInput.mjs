@@ -24,6 +24,7 @@ import {previewBlueprint} from '../building.mjs';
 // simulation/input handlers must not also award a hit under the same pointer.
 export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,world,air,edge,canFly,cave,nearCave,nearRealm,defense,planCave,pick,tile,arrival,canEnterAdventure=()=>true,groundMoving=()=>false,apply,message,phase,routeTo,animateStep,windup=()=>{},pendingStrike=()=>{},selectGroundTarget=()=>{},pickBuilding=()=>null,buildingEditor,onBuildingChange=()=>{}}){
  let caveDir={x:0,y:0},pulseDue=0,lastCaveId=null;
+ let lastSnowDirection=null,snowSentAt=-Infinity;
  let thumb={x:0,y:0},alt=false,queuedSwing=null;
  const entersScene=kind=>kind==='home_enter'||kind==='realm_enter'||kind==='cave_enter';
  const sceneKey=()=>cave()?.id??(air()?.active?'flight':'island');
@@ -333,8 +334,19 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
   stopRoute();caveDir={x:0,y:0};after={kind:'takeoff'};
  }const enter=document.createElement('button');enter.type='button';bar.append(enter);enter.onclick=()=>{const c=nearCave()||nearRealm();if(c&&!cave())void send({kind:REALMS.some(r=>r.id===c.id)?'realm_enter':'cave_enter',id:c.id});};
 
- let externalAction=false;
+ let externalAction=false,pendingSnowExit=false;
  async function sceneAction(command){
+  // Tap movement is visible before its receipt. Honor one exit or gate tap
+  // made during that interval, in order and only in the originating scene.
+  if(externalAction&&cave()?.snow&&['snow_hall','cave_leave'].includes(command.kind)){
+   if(pendingSnowExit)return false;
+   const hall=cave().hall;
+   pendingSnowExit=true;
+   try{
+    while(externalAction&&!stopped&&!needsCheck&&ready())await wait(25);
+    if(!cave()?.snow||cave().hall!==hall)return false;
+   }finally{pendingSnowExit=false;}
+  }
   if(externalAction||stopped||needsCheck||!ready())return false;
   externalAction=true;
   clearDirection();
@@ -350,7 +362,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  },stopForReview(){clearDirection();stopRoute();},pump(ms){
    const current=cave(),cid=current?.id??null;
    if(cid!==lastCaveId){
-    lastCaveId=cid;
+    lastCaveId=cid;lastSnowDirection=null;snowSentAt=-Infinity;
     const overlay=cid?document.querySelector(current.realm?'.realm-overlay:not([hidden])':'.cave-overlay:not([hidden])'):null;
     (overlay?.querySelector('header')||document.querySelector('body>header'))?.append(bar);
     help.remove();if(overlay?.classList.contains('cave-overlay'))overlay.append(help);
@@ -409,10 +421,23 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
     if(placements.length&&!motion.pending()){const cmd=placements[0];void send(cmd).finally(()=>{if(placements[0]===cmd)placements.shift();});return;}}}
    const wanted=thumb.x||thumb.y?thumb:current?.snow?held.read():caveDir,confirmedDirection=flying?air().input:current&&!current.realm?current.input:null;
    const changed=(flying||current&&!current.realm)&&(wanted.x!==(confirmedDirection?.x||0)||wanted.y!==(confirmedDirection?.y||0));
+   if(current?.snow&&client.snowDirection&&!queuedSwing){
+    const previous=lastSnowDirection||confirmedDirection||{x:0,y:0};
+    const changed=wanted.x!==previous.x||wanted.y!==previous.y;
+    if(!busy&&(changed||((wanted.x||wanted.y)&&ms-snowSentAt>=450))&&ms-snowSentAt>=55){
+     try{
+      if(client.snowDirection(wanted.x,wanted.y)){lastSnowDirection=wanted;snowSentAt=ms;}
+     }catch(e){lost(e);}
+    }
+    return;
+   }
    if(busy||motion.pending()||ms<pulseDue&&!changed)return;
    if(queuedSwing){const targetScene=queuedSwing;queuedSwing=null;if(targetScene===sceneKey()){key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});return;}}
    const dir=wanted;
    if(flying){if(changed||dir.x||dir.y){pulseDue=ms+300;void send({kind:'flight_input',...dir});}}
+   // The live snow simulation already advances enemies and tap routes while idle.
+   // An unnecessary idle command occupies the only pending slot when a child starts walking.
+   else if(client.live&&current?.snow&&!changed&&!dir.x&&!dir.y)return;
    else if(current&&(dir.x||dir.y||current.input||current.run.path?.length||current.run.strike||current.run.enemies.some(e=>e.hp>0))){pulseDue=ms+410;void send({kind:'cave_input',...dir});}
    else if(client.live)return; // The live worker, not client polling, advances monsters.
    else if(defense().phase!=='day'){pulseDue=ms+520;void send({kind:'outdoor_tick'});}
