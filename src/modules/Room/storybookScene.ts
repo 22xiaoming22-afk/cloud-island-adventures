@@ -37,6 +37,7 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
   const heroArt = document.createElement("img"); heroArt.className = "storybook-body"; heroArt.alt = "Your hero";
   const sprite = createHeroSprite({roomEntry:true});
   let nameAnchor = '50%';
+  let previewHand = false;
   let activeGear: RoomProgress["accessories"] = { head: null, hand: null, back: null, aura: null }, spriteActive = true, currentZone: SanctuaryZone = "overview";
   let lastTime = 0, animation = 0;
   // My Room is a dressing display, not another movement scene. Keep the
@@ -57,7 +58,7 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
   let appearanceVersion = 0, roomVersion = 0;
   const imageNode = (src: string, className: string, alt = "") => { const el = document.createElement("img"); el.src = src; el.className = className; el.alt = alt; el.draggable = false; return el; };
   const ready = Promise.all([sprite.ready,preload(defaultShell)]).then(() => undefined);
-  function appearance(value: { avatarId: string; gear: RoomProgress["accessories"] }) {
+  function appearance(value: { avatarId: string; gear: RoomProgress["accessories"]; previewHand?: boolean }) {
     const version = ++appearanceVersion;
     const avatar = ROOM_AVATARS.find(item => item.id === value.avatarId) ?? ROOM_AVATARS[0];
     const equipment = ROOM_ACCESSORIES.filter(item => value.gear[item.slot] === item.id);
@@ -67,6 +68,7 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
       activeAvatar = avatar.id;
       spriteActive = isAtlasOutfit(avatar.id);
       activeGear = value.gear;
+      previewHand = value.previewHand === true;
       heroArt.hidden = true; sprite.canvas.hidden = false;
       hero.classList.toggle("storybook-hero--sprite", spriteActive);
       hero.querySelectorAll(".storybook-gear").forEach(item => item.remove());
@@ -167,7 +169,7 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
   function tick(time: number) {
     const delta = Math.min((time-lastTime)/1000,.05); lastTime=time;
     sprite.canvas.dataset.roomNameAnchor ??= '';
-    sprite.draw(0,false,1,activeGear,activeAvatar,savedRoom?.heroGender||'boy');
+    sprite.draw(0,false,1,activeGear,activeAvatar,savedRoom?.heroGender||'boy',previewHand);
     const x = sprite.canvas.dataset.roomNameAnchor;
     const nextNameAnchor = spriteActive && x ? `${100 * Number(x) / sprite.canvas.width}%` : '50%';
     if (nextNameAnchor !== nameAnchor) {

@@ -4,7 +4,7 @@ import {applyWorldIntent,freshServerWorld} from '../src/modules/ServerProgress/w
 import {atFlightEdge} from '../src/modules/ServerProgress/world-flight.mjs';
 import {packWorld,unpackWorld} from '../src/modules/ServerProgress/world-service.mjs';
 import {blocked,land,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
-import {flightState,startIslandFlight,shouldAutoLand,predictFlightDisplay,createFlightPresentation,flyingSwordAngle,SWORD_ROTATION_SECONDS,FLIGHT_LIFT_MS,FLIGHT_TOUCHDOWN_MS} from '../outputs/sky-island-preview/rig/islandFlight.mjs';
+import {flightState,startIslandFlight,shouldAutoLand,predictFlightDisplay,createFlightPresentation,FLIGHT_LIFT_MS,FLIGHT_TOUCHDOWN_MS} from '../outputs/sky-island-preview/rig/islandFlight.mjs';
 
 test('flight presentation eases up and down; the sword is gone on the touchdown frame',()=>{
  const pose=createFlightPresentation();
@@ -57,10 +57,22 @@ test('delayed flight receipts must not pull the rider opposite held input',()=>{
   assert.ok((turned.x-resumed.x)*x+(turned.y-resumed.y)*y<0);
  }
 });
-test('the sword spins a full turn on a local clock, independent of character facing',()=>{
- const q=SWORD_ROTATION_SECONDS/4;
- assert.deepEqual([0,q,2*q,3*q,4*q].map((t,i)=>flyingSwordAngle(t,['left','right','back','front'][i%4])),[0,Math.PI/2,Math.PI,3*Math.PI/2,0]);
- assert.equal(flyingSwordAngle(q,'back',true),flyingSwordAngle(2*q,'back',true));
+test('the flying sword keeps its takeoff heading until steered, including on attack and landing',()=>{
+ const pose=createFlightPresentation();
+ pose.sample(false,0);
+ pose.sample(true,100,false,'right');
+ assert.equal(pose.heading('right'),0);
+ pose.sample(true,2300,false,'back');
+ assert.equal(pose.heading('back'),0);
+ pose.steer('front');
+ pose.sample(true,4500,false,'left');
+ assert.equal(pose.heading('left'),Math.PI/2);
+ pose.sample(false,4600,false,'right');
+ assert.equal(pose.heading('right'),Math.PI/2);
+ pose.sample(false,4600+FLIGHT_TOUCHDOWN_MS,false,'right');
+ assert.equal(pose.heading('right'),0);
+ pose.sample(true,5500,true,'back');
+ assert.equal(pose.heading('front'),-Math.PI/2);
 });
 const reload=s=>unpackWorld(JSON.parse(JSON.stringify(packWorld(s))));
 test('takeoff can hover on its shore tile, but inland or a return from open sky lands even at rest',()=>{

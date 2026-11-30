@@ -1,0 +1,154 @@
+import {flightAttackFrames,flightInstrumentFrames,flightSweepFrames,flightCastFrames} from './flightAttackFrames.mjs';
+import {flightSwordGrips} from './flightSwordGrips.mjs';
+import {flightInstrumentGrips} from './flightInstrumentGrips.mjs';
+import {flightSweepGrips} from './flightSweepGrips.mjs';
+import {flightCastGrips} from './flightCastGrips.mjs';
+import {HAND_EQUIPMENT} from './handEquipment.mjs';
+import {weaponPresentation} from './weaponPresentation.mjs';
+
+const facingColumn = {front: 0, back: 1, left: 2, right: 3};
+// Angle measured from the upward-facing tip of the painted weapon.
+const swordAngles = [
+  [-.36, .43, .55, -.55],
+  [-.08, .28, -.70, .70],
+  [-2.55, -.37, -1.88, 1.88],
+  [-1.04, .50, -.92, .92],
+];
+const bladeAtlas = '/assets/room/avatars/three-sword-edges-v1.webp';
+const realmBlades = '/assets/cultivation/realm-swords-worn-v2.png';
+const wooden = {image: '/assets/room/avatars/wooden-sword-edge-v1.webp', hand: [.5, .668], height: 312};
+const blades = {
+  practice: wooden,
+  'wooden-spirit-sword': wooden,
+  'bamboo-sheath-sword': {image: bladeAtlas, cell: [0, 0, 128, 768], hand: [59 / 128, 656 / 768], height: 261},
+  'mist-flower-sword': {
+    image: realmBlades, cell: [325, 0, 245, 1182], hand: [119 / 245, 862 / 1182], height: 465,
+    edge: {image: bladeAtlas, cell: [128, 0, 128, 768], hand: [63 / 128, 551 / 768], height: 437},
+  },
+  'sky-seal-sword': {
+    image: realmBlades, cell: [750, 0, 305, 1182], hand: [141 / 305, 832 / 1182], height: 465,
+    edge: {image: bladeAtlas, cell: [256, 0, 128, 768], hand: [62 / 128, 548 / 768], height: 437},
+  },
+};
+
+function items(ids) {
+  return Object.fromEntries(HAND_EQUIPMENT.filter(item => ids.includes(item.id)).map(item => {
+    const presentation = weaponPresentation(item.id);
+    return [item.id, {image: item.image, hand: presentation.grip, height: presentation.height}];
+  }));
+}
+
+const instruments = items(['moon-tambourine','pearl-maraca','lotus-rattle','crystal-tuning-fork','pearl-hand-bell']);
+const sweepTools = items(['cloud-folding-fan','bamboo-butterfly-net','ribbon-gym-baton','feather-whisk','cloud-pinwheel']);
+const instrumentAngles = [
+  [-.22, .22, -.18, .18],
+  [-.32, .32, -.46, .46],
+  [-.65, .65, -.84, .84],
+  [-.22, .22, -.18, .18],
+];
+const sweepAngles = [
+  [.38, -.38, .45, -.45],
+  [-.55, .43, -.63, .63],
+  [-1.24, 1.03, -1.42, 1.42],
+  [-.20, .30, -.28, .28],
+];
+const castAngles = [
+  [-.25, .28, -.30, .30],
+  [-.35, .45, -.64, .64],
+  [-.67, .39, -1.23, 1.23],
+  [-.27, .30, -.31, .31],
+];
+const actions = [
+  {weapons: blades, bodies: flightAttackFrames, grips: flightSwordGrips, angles: swordAngles},
+  {weapons: instruments, bodies: flightInstrumentFrames, grips: flightInstrumentGrips, angles: instrumentAngles},
+  {weapons: sweepTools, bodies: flightSweepFrames, grips: flightSweepGrips, angles: sweepAngles, mirrorRobesBoy: true},
+  {weapons: items(['lotus-ladle']), bodies: flightCastFrames, grips: flightCastGrips, angles: castAngles, mirrorRobesBoy: true},
+];
+
+function profile(loadout, weapon) {
+  const action = actions.find(entry => Object.hasOwn(entry.weapons, weapon));
+  if (!action || loadout.head || loadout.back || loadout.shoes || loadout.aura) return null;
+  const gender = loadout.heroGender === 'girl' ? 'girl' : 'boy';
+  const outfit = loadout.bodyAtlas ? 'water-armor' : loadout.outfit || 'cloud-robes';
+  const key = outfit + '-' + gender;
+  const body = action.bodies[key];
+  return body ? {key, body, blade: action.weapons[weapon], action} : null;
+}
+
+export function flightAttackFrame(loadout, weapon, facing, progress) {
+  const setup = profile(loadout, weapon);
+  const column = facingColumn[facing];
+  if (!setup || column === undefined || !Number.isFinite(progress)) return null;
+  const frame = progress < .24 ? 0 : progress < .43 ? 1 : progress < .68 ? 2 : 3;
+  const mirror = setup.action.mirrorRobesBoy && setup.key==='cloud-robes-boy' && column===3;
+  const sourceColumn = mirror ? 2 : column;
+  const grip = setup.action.grips[setup.key][frame][sourceColumn];
+  if (!grip) return null;
+  const edge = column < 2;
+  const front = column === 0 ? setup.body.front : null;
+  return {
+    ...setup, frame, grip, mirror, body: front ?? setup.body,
+    cell: front ? front.cells[frame] : setup.body.frames[frame][sourceColumn],
+    blade: edge && setup.blade.edge ? setup.blade.edge : setup.blade,
+    angle: setup.action.angles[frame][sourceColumn],
+    projection: setup.action.weapons===blades && edge && frame === 2 ? .63 : 1,
+  };
+}
+
+const artwork = new Map();
+function image(url) {
+  if (!artwork.has(url)) {
+    const bitmap = new Image();
+    artwork.set(url, bitmap);
+    bitmap.src = url;
+  }
+  return artwork.get(url);
+}
+
+export function warmFlightAttack(loadout, weapon) {
+  const setup = profile(loadout, weapon);
+  if (!setup) return;
+  image(setup.body.image);
+  if (setup.body.front) image(setup.body.front.image);
+  image(setup.blade.image);
+  if (setup.blade.edge) image(setup.blade.edge.image);
+}
+
+export function drawFlightAttack(ctx, foot, size, loadout, weapon, facing, progress) {
+  const pose = flightAttackFrame(loadout, weapon, facing, progress);
+  if (!pose) return null;
+  const {body, blade, cell, grip, projection} = pose;
+  const rider = image(body.image), held = image(blade.image);
+  if (!rider.naturalWidth || !held.naturalWidth) return null;
+  const [x, y, bw, bh, pivotX, pivotY] = cell;
+  const [handX, handY, fingers] = grip;
+  const scale = size * .94 / body.density;
+  const source = blade.cell ?? [0, 0, held.naturalWidth, held.naturalHeight];
+  const height = blade.height * body.density * projection / (560 * .94);
+  const width = height * source[2] / source[3];
+  ctx.save();
+  ctx.translate(foot.x, foot.y);
+  ctx.scale(pose.mirror ? -scale : scale, scale);
+  ctx.translate(-pivotX, -pivotY);
+  const paintRider = () => ctx.drawImage(rider, x, y, bw, bh, x, y, bw, bh);
+  const paintHeld = () => {
+    ctx.save();
+    ctx.translate(handX, handY);
+    ctx.rotate(pose.angle);
+    ctx.drawImage(held, ...source, -width * blade.hand[0], -height * blade.hand[1], width, height);
+    ctx.restore();
+  };
+  if (fingers < 0) paintHeld();
+  paintRider();
+  if (fingers > 0) {
+    paintHeld();
+    // The same painted fingers wrap the handle, with the guard and blade
+    // staying in front of clothing outside this grip.
+    ctx.beginPath();
+    ctx.ellipse(handX, handY, fingers, fingers * .83, 0, 0, 2 * Math.PI);
+    ctx.clip();
+    paintRider();
+  }
+  ctx.restore();
+  return pose.frame;
+}

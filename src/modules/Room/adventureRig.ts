@@ -25,7 +25,7 @@ import {equipmentAttackFrame,usesWoodenSwordChop,woodenSwordChop,woodenForearm,w
 
 export const adventureEquipment=[...ROOM_AVATARS.map(item=>({...item,slot:'outfit',ready:true,motionImage:EXTRA_ADVENTURE_ATLASES[item.id]||item.image})),...ROOM_ACCESSORIES.map(item=>({...item,ready:true}))];
 type HandAsset={id:string;image:string;crop:[number,number,number,number];grip:[number,number];height:number;angle:number;frontAngle:number;sideAngle:number};
-type Loadout=Partial<Record<'outfit'|'head'|'back'|'aura'|'shoes'|'bodyAtlas'|'bodyMotion'|'bodyIdentity',string>>&{heroGender?:'boy'|'girl';bodyHandAnchors?:Point[];handAsset?:HandAsset;actionArtwork?:AuthoredCombatKey};
+type Loadout=Partial<Record<'outfit'|'head'|'back'|'aura'|'shoes'|'bodyAtlas'|'bodyMotion'|'bodyIdentity',string>>&{heroGender?:'boy'|'girl';previewHand?:boolean;bodyHandAnchors?:Point[];handAsset?:HandAsset;actionArtwork?:AuthoredCombatKey};
 type Triangle=[Point,Point,Point];
 const ARMOR_WALK_BASELINE=[25,23,15];
 export const RIG_TOP_PADDING=240;
@@ -363,6 +363,7 @@ export function createAdventureRig({auditReadbacks=false}={}){
   // A complete painted strike is unchanged between key poses. Do not rebuild
   // the padded character at 60Hz merely because attackTime is counting down.
   // Moving cloth/auras still get continuous redraws and keep their own timing.
+  const previewSword=loadout.previewHand&&frontLocomotion&&!moving&&weapon&&isBackCarriedSword(weapon.id);
   const woodSwing=pose.active&&!authoredAction&&weapon&&isBackCarriedSword(weapon.id);
   const discreteAttack=!mixed&&(attackFrame||authoredAction||outfitAction)&&!back&&!charm&&!movingAttack;
   const bodySole=armorWorn?512:frame>=3?493:512;
@@ -424,7 +425,7 @@ export function createAdventureRig({auditReadbacks=false}={}){
    else if(back&&backArt){const fit=backFit(back.id),cape=/cape|mantle|shawl|drape/.test(back.id),cloth=capePlacement(back.id,frame,pose),anchor=heldRearFlight?{x:POSE_CENTERS[frame]+fit.offset,y:fit.top}:outfitAttachment({x:POSE_CENTERS[frame]+(side?(cape?35:48):fit.offset),y:cape?side?183:185:fit.top});c.save();c.translate(anchor.x,anchor.y);c.rotate(cape?0:fit.angle);c.scale(cape?cloth.sideScale:side?fit.side:1,1);const height=cape?cloth.height:fit.height;
     if(cape){for(let row=0;row<32;row++){const t=row/32,y=t*height,flutter=(moving?Math.sin(time*6-t*4)*7:Math.sin(time*2-t*3)*2)*t*t;const follow=pose.active?Math.sin(pose.progress*Math.PI)*12*t:pose.hurt?-8*t:0;c.drawImage(backArt,0,t*backArt.height,backArt.width,backArt.height/32,-cloth.width/2+t*cloth.trail+flutter+follow,y,cloth.width,height/32+.7);}}
     else c.drawImage(backArt,-fit.width/2,0,fit.width,height);c.restore();}c.restore();};
-   const drawCarriedSword=()=>{if(stockedWeapon&&handArt&&isBackCarriedSword(stockedWeapon.id)&&!pose.active){const anchor=side?walkingSwordPose(stockedWeapon.id,frame):{x:mixed&&armorWorn?306:340,y:193,height:270,angle:Math.PI+.48,widthScale:1};drawSheathedSword(c,stockedWeapon,handArt,{...anchor,...gaitAnchor(anchor)});}};
+   const drawCarriedSword=()=>{if(stockedWeapon&&handArt&&isBackCarriedSword(stockedWeapon.id)&&!pose.active&&!previewSword){const anchor=side?walkingSwordPose(stockedWeapon.id,frame):{x:mixed&&armorWorn?306:340,y:193,height:270,angle:Math.PI+.48,widthScale:1};drawSheathedSword(c,stockedWeapon,handArt,{...anchor,...gaitAnchor(anchor)});}};
    if(!heldRearFlight&&!rearGround){drawBack();drawCarriedSword();}
    posed.clearRect(0,0,512,512);
    let woodenGrip:Point|undefined;
@@ -462,7 +463,7 @@ export function createAdventureRig({auditReadbacks=false}={}){
    // Facing north puts the held weapon on the far side of the body, not
    // across the visible back. Backpacks remain on the near side afterwards.
    if(!rearGround)drawPosedBody();
-   if(!authoredAction&&!paintedFlute&&weapon&&handArt&&(!isBackCarriedSword(weapon.id)||pose.active)){
+   if(!authoredAction&&!paintedFlute&&weapon&&handArt&&(!isBackCarriedSword(weapon.id)||pose.active||previewSword)){
     const fit=weaponPresentation(weapon.id),grip=woodenGrip??(outfitPose?hand:heldRearFlight||paintedArmorAttack||paintedArmor&&!pose.active?hand:paintedArmor?jointPoint(hand,pose):gaitAnchor(jointPoint(hand,pose))),angle=outfitPose?outfitPose.angle:rearGround?(fit?.style==='sword'?Math.PI-.2:fit?.style==='cleave'?.22:customWeapon?customWeapon.frontAngle-.45:0)+(pose.active&&pose.gesture!=='thrust'?Math.sin(pose.progress*Math.PI)*.18:0):paintedCombat?armorCombatAngle(!side,motionFrame,pose.gesture):paintedArmorAttack?ARMOR_ATTACK_ANGLES[motionFrame-4]:(customWeapon?(side?customWeapon.sideAngle:customWeapon.frontAngle):fit?(side?fit.side:fit.front):weapon.angle)+(paintedArmor&&!pose.active?0:pose.bladeRotation);c.save();c.translate(grip.x,grip.y);
     if(fan&&fanArt){
      // Register the painted wrist to the sleeve. The open leaf points upward,
@@ -479,7 +480,7 @@ export function createAdventureRig({auditReadbacks=false}={}){
       const tipX=(.88-g[0])*w,tipY=(.13-g[1])*h,end=chop+Math.atan2(tipY,tipX),start=woodenSwordChop(Math.max(.28,t-.065),rearGround).angle+Math.atan2(tipY,tipX);
       c.save();c.globalAlpha=Math.sin((t-.32)/.28*Math.PI)*.38;c.strokeStyle='#fff2cb';c.lineWidth=5;c.lineCap='round';c.beginPath();c.arc(0,0,Math.hypot(tipX,tipY)*.92,start,end,true);c.stroke();c.restore();
      }
-     c.rotate(woodSwing?chop:angle);if(crop){c.shadowColor='#244746aa';c.shadowBlur=7;c.shadowOffsetY=2;c.drawImage(handArt,...crop,-g[0]*w,-g[1]*h,w,h);}else c.drawImage(handArt,-g[0]*w,-g[1]*h,w,h);}c.restore();
+     c.rotate(previewSword?(weapon.id==='wooden-spirit-sword'?-1.12:-.55):woodSwing?chop:angle);if(crop){c.shadowColor='#244746aa';c.shadowBlur=7;c.shadowOffsetY=2;c.drawImage(handArt,...crop,-g[0]*w,-g[1]*h,w,h);}else c.drawImage(handArt,-g[0]*w,-g[1]*h,w,h);}c.restore();
     // Reuse the ALREADY posed fist, not a separately rotated copy of the old
     // standing hand. This removes the double wrist on moving attacks.
     if(!fan){c.save();c.beginPath();clipHoldingHand(c,grip.x,grip.y);if(outfitPose)clipHoldingHand(c,outfitPose.support.x,outfitPose.support.y);c.clip();c.drawImage(posedBody,0,0);c.restore();}

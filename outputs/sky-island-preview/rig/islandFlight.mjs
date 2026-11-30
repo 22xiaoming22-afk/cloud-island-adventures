@@ -4,9 +4,6 @@ import {beginSkyAttack,releaseSkyAttack,stepSkyDash,stepSkyShots,clearSkyAttack}
 // Flight is transient: saves always restore the last safe island position.
 export function flightState(){return {active:false,anchor:null,goal:null,target:null,foes:[],seeded:false,cooldown:0,invulnerable:0,age:0,patrolAge:0,angle:0,landing:0,attackers:[],patrolOrigin:null,skyWorld:null};}
 export function flightHeading(facing){return {right:0,left:Math.PI,front:Math.PI/2,back:-Math.PI/2}[facing]??0;}
-export const SWORD_ROTATION_SECONDS=4;
-// Only the mount spins. Its phase must not depend on server snapshots or steering.
-export const flyingSwordAngle=(time,facing,reduced=false)=>reduced?flightHeading(facing):(time%SWORD_ROTATION_SECONDS)*2*Math.PI/SWORD_ROTATION_SECONDS;
 export function isFlightShore(p,isLand){
  const x=Math.round(p.x),y=Math.round(p.y);
  return isLand(x,y)&&(!isLand(x+1,y)||!isLand(x-1,y)||!isLand(x,y+1)||!isLand(x,y-1));
@@ -24,14 +21,17 @@ export const FLIGHT_SPEED=5.2;
 export const FLIGHT_LIFT_MS=520,FLIGHT_TOUCHDOWN_MS=660;
 // Presentation only: direction, collision and saving never wait for this pose.
 export function createFlightPresentation(){
- let from=0,to=null,started=0,duration=0;
+ let from=0,to=null,started=0,duration=0,travelFacing=null;
  const liftAt=now=>{
   const t=duration?Math.max(0,Math.min(1,(now-started)/duration)):1;
   return from+((to??0)-from)*t*t*(3-2*t);
  };
  return {
-  reset(){to=null;},
-  sample(active,now,reduced=false){
+  reset(){to=travelFacing=null;},
+  steer(facing){travelFacing=facing;},
+  heading(facing){return flightHeading(travelFacing??facing);},
+  sample(active,now,reduced=false,facing='front'){
+   if(active)travelFacing??=facing;
    const target=active?1:0;
    if(to===null||reduced){from=to=target;duration=0;}
    else if(target!==to){
@@ -39,6 +39,7 @@ export function createFlightPresentation(){
     duration=(active?FLIGHT_LIFT_MS:FLIGHT_TOUCHDOWN_MS)*Math.abs(to-from);
    }
    const lift=liftAt(now);
+   if(!active&&lift===0)travelFacing=null;
    return {height:28*lift,airborne:active||lift>0,swordAlpha:Math.min(1,lift*6)};
   },
  };

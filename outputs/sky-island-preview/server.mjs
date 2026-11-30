@@ -83,6 +83,7 @@ return (req,res)=>{
   if(/^\/assets\/room\/avatars\/weapon-actions-v[123]\/(trident|axe|silver-blade|gold-blade)\.png$/.test(url.pathname))requestAllowed.add(url.pathname);
   if(url.pathname==='/assets/room/avatars/weapon-actions-v4/trident.png')requestAllowed.add(url.pathname);
   if(!networkPreview&&url.pathname==='/equipment-redraw-review.html'){file=path.join(root,url.pathname);fs.readFile(file,(err,content)=>{res.writeHead(err?404:200,{'Content-Type':types['.html'],'Cache-Control':'no-store'});res.end(err?'Not found':content);});return;}
+  if(/^\/assets\/room\/flight-attack-v1\/(?:cloud-robes|water-armor)-(?:boy|girl)-(?:sword(?:-front)?|instruments|sweep|cast(?:-front)?)\.webp$/.test(url.pathname))requestAllowed.add(url.pathname);
   if(/^\/assets\/room\/avatars\/outfit-actions-v2\/[a-z][a-z0-9-]+\.png$/.test(url.pathname))requestAllowed.add(url.pathname);
   if(/^\/assets\/cultivation\/scenes\/(courtyard|grove|mountain|shore)-v1\.png$/.test(url.pathname))requestAllowed.add(url.pathname);
   if(/^\/assets\/cultivation\/speaking-friends-v1\/[a-zA-Z0-9_-]+\.png$/.test(url.pathname))requestAllowed.add(url.pathname);

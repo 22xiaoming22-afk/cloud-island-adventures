@@ -74,6 +74,68 @@ html[data-game-theme="ink-jade"] .sanctuary-camera button { font-size: 16px; min
   html[data-game-theme="ink-jade"] .sanctuary-panel > header { position: sticky; top: -1px; padding-bottom: 10px; z-index: 2; background: #232529; }
   html[data-game-theme="ink-jade"] .sanctuary-panel-scroll { overflow: visible; }
 }
+/* A gear panel must leave the dressed hero visible while its list scrolls. */
+@media (max-width: 900px) {
+  .sanctuary--equipment-panel .sanctuary-workspace {
+    display: grid;
+    grid-template-rows: minmax(130px, 3fr) minmax(0, 4fr);
+  }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-panel {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    display: flex;
+    overflow: hidden;
+    padding: 10px 12px 0;
+    box-shadow: none;
+  }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-panel > header {
+    position: static;
+    padding-bottom: 4px;
+  }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-panel h2 { font-size: 22px; }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-panel > header button {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-panel-hint { margin: 2px 0 8px; font-size: 14px; }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-bottom: 6px;
+  }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-filters button {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-panel-scroll { overflow: auto; }
+}
+@media (min-width: 700px) and (max-width: 900px),
+       (min-width: 560px) and (max-width: 900px) and (max-height: 540px) {
+  .sanctuary--equipment-panel .sanctuary-workspace {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (min-width: 560px) and (max-width: 900px) and (max-height: 540px) {
+  .sanctuary--equipment-panel { min-height: 0; }
+  .sanctuary--equipment-panel .sanctuary-topbar { flex-basis: 60px; padding-block: 6px; }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-panel-hint,
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-dock > p { display: none; }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-dock { padding: 5px 8px; }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-dock nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-dock button {
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+    font-size: 12px;
+  }
+}
 html[data-game-theme="ink-jade"] .sanctuary-title h1,
 html[data-game-theme="ink-jade"] .sanctuary-wallet,
 html[data-game-theme="ink-jade"] .sanctuary-location strong,

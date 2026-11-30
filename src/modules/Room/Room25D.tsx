@@ -111,10 +111,11 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   const showGear = zone !== "shop" || shopSection === "gear";
   const safe = ownedAppearance(room);
   const { outfit, ...previewGear } = equipmentPreview;
-  const displayed = { avatarId: outfit ?? safe.avatarId, gear: { ...safe.gear, ...previewGear } };
+  const displayed = { avatarId: outfit ?? safe.avatarId, gear: { ...safe.gear, ...previewGear }, previewHand: Boolean(previewGear.hand) };
   const displayedKey = JSON.stringify(displayed);
   const avatar = ROOM_AVATARS.find(item => item.id === displayed.avatarId)!;
   const panelOpen = zone !== "overview";
+  const equipmentPanelOpen = showGear && !["overview", "furniture", "friends"].includes(zone);
   const slotNames = { head: "Headwear", hand: "Hand gear", back: "Back", aura: "Spirit charms", shoes: "Shoes" };
 
   useEffect(() => {
@@ -188,7 +189,7 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   useEffect(() => { controller.current?.room(room, friend, previewTheme); }, [room, friend, previewTheme, loading]);
   useEffect(() => { controller.current?.decorationPreview(decorPreview, decorationSlot, zone === "furniture" || (zone === "shop" && ["furniture", "toys"].includes(shopSection))); }, [decorPreview, decorationSlot, room, friend, previewTheme, loading, zone, shopSection]);
 
-  return <main className={`sanctuary sanctuary--storybook ${panelOpen ? "sanctuary--panel" : ""}`}>
+  return <main className={`sanctuary sanctuary--storybook ${panelOpen ? "sanctuary--panel" : ""}${equipmentPanelOpen ? " sanctuary--equipment-panel" : ""}`}>
     <header className="sanctuary-topbar">
       <button className="sanctuary-back" disabled={pending} onClick={onBack} aria-label="Return to main menu">‹ <span>Main menu</span></button>
       <div className="sanctuary-title"><small>YOUR HOME ABOVE THE CLOUDS</small><h1>Jade Sanctuary</h1></div>

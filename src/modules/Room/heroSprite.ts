@@ -36,7 +36,7 @@ export function createHeroSprite({roomEntry=false}={}) {
     firstPaint=()=>{clearTimeout(entryTimer);firstPaint=undefined;resolve();};
     entryTimer=setTimeout(()=>{firstPaint=undefined;reject(new Error("Room hero artwork timed out"));},24000);
   }):prepareLegacy();
-  function draw(time: number, walking: boolean, direction: number, gear: RoomProgress["accessories"], avatarId: string,heroGender:'boy'|'girl'='boy') {
+  function draw(time: number, walking: boolean, direction: number, gear: RoomProgress["accessories"], avatarId: string,heroGender:'boy'|'girl'='boy',previewHand=false) {
     canvas.dataset.roomFacing = walking ? direction < 0 ? "left" : "right" : "front";
     canvas.dataset.roomWalking = String(walking);
     canvas.dataset.roomAvatar = avatarId;
@@ -47,7 +47,7 @@ export function createHeroSprite({roomEntry=false}={}) {
       if (canvas.height !== 560) canvas.height = 560;
       ctx.clearRect(0, 0, 512, 560);
       // Room scene owns the external cape/aura DOM layers; do not draw twice.
-      const loadout = {outfit:avatarId,head:gear.head ?? undefined,shoes:gear.shoes ?? undefined,heroGender};
+      const loadout = {outfit:avatarId,head:gear.head ?? undefined,shoes:gear.shoes ?? undefined,heroGender,previewHand};
       const drawn = fittedRig(ctx, {x:256,y:547}, 490, loadout, gear.hand || '', walking, direction, time / 1000, 0, 0, time / 170, walking, {facing:walking ? direction < 0 ? 'left' : 'right' : 'front',running:false});
       canvas.dataset.loading = String(!drawn);
       if(drawn)firstPaint?.();

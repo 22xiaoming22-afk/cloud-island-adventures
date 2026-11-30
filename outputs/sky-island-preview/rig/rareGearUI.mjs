@@ -1,6 +1,5 @@
 import {REALMS,REALM_GEAR,normalizeRareGear} from './realmState.mjs';
 import {actionPose,jointPoint,HAND_ANCHORS,POSE_CENTERS,walkingFrame} from './adventureMotion.mjs';
-import {flyingSwordAngle} from './islandFlight.mjs';
 export function rareGrip(p,size,id,facing,clock,attack,moving=false,walk=0,hurt=0,idleSide=false,realFace=null,rearHand=null){const side=facing==='front'?false:idleSide||moving,pose=actionPose(clock,moving,attack,hurt,id,side);if(rearHand&&facing==='back')return{x:p.x+(rearHand.x-POSE_CENTERS[0])*size/560,y:p.y+(rearHand.y-512)*size/560,mirror:1,angle:-.48+pose.bladeRotation};if(moving&&!pose.active&&!pose.hurt)pose.frame=walkingFrame(walk);if(!moving&&!pose.active&&!pose.hurt&&idleSide)pose.frame=2;if(facing==='front'&&!pose.active&&!pose.hurt)pose.frame=0;const hand=jointPoint(HAND_ANCHORS[pose.frame],pose),face=realFace??(facing==='left'?-1:1),mirror=pose.frame>=2||pose.active?-face:1;return{x:p.x+(hand.x-POSE_CENTERS[pose.frame])*mirror*size/560,y:p.y+(hand.y-(pose.frame>=3?493:512))*size/560,mirror,angle:(facing==='front'?-.27:-.46)+pose.bladeRotation};}
 const swordFrames={'mist-flower-sword':{x:325,w:245},'sky-seal-sword':{x:750,w:305}};
 const swordActionArtwork={'mist-flower-sword':'silver-blade','sky-seal-sword':'gold-blade'};
@@ -44,10 +43,10 @@ export function drawRareEquipment(c,p,size,s,facing='front',clock=0,attack=0,mov
  const g=REALM_GEAR.find(g=>g.id===s.weapon&&g.type==='weapon');if(!g||!q.owned.includes(g.id)||handIntegrated)return;const im=wornSword(),frame=swordFrames[g.id];if(!im.naturalWidth||!frame)return;const grip=rareGrip(p,size,s.weapon,facing,clock,attack,moving,walk,hurt,idleSide,realFace,rearHand),h=size*.83,w=h*frame.w/im.naturalHeight;
  c.save();c.translate(grip.x,grip.y);c.scale(grip.mirror,1);c.rotate(grip.angle);c.drawImage(im,frame.x,0,frame.w,im.naturalHeight,-w*.5,-h*.82,w,h);c.restore();
 }
-export function drawFlyingSword(c,p,size,clock,facing,reduced=false){
+export function drawFlyingSword(c,p,size,heading){
  const im=wornSword(),frame=swordFrames['sky-seal-sword'];if(!im.naturalWidth)return;
  const h=size*1.5,w=h*frame.w/im.naturalHeight;
- c.save();c.translate(p.x,p.y+size*.01);c.rotate(flyingSwordAngle(clock,facing,reduced)+Math.PI/2);
+ c.save();c.translate(p.x,p.y+size*.01);c.rotate(heading+Math.PI/2);
  // Rigid mount rotation about the rider's feet, not about the tip or hilt.
  c.drawImage(im,frame.x,0,frame.w,im.naturalHeight,-w/2,-h/2,w,h);c.restore();
 }
