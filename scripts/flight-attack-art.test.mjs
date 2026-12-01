@@ -11,7 +11,6 @@ const profiles = [
 ];
 const directions = ['front','back','left','right'];
 const progress = [0,.31,.51,.83];
-const pending = new Set(['cloud-wood-paddle','jade-compass-staff','cloud-rake','silk-lantern-pole','amber-bell-staff','jade-flute']);
 
 test('fitted flight actions have a registered hand inside every full-body cel', () => {
   for (const [weapon] of weaponMenuEntries()) {
@@ -19,14 +18,14 @@ test('fitted flight actions have a registered hand inside every full-body cel', 
       for (const [index, phase] of progress.entries()) {
         const pose = flightAttackFrame(loadout, weapon, direction, phase);
         const label = [weapon,loadout.bodyAtlas??loadout.outfit,loadout.heroGender,direction,index].join('/');
-        if (pending.has(weapon)) {
-          assert.equal(pose,null,label);
-          continue;
-        }
         assert.ok(pose,label);
         assert.equal(pose.frame,index,label);
         const [x,y,width,height] = pose.cell, [gx,gy,occlusion] = pose.grip;
         assert.ok(x <= gx && gx < x+width && y <= gy && gy < y+height,label);
+        if (weapon === 'jade-flute') {
+          const [, , , , secondX, secondY] = pose.grip;
+          assert.ok(x <= secondX && secondX < x+width && y <= secondY && secondY < y+height,label);
+        }
         assert.ok(Number.isFinite(pose.angle) && Number.isFinite(occlusion) && occlusion !== 0,label);
       }
     }

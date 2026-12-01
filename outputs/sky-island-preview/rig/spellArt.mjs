@@ -1,6 +1,12 @@
+import {ONLINE_GROUND_SWING_SECONDS} from './attackRenderMode.mjs';
+
 // Bounded, deterministic trails: no sprite duplication, random flicker or
 // full-screen additive flashes. Direction always follows the actual projectile.
 export function spellStyle(weapon){return weapon.effectStyle||'spirit';}
+export function drawGroundSwingTrace(ctx,p,zoom,face,attackTime,weapon,aim){
+ if(weapon.kind==='sword'&&attackTime>0)
+  drawMeleeTrace(ctx,p,zoom,face,1-attackTime/ONLINE_GROUND_SWING_SECONDS,weapon.family,aim?.screenAngle,weapon.id);
+}
 export function drawMeleeTrace(ctx,p,zoom,face,progress,family,angle,weaponId){
  // The wooden chop renders its trail from the actual blade in the shared rig.
  if(weaponId==='cloud-trident'||weaponId==='practice'||weaponId==='wooden-spirit-sword'||weaponId==='mist-flower-sword')return;

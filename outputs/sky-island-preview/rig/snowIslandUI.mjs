@@ -2,10 +2,12 @@ import {islandURL} from './siteRuntime.mjs';
 import {drawPlayerOverhead} from './playerOverhead.mjs';
 import {maxHeroHp} from './speakingHealth.mjs';
 import {syncRunHeroHealth,syncRunHealthToWorld} from './heroHealth.mjs';
-import {SNOW_ART,SNOW_START,SNOW_GATE,SNOW_REGIONS,SNOW_BOSS_HP,SNOW_BUILDINGS,SNOW_HALL_START,snowLand,newSnowHallRun,claimSnowHallVictory,newSnowRun,stepSnow,snowCreature,snowTravelPace,claimSnowVictory,normalizeSnowProgress} from '../cave/snowIsland.mjs';
-import {caveRoute,caveAttack} from '../cave/caveEngine.mjs';
+import {SNOW_ART,SNOW_START,SNOW_GATE,SNOW_REGIONS,SNOW_BOSS_HP,SNOW_BUILDINGS,SNOW_HALL_START,snowLand,newSnowHallRun,claimSnowHallVictory,newSnowRun,attackSnow,stepSnow,snowCreature,snowTravelPace,claimSnowVictory,normalizeSnowProgress} from '../cave/snowIsland.mjs';
+import {caveRoute,caveSight,caveStrikeDuration} from '../cave/caveEngine.mjs';
+import {attackAim} from '../cave/combatAim.mjs';
 import {gridAxes,ISLAND_WALK_SPEED} from './steering.mjs';
 import {actorFrames} from './groundMotion.mjs';
+import {createLocalCaveWalk} from './caveDisplayMotion.mjs';
 import {createSnowHeroMotion} from './snowDisplayMotion.mjs';
 import {adventureArtwork} from './decodedArtwork.mjs';
 import {createAdventureRig} from './adventureRig.mjs';
@@ -13,7 +15,10 @@ import {rareArmorLoadout,rareDamage,rareGuard} from './snowIslandWear.mjs';
 import {currentWeapon} from '../equipment.mjs';
 import {drawEnemyHealth} from './enemyHealth.mjs';
 import {hintDuration,setHintText} from './hintPresentation.mjs';
-import {drawSpell} from './spellArt.mjs';
+import {drawTargetRing} from './ribbonCombat.mjs';
+import {drawSpell,drawGroundSwingTrace} from './spellArt.mjs';
+import {drawRareEquipment} from './rareGearUI.mjs';
+import {ONLINE_GROUND_SWING_SECONDS} from './attackRenderMode.mjs';
 import {weaponCue} from './weaponEffects.mjs';
 import {createJumpMotion} from './jumpMotion.mjs';
 import {islandEntranceArt} from './islandEntranceArt.mjs';
@@ -23,6 +28,7 @@ import {prepareSnowCoast,prepareOrganicSnowCoast,prepareSnowCoastRaster,drawSnow
 import {drawLocalOcclusion} from './localOcclusion.mjs';
 import {drawContactShadow,prepareSurfaceTiles,surfaceTileIndex,drawFloorEdges,drawSurfacePlane} from './artPolish.mjs';
 import {drawWeaponImpact} from './weaponEffects.mjs';
+import {createImpactLayer,playCombatContact} from './impactLayer.mjs';
 import {createFrameLoop} from './frameLoop.mjs';
 import {createPausePainting} from './pausePainting.mjs';
 import {prepareRig} from './rigPreparation.mjs';
@@ -54,20 +60,50 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  };
  bossProgress.max=SNOW_BOSS_HP;bossProgress.value=SNOW_BOSS_HP;
  const bossAttack=document.createElement('button');bossAttack.textContent='Tap to attack';bossHud.append(bossAttack);
- bossAttack.onclick=()=>{if(open&&ready&&!paused&&result.hidden){const boss=run.enemies.find(e=>e.boss&&e.hp>0);if(boss){run.target=boss.id;attack();}}};
+ bossAttack.onclick=()=>{if(open&&ready&&!paused&&result.hidden){const boss=run.enemies.find(e=>e.boss&&e.hp>0);if(boss)attack(boss.id);}};
  const entrance=document.createElement('button');entrance.className='snow-travel';entrance.innerHTML='<span>❄</span><b>Snow Island</b><small>A new island to explore</small>';entrance.onclick=()=>cloudSend?cloudSend({kind:'cave_enter',id:'snow-island'}):enter();document.querySelector('.travel').append(entrance);
  let coast=null,hallCoast=null;let telemetry=performanceSession();let effects=[];let outsideRun=null;const inHall=()=>run?.layout.id==='snow-hall';
  const animation=createFrameLoop(frame),coasts=new Map(),terrainView=createTerrainViewport(),pictures=new Map(),lastFailure=new Map();let visit=0,changingHall=false,nextPrefetch=0;
  const pausePainting=createPausePainting();
  let run=null,open=false,paused=false,last=0,W=900,H=600,z=1,ox=0,oy=0,ready=false,hallTile=null,campHeal=0,saveAt=0,hintUntil=0,wasBoss=false;
  const cloudHeroMotion=createSnowHeroMotion((x,y)=>run.layout.floor.has(`${Math.round(x)},${Math.round(y)}`));
+ const cloudImpact=createImpactLayer();
+ const localWalk=createLocalCaveWalk();
  const cloudEnemyFrames=actorFrames({pace:e=>Math.max(1,e.moveSpeed||1.4)*1.25,walkScale:9});
- let cloudDirection=null,cloudPaintedEnemies=null,cloudClock=0;
+ let cloudDirection=null,cloudPaintedHero=null,cloudPaintedEnemies=null,cloudClock=0,cloudSwing=null,confirmedStrikeStart=null,nextSwingAt=0;
+ function previewSwing(actor){
+  const now=performance.now();
+  if(!open||!ready||!run||run.hp<=0||now<nextSwingAt||cloudSwing?.until>now)return;
+  const weapon=currentWeapon(getState());
+  if(actor&&(run.cooldown>0||Math.hypot(actor.x-run.hero.x,actor.y-run.hero.y)>weapon.range||!caveSight(run.hero,actor,run.layout)))return;
+  const facing=cloudPaintedHero||run;
+  const aim=attackAim(run.hero,actor,facing.facing,facing.face);
+  nextSwingAt=now+weapon.cooldown*1000;
+  cloudSwing={aim,weapon,until:now+ONLINE_GROUND_SWING_SECONDS*1000,predictedAt:actor?run.clock:undefined};
+ }
+ function syncCloudSwing(now){
+  const strike=run.strike;
+  if(!strike)return;
+  const started=run.clock-strike.time;
+  if(confirmedStrikeStart!==null&&Math.abs(started-confirmedStrikeStart)<.03)return;
+  confirmedStrikeStart=started;
+  // The acknowledgement confirms the local swing. Do not start it from frame one again.
+  if(cloudSwing?.predictedAt!==undefined&&started>=cloudSwing.predictedAt-.03){
+   cloudSwing.predictedAt=undefined;
+   return;
+  }
+  const remaining=Math.max(0,1-strike.time/caveStrikeDuration(strike.weapon));
+  cloudSwing={aim:strike.aim,weapon:strike.weapon,until:now+remaining*ONLINE_GROUND_SWING_SECONDS*1000};
+ }
  function acceptCloudMotion(now){
   cloudHeroMotion.accept({...run.hero,hp:run.hp,walk:run.walk,face:run.face,facing:run.facing},now,!!run.path?.length);
   cloudEnemyFrames.accept(run.enemies,now);
+  syncCloudSwing(now);
+  cloudImpact.observe(run.enemies,now/1000,currentWeapon(getState()),(enemy,weapon)=>{
+   if(Math.hypot(enemy.x-run.hero.x,enemy.y-run.hero.y)<9)playCombatContact(sounds,enemy,weapon);
+  });
  }
- function resetCloudMotion(){cloudHeroMotion.reset();cloudEnemyFrames.reset();cloudPaintedEnemies=null;cloudClock=run?.clock||0;}
+ function resetCloudMotion(){cloudHeroMotion.reset();cloudEnemyFrames.reset();cloudImpact.reset();cloudPaintedHero=null;cloudPaintedEnemies=null;cloudClock=run?.clock||0;cloudSwing=null;confirmedStrikeStart=null;nextSwingAt=0;}
  function load(id,priority=8){
   if(art[id])return Promise.resolve(art[id]);
   const url=SNOW_REQUIRED_ART[id];
@@ -151,8 +187,8 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  function pause(){if(cloudSend)return;if(result.hidden&&!changingHall){paused=!paused;keys.clear();overlay.querySelector('[data-pause]').textContent=paused?'Resume':'Pause';canvas.focus();}}
  overlay.querySelector('[data-pause]').onclick=pause;overlay.querySelector('[data-leave]').onclick=leave;overlay.querySelector('[data-home]').onclick=leave;
  overlay.querySelector('[data-again]').onclick=()=>{result.hidden=true;paused=false;canvas.focus();};
- function attack(){if(cloudSend){cloudAttack();return;}if(open&&ready&&!changingHall&&!paused&&result.hidden){caveAttack(run,currentWeapon(getState()));canvas.focus();}}
- overlay.querySelector('[data-attack]').onclick=attack;
+ function attack(id){if(!open||!ready||changingHall||paused||!result.hidden)return;if(cloudSend){cloudAttack(id);return;}if(id)run.target=id;attackSnow(run,currentWeapon(getState()));canvas.focus();}
+ overlay.querySelector('[data-attack]').onclick=()=>attack();
  window.addEventListener('keydown',e=>{if(cloudSend||document.querySelector('.beginner-guide[open]'))return;if(!open)return;if(e.target.closest('button')&&(e.key==='Enter'||e.key===' '))return;const key=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','escape'].includes(key)){e.preventDefault();e.stopImmediatePropagation();}if(key==='escape'){if(!e.repeat)pause();return;}if(paused||changingHall||!result.hidden||!ready)return;keys.add(key);if(key===' '&&!e.repeat)attack();},true);
  window.addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());});window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear();});
  const creaturePoint=(e,clock=run.clock)=>point(e.x,e.y,'flying'in snowCreature(e.kind)?36+Math.sin(clock*3+e.id.length)*2:0);
@@ -161,7 +197,7 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
   let accepted=false;
   try{accepted=await cloudSend({kind:'snow_walk',...tile});}finally{finish(accepted&&!!run.path?.length);}
  }
- canvas.addEventListener('pointerdown',e=>{if(!open||!ready||changingHall||paused||!result.hidden)return;const b=canvas.getBoundingClientRect(),p={x:e.clientX-b.left,y:e.clientY-b.top};canvas.focus();const clock=cloudSend?cloudClock:run.clock;const foe=pickSnowCreature(cloudPaintedEnemies||run.enemies,p,e=>creaturePoint(e,clock),e=>snowCreature(e.kind).size*z,clock,art,SNOW_MOTION_FITS);if(foe){if(cloudSend)void cloudSend({kind:'cave_attack',target:foe.id});else{run.target=foe.id;attack();}return;}const dest=toTile(p.x,p.y),rounded={x:Math.round(dest.x),y:Math.round(dest.y)};if(run.layout.floor.has(`${rounded.x},${rounded.y}`)){if(cloudSend)void walkToSnowTile(rounded);else{run.target=null;run.path=caveRoute(run.hero,rounded,run.layout);}}else say('Try the snow path, not the lake.');});
+ canvas.addEventListener('pointerdown',e=>{if(!open||!ready||changingHall||paused||!result.hidden)return;const b=canvas.getBoundingClientRect(),p={x:e.clientX-b.left,y:e.clientY-b.top};canvas.focus();const clock=cloudSend?cloudClock:run.clock;const foe=pickSnowCreature(cloudPaintedEnemies||run.enemies,p,e=>creaturePoint(e,clock),e=>snowCreature(e.kind).size*z,clock,art,SNOW_MOTION_FITS);if(foe){attack(foe.id);return;}const dest=toTile(p.x,p.y),rounded={x:Math.round(dest.x),y:Math.round(dest.y)};if(run.layout.floor.has(`${rounded.x},${rounded.y}`)){if(cloudSend)void walkToSnowTile(rounded);else{run.target=null;run.path=caveRoute(run.hero,rounded,run.layout);}}else say('Try the snow path, not the lake.');});
  const decor=[...snowTrailScenery(),...SNOW_BUILDINGS.map(b=>({...b,building:true}))];
  let hallDecor=[];
  function prepareHallDecor(layout){
@@ -172,12 +208,13 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  function drawCreature(e){
   const clock=cloudSend?cloudClock:run.clock;
   const d=snowCreature(e.kind),p=creaturePoint(e,clock),size=d.size*z;
-  if(e.id===run.target){c.save();c.strokeStyle='#ffe589';c.lineWidth=3*z;c.beginPath();c.ellipse(p.x,p.y,Math.max(24,size*.28),Math.max(12,size*.12),0,0,Math.PI*2);c.stroke();c.restore();}
+  const selected=e.id===(run.target??run.strike?.target);
+  if(selected)drawTargetRing(c,p,size,z);
   const hero=point(run.hero.x,run.hero.y);
   // Enemies remain solid: their red health bars already identify the target.
   if(!drawSnowMotion(c,e,p,size,clock,art,SNOW_MOTION_FITS))label(inHall()?'Ice Guard':'Snow King',p.x,p.y-28*z);
-  if(!e.boss)drawEnemyHealth(c,p,size*.88,z,e.hp,e.maxHp);
-  if(!e.boss&&('elite'in d||e.id===run.target)){const close=Math.abs(p.x-hero.x)<90*z&&Math.abs(p.y-hero.y)<130*z,labelX=p.x+(close?(p.x>=hero.x?1:-1)*85*z:0);label(('elite'in d?'ELITE · ':'')+d.name,Math.max(100,Math.min(W-100,labelX)),p.y-size*.94-22*z,'elite'in d?'#725d2b':'#30576d');}
+  if(!e.boss)drawEnemyHealth(c,p,size*.88,z,e.hp,e.maxHp,{...hero,size:heroDrawSize(getWorldScale()),viewportWidth:W});
+  if(!e.boss&&('elite'in d||selected)){const close=Math.abs(p.x-hero.x)<90*z&&Math.abs(p.y-hero.y)<130*z,labelX=p.x+(close?(p.x>=hero.x?1:-1)*85*z:0);label(('elite'in d?'ELITE · ':'')+d.name,Math.max(100,Math.min(W-100,labelX)),p.y-size*.94-22*z,'elite'in d?'#725d2b':'#30576d');}
   if(e.warn>0){c.strokeStyle='#e96b6b';c.lineWidth=3*z;c.beginPath();c.ellipse(p.x,p.y,38*z,19*z,0,0,Math.PI*2);c.stroke();}
  }
  function label(text,x,y,fill='#244e65'){c.save();c.font=`700 ${Math.max(18,Math.min(27,18*z))}px Inter, Noto Sans TC, sans-serif`;const w=c.measureText(text).width+20;c.fillStyle=fill;c.beginPath();c.roundRect(x-w/2,y-25,w,36,10);c.fill();c.fillStyle='#fffdf1';c.textAlign='center';c.fillText(text,x,y);c.restore();}
@@ -192,15 +229,30 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  // Clear blue stepping stones lead from the safe camp to each new region.
  c.strokeStyle=inHall()?'#99f1ef99':'#527c96b3';c.lineWidth=10*z;c.setLineDash([3*z,22*z]);c.lineCap='round';c.beginPath();for(const[p,i]of (inHall()?run.layout.lamps:snowMainTrail).map((p,i)=>[p,i])){const q=point(p.x,p.y);if(!i)c.moveTo(q.x,q.y);else c.lineTo(q.x,q.y);}c.stroke();c.setLineDash([]);
  }
- function draw(confirmedHero=run.hero){const visualClock=cloudSend?cloudClock:run.clock;const heroSize=heroDrawSize(getWorldScale()),heroScale=heroSize/198;const center=point(run.hero.x,run.hero.y);ox+=W/2-center.x;oy+=H*.58-center.y;c.clearRect(0,0,W,H);const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,inHall()?'#263f60':'#8eabc2');sky.addColorStop(.6,inHall()?'#52758c':'#b0c4d2');sky.addColorStop(1,inHall()?'#243d59':'#829fb9');c.fillStyle=sky;c.fillRect(0,0,W,H);
+ function drawHero(p,size,clock,pose,aim){
+  const state=getState(),weapon=currentWeapon(state),attack=run.attackTime;
+  const facing=attack&&aim?aim.facing:pose.facing,face=attack&&aim?aim.face:pose.face;
+  const side=facing==='left'||facing==='right',moving=pose.moving&&!jump.active,hurt=!attack&&run.immune>.65?1.8:0;
+  c.save();
+  heroHitFeedback.tint(c,performance.now()/1000,{reduced:reduced.matches});
+  const drawn=rig(c,p,size,rareArmorLoadout(state),state.weapon||'practice',moving,face,clock,attack,hurt,pose.walk,side,{facing,running:false,airborne:false});
+  drawRareEquipment(c,p,size,state,facing,clock,attack,moving,pose.walk,hurt,side,face,null,
+   !!drawn&&canvas.dataset.bodyAtlasSprite==='true',!!drawn&&canvas.dataset.rigHandAsset===state.weapon);
+  drawGroundSwingTrace(c,p,getWorldScale(),face,attack,weapon,aim);
+  c.restore();
+ }
+ function draw(confirmedHero=run.hero,pose=run,aim=run.strike?.aim){const visualClock=cloudSend?cloudClock:run.clock;const heroSize=heroDrawSize(getWorldScale()),heroScale=heroSize/198;const center=point(run.hero.x,run.hero.y);ox+=W/2-center.x;oy+=H*.58-center.y;c.clearRect(0,0,W,H);const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,inHall()?'#263f60':'#8eabc2');sky.addColorStop(.6,inHall()?'#52758c':'#b0c4d2');sky.addColorStop(1,inHall()?'#243d59':'#829fb9');c.fillStyle=sky;c.fillRect(0,0,W,H);
  if(!ready){label(canvas.dataset.snowLoadStatus==='failed'?'Tap Try loading again.':inHall()?'Ice Hall is loading…':'Snow Island is loading…',W/2,H/2);return;}
  terrainView.draw(c,{key:run.layout,width:W,height:H,z,ratio:canvas.width/W,project:point,paint:drawTerrain});
  if(preview){canvas.dataset.snowTerrain=JSON.stringify(terrainView.stats());canvas.dataset.snowTarget=run.target||'';}
  if(preview)canvas.dataset.snowGait=JSON.stringify(run.enemies.filter(e=>e.hp>0).map(e=>({id:e.id,kind:e.kind,moving:e.moving,walk:e.walk,facing:e.facing,pose:snowMotionFrame(e,run.clock)})));
  const sceneDecor=inHall()?hallDecor:decor;
- const objects=sceneDecor.map(d=>({depth:d.x+d.y,draw:()=>{const p=point(d.x,d.y);if(p.x>-260&&p.x<W+260&&p.y>-50&&p.y<H+300)scenery(d,p);}}));if(!inHall())objects.push(...drawTrail(c,point,z,canvas));for(const e of run.enemies)if(e.hp>0){const p=point(e.x,e.y);if(p.x>-250&&p.x<W+250&&p.y>-100&&p.y<H+300)objects.push({depth:e.x+e.y,draw:()=>{drawContactShadow(c,p,snowCreature(e.kind).size*.26,z,'flying'in snowCreature(e.kind)?36:0);drawCreature(e);}});}objects.push({depth:run.hero.x+run.hero.y,draw:()=>{const p=point(run.hero.x,run.hero.y);drawContactShadow(c,p,20,heroScale,jump.height*z/heroScale);c.save();heroHitFeedback.tint(c,performance.now()/1000,{reduced:reduced.matches});rig(c,{x:p.x,y:p.y-jump.height*z},heroSize,rareArmorLoadout(getState()),getState().weapon||'practice',run.moving,run.face,run.clock,run.attackTime,run.immune>.65?1.8:0,run.walk,run.facing==='left'||run.facing==='right',{facing:run.facing,running:run.moveSpeed>4,airborne:jump.height>0});c.restore();}});objects.sort((a,b)=>a.depth-b.depth).forEach(o=>o.draw());const heroHud=point(run.hero.x,run.hero.y,jump.height);drawPlayerOverhead(c,{x:heroHud.x,y:heroHud.y-142*heroScale-8},{name:getState().backpack?.heroName,hp:run.hp,maxHp:run.maxHp,viewport:{width:W,height:H}});
+ const objects=sceneDecor.map(d=>({depth:d.x+d.y,draw:()=>{const p=point(d.x,d.y);if(p.x>-260&&p.x<W+260&&p.y>-50&&p.y<H+300)scenery(d,p);}}));if(!inHall())objects.push(...drawTrail(c,point,z,canvas));for(const e of run.enemies)if(e.hp>0){const p=point(e.x,e.y);if(p.x>-250&&p.x<W+250&&p.y>-100&&p.y<H+300)objects.push({depth:e.x+e.y,draw:()=>{drawContactShadow(c,p,snowCreature(e.kind).size*.26,z,'flying'in snowCreature(e.kind)?36:0);drawCreature(e);}});}objects.push({depth:run.hero.x+run.hero.y,draw:()=>{const ground=point(run.hero.x,run.hero.y),p={x:ground.x,y:ground.y-jump.height*z};
+ drawContactShadow(c,ground,20,heroScale,jump.height*z/heroScale);
+ drawHero(p,heroSize,visualClock,pose,aim);}});objects.sort((a,b)=>a.depth-b.depth).forEach(o=>o.draw());const heroHud=point(run.hero.x,run.hero.y,jump.height);drawPlayerOverhead(c,{x:heroHud.x,y:heroHud.y-142*heroScale-8},{name:getState().backpack?.heroName,hp:run.hp,maxHp:run.maxHp,viewport:{width:W,height:H}});
  if(inHall())for(const lamp of run.layout.lamps){const p=point(lamp.x,lamp.y,24),g=c.createRadialGradient(p.x,p.y,4*z,p.x,p.y,75*z);g.addColorStop(0,'#b2f8ff77');g.addColorStop(1,'#8bd8ff00');c.fillStyle=g;c.fillRect(p.x-75*z,p.y-75*z,150*z,150*z);}
  for(const fx of effects){const p=point(fx.x,fx.y,36),age=run.clock-fx.at;if(age<0||age>.3)continue;drawWeaponImpact(c,p,z,fx.weapon,.3-age);}
+ if(cloudSend)cloudImpact.draw(c,point,z,performance.now()/1000);
  for(const shot of run.shots){const p=point(shot.x,shot.y,40);drawSpell(c,p,Math.atan2((shot.dx+shot.dy)*23,(shot.dx-shot.dy)*43),z,run.clock,shot.weapon.effectStyle||'ice',shot.weapon.effectVariant||0);}
  if(run.pulsePoint){const p=point(run.pulsePoint.x,run.pulsePoint.y);c.fillStyle='#e8576144';c.strokeStyle='#d74956';c.lineWidth=4*z;c.beginPath();c.ellipse(p.x,p.y,145*z,74*z,0,0,Math.PI*2);c.fill();c.stroke();label('Move out!',p.x,p.y-24,'#9a344d');}
  for(const r of (inHall()?[]:SNOW_REGIONS)){const p=point(r.x,r.y);if(Math.hypot(r.x-run.hero.x,r.y-run.hero.y)<8)label(r.name,p.x,p.y+34*z,'#47798abf');}
@@ -242,17 +294,27 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
   const confirmed=run;
   const pace=(run.moveSpeed||ISLAND_WALK_SPEED)*snowTravelPace(run.strike);
   const hero=cloudHeroMotion.step(readDirection(),cloudDirection,ms,pace);
+  cloudPaintedHero=hero;
   cloudPaintedEnemies=run.enemies.map(enemy=>cloudEnemyFrames.pose(enemy,ms));
-  run={...confirmed,hero,enemies:cloudPaintedEnemies,moving:hero.moving,walk:hero.walk,face:hero.face,facing:hero.facing};
-  try{draw(confirmed.hero);}finally{run=confirmed;}
+  const swing=cloudSwing&&cloudSwing.until>ms?cloudSwing:null;
+  const attackTime=swing ? Math.min(ONLINE_GROUND_SWING_SECONDS,(swing.until-ms)/1000) : 0;
+  run={...confirmed,hero,enemies:cloudPaintedEnemies,moving:hero.moving,walk:hero.walk,face:swing?.aim.face??hero.face,facing:swing?.aim.facing??hero.facing,attackTime};
+  try{
+   draw(confirmed.hero,run,swing?.aim);
+   const paintedSwing=canvas.dataset.equipmentPaintedSet||(canvas.dataset.rigReady==='true'&&canvas.dataset.equipmentAttackFrame);
+   if(swing&&paintedSwing&&!swing.sounded){
+    swing.sounded=true;
+    sounds.play(weaponCue(swing.weapon,'release'));
+   }
+  }finally{run=confirmed;}
  }
-function frame(ms){if(!open)return;if(document.documentElement.dataset.parentSessionPaused==='true'){last=ms;keys.clear();return;}if(cloudSend){paintCloudScene(ms);return;}if(syncRunHeroHealth(run,getState()))pausePainting.invalidate();if(changingHall){last=ms;keys.clear();return;}if(document.hidden){last=ms;keys.clear();return;}if(!frameReady(ms,last))return;if(!pausePainting.shouldPaint(paused)){last=ms;return;}const frameMs=ms-last,cpuStart=performance.now(),dt=Math.min(.05,Math.max(0,frameMs/1000));last=ms;if(ready&&!paused&&result.hidden){jump.step(dt);const sx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),sy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));const hpBefore=run.hp;stepSnow(run,dt,currentWeapon(getState()),sx||sy?gridAxes(sx,sy):null);for(const event of run.events.splice(0)){if(event.name.startsWith("death:"))onDefeat();if(event.name==='release')sounds.play(weaponCue(event.weapon,'release'));else if(event.name==='hit'){sounds.play(weaponCue(event.weapon,'hit'));for(const e of run.enemies)if(e.hitTime>.15)effects.push({x:e.x,y:e.y,at:run.clock,weapon:event.weapon});effects=effects.filter(f=>run.clock-f.at<.32).slice(-24);}else if(event.name==='hurt'||event.name==='shield'){heroHitFeedback.record(hpBefore,run.hp,performance.now()/1000,jump.dodging?'dodge':event.name);sounds.play(event.name);}else if(event.name.includes(':')){const[type,kind]=event.name.split(':');sounds.play(`creature:${kind}:${type}`);}}
+function frame(ms){if(!open)return;if(document.documentElement.dataset.parentSessionPaused==='true'){last=ms;keys.clear();return;}if(cloudSend){paintCloudScene(ms);return;}if(syncRunHeroHealth(run,getState()))pausePainting.invalidate();if(changingHall){last=ms;keys.clear();return;}if(document.hidden){last=ms;keys.clear();return;}if(!frameReady(ms,last))return;if(!pausePainting.shouldPaint(paused)){last=ms;return;}const frameMs=ms-last,cpuStart=performance.now(),dt=Math.min(.05,Math.max(0,frameMs/1000));last=ms;let input=null;if(ready&&!paused&&result.hidden){jump.step(dt);const sx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),sy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));input=sx||sy?gridAxes(sx,sy):null;const hpBefore=run.hp;stepSnow(run,dt,currentWeapon(getState()),input);for(const event of run.events.splice(0)){if(event.name.startsWith("death:"))onDefeat();if(event.name==='release')sounds.play(weaponCue(event.weapon,'release'));else if(event.name==='hit'){sounds.play(weaponCue(event.weapon,'hit'));for(const e of run.enemies)if(e.hitTime>.15)effects.push({x:e.x,y:e.y,at:run.clock,weapon:event.weapon});effects=effects.filter(f=>run.clock-f.at<.32).slice(-24);}else if(event.name==='hurt'||event.name==='shield'){heroHitFeedback.record(hpBefore,run.hp,performance.now()/1000,jump.dodging?'dodge':event.name);sounds.play(event.name);}else if(event.name.includes(':')){const[type,kind]=event.name.split(':');sounds.play(`creature:${kind}:${type}`);}}
  if(ms>=nextPrefetch){nextPrefetch=ms+350;prefetch(snowApproachArtwork(run));}
  if(!inHall()&&Math.hypot(run.hero.x-SNOW_START.x,run.hero.y-SNOW_START.y)<4&&run.hp<run.maxHp){campHeal+=dt;if(campHeal>3){run.hp++;campHeal=0;say('Warm camp. One heart is back.');}}else campHeal=0;
  const reward=inHall()?claimSnowHallVictory(getState(),run):claimSnowVictory(getState(),run);if(reward){save();paused=true;keys.clear();result.hidden=false;result.querySelector('h2').textContent=inHall()?'Ice Guard defeated!':'Snow King defeated!';result.querySelector('p').textContent=reward.first?`🎁 Your gift: 💎 ${reward.crystal} · 🪨 ${reward.stone}`:'You won again! You already have this gift.';result.querySelector('[data-again]').focus();}
  if(run.hp<=0){const hall=inHall();configureRun(hall?newSnowHallRun(3,maxHeroHp(getState())):newSnowRun(3,maxHeroHp(getState())));saveAt=0;jump.reset();keys.clear();say(hall?'Back at the hall door. Monsters are ready again.':'Back at camp. Monsters are ready again. Your items are safe.',10);}
  if(run.clock>saveAt){getState().hp=Math.max(1,run.hp);save();saveAt=run.clock+8;}}
- draw();if(preview&&ready&&!paused){telemetry.add(frameMs,performance.now()-cpuStart);canvas.dataset.snowPerformance=JSON.stringify(telemetry.snapshot());}}
+ draw(run.hero,localWalk(run,!paused&&result.hidden?input:null,dt,run.moveSpeed*snowTravelPace(run.strike)));if(preview&&ready&&!paused){telemetry.add(frameMs,performance.now()-cpuStart);canvas.dataset.snowPerformance=JSON.stringify(telemetry.snapshot());}}
  function applyCloudView(scene,reset=false){
   if(!cloudSend)return;
   if(!scene?.snow){if(open)closeCloudScene();return;}
@@ -299,5 +361,5 @@ function frame(ms){if(!open)return;if(document.documentElement.dataset.parentSes
   draw();animation.start();
  }
  function gateAt(x,y,project,scale){const p=project(SNOW_GATE.x,SNOW_GATE.y);return Math.abs(x-p.x)<78*scale&&y>p.y-170*scale&&y<p.y+38*scale;}
- return{applyCloudView,gateAt,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),enter,isOpen:()=>open,fighting:()=>!!run?.strike?.target||heroHitFeedback.sample(performance.now()/1000)?.kind==='hurt',simulationPaused:()=>paused||!ready||changingHall||!result.hidden,isIndoor:inHall,prepare:()=>warmScene(newSnowRun(5)),drawGate(ctx,project,scale){const p=project(SNOW_GATE.x,SNOW_GATE.y);if(p.x < -180*scale||p.y < -60*scale||p.x>ctx.canvas.clientWidth+180*scale||p.y>ctx.canvas.clientHeight+190*scale)return;const portal=islandEntranceArt('snow');ctx.save();if(portal){const h=170*scale,w=h*portal.naturalWidth/portal.naturalHeight;ctx.drawImage(portal,p.x-w/2,p.y-h,w,h);}ctx.fillStyle='#202226';ctx.strokeStyle='#ad9860';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(p.x-75*scale,p.y+2*scale,150*scale,35*scale,14*scale);ctx.fill();ctx.stroke();ctx.fillStyle='#f3eee3';ctx.font=`750 ${18*scale}px Inter, Noto Sans TC, sans-serif`;ctx.textAlign='center';ctx.fillText('Snow Island',p.x,p.y+25*scale);ctx.restore();},hit(x,y,project,scale){const p=project(SNOW_GATE.x,SNOW_GATE.y);if(Math.abs(x-p.x)<78*scale&&y>p.y-170*scale&&y<p.y+38*scale){enter();return true;}return false;}};
+ return{applyCloudView,previewSwing,gateAt,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),enter,isOpen:()=>open,fighting:()=>!!run?.strike?.target||heroHitFeedback.sample(performance.now()/1000)?.kind==='hurt',simulationPaused:()=>paused||!ready||changingHall||!result.hidden,isIndoor:inHall,prepare:()=>warmScene(newSnowRun(5)),drawGate(ctx,project,scale){const p=project(SNOW_GATE.x,SNOW_GATE.y);if(p.x < -180*scale||p.y < -60*scale||p.x>ctx.canvas.clientWidth+180*scale||p.y>ctx.canvas.clientHeight+190*scale)return;const portal=islandEntranceArt('snow');ctx.save();if(portal){const h=170*scale,w=h*portal.naturalWidth/portal.naturalHeight;ctx.drawImage(portal,p.x-w/2,p.y-h,w,h);}ctx.fillStyle='#202226';ctx.strokeStyle='#ad9860';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(p.x-75*scale,p.y+2*scale,150*scale,35*scale,14*scale);ctx.fill();ctx.stroke();ctx.fillStyle='#f3eee3';ctx.font=`750 ${18*scale}px Inter, Noto Sans TC, sans-serif`;ctx.textAlign='center';ctx.fillText('Snow Island',p.x,p.y+25*scale);ctx.restore();},hit(x,y,project,scale){const p=project(SNOW_GATE.x,SNOW_GATE.y);if(Math.abs(x-p.x)<78*scale&&y>p.y-170*scale&&y<p.y+38*scale){enter();return true;}return false;}};
 }

@@ -18,6 +18,9 @@ export function shouldAutoLand(f,hero,isLand){
 }
 export function flightBounds(p,width,height){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-10&&p.y>=-10&&p.x<=width+10&&p.y<=height+10;}
 export const FLIGHT_SPEED=5.2;
+// Cover a delayed state frame plus one normal server tick. Beyond that,
+// hold the picture without advancing the authoritative flight.
+export const FLIGHT_PREVIEW_SECONDS=1.15;
 export const FLIGHT_LIFT_MS=520,FLIGHT_TOUCHDOWN_MS=660;
 // Presentation only: direction, collision and saving never wait for this pose.
 export function createFlightPresentation(){
@@ -46,26 +49,36 @@ export function createFlightPresentation(){
 }
 // Visual only: keep the same speed as the server, with a bounded lead.
 // Never predict landing or allow flight to continue while a landing is pending.
-export function predictFlightDisplay(position,anchor,input,dt,width,height,serverDirection){
+export function predictFlightDisplay(position,anchor,input,dt,width,height,serverDirection,canPreview=()=>true){
  if(!Number.isFinite(dt)||dt<=0)return position;
  const distance=Math.hypot(input.x,input.y),step=FLIGHT_SPEED*Math.min(.05,dt);
  const dx=position.x-anchor.x,dy=position.y-anchor.y;
  if(!distance){
-  // A release is not confirmed while the server still reports the earlier
-  // held direction. Don't pull back toward a position it is still advancing.
-  if(serverDirection&&dx*serverDirection.x+dy*serverDirection.y>0)return position;
+  // Release immediately on screen; don't keep chasing moving receipts until
+  // the server sees the release. Auto-approach has no manual server direction.
+  if(serverDirection?.x||serverDirection?.y)return position;
   const gap=Math.hypot(dx,dy);
-  if(gap<=step)return anchor;
-  return {x:position.x-dx/gap*step,y:position.y-dy/gap*step};
+  if(gap<.001)return canPreview(anchor)?anchor:position;
+  const settle=Math.min(gap,Math.max(step*.18,Math.min(step,gap*dt*5)));
+  const p={x:position.x-dx/gap*settle,y:position.y-dy/gap*settle};
+  return canPreview(p)?p:position;
  }
  const ux=input.x/distance,uy=input.y/distance;
- const lead=FLIGHT_SPEED*.5,along=dx*ux+dy*uy,across=dx*uy-dy*ux;
- // Cap the step along the player's heading. Snapping the proposed point onto
- // a circle around a stale receipt can otherwise pull the rider backwards.
- const room=Math.sqrt(Math.max(0,lead*lead-across*across))-along;
- const travel=Math.min(step,Math.max(0,room));
- const next={x:position.x+ux*travel,y:position.y+uy*travel};
- return flightBounds(next,width,height)?next:position;
+ const lead=FLIGHT_SPEED*FLIGHT_PREVIEW_SECONDS,along=dx*ux+dy*uy,across=dx*uy-dy*ux;
+ const accepted=input.x===serverDirection?.x&&input.y===serverDirection?.y;
+ // A turn can leave an offset across the new lane. Rejoin it gradually,
+ // without moving back against the direction the player is still holding.
+ const side=accepted?Math.sign(across)*Math.min(Math.abs(across),step*.3):0;
+ const pointFor=correction=>{
+  const offset=across-correction,room=Math.sqrt(Math.max(0,lead*lead-offset*offset))-along;
+  const travel=Math.min(accepted&&along<-.25?step*1.18:step,Math.max(0,room));
+  return {x:position.x+ux*travel-uy*correction,y:position.y+uy*travel+ux*correction};
+ };
+ const permitted=p=>flightBounds(p,width,height)&&canPreview(p),next=pointFor(side);
+ if(permitted(next))return next;
+ // Near shore, a sideways correction must not block a valid forward glide.
+ if(side){const forward=pointFor(0);if(permitted(forward))return forward;}
+ return position;
 }
 export const SKY_PATROL_COUNT=24;
 export const SKY_RESPAWN_SECONDS=120;

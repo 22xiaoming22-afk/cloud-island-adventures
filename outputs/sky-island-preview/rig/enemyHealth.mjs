@@ -1,7 +1,16 @@
-export function drawEnemyHealth(ctx,p,size,scale,hp,maxHp=3){
+export function drawEnemyHealth(ctx,p,size,scale,hp,maxHp=3,hero=null){
  if(!(hp>0&&maxHp>0))return;
  const ui=Math.max(1,Math.min(1.5,scale));
- const width=76*ui,height=10*ui,x=p.x-width/2,y=p.y-size-12*ui;
+ const width=76*ui,height=10*ui,y=p.y-size-12*ui;
+ const clearance=hero?hero.size*.33+width/2+16*ui:0;
+ let center=p.x;
+ if(hero&&Math.abs(p.x-hero.x)<clearance&&y>hero.y-hero.size*.86&&y<hero.y+6*ui){
+  const direction=p.x>=hero.x?1:-1;
+  const beside=hero.x+direction*clearance;
+  const margin=width/2+18*ui;
+  center=beside>=margin&&beside<=hero.viewportWidth-margin?beside:hero.x-direction*clearance;
+ }
+ const x=center-width/2;
  scale=ui;
  ctx.save();ctx.fillStyle='#b49a65';ctx.fillRect(x-2*scale,y-2*scale,width+4*scale,height+4*scale);ctx.fillStyle='#281b20e8';ctx.fillRect(x-1*scale,y-1*scale,width+2*scale,height+2*scale);
  ctx.fillStyle='#ef5350';ctx.fillRect(x,y,width*Math.max(0,Math.min(1,hp/maxHp)),height);

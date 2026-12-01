@@ -42,6 +42,22 @@ test('snow accepts a turn and stop before the first receipt and keeps later acti
  assert.equal(next.snapshot.cave.input,null);
  assert.deepEqual(next.snapshot.cave.run.path.at(-1),{x:12,y:38});
 });
+test('snow does not wait for an attack receipt to turn or release the direction',async t=>{
+ const initial=freshServerWorld(1000),run=newSnowRun();
+ const enemy=run.enemies[0];
+ Object.assign(enemy,{x:run.hero.x+1,y:run.hero.y});
+ initial.cave={id:'snow-island',snow:true,hall:false,run,input:null};
+ const f=await fixture(t,{initial}),client=f.client();
+ const start=await client.refresh();
+ client.presence(true);
+ const swing=client.submit({kind:'cave_attack',target:enemy.id});
+ assert.equal(client.snowDirection(1,-1),true);
+ assert.equal(client.snowDirection(0,0),true);
+ await swing;
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(f.actor().current().sequence,start.sequence+3);
+ assert.equal(f.actor().current().snapshot.cave.input,null);
+});
 test('a client cannot accept a different account and cannot continue after close',async t=>{
  const f=await fixture(t),c=f.client('33333333-3333-4333-8333-333333333333');await assert.rejects(c.refresh(),{code:'invalid_response'});c.close();
  await assert.rejects(c.submit({kind:'step',x:1,y:0}));

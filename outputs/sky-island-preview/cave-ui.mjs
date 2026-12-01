@@ -10,7 +10,7 @@ import {setHintText} from './rig/hintPresentation.mjs';
 import {stopHintNarration} from './rig/hintNarration.mjs';
 import {caveHints} from './cave/caveHints.mjs';
 import {renderRatio,frameReady} from './rig/playability.mjs';
-import {caveDisplayMotion} from './rig/caveDisplayMotion.mjs';
+import {caveDisplayMotion,createLocalCaveWalk} from './rig/caveDisplayMotion.mjs';
 import {combatDisplay} from './rig/combatDisplay.mjs';
 import {actorFrames} from './rig/groundMotion.mjs';
 import {previewGroundApproach} from './rig/groundGaitPreview.mjs';
@@ -46,6 +46,16 @@ import {heroDrawSize,HERO_BASE_SIZE} from './rig/heroSize.mjs';
 import {prepareCreatureFrames} from './rig/creatureFrameIsolation.mjs';
 import {createHeroHitFeedback} from './rig/heroHitFeedback.mjs';
 import {caveLightSettings,mountCaveHealthHUD,drawCavePlayerHealth,caveHurtTime} from './rig/caveCombatUI.mjs';
+export const CAVE_ENTRANCE_SEARCH_RADIUS=5;
+// Compare each candidate only once, nearest first. On equal distances retain
+// the old expanding-square order so existing entrance placements do not move.
+const radius=CAVE_ENTRANCE_SEARCH_RADIUS;
+const entranceOffsets=Array.from({length:2*radius+1},(_,i)=>Array.from({length:2*radius+1},(_,j)=>({dx:i-radius,dy:j-radius}))).flat()
+ .sort((a,b)=>a.dx*a.dx+a.dy*a.dy-b.dx*b.dx-b.dy*b.dy||Math.max(Math.abs(a.dx),Math.abs(a.dy))-Math.max(Math.abs(b.dx),Math.abs(b.dy))||a.dx-b.dx||a.dy-b.dy);
+export function findCaveEntrance(cave,isFree){
+ for(const {dx,dy} of entranceOffsets){const x=cave.x+dx,y=cave.y+dy;if(isFree(x,y))return {x,y};}
+ return {x:cave.x,y:cave.y};
+}
 function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState,getWorldScale=()=>1,blocked,route,notify,save,onOpen,onClose,onSpoken=()=>{},onDefeat=()=>{},beforeNavigate=()=>{},guideOnline=null,sounds,preview=false,getSpeakingAllowed=()=>true,verifySpeakingAllowed=getSpeakingAllowed}){
  const CAVE_ID=cave.id,CAVE_SPIRIT=cave.spirit,dungeon=!!cave.dungeon;
  const layout=caveEngine.caveLayout(CAVE_ID),CAVE_FRIEND=layout.friend,CAVE_LAMPS=layout.lamps,CAVE_WATER=layout.water,caveTiles=layout.tiles,caveWalkable=(x,y)=>caveEngine.caveWalkable(x,y,layout),caveSight=(a,b)=>caveEngine.caveSight(a,b,layout),caveRoute=(a,b)=>caveEngine.caveRoute(a,b,layout),newCaveRun=hp=>{const run=caveEngine.newCaveRun(hp,CAVE_ID,maxHeroHp(getState()));if(preview&&new URLSearchParams(location.search).get('stress')==='ground-gait')previewGroundApproach(run);if(preview&&new URLSearchParams(location.search).get('view')==='lake'&&CAVE_WATER.length){const water=CAVE_WATER[0],near=caveTiles.filter(p=>Math.hypot(p.x-water.x,p.y-water.y)<3).sort((a,b)=>Math.hypot(a.x-water.x,a.y-water.y)-Math.hypot(b.x-water.x,b.y-water.y))[0];if(near){run.hero={...near};run.facing='back';run.face=1;}}return run;},{caveAttack,caveStep}=caveEngine;
@@ -93,7 +103,8 @@ function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const pause=document.createElement('button');pause.className='cave-pause';pause.textContent='Pause';overlay.querySelector('.cave-leave').before(pause);pause.onclick=()=>{paused=!paused;held.clear();pause.textContent=paused?'Resume':'Pause';};
  const outside=document.createElement('div');outside.className='cave-outside';outside.hidden=true;overlay.append(outside);
- const entry=()=>{const s=getState();if(cachedState===s&&cachedEntrance&&!blocked(s,cachedEntrance.x,cachedEntrance.y))return cachedEntrance;cachedState=s;const candidates=[];for(let d=0;d<=5;d++)for(let dx=-d;dx<=d;dx++)for(let dy=-d;dy<=d;dy++){const x=cave.x+dx,y=cave.y+dy;if(!blocked(s,x,y)&&!s.objects.some(o=>o.hp>0&&Math.hypot(o.x-x,o.y-y)<1.1))candidates.push({x,y,d:dx*dx+dy*dy});}candidates.sort((a,b)=>a.d-b.d);cachedEntrance=candidates[0]||{x:cave.x,y:cave.y};return cachedEntrance;};
+ const entry=()=>{const s=getState();if(cachedState===s&&cachedEntrance&&!blocked(s,cachedEntrance.x,cachedEntrance.y))return cachedEntrance;cachedState=s;
+  cachedEntrance=findCaveEntrance(cave,(x,y)=>!blocked(s,x,y)&&!s.objects.some(o=>o.hp>0&&Math.hypot(o.x-x,o.y-y)<1.1));return cachedEntrance;};
  const progress=()=>{const s=getState();s.caveAdventure=normalizeCaveProgress(s.caveAdventure);if(!dungeon&&s.backpack?.spirits?.some(f=>f.id===CAVE_SPIRIT.id))s.caveAdventure.rescued=[...new Set([...s.caveAdventure.rescued,CAVE_ID])];return s.caveAdventure;};
  const caveWeapon=()=>{const w=currentWeapon(getState());return{...w,duration:weaponFeel(w).duration};};
  panel.querySelector('select').value=String(progress().grade);panel.querySelector('select').onchange=e=>{progress().grade=Number(e.target.value);save();};
@@ -149,7 +160,8 @@ function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState
   if(e.boss&&e.hp>0){ctx.fillStyle='#fff2c8';ctx.font=`bold ${Math.max(20,Math.min(28,20*scale))}px Inter, Noto Sans TC, sans-serif`;ctx.textAlign='center';ctx.fillText(monster.name,p.x,p.y-size*.98);ctx.textAlign='start';}
   return true;
  }
- function render(){if(preparing){ctx.fillStyle='#17343e';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff4ce';ctx.font='700 22px Inter, Noto Sans TC, sans-serif';ctx.textAlign='center';ctx.fillText('Opening the cave…',W/2,H/2);ctx.textAlign='start';return;}
+ const localWalk=createLocalCaveWalk();
+ function render(pose=run){if(preparing){ctx.fillStyle='#17343e';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff4ce';ctx.font='700 22px Inter, Noto Sans TC, sans-serif';ctx.textAlign='center';ctx.fillText('Opening the cave…',W/2,H/2);ctx.textAlign='start';return;}
  const hero=run.hero,d2=p=>(p.x-hero.x)**2+(p.y-hero.y)**2,visible=(p,r2)=>d2(p)<r2&&caveSight(hero,p);
  const viewState=getState(),caveProgress=cloudSource?viewState.caveAdventure:progress(),rescued=caveRescueFinished(caveProgress,CAVE_ID),friendVisible=!dungeon&&!rescued&&visible(CAVE_FRIEND,25),near=nearFriend(rescued);
  const enemies=run.enemies.filter(e=>e.hp>0&&visible(e,25)),boss=enemies.find(e=>e.boss),lamps=CAVE_LAMPS.filter(p=>visible(p,36));
@@ -171,12 +183,12 @@ function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState
  objects.push({depth:run.hero.x+run.hero.y,draw:()=>{
   const ground=point(run.hero.x,run.hero.y),p={x:ground.x,y:ground.y-jump.height*scale};
   if(jump.active){ctx.fillStyle='#07151a66';ctx.beginPath();ctx.ellipse(ground.x,ground.y,18*scale,6*scale,0,0,Math.PI*2);ctx.fill();}
-  const state=viewState,size=heroDrawSize(scale),moving=run.moving&&!jump.active,side=run.facing==='left'||run.facing==='right',hurt=caveHurtTime(run.immune);
+  const state=viewState,size=heroDrawSize(scale),moving=pose.moving&&!jump.active,side=pose.facing==='left'||pose.facing==='right',hurt=caveHurtTime(run.immune);
   ctx.save();heroHitFeedback.tint(ctx,performance.now()/1000,{reduced:reduced.matches});
-  const drawn=drawHero(ctx,p,size,rareArmorLoadout(state),state.weapon||'practice',moving,run.face,run.clock,run.attackTime,hurt,run.walk,side,{facing:run.facing,running:false,airborne:jump.active});
-  drawRareEquipment(ctx,p,size,state,run.facing,run.clock,run.attackTime,moving,run.walk,hurt,side,run.face,null,!!drawn&&ctx.canvas.dataset.bodyAtlasSprite==='true',!!drawn&&ctx.canvas.dataset.rigHandAsset===state.weapon);
+  const drawn=drawHero(ctx,p,size,rareArmorLoadout(state),state.weapon||'practice',moving,pose.face,run.clock,run.attackTime,hurt,pose.walk,side,{facing:pose.facing,running:false,airborne:jump.active});
+  drawRareEquipment(ctx,p,size,state,pose.facing,run.clock,run.attackTime,moving,pose.walk,hurt,side,pose.face,null,!!drawn&&ctx.canvas.dataset.bodyAtlasSprite==='true',!!drawn&&ctx.canvas.dataset.rigHandAsset===state.weapon);
   ctx.restore();
-  if(rigAudit)canvas.dataset.caveHeroPose=JSON.stringify({size,moving,attack:run.attackTime,facing:run.facing,x:run.hero.x,y:run.hero.y,ready:!!drawn});
+  if(rigAudit)canvas.dataset.caveHeroPose=JSON.stringify({size,moving,attack:run.attackTime,facing:pose.facing,x:run.hero.x,y:run.hero.y,ready:!!drawn});
  }});objects.sort((a,b)=>a.depth-b.depth).forEach(o=>o.draw());for(const shot of run.shots)drawSpell(ctx,point(shot.x,shot.y,35),Math.atan2((shot.dx+shot.dy)*19,(shot.dx-shot.dy)*36),scale,run.clock,shot.weapon.effectStyle||'spirit');
  const lighting=caveLightSettings(W,scale,dungeon),radius=lighting.radius,hx=W*.5,hy=H*.57-35*scale,key=`${hx},${hy},${radius},${lighting.inner}`;
  // The camera follows the hero, so the hero's light stays at the same screen point.
@@ -220,22 +232,24 @@ function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState
  function frame(ms){
   if(cloudSource)return;
   if(!open)return;if(document.documentElement.dataset.parentSessionPaused==='true'){last=ms;held.clear();telemetry?.suspend(ms);return;}if(syncRunHeroHealth(run,getState()))pausePainting.invalidate();if(document.hidden){last=ms;held.clear();telemetry?.suspend(ms);return;}if(!frameReady(ms,last))return;if(!pausePainting.shouldPaint(paused)){last=ms;telemetry?.suspend(ms);return;}const rawFrame=ms-last,dt=Math.min(.05,rawFrame/1000)||.016;last=ms;const measuring=!!telemetry&&!preparing&&!talking&&!paused,cpuStart=measuring?performance.now():0;
+  let input=null;
   if(!preparing&&!document.hidden&&!talking&&!paused&&!victoryOpen){jump.step(dt);
    const left=held.has('arrowleft')||held.has('a'),right=held.has('arrowright')||held.has('d'),up=held.has('arrowup')||held.has('w'),down=held.has('arrowdown')||held.has('s'),dx=(right?1:0)-(left?1:0)+(down?1:0)-(up?1:0),dy=(left?1:0)-(right?1:0)+(down?1:0)-(up?1:0);
-   if(!dungeon)settleRescuedCave(run,progress(),CAVE_ID);const hpBefore=run.hp;caveStep(run,dt,caveWeapon(),dx||dy?{x:dx,y:dy}:null);
+   input=dx||dy?{x:dx,y:dy}:null;
+   if(!dungeon)settleRescuedCave(run,progress(),CAVE_ID);const hpBefore=run.hp;caveStep(run,dt,caveWeapon(),input);
    if(dungeon&&!bossResolved&&run.enemies.some(e=>e.boss&&e.hp<=0)){bossResolved=true;victoryOpen=true;held.clear();const first=claimPrismrootVault(progress(),getState().materials);save();victory.querySelector('p').textContent=first?`🎁 Your gift: 🪨 ${PRISMROOT_REWARD.stone} · 💎 ${PRISMROOT_REWARD.crystal}`:'You won again! You already have this gift. Come back to play again.';victory.querySelector('img').src=CAVE_SPIRIT.image;victory.hidden=false;hint(caveHints.bossWin);}
    for(const event of run.events.splice(0)){if(event.name==='hurt'||event.name==='shield')heroHitFeedback.record(hpBefore,run.hp,performance.now()/1000,jump.dodging?'dodge':event.name);if(event.name.startsWith('death:'))onDefeat();if(event.weapon)sounds.play(weaponCue(event.weapon,event.name));else if(event.name.includes(':')){const[action,kind]=event.name.split(':');sounds.play(`creature:${kind}:${action}`);}else sounds.play(event.name);}
    if(run.hp<=0){leave(true);return;}
   }
   if(talking&&popup?.closed){talking=false;overlay.querySelector('.cave-wait').hidden=true;}
-  const renderStart=measuring?performance.now():0;render();enemyMotionSample();if(preview)canvas.dataset.caveControls=JSON.stringify({paused,target:run.target,cooldown:run.cooldown,path:run.path.length,jumpHeight:jump.height,jumpDodging:jump.dodging,litPaths:caveTiles.filter(p=>Math.hypot(p.x-run.hero.x,p.y-run.hero.y)<4.7&&caveSight(run.hero,p)).map(p=>({tile:p,...point(p.x,p.y)}))});if(measuring){const sample=telemetry.add(ms,rawFrame,renderStart-cpuStart,performance.now()-renderStart);if(sample)canvas.dataset.cavePerformance=JSON.stringify({id:CAVE_ID,...sample});}else telemetry?.suspend(ms);
+  const renderStart=measuring?performance.now():0;render(localWalk(run,!victoryOpen?input:null,dt,run.moveSpeed*caveEngine.caveTravelPace(run.strike)));enemyMotionSample();if(preview)canvas.dataset.caveControls=JSON.stringify({paused,target:run.target,cooldown:run.cooldown,path:run.path.length,jumpHeight:jump.height,jumpDodging:jump.dodging,litPaths:caveTiles.filter(p=>Math.hypot(p.x-run.hero.x,p.y-run.hero.y)<4.7&&caveSight(run.hero,p)).map(p=>({tile:p,...point(p.x,p.y)}))});if(measuring){const sample=telemetry.add(ms,rawFrame,renderStart-cpuStart,performance.now()-renderStart);if(sample)canvas.dataset.cavePerformance=JSON.stringify({id:CAVE_ID,...sample});}else telemetry?.suspend(ms);
  }
  function interaction(mx,my,project,z){const p=project(entry().x,entry().y);return mx>=p.x-70*z&&mx<=p.x+70*z&&my>=p.y-130*z&&my<=p.y+52*z?{kind:'cave',label:cave.name,size:260,x:entry().x,y:entry().y}:null;}
- function drawSign(c,project,z){const p=project(entry().x,entry().y);c.save();c.font=`bold ${18*z}px Inter, Noto Sans TC, sans-serif`;const w=c.measureText(cave.name).width+32*z;c.fillStyle='#202226';c.strokeStyle=pending?'#e7be61':'#ad9860';c.lineWidth=2*z;c.beginPath();c.roundRect(p.x-w/2,p.y+19*z,w,36*z,12*z);c.fill();c.stroke();c.fillStyle='#f3eee3';c.textAlign='center';c.fillText(cave.name,p.x,p.y+43*z);c.restore();}
+ function drawSign(c,project,z,spot=entry()){const p=project(spot.x,spot.y);c.save();c.font=`bold ${18*z}px Inter, Noto Sans TC, sans-serif`;const w=c.measureText(cave.name).width+32*z;c.fillStyle='#202226';c.strokeStyle=pending?'#e7be61':'#ad9860';c.lineWidth=2*z;c.beginPath();c.roundRect(p.x-w/2,p.y+19*z,w,36*z,12*z);c.fill();c.stroke();c.fillStyle='#f3eee3';c.textAlign='center';c.fillText(cave.name,p.x,p.y+43*z);c.restore();}
  let swingUntil=0,swingAim=null;
  function previewSwing(actor){if(!cloudSource||!run)return;cloudTarget=actor?.id??null;swingAim=attackAim(run.hero,actor,run.facing,run.face);swingUntil=performance.now()+480;}
  function paintOnline(){if(!cloudSource)return;const now=performance.now(),left=swingUntil-now,previous=run,hero=heroFrames.step(cloudHero,readDirection(),now,cloudHero.moveSpeed*caveEngine.caveTravelPace(run.strike),!preparing&&!paused&&!talking&&!victoryOpen,!!acceptedDirection);run={...previous,hero,walk:hero.walk,moving:hero.moving,face:hero.face,facing:hero.facing,enemies:previous.enemies.map(e=>{const pose=casts.actor(enemyFrames.pose(e,now),now);return {...pose,hitTime:Math.max(pose.hitTime||0,impactLayer.hurt(e.id,now/1000))};}),...(swingAim&&left>0?{facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480}:{})};try{render();}finally{run=previous;}}
- return{readyForActivity:()=>open&&!preparing,cloudPrepared:()=>cloudSource&&!preparing,warmArtwork,applyCloudView,cloudHit,previewSwing,paintCloudView:paintOnline,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),navigate,cancelNavigation:()=>{pending=false;},interaction,drawSign,isOpen:()=>open,fighting:()=>!!run?.strike?.target||heroHitFeedback.sample(performance.now()/1000)?.kind==='hurt',simulationPaused:()=>paused||talking,outsideStatus(text){outside.hidden=!text;if(outside.textContent!==text)outside.textContent=text;},open:enter,update(){if(pending&&Math.hypot(getState().hero.x-entry().x,getState().hero.y-entry().y)<=1.8)enter();},entry,hit(t){if(Math.hypot(t.x-entry().x,t.y-entry().y)<1.3){navigate();return true;}return false;},drawEntrance(c,point,zoom){const p=point(entry().x,entry().y);if(pending){c.save();c.strokeStyle='#ffdd8e';c.lineWidth=3*zoom;c.fillStyle='#f5cc5733';c.beginPath();c.ellipse(p.x,p.y+5*zoom,63*zoom,24*zoom,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}drawCaveEntrance(c,islandEntranceArt('cave'),p,zoom,run?.clock||0);}};
+ return{readyForActivity:()=>open&&!preparing,cloudPrepared:()=>cloudSource&&!preparing,warmArtwork,applyCloudView,cloudHit,previewSwing,paintCloudView:paintOnline,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),navigate,cancelNavigation:()=>{pending=false;},interaction,drawSign,isOpen:()=>open,fighting:()=>!!run?.strike?.target||heroHitFeedback.sample(performance.now()/1000)?.kind==='hurt',simulationPaused:()=>paused||talking,outsideStatus(text){outside.hidden=!text;if(outside.textContent!==text)outside.textContent=text;},open:enter,update(){if(pending&&Math.hypot(getState().hero.x-entry().x,getState().hero.y-entry().y)<=1.8)enter();},entry,hit(t){if(Math.hypot(t.x-entry().x,t.y-entry().y)<1.3){navigate();return true;}return false;},drawEntrance(c,point,zoom,spot=entry()){const p=point(spot.x,spot.y);if(pending){c.save();c.strokeStyle='#ffdd8e';c.lineWidth=3*zoom;c.fillStyle='#f5cc5733';c.beginPath();c.ellipse(p.x,p.y+5*zoom,63*zoom,24*zoom,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}drawCaveEntrance(c,islandEntranceArt('cave'),p,zoom,run?.clock||0);}};
 }
 
 export function mountCaveAdventure(options){
@@ -249,6 +263,6 @@ export function mountCaveAdventure(options){
   const index=CAVES.findIndex((door,i)=>!warmedDoors.has(i)&&Math.hypot(hero.x-door.x,hero.y-door.y)<=6);if(index<0)return;
   warmedDoors.add(index);void caves[index].warmArtwork();
  }
- return {readyForActivity:()=>!!active()?.readyForActivity(),cloudPrepared:()=>!!active()?.cloudPrepared(),warmApproach,applyCloudView:(...args)=>caves.forEach(v=>v.applyCloudView(...args)),previewSwing:actor=>active()?.previewSwing(actor),paintCloudView:()=>active()?.paintCloudView(),cloudHit:e=>active()?.cloudHit(e),syncHealthToWorld:()=>active()?.syncHealthToWorld()??false,navigate:id=>{const at=CAVES.findIndex(c=>c.id===id);return !active()&&at>=0?caves[at].navigate():false;},cancelNavigation,entries:()=>caves.map(c=>({...c.entry(),cave:c})),entry:()=>caves[0].entry(),isOpen:()=>!!active(),fighting:()=>active()?.fighting()??false,simulationPaused:()=>active()?.simulationPaused()??false,outsideStatus:text=>active()?.outsideStatus(text),open:(id)=>{if(!active())caves[CAVES.findIndex(c=>c.id===id)>=0?CAVES.findIndex(c=>c.id===id):0].open();},update(){if(!active())caves.forEach(c=>c.update());},interaction:(...args)=>caves.map(c=>c.interaction(...args)).find(Boolean)||null,hit:t=>!active()&&caves.some(c=>c.hit(t)),drawSign:(...args)=>caves.forEach(c=>c.drawSign(...args)),drawEntrance:(...args)=>caves.forEach(c=>c.drawEntrance(...args))};
+ return {readyForActivity:()=>!!active()?.readyForActivity(),cloudPrepared:()=>!!active()?.cloudPrepared(),warmApproach,applyCloudView:(...args)=>caves.forEach(v=>v.applyCloudView(...args)),previewSwing:actor=>active()?.previewSwing(actor),paintCloudView:()=>active()?.paintCloudView(),cloudHit:e=>active()?.cloudHit(e),syncHealthToWorld:()=>active()?.syncHealthToWorld()??false,navigate:id=>{const at=CAVES.findIndex(c=>c.id===id);return !active()&&at>=0?caves[at].navigate():false;},cancelNavigation,entries:(visible=()=>true)=>caves.flatMap((c,i)=>visible(CAVES[i])?[{...c.entry(),cave:c}]:[]),entry:()=>caves[0].entry(),isOpen:()=>!!active(),fighting:()=>active()?.fighting()??false,simulationPaused:()=>active()?.simulationPaused()??false,outsideStatus:text=>active()?.outsideStatus(text),open:(id)=>{if(!active())caves[CAVES.findIndex(c=>c.id===id)>=0?CAVES.findIndex(c=>c.id===id):0].open();},update(){if(!active())caves.forEach(c=>c.update());},interaction:(...args)=>caves.map(c=>c.interaction(...args)).find(Boolean)||null,hit:t=>!active()&&caves.some(c=>c.hit(t)),drawSign:(...args)=>caves.forEach(c=>c.drawSign(...args)),drawEntrance:(...args)=>caves.forEach(c=>c.drawEntrance(...args))};
 }
 import {rareDamage,rareGuard} from './rig/realmState.mjs';

@@ -10,6 +10,13 @@ import {adventureSheathedSwordPose} from '../outputs/sky-island-preview/rig/hand
 
 const headings=['back','front','left','right'],outfits=['cloud-robes','waterfall-jade-armor'],genders=['boy','girl'];
 const avail=Object.keys(weapons).filter(isActiveGear);
+const tips={
+ practice:[.908,.012],
+ 'wooden-spirit-sword':[.908,.012],
+ 'bamboo-sheath-sword':[.527,.015],
+ 'mist-flower-sword':[119/245,12/1182],
+ 'sky-seal-sword':[141/305,12/1182],
+};
 const armor='waterfall-jade-armor',quests=['sky-seal-sword','mist-flower-sword'];
 
 test('sword scabbards stay on the same shoulder as stand transitions into a side step',()=>{
@@ -114,6 +121,16 @@ test('all weapon walks pin the original item to its own grip and present one und
      const [, ,gx,gy]=profile.frames[frame];
      assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===gx&&y===gy));
      assert.equal(ops.some(([op])=>op==='ellipse'),inFront);
+    }
+    if(tips[id]){
+     const [,sole,,gy]=profile.frames[frame];
+     const blade=paint[inFront?1:0];
+     const [,angle]=ops.find(([op])=>op==='rotate');
+     const tipX=blade[6]+blade[8]*tips[id][0],tipY=blade[7]+blade[9]*tips[id][1];
+     const down=tipX*Math.sin(angle)+tipY*Math.cos(angle);
+     const across=tipX*Math.cos(angle)-tipY*Math.sin(angle);
+     assert.ok(down>0&&gy+down<sole,id+' points down without crossing the ground');
+     if(facing==='left'||facing==='right')assert.equal(Math.sign(across),facing==='left'?1:-1);
     }
     if(mode.family==='lantern')assert.equal(mode.angle,0);
    }

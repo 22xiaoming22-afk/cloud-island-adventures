@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {caveAttack,caveStrikeDuration,caveTravelPace} from '../outputs/sky-island-preview/cave/caveEngine.mjs';
-import {newSnowHallRun,newSnowRun,snowTravelPace,stepSnow} from '../outputs/sky-island-preview/cave/snowIsland.mjs';
+import {attackSnow,newSnowHallRun,newSnowRun,snowTravelPace,stepSnow} from '../outputs/sky-island-preview/cave/snowIsland.mjs';
 const sword={id:'practice',kind:'sword',cooldown:.8,range:1.85};
 
 test('snow eases from full speed to 86% at mid-swing and back; cave pace is unchanged',()=>{
@@ -49,4 +49,18 @@ test('walking into a live snow creature still lands one ordinary sword hit',()=>
  assert.equal(foe.hp,foe.maxHp-1);
  assert.equal(run.events.filter(e=>e.name==='hit').length,1);
  assert.equal(run.moving,true);
+});
+
+test('one snow attack swings once, even when it first has to approach the target',()=>{
+ for(const distance of [1,4]){
+  const run=newSnowRun(),[foe]=run.enemies;
+  run.enemies=[foe];
+  Object.assign(foe,{x:run.hero.x+distance,y:run.hero.y,moveSpeed:0,attackReach:0});
+  run.target=foe.id;
+  assert.equal(attackSnow(run,sword),distance===1);
+  for(let n=0;n<70;n++)stepSnow(run,.05,sword);
+  assert.equal(run.events.filter(e=>e.name==='release').length,1);
+  assert.equal(run.events.filter(e=>e.name==='hit').length,1);
+  assert.equal(run.target,null);
+ }
 });

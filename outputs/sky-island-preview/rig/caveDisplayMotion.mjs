@@ -1,3 +1,18 @@
+const facingFor=(x,y)=>{
+ const sx=x-y,sy=(x+y)*.55;
+ return {face:sx>=0?1:-1,facing:Math.abs(sy)>Math.abs(sx)*.75?(sy>0?'front':'back'):(sx>0?'right':'left')};
+};
+// A separate animation offset preserves phase when a locally simulated hero
+// starts moving again, while simulation/save state keeps real travel only.
+export function createLocalCaveWalk(){
+ let previous=null,offset=0;
+ return (run,input,dt,speed)=>{
+  if(run!==previous){previous=run;offset=0;}
+  const treading=!run.moving&&!!(input?.x||input?.y)&&speed>0;
+  if(treading)offset+=speed*dt*2.25;
+  return {moving:run.moving||treading,walk:run.walk+offset,...(treading?facingFor(input.x,input.y):{face:run.face,facing:run.facing})};
+ };
+}
 // Display only. Never passed to targeting, drops, saves, or the command journal.
 export function caveDisplayMotion(walkable){
  let view=null,at=null,manual=false;
@@ -26,10 +41,9 @@ export function caveDisplayMotion(walkable){
    }
   }
   if(len)manual=true;
-  const vx=view.x-oldX,vy=view.y-oldY,travel=Math.hypot(vx,vy),moving=travel>.0001;
-  view.walk+=travel*2.25;
-  const sx=vx-vy,sy=(vx+vy)*.55;
-  return {...hero,...view,moving,...(moving?{face:sx>=0?1:-1,facing:Math.abs(sy)>Math.abs(sx)*.75?(sy>0?'front':'back'):(sx>0?'right':'left')}:{})};
+  const vx=view.x-oldX,vy=view.y-oldY,travel=Math.hypot(vx,vy),treading=travel<=.0001&&!!len&&speed>0,moving=travel>.0001||treading;
+  view.walk+=(treading?limit:travel)*2.25;
+  return {...hero,...view,moving,...(moving?facingFor(treading?dir.x:vx,treading?dir.y:vy):{})};
  }
  return {step,reset};
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {caveDisplayMotion} from '../outputs/sky-island-preview/rig/caveDisplayMotion.mjs';
+import {caveDisplayMotion,createLocalCaveWalk} from '../outputs/sky-island-preview/rig/caveDisplayMotion.mjs';
 const hero=Object.freeze({x:0,y:0,hp:5,walk:0}),right={x:1,y:0},idle={x:0,y:0};
 test('held cave direction moves on first display frame, prediction is bounded and never writes authority',()=>{
  const f=caveDisplayMotion(()=>true);f.step(hero,idle,0,3.1,true);
@@ -17,4 +17,27 @@ test('cave display respects walls, including blocked diagonal corners',()=>{
  const f=caveDisplayMotion((x,y)=>Math.round(x)===0&&Math.round(y)===0||Math.round(x)===1&&Math.round(y)===1);let v;
  for(let i=0;i<80;i++)v=f.step(hero,{x:1,y:1},i*16,3.1,true);
  assert.equal(Math.round(v.x),0);assert.equal(Math.round(v.y),0);
+});
+test('a held cave direction animates the walk on a blocked tile and release idles',()=>{
+ const f=caveDisplayMotion(()=>false),east={x:1,y:-1};
+ f.step(hero,idle,0,3.1,true);
+ const a=f.step(hero,east,16,3.1,true);
+ const b=f.step(hero,east,32,3.1,true);
+ assert.deepEqual([a.x,a.y,b.x,b.y],[0,0,0,0]);
+ assert.ok(a.moving&&b.moving&&b.walk>a.walk);
+ assert.equal(b.facing,'right');
+ const released=f.step(hero,idle,48,3.1,true,true);
+ assert.equal(released.moving,false);
+ assert.equal(released.walk,b.walk);
+});
+test('offline cave/snow blocked steps affect only the displayed pose',()=>{
+ const sample=createLocalCaveWalk(),run={hero,walk:2,moving:false,face:1,facing:'right'};
+ const held=sample(run,{x:-1,y:1},.04,3);
+ assert.ok(held.moving&&held.walk>2);
+ assert.equal(held.facing,'left');
+ assert.deepEqual(run,{hero,walk:2,moving:false,face:1,facing:'right'});
+ const released=sample(run,null,.04,3);
+ assert.equal(released.moving,false);
+ assert.equal(released.walk,held.walk);
+ assert.equal(sample({...run},null,.04,3).walk,2);
 });

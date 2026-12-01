@@ -73,7 +73,7 @@ test('front/back Star Sword frames keep the same anatomical hand and land toward
  };
  try {
   const ctx={canvas:{dataset:{}},ops:[]};
-  for(const name of ['save','restore','translate','scale','rotate','drawImage','beginPath','arc','clip'])ctx[name]=(...args)=>ctx.ops.push([name,...args]);
+  for(const name of ['save','restore','translate','scale','rotate','drawImage','beginPath','arc','ellipse','clip'])ctx[name]=(...args)=>ctx.ops.push([name,...args]);
   for(const heroGender of genders)for(const outfit of outfits){
    const profile=starSwordDepthProfile(outfit==='cloud-robes'?'cloud-robes':'water-armor',heroGender);
    assert.equal((await readFile(new URL(`../public${profile.image}`,import.meta.url))).toString('ascii',8,12),'WEBP');
@@ -89,19 +89,27 @@ test('front/back Star Sword frames keep the same anatomical hand and land toward
     const blade=paints[facing==='front'?1:0];
     const body=paints[facing==='front'?0:1];
     const front=facing==='front';
-    assert.equal(blade[1].src,front?THREE_SWORD_EDGES_IMAGE:STAR_SWORD_IMAGE);
-    assert.deepEqual(blade.slice(2,6),front?[256,0,128,768]:[750,0,305,1182]);
+    if(front){
+     const mask=ctx.ops.find(([name])=>name==='ellipse');
+     assert.ok(mask[3]>=18&&mask[4]>=18,'the fingers cover the hilt across the width of the painted fist');
+     assert.deepEqual(paints.at(-1),body,'repaint the original hand in place above the sword');
+    }
+    const edgeOn=front||frame===2;
+    assert.equal(blade[1].src,edgeOn?THREE_SWORD_EDGES_IMAGE:STAR_SWORD_IMAGE);
+    assert.deepEqual(blade.slice(2,6),edgeOn?[256,0,128,768]:[750,0,305,1182]);
     assert.deepEqual(body.slice(2,6),[384*frame,front?0:512,384,512]);
     const {density}=sharedWeaponIdleProfile(loadout,STAR_SWORD_ID,facing);
     assert.deepEqual(ctx.ops.filter(([n])=>n==='scale'),[['scale',180/density,180/density]]);
     const [,angle]=ctx.ops.find(([n])=>n==='rotate');
     if(frame===3)assert.ok((facing==='front'?-1:1)*Math.cos(angle)>.75,'recovery stays in the direction of the strike');
     if(frame===2){
-     const xToTip=front?-2*blade[9]/768:0;
-     const yToTip=-blade[7]-(front?12*blade[9]/768:0);
+     const xToTip=edgeOn?-2*blade[9]/768:0;
+     const yToTip=-blade[7]-(edgeOn?12*blade[9]/768:0);
      assert.ok((front?-1:1)*Math.cos(angle)>.9);
      const tipX=gripX+xToTip*Math.cos(angle)+yToTip*Math.sin(angle);
      assert.ok(Math.abs(tipX-origin)<1e-6,'tip reaches the centre lane rather than cutting sideways');
+     const tipY=gripY+xToTip*Math.sin(angle)+yToTip*Math.cos(angle);
+     assert.ok(tipY<=profile[facing][frame][1]-8,'the tip stays above the soles');
     }
    }
   }

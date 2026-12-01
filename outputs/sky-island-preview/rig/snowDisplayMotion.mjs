@@ -40,11 +40,15 @@ export function createSnowHeroMotion(walkable){
    const travel=Math.min(speed*dt*(accepted&&along>.5?1.18:1),Math.max(0,along+lead));
    const next=islandStride(view,heading(Math.sign(input.x),Math.sign(input.y)),
     (tx,ty)=>!walkable(tx,ty),travel*1000/(STEP_MS*ISLAND_WALK_SPEED));
-   if(next){
-    const offset=accepted?-dx*uy+dy*ux:0;
-    const side=Math.max(-speed*dt*.8,Math.min(speed*dt*.8,offset));
-    x=next.x-side*uy;y=next.y+side*ux;
-   }
+   const base=next||view;
+   const offset=accepted?-dx*uy+dy*ux:0;
+   const side=Math.max(-speed*dt*.8,Math.min(speed*dt*.8,offset));
+   const correctedX=base.x-side*uy,correctedY=base.y+side*ux;
+   // Never reject a valid shared stride just because its optional correction
+   // crosses the wall. A blocked stride can still drift onto the confirmed lane.
+   const canCorrect=walkable(correctedX,correctedY)&&walkable(base.x,correctedY)&&walkable(correctedX,base.y);
+   view.x=canCorrect?correctedX:base.x;
+   view.y=canCorrect?correctedY:base.y;
   }else if(preview){
    lastHeading=null;
    const waypoint=preview.path[0];
@@ -60,9 +64,11 @@ export function createSnowHeroMotion(walkable){
    const travel=Math.min(gap,speed*dt*(settling ? .65 : 1.18));
    x+=dx/gap*travel;y+=dy/gap*travel;
   }else if(!gap&&!serverDirection)lastHeading=null;
-  if(walkable(x,y)&&walkable(x,oldY)&&walkable(oldX,y)){view.x=x;view.y=y;}
-  else if((!len||(x-oldX)*input.x>=0)&&walkable(x,oldY))view.x=x;
-  else if((!len||(y-oldY)*input.y>=0)&&walkable(oldX,y))view.y=y;
+  if(!len){
+   if(walkable(x,y)&&walkable(x,oldY)&&walkable(oldX,y)){view.x=x;view.y=y;}
+   else if(walkable(x,oldY))view.x=x;
+   else if(walkable(oldX,y))view.y=y;
+  }
   const vx=view.x-oldX,vy=view.y-oldY,walk=Math.hypot(vx,vy);
   const moving=!!len||walk>.0001&&!settling;
   if(moving){

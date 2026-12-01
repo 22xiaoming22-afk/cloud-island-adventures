@@ -61,8 +61,8 @@
     "/assets/ui/jade-v1/*.webp"
   ],
   "generators": {
-    "outputs/sky-island-preview/cave/snowIsland.mjs": "26b44f6eeefa02af2d2b1344043c5396003134538c2c2ffbab58081f6c833d1b",
-    "outputs/sky-island-preview/game.mjs": "e91b9682d2b45613f46f1098516f7fc524f6160bc23813c796a8904f06dc72f5",
+    "outputs/sky-island-preview/cave/snowIsland.mjs": "ed6198d9c88d5621ff3c9d16d38e6568a4286db8f9d0e88e20d48303532c3fe1",
+    "outputs/sky-island-preview/game.mjs": "dc8394f1a70f89ae26cfd679f6d6d38eec40a9ad84ed996beafa49e46e181b12",
     "outputs/sky-island-preview/homestead-ui.mjs": "5de023af3747e1f1ef33a1be9b64981b6a628f666db95da9bedabbba8bf3fb99",
     "outputs/sky-island-preview/layout.mjs": "38524597ebbe87d0cb33950aca699f321740dddc6562f223ad2928af0b2f4ab6",
     "outputs/sky-island-preview/rig/adventureMotion.mjs": "fc3ff787f0a19f0a85b10128ff19469bfb9d8c3da23c88390145371eeba440f0",
@@ -88,7 +88,7 @@
     "outputs/sky-island-preview/rig/snowMotion.mjs": "b2c2b9ae05667a16c49a80d4d02fef2d5e622ee0e929dc56e1d520614921d03f",
     "outputs/sky-island-preview/rig/snowPreparation.mjs": "7b34f6ddbccf3190b4ccda7bec5970fe76da84b386f4b1aaa57c345f4a8a2b85",
     "outputs/sky-island-preview/rig/twentyCollection.mjs": "962990df37756d92c05e4d5832f60674b607497c031c6fccc4bb0d82501d229b",
-    "outputs/sky-island-preview/server.mjs": "5b8201fa6ae760b99f6ed16c86cc5f9732b4772fe7a23b417956948b1a458f0b",
+    "outputs/sky-island-preview/server.mjs": "b9de9d7a93642bd11cf1dab75c053cf8ec9cdec635c8b1e60a93cd2cf087f68e",
     "src/app/labs/cloudhaven-link/page.tsx": "0950733e243dd75751d3f3e358669dc1dbfb06873c5dba1f59324592df24ab6c",
     "src/modules/Adventure/roomCompanionMotion.ts": "c11e0153656547e55d12ed4abe495a10c6d3b3f0939a35d501d615f82da19bfb",
     "src/modules/Cultivation/cultivationEverydayActions.ts": "b427e853159067365c16c191412eddd5aeb3c51147ee94dfd77261d7847931d1",

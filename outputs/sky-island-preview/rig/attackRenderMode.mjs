@@ -1,3 +1,5 @@
+export const ONLINE_GROUND_SWING_SECONDS=.7;
+
 // A collision can briefly report no movement even with a direction held.
 // Once a swing uses the walking rig, keep it for that swing. Otherwise a
 // different whole-body painting can flash on every stop at a cave wall.

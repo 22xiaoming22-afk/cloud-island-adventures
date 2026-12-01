@@ -5,8 +5,8 @@ import {starSwordWalkCel,starSwordWalkFrame,starSwordWalkProfile} from './starSw
 import {sharedIdleRegistrations,sharedWalkRegistrations} from './sharedWalkRegistrations.mjs';
 
 const shared = {
- sword:['mist-flower-sword','sky-seal-sword'],
- sheathed:['practice','wooden-spirit-sword','bamboo-sheath-sword','moon-practice-sword'],
+ sword:['practice','wooden-spirit-sword','bamboo-sheath-sword','mist-flower-sword','sky-seal-sword'],
+ sheathed:['moon-practice-sword'],
  short:['lotus-ladle','moon-magnifier','ribbon-gym-baton','moon-tambourine','pearl-maraca','lotus-rattle','crystal-tuning-fork','pearl-hand-bell','feather-whisk','cloud-pinwheel'],
  pole:['bamboo-butterfly-net','jade-compass-staff','cloud-rake','silk-lantern-pole','amber-bell-staff','lotus-wand'],
  fan:['cloud-folding-fan'],
@@ -20,8 +20,12 @@ const dirs=['back','left','right','front'];
 const water='/assets/cultivation/waterward-armor-hero-storyboard-v2.png';
 const swords='/assets/cultivation/realm-swords-worn-v2.png';
 const rareItems={
- 'sky-seal-sword':{image:swords,crop:[750,0,305,1182],grip:[141/305,832/1182],height:465},
- 'mist-flower-sword':{image:swords,crop:[325,0,245,1182],grip:[.5,.72],height:465}
+ 'sky-seal-sword':{image:swords,crop:[750,0,305,1182],grip:[141/305,832/1182],tip:[141/305,12/1182],height:465},
+ 'mist-flower-sword':{image:swords,crop:[325,0,245,1182],grip:[119/245,862/1182],tip:[119/245,12/1182],height:465}
+};
+const localSwordFits={
+ 'wooden-spirit-sword':{grip:[.429,.669],tip:[.908,.012],height:280},
+ 'bamboo-sheath-sword':{grip:[.5,.84],tip:[.527,.015],height:265},
 };
 const polePitch={'bamboo-butterfly-net':.73,'jade-compass-staff':.52,'cloud-rake':.54,'silk-lantern-pole':.58,'amber-bell-staff':.53,'lotus-wand':.55};
 
@@ -56,7 +60,9 @@ function sprite(url){
 }
 function handItem(loadout,id){
  if(rareItems[id])return loadout.handAsset?.id===id&&loadout.handAsset.image===swords?rareItems[id]:undefined;
- return items.get(id==='practice'?'wooden-spirit-sword':id);
+ const itemId=id==='practice'?'wooden-spirit-sword':id;
+ const item=items.get(itemId),swordFit=localSwordFits[itemId];
+ return swordFit?{...item,...swordFit}:item;
 }
 export function sharedWeaponIdleProfile(loadout,id,facing){
  const outfit=outfitOf(loadout),gender=loadout.heroGender==='girl'?'girl':'boy';
@@ -86,8 +92,9 @@ export function walkingPlacement(id,facing,profile){
  // places that arm on the far side. Never swap the weapon to the free hand.
  let inFront=facing==='front'||facing==='left',angle=outward*.45,flip=false;
  if(family==='sword'){
-  angle=id==='sky-seal-sword'&&profile.original?(profile.angle??-.46):outer*.42;
-  if(id==='sky-seal-sword'&&profile.original)inFront=false;
+  // Keep the tip low and trailing in profile. In the depth views it clears
+  // the legs on the side of the original sword hand.
+  angle=side?-outward*2.02:outward*1.96;
  }else if(family==='pole')angle=outer*polePitch[id];
  else if(family==='short'){angle=outer*.78;inFront=facing!=='back';}
  else if(family==='fan'){angle=outer*.88;inFront=facing!=='back';}
@@ -123,10 +130,14 @@ function drawRegisteredWeaponPose(ctx,point,size,loadout,id,facing,profile,frame
    drawSheathedSword(ctx,item,weapon,adventureSheathedSwordPose(facing,hx,hy,profile.density,height,!idle));
    return;
   }
-  const fit=weaponPresentation(id),src=item.crop??[0,0,weapon.naturalWidth,weapon.naturalHeight],h=(item.crop?item.height:weaponRenderHeight(id,item.height))*units,w=h*src[2]/src[3];
-  const grip=item.crop?item.grip:fit?.grip??item.grip;
+  const fit=weaponPresentation(id),src=item.crop??[0,0,weapon.naturalWidth,weapon.naturalHeight];
+  const h=(item.tip?item.height:weaponRenderHeight(id,item.height))*units,w=h*src[2]/src[3];
+  const grip=item.tip?item.grip:fit?.grip??item.grip;
+  // Carry angle describes the whole blade, even when the source art is
+  // already diagonal, as with the Wooden Sword.
+  const bladePitch=item.tip?Math.atan2((item.tip[0]-grip[0])*w,(grip[1]-item.tip[1])*h):0;
   ctx.save();
-  ctx.translate(gx,gy);ctx.rotate(placement.angle);if(placement.flip)ctx.scale(-1,1);
+  ctx.translate(gx,gy);ctx.rotate(placement.angle-bladePitch);if(placement.flip)ctx.scale(-1,1);
   ctx.drawImage(weapon,...src,-grip[0]*w,-grip[1]*h,w,h);
   ctx.restore();
  };

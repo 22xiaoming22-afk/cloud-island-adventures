@@ -28,7 +28,7 @@ import {bindDefense} from '../../../outputs/sky-island-preview/rig/fortification
 import {starterTools} from '../../../outputs/sky-island-preview/cave/starterJourney.mjs';
 import {CAVES} from '../../../outputs/sky-island-preview/cave/caveContent.mjs';
 import {newCaveRun,caveAttack,caveRoute,caveStep} from '../../../outputs/sky-island-preview/cave/caveEngine.mjs';
-import {SNOW_ID,SNOW_GATE,SNOW_HALL_START,newSnowRun,newSnowHallRun,normalizeSnowProgress,stepSnow,claimSnowVictory,claimSnowHallVictory} from '../../../outputs/sky-island-preview/cave/snowIsland.mjs';
+import {SNOW_ID,SNOW_GATE,SNOW_HALL_START,newSnowRun,newSnowHallRun,normalizeSnowProgress,attackSnow,stepSnow,claimSnowVictory,claimSnowHallVictory} from '../../../outputs/sky-island-preview/cave/snowIsland.mjs';
 import {SNOW_ICE_GATE} from '../../../outputs/sky-island-preview/rig/snowPreparation.mjs';
 import {nearbyRescue} from '../../../outputs/sky-island-preview/cave/phraseRescue.mjs';
 import {settleRescuedCave} from '../../../outputs/sky-island-preview/cave/caveCompletion.mjs';
@@ -227,7 +227,7 @@ export function applyWorldIntent(prior,c,now,{liveClock=false,trailActive=true}=
   }else{
    s.hp=run.hp;
    if(c.kind==='cave_input')next.cave.input=c.x||c.y?{x:c.x,y:c.y}:null;
-   if(c.kind==='cave_attack'){run.target=c.target;caveAttack(run,weapon);}
+   if(c.kind==='cave_attack'){run.target=c.target;(snow?attackSnow:caveAttack)(run,weapon);}
   }
  }else if(c.kind==='outdoor_tick'){
   if(now-prior.last<200)return fail('cooldown');

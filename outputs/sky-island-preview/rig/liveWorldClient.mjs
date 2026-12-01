@@ -83,7 +83,7 @@ export function createLiveWorldClient({accountId,url,Socket=WebSocket,guard=()=>
   // the stop or turn behind it. State frames still carry the accepted pose.
   snowDirection(x,y){
    guard();
-   if(!connected()||away||!playing||!value.snapshot.cave?.snow||pending||snowReceipts.size>=8)return false;
+   if(!connected()||away||!playing||!value.snapshot.cave?.snow||(pending&&pending.kind!=='cave_attack')||snowReceipts.size>=8)return false;
    const ws=socket,n=++intent;
    snowReceipts.set(n,setTimeout(()=>disconnect(ws,'unavailable'),timeoutMs));
    try{ws.send(JSON.stringify({type:'command',value:{intent:n,requestId:makeId(),command:{kind:'cave_input',x,y}}}));}
@@ -108,7 +108,7 @@ export function createLiveWorldClient({accountId,url,Socket=WebSocket,guard=()=>
    intent++;return new Promise((resolve,reject)=>{
     const ws=socket;
     const timer=setTimeout(()=>{if(pending?.intent===packet.intent)disconnect(ws,'unavailable');},timeoutMs);
-    pending={intent:packet.intent,resolve:v=>{clearTimeout(timer);resolve(v);},reject:e=>{clearTimeout(timer);reject(e);}};
+    pending={intent:packet.intent,kind:command.kind,resolve:v=>{clearTimeout(timer);resolve(v);},reject:e=>{clearTimeout(timer);reject(e);}};
     try{ws.send(JSON.stringify({type:'command',value:packet}));}catch{disconnect(ws,'unavailable');}
    });
   }catch(e){return Promise.reject(e);}},
