@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {drawStarSwordSide, starSwordSideFrame, starSwordSideProfile, STAR_SWORD_ID, STAR_SWORD_IMAGE, THREE_SWORD_EDGES_IMAGE} from '../outputs/sky-island-preview/rig/starSwordSide.mjs';
+import {drawStarSwordSide, starSwordSideFrame, starSwordSideProfile, STAR_SWORD_ID, STAR_SWORD_IMAGE, THREE_SWORD_EDGES_IMAGE, swordDepthContact} from '../outputs/sky-island-preview/rig/starSwordSide.mjs';
 import {starSwordDepthProfile} from '../outputs/sky-island-preview/rig/starSwordDepth.mjs';
 import {sharedWeaponIdleProfile} from '../outputs/sky-island-preview/rig/sharedWeaponWalk.mjs';
 
@@ -67,23 +67,26 @@ test('shared side renderer uses exact left/right cells, one scale, and one sword
 test('front/back Star Sword frames keep the same anatomical hand and land toward the target lane', async () => {
  const OriginalImage = globalThis.Image;
  globalThis.Image = class {
-  get naturalWidth(){return this.src===STAR_SWORD_IMAGE?1330:this.src===THREE_SWORD_EDGES_IMAGE?384:1536;}
-  get naturalHeight(){return this.src===STAR_SWORD_IMAGE?1182:this.src===THREE_SWORD_EDGES_IMAGE?768:1024;}
+  get naturalWidth(){return this.src.includes('-contact-')?768:this.src===STAR_SWORD_IMAGE?1330:this.src===THREE_SWORD_EDGES_IMAGE?384:1536;}
+  get naturalHeight(){return this.src.includes('-contact-')?512:this.src===STAR_SWORD_IMAGE?1182:this.src===THREE_SWORD_EDGES_IMAGE?768:1024;}
   async decode(){}
  };
  try {
   const ctx={canvas:{dataset:{}},ops:[]};
   for(const name of ['save','restore','translate','scale','rotate','drawImage','beginPath','arc','ellipse','clip'])ctx[name]=(...args)=>ctx.ops.push([name,...args]);
   for(const heroGender of genders)for(const outfit of outfits){
-   const profile=starSwordDepthProfile(outfit==='cloud-robes'?'cloud-robes':'water-armor',heroGender);
+   const costume=outfit==='cloud-robes'?outfit:'water-armor';
+   const profile=starSwordDepthProfile(costume,heroGender);
+   const contact=swordDepthContact(costume,heroGender);
    assert.equal((await readFile(new URL(`../public${profile.image}`,import.meta.url))).toString('ascii',8,12),'WEBP');
    const loadout={outfit,heroGender,handAsset:star};
    for(const facing of ['front','back'])for(const [frame,phase] of [.04,.22,.48,.82].entries()){
     ctx.ops.length=0;
     assert.equal(drawStarSwordSide(ctx,{x:80,y:140},180,loadout,STAR_SWORD_ID,at(phase),0,{facing}),'drawn');
-    assert.equal(ctx.canvas.dataset.starSwordDepth,profile.image);
-    const [origin,,gripX,gripY]=profile[facing][frame];
-    assert.ok(facing==='front'?gripX>origin:gripX<origin,'left hand appears on the correct side of each facing');
+    const landed=frame===2;
+    assert.equal(ctx.canvas.dataset.starSwordDepth,landed?contact.image:profile.image);
+    const [origin,sole,gripX,gripY]=landed?contact[facing]:profile[facing][frame];
+    if(!landed)assert.ok(facing==='front'?gripX>origin:gripX<origin,'left hand appears on the correct side of each facing');
     assert.deepEqual(ctx.ops.filter(([n])=>n==='translate').at(-1),['translate',gripX,gripY]);
     const paints=ctx.ops.filter(([n])=>n==='drawImage');
     const blade=paints[facing==='front'?1:0];
@@ -94,22 +97,20 @@ test('front/back Star Sword frames keep the same anatomical hand and land toward
      assert.ok(mask[3]>=18&&mask[4]>=18,'the fingers cover the hilt across the width of the painted fist');
      assert.deepEqual(paints.at(-1),body,'repaint the original hand in place above the sword');
     }
-    const edgeOn=front||frame===2;
+    const edgeOn=front!==landed;
     assert.equal(blade[1].src,edgeOn?THREE_SWORD_EDGES_IMAGE:STAR_SWORD_IMAGE);
     assert.deepEqual(blade.slice(2,6),edgeOn?[256,0,128,768]:[750,0,305,1182]);
-    assert.deepEqual(body.slice(2,6),[384*frame,front?0:512,384,512]);
+    assert.deepEqual(body.slice(2,6),landed?[front?0:384,0,384,512]:[384*frame,front?0:512,384,512]);
     const {density}=sharedWeaponIdleProfile(loadout,STAR_SWORD_ID,facing);
     assert.deepEqual(ctx.ops.filter(([n])=>n==='scale'),[['scale',180/density,180/density]]);
     const [,angle]=ctx.ops.find(([n])=>n==='rotate');
-    if(frame===3)assert.ok((facing==='front'?-1:1)*Math.cos(angle)>.75,'recovery stays in the direction of the strike');
-    if(frame===2){
-     const xToTip=edgeOn?-2*blade[9]/768:0;
-     const yToTip=-blade[7]-(edgeOn?12*blade[9]/768:0);
-     assert.ok((front?-1:1)*Math.cos(angle)>.9);
-     const tipX=gripX+xToTip*Math.cos(angle)+yToTip*Math.sin(angle);
-     assert.ok(Math.abs(tipX-origin)<1e-6,'tip reaches the centre lane rather than cutting sideways');
-     const tipY=gripY+xToTip*Math.sin(angle)+yToTip*Math.cos(angle);
-     assert.ok(tipY<=profile[facing][frame][1]-8,'the tip stays above the soles');
+    if(frame===3)assert.ok(Math.cos(angle)>.75,'recovery returns to guard');
+    if(landed){
+     const {tip,grip}=JSON.parse(ctx.canvas.dataset.sharedSwordAction);
+     assert.deepEqual(grip,[gripX,gripY]);
+     assert.ok(tip[0]>grip[0]+40);
+     assert.ok((front?1:-1)*(tip[1]-grip[1])>100,'blade leaves the thumb side');
+     assert.ok(tip[1]<sole-8,'the tip stays above the soles');
     }
    }
   }

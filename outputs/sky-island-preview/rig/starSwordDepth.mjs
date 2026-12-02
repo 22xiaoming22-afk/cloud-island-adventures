@@ -45,9 +45,8 @@ export function paintDepthSwordFingers(ctx,paintBody,facing,frame,gripX,gripY){
  ctx.restore();
 }
 
-// Keep the front follow-through pointed down until the renderer returns to
-// its idle pose. The rear lift and recovery stay outside the head silhouette.
-const frontArc = [.64, .46, 0, Math.PI - .38];
+// The hand settles back into a raised guard after the contact cel.
+const frontArc = [.64, .46, 0, .48];
 const backArc = [-.46, -.62, 0, -.68];
 export function starSwordDepthAngle(facing, frame, bodyOriginX, gripX, gripToTip, laneLimit=.4) {
  if (frame !== 2) return (facing === 'front' ? frontArc : backArc)[frame];

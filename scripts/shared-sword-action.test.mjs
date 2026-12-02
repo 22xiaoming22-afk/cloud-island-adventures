@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {drawSharedSwordAction,usesSharedSwordAction,starSwordSideFrame,FLOWER_WATER_BOY_CONTACT_IMAGE,STAR_SWORD_IMAGE,WOODEN_NORTH_CONTACT_IMAGE,WOODEN_SWORD_EDGE_IMAGE,THREE_SWORD_EDGES_IMAGE} from '../outputs/sky-island-preview/rig/starSwordSide.mjs';
+import {drawSharedSwordAction,usesSharedSwordAction,starSwordSideFrame,swordDepthContact,STAR_SWORD_IMAGE,WOODEN_SWORD_EDGE_IMAGE,THREE_SWORD_EDGES_IMAGE} from '../outputs/sky-island-preview/rig/starSwordSide.mjs';
 import {attackAim,updateStrikeAim} from '../outputs/sky-island-preview/cave/combatAim.mjs';
 import {sharedWeaponIdleProfile} from '../outputs/sky-island-preview/rig/sharedWeaponWalk.mjs';
 
@@ -9,8 +9,8 @@ const art=id=>id===flower?{handAsset:{id,image:STAR_SWORD_IMAGE}}:{};
 test('the exact Flower, Wooden, and Bamboo Sword overlays use fixed-scale full-body cels and hit the facing lane',()=>{
  const old=globalThis.Image;
  globalThis.Image=class {
-  get naturalWidth(){return this.src===FLOWER_WATER_BOY_CONTACT_IMAGE?768:this.src===STAR_SWORD_IMAGE?1330:this.src===THREE_SWORD_EDGES_IMAGE?384:this.src===WOODEN_SWORD_EDGE_IMAGE?512:this.src.endsWith('.webp')?1536:350;}
-  get naturalHeight(){return this.src===STAR_SWORD_IMAGE?1182:this.src===THREE_SWORD_EDGES_IMAGE||this.src===WOODEN_SWORD_EDGE_IMAGE?768:(this.src===WOODEN_NORTH_CONTACT_IMAGE||this.src===FLOWER_WATER_BOY_CONTACT_IMAGE)?512:this.src.endsWith('.webp')?1024:525;}
+  get naturalWidth(){return this.src.includes('-contact-')?768:this.src===STAR_SWORD_IMAGE?1330:this.src===THREE_SWORD_EDGES_IMAGE?384:this.src===WOODEN_SWORD_EDGE_IMAGE?512:this.src.endsWith('.webp')?1536:350;}
+  get naturalHeight(){return this.src===STAR_SWORD_IMAGE?1182:this.src===THREE_SWORD_EDGES_IMAGE||this.src===WOODEN_SWORD_EDGE_IMAGE?768:this.src.includes('-contact-')?512:this.src.endsWith('.webp')?1024:525;}
   async decode(){}
  };
  try{
@@ -37,9 +37,8 @@ test('the exact Flower, Wooden, and Bamboo Sword overlays use fixed-scale full-b
      const paints=calls.filter(a=>a[0]==='drawImage');
      const wooden=['practice','wooden-spirit-sword'].includes(id);
      const depth=['front','back'].includes(facing);
-     const rearChop=(wooden||id===flower)&&facing==='back';
-     const newContact=id===flower&&outfit==='waterfall-jade-armor'&&heroGender==='boy'&&depth&&frame===2;
-     const edgeOn=active&&(facing==='front'&&!newContact||facing==='back'&&(frame===2||rearChop&&id!==flower&&frame===3));
+     const contact=depth&&frame===2?swordDepthContact(outfit==='cloud-robes'?outfit:'water-armor',heroGender):null;
+     const edgeOn=active&&(facing==='front'&&!contact||facing==='back'&&!!contact);
      const expectedBlade=edgeOn?(wooden?WOODEN_SWORD_EDGE_IMAGE:THREE_SWORD_EDGES_IMAGE):
       id===flower?STAR_SWORD_IMAGE:id===bamboo?'/assets/room/accessories/bamboo-sheath-sword-v1.png':'/assets/room/accessories/wooden-spirit-sword.png';
      const bladePaints=paints.filter(a=>a[1].src===expectedBlade);
@@ -49,42 +48,26 @@ test('the exact Flower, Wooden, and Bamboo Sword overlays use fixed-scale full-b
      if((wooden||id===flower)&&depth&&frame===1)assert.ok(tip[1]<grip[1]-120,'the blade starts above the fist');
      if(id===flower&&!edgeOn)assert.deepEqual(bladePaints[0].slice(2,6),[325,0,245,1182]);
      if(active&&depth)assert.ok(tip[1]<=sole-8,[outfit,heroGender,facing,frame,tip[1],sole].join('/'));
-     if(active&&id===flower){
-      if(!depth||rearChop&&frame===2&&!newContact){
-       assert.equal(paints[1],bladePaints[0],'the profile blade joins the visible fist');
-       assert.ok(calls.some(a=>a[0]==='clip'),'the fist covers the handle');
-      }
-      if(frame===3)assert.ok(tip[1]<grip[1]-80,'the sword returns to a raised guard');
+     if(active&&id===flower&&!depth){
+      assert.equal(paints[1],bladePaints[0],'profile blade joins the visible fist');
+      assert.ok(calls.some(a=>a[0]==='clip'),'the fist covers the handle');
      }
-     if(active&&id!==flower&&frame===3&&depth){
-      const direction=facing==='front'||rearChop?1:-1;
-      assert.ok(direction*(tip[1]-grip[1])>100,'the blade follows through in the direction of the strike');
-     }
-     if(newContact){
-      assert.equal(contactArtwork,FLOWER_WATER_BOY_CONTACT_IMAGE);
+     if(active&&frame===3&&depth)assert.ok(tip[1]<grip[1]-80,'the sword returns to a raised guard');
+     if(contact){
+      assert.equal(contactArtwork,contact.image);
       assert.ok(paints.some(paint=>paint[1].src===contactArtwork));
-      assert.ok((facing==='front'?1:-1)*(tip[1]-grip[1])>100,'the tip extends toward the target');
-      if(facing==='front')assert.ok(tip[1]>sole-30,'the lowered tip reaches near the soles without touching the ground');
-      continue;
-     }
-     if(!active||frame!==2)continue;
-     if(facing==='front'||facing==='back'){
-      assert.ok((facing==='front'||rearChop?1:-1)*(tip[1]-grip[1])>100);
-      if(rearChop){
-       assert.equal(contactArtwork,WOODEN_NORTH_CONTACT_IMAGE);
-       assert.equal(paints.at(-1)[1].src,contactArtwork);
-       assert.ok(grip[1]>=230,'the north contact uses the new low fist registration');
-       assert.ok(tip[0]>grip[0]&&Math.abs(tip[0]-origin)<60,'the blade drops inward near the target lane');
-       drawSharedSwordAction(ctx,{x:100,y:200},132,loadout,id,.7*(1-.37),0,{facing});
-       const crossing=JSON.parse(canvas.dataset.sharedSwordAction);
-       assert.ok(crossing.tip[0]>crossing.grip[0]&&Math.abs(crossing.tip[0]-crossing.origin)<40);
-       assert.ok(crossing.tip[1]>crossing.grip[1]+90,'the strike crosses inward while descending');
-       if(id===flower)assert.ok(crossing.tip[1]<crossing.sole-8);
+      assert.deepEqual(grip,contact[facing].slice(2,4));
+      if(facing==='front'){
+       assert.ok(tip[0]>grip[0]+45&&tip[1]>grip[1]+100,'blade exits the front thumb diagonally down');
+       assert.ok(calls.some(a=>a[0]==='clip'),'fingers cover the grip during contact');
       }else{
-       assert.equal(contactArtwork,undefined);
-       assert.ok(Math.abs(tip[0]-origin)<22,[outfit,heroGender,id,facing,tip[0],origin].join('/'));
+       assert.ok(tip[0]>grip[0]+40&&tip[1]<grip[1]-100,'blade exits the rear thumb toward the lane ahead');
+       assert.equal(paints.at(-1)[1].src,contactArtwork,'body occludes the rear hand and blade');
       }
-     }else assert.ok((facing==='left'?-1:1)*(tip[0]-grip[0])>100);
+     }else if(active&&frame===2){
+      assert.ok((facing==='left'?-1:1)*(tip[0]-grip[0])>100);
+     }
+
     }
    }
   }

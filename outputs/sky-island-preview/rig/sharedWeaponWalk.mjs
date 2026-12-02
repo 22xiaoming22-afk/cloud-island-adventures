@@ -88,13 +88,14 @@ export function walkingPlacement(id,facing,profile){
  // In profile the painted wrist can sit toward the back, not toward the
  // direction of travel. Keep one sign for the whole cycle to avoid popping.
  const outer=side?Math.sign(profile.frames.reduce((sum,[x,,grip])=>sum+grip-x,0))||outward:outward;
- // The profiles carry the anatomical left fist. A right-facing side view
- // places that arm on the far side. Never swap the weapon to the free hand.
+ // Both side sword cels show the registered fist in the foreground.
+ // Draw the hilt over the torso and put those original fingers back over it.
  let inFront=facing==='front'||facing==='left',angle=outward*.45,flip=false;
  if(family==='sword'){
   // Keep the tip low and trailing in profile. In the depth views it clears
   // the legs on the side of the original sword hand.
   angle=side?-outward*2.02:outward*1.96;
+  if(side)inFront=true;
  }else if(family==='pole')angle=outer*polePitch[id];
  else if(family==='short'){angle=outer*.78;inFront=facing!=='back';}
  else if(family==='fan'){angle=outer*.88;inFront=facing!=='back';}
@@ -148,7 +149,9 @@ function drawRegisteredWeaponPose(ctx,point,size,loadout,id,facing,profile,frame
   // Only the original grip pixels stay above the handle. The grip stencil
   // follows the authoring point; it never erases the item on clear pixels.
   if(placement.family!=='sheathed'){
-   ctx.save();ctx.beginPath();ctx.ellipse(gx,gy,10*units,12*units,0,0,Math.PI*2);ctx.clip();
+   const sideSword=placement.family==='sword'&&(facing==='left'||facing==='right');
+   const handWidth=sideSword?17:10,handHeight=sideSword?18:12;
+   ctx.save();ctx.beginPath();ctx.ellipse(gx,gy,handWidth*units,handHeight*units,0,0,Math.PI*2);ctx.clip();
    paintBody();ctx.restore();
   }
  }

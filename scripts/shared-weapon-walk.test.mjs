@@ -130,7 +130,12 @@ test('all weapon walks pin the original item to its own grip and present one und
      const down=tipX*Math.sin(angle)+tipY*Math.cos(angle);
      const across=tipX*Math.cos(angle)-tipY*Math.sin(angle);
      assert.ok(down>0&&gy+down<sole,id+' points down without crossing the ground');
-     if(facing==='left'||facing==='right')assert.equal(Math.sign(across),facing==='left'?1:-1);
+     if(facing==='left'||facing==='right'){
+      assert.equal(Math.sign(across),facing==='left'?1:-1);
+      assert.equal(inFront,true,'the grip stays in front of the side-facing torso');
+      const mask=ops.find(([op])=>op==='ellipse');
+      assert.ok(mask[3]>=16*profile.density/560,'the painted fingers cover the handle');
+     }
     }
     if(mode.family==='lantern')assert.equal(mode.angle,0);
    }
