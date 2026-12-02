@@ -40,39 +40,3 @@ export function woodenFlightHeadFit(outfit,weapon,facing,frame){
  const bases=idle[facing],target=strike[facing]?.[frame];
  return bases&&target?{source:bases,neck:target.slice(0,2),edge:target[2]}:null;
 }
-
-const heads=new Map(),chests=new WeakMap();
-function trace(brush,edge){
- brush.beginPath();
- for(let k=0;k<edge.length;k+=2){
-  if(k===0)brush.moveTo(edge[k],edge[k+1]);
-  else brush.lineTo(edge[k],edge[k+1]);
- }
- brush.closePath();
-}
-function layer(width,height){
- const bitmap=document.createElement('canvas');bitmap.width=width;bitmap.height=height;
- return bitmap.getContext('2d');
-}
-
-export function woodenFlightLayers(rider,cell,facing,fit,paintIdle){
- let head=heads.get(facing);
- if(!head){
-  const brush=layer(362,327);
-  trace(brush,fit.source.edge);brush.clip();
-  if(!paintIdle(brush,{x:181,y:300},239.5/.94,facing))return null;
-  head=brush.canvas;heads.set(facing,head);
- }
- const [x,y,w,h]=cell;
- let bank=chests.get(rider);if(!bank){bank=new Map();chests.set(rider,bank);}
- const key=x+':'+y;
- let chest=bank.get(key);
- if(!chest){
-  const brush=layer(w,h);
-  brush.drawImage(rider,x,y,w,h,0,0,w,h);
-  brush.globalCompositeOperation='destination-out';
-  trace(brush,fit.edge);brush.fill();
-  chest=brush.canvas;bank.set(key,chest);
- }
- return {head,chest,dx:x+fit.neck[0]-fit.source.neck[0],dy:y+fit.neck[1]-fit.source.neck[1]};
-}

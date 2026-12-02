@@ -62,7 +62,7 @@
   ],
   "generators": {
     "outputs/sky-island-preview/cave/snowIsland.mjs": "ed6198d9c88d5621ff3c9d16d38e6568a4286db8f9d0e88e20d48303532c3fe1",
-    "outputs/sky-island-preview/game.mjs": "f3fc75c276aee696c48d88494045f9bbf009a19216592c75cc22ff3d5559ed0b",
+    "outputs/sky-island-preview/game.mjs": "f2546699f624440afab0d9c93d2f1ec8a4646435a10929ad726c4f801c5baaa4",
     "outputs/sky-island-preview/homestead-ui.mjs": "5de023af3747e1f1ef33a1be9b64981b6a628f666db95da9bedabbba8bf3fb99",
     "outputs/sky-island-preview/layout.mjs": "38524597ebbe87d0cb33950aca699f321740dddc6562f223ad2928af0b2f4ab6",
     "outputs/sky-island-preview/rig/adventureMotion.mjs": "fc3ff787f0a19f0a85b10128ff19469bfb9d8c3da23c88390145371eeba440f0",

@@ -6,7 +6,7 @@ import {flightCastGrips} from './flightCastGrips.mjs';
 import {flightToolsBodies,flightPaddleBodies,flightFluteBodies} from './flightToolBodies.mjs';
 import {HAND_EQUIPMENT} from './handEquipment.mjs';
 import {weaponPresentation} from './weaponPresentation.mjs';
-import {woodenFlightHeadFit,woodenFlightLayers} from './flightWoodenHead.mjs';
+import {flightIdentityLayers,paintFlightIdentity} from './flightIdentity.mjs';
 
 const facingColumn = {front: 0, back: 1, left: 2, right: 3};
 // Angle measured from the upward-facing tip of the painted weapon.
@@ -120,17 +120,36 @@ function image(url) {
     const bitmap = new Image();
     artwork.set(url, bitmap);
     bitmap.src = url;
+    void bitmap.decode?.().catch(()=>{});
   }
   return artwork.get(url);
 }
 
-export function warmFlightAttack(loadout, weapon) {
+const warmCels=new Set(),queuedCels=new Set();
+export function warmFlightAttack(loadout, weapon, facing, paintIdle) {
   const setup = profile(loadout, weapon);
   if (!setup) return;
   image(setup.body.image);
   if (setup.body.front) image(setup.body.front.image);
   image(setup.blade.image);
   if (setup.blade.edge) image(setup.blade.edge.image);
+  if(!paintIdle)return;
+  const order=[facing,'front','back','left','right'];
+  for(const view of order){
+    const pose=flightAttackFrame(loadout,weapon,view,0);
+    if(!pose)continue;
+    const rider=image(pose.body.image);
+    const key=pose.body.image+':'+view;
+    if(!rider.naturalWidth||warmCels.has(key)||queuedCels.has(key))continue;
+    queuedCels.add(key);
+    const prepare=()=>{
+      queuedCels.delete(key);
+      if(flightIdentityLayers(pose,rider,view,paintIdle))warmCels.add(key);
+    };
+    if(typeof requestIdleCallback==='function')requestIdleCallback(prepare,{timeout:140});
+    else setTimeout(prepare,0);
+    break;
+  }
 }
 
 export function drawFlightAttack(ctx, foot, size, loadout, weapon, facing, progress, paintIdle) {
@@ -139,10 +158,9 @@ export function drawFlightAttack(ctx, foot, size, loadout, weapon, facing, progr
   const {body, blade, cell, grip, projection} = pose;
   const rider = image(body.image), held = image(blade.image);
   if (!rider.naturalWidth || !held.naturalWidth) return null;
-  const headFit = woodenFlightHeadFit(pose.key, weapon, facing, pose.frame);
-  const layers = headFit && paintIdle ? woodenFlightLayers(rider, cell, facing, headFit, paintIdle) : null;
-  if (headFit && !layers) return null;
-  const [x, y, bw, bh, pivotX, pivotY] = cell;
+  const layers = flightIdentityLayers(pose, rider, facing, paintIdle);
+  if (!layers) return null;
+  const [x, y, , , pivotX, pivotY] = cell;
   const [handX, handY, fingers, , secondHandX, secondHandY] = grip;
   const scale = size * .94 / body.density;
   const source = blade.cell ?? [0, 0, held.naturalWidth, held.naturalHeight];
@@ -152,11 +170,7 @@ export function drawFlightAttack(ctx, foot, size, loadout, weapon, facing, progr
   ctx.translate(foot.x, foot.y);
   ctx.scale(pose.mirror ? -scale : scale, scale);
   ctx.translate(-pivotX, -pivotY);
-  const paintRider = () => {
-    if (!layers) return ctx.drawImage(rider, x, y, bw, bh, x, y, bw, bh);
-    ctx.drawImage(layers.chest, x, y);
-    ctx.drawImage(layers.head, layers.dx, layers.dy);
-  };
+  const paintRider = () => paintFlightIdentity(ctx,layers,x,y);
   const paintHeld = () => {
     ctx.save();
     ctx.translate(handX, handY);
