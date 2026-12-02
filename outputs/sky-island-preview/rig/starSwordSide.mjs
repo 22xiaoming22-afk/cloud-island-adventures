@@ -2,7 +2,7 @@
 // registered to the closed fist, with the body drawn over the grip.
 import {paintDepthSwordFingers, starSwordDepthAngle, starSwordDepthProfile} from './starSwordDepth.mjs';
 import {starSwordWalkCel,starSwordWalkFrame,starSwordWalkProfile} from './starSwordWalk.mjs';
-import {HAND_EQUIPMENT,adventureSheathedSwordPose,drawSheathedSword} from './handEquipment.mjs';
+import {HAND_EQUIPMENT,WOODEN_SWORD_PALM,WOODEN_SIDE_GUARD,adventureSheathedSwordPose,drawSheathedSword} from './handEquipment.mjs';
 import {sharedIdleRegistrations} from './sharedWalkRegistrations.mjs';
 export const STAR_SWORD_ID = 'sky-seal-sword';
 export const STAR_SWORD_IMAGE = '/assets/cultivation/realm-swords-worn-v2.png';
@@ -67,13 +67,17 @@ export function starSwordSideFrame(attack, facing) {
 }
 
 const images = new Map();
+const decoding=new WeakSet();
 function sprite(url) {
  if (!images.has(url)) {
   const image = new Image();
   image.decoding = 'async';
   image.src = url;
   images.set(url, image);
-  void image.decode().catch(() => {});
+  if(typeof image.decode==='function'){
+   if(typeof image.complete==='boolean')decoding.add(image);
+   void image.decode().then(()=>decoding.delete(image),()=>{});
+  }
  }
  return images.get(url);
 }
@@ -123,7 +127,7 @@ const wooden=HAND_EQUIPMENT.find(item=>item.id==='wooden-spirit-sword');
 export const WOODEN_SWORD_EDGE_IMAGE='/assets/room/avatars/wooden-sword-edge-v1.webp';
 export const THREE_SWORD_EDGES_IMAGE='/assets/room/avatars/three-sword-edges-v1.webp';
 const woodEdge={image:WOODEN_SWORD_EDGE_IMAGE,grip:[.5,.668],tip:[.5,.015],height:312};
-const woodBlade={image:wooden.image,grip:[.429,.669],tip:[.908,.012],height:280,sheathed:true,edge:woodEdge};
+const woodBlade={image:wooden.image,grip:WOODEN_SWORD_PALM,tip:[.908,.012],height:280,sheathed:true,edge:woodEdge};
 const bambooEdge={image:THREE_SWORD_EDGES_IMAGE,crop:[0,0,128,768],grip:[59/128,656/768],tip:[61/128,12/768],height:261.2};
 const flowerEdge={image:THREE_SWORD_EDGES_IMAGE,crop:[128,0,128,768],grip:[63/128,551/768],tip:[62/128,12/768],height:476.5};
 const starEdge={x:256,y:0,w:128,h:768,gripX:62,gripY:548,tipX:60,tipY:12,height:469};
@@ -157,6 +161,10 @@ const starBlade={image:STAR_SWORD_IMAGE,crop:[750,0,305,1182],grip:[141/305,832/
 }};
 const stockedBlades=new Map([['practice',woodBlade],['wooden-spirit-sword',woodBlade],['bamboo-sheath-sword',bambooBlade]]);
 const flowerBlade={image:STAR_SWORD_IMAGE,crop:[325,0,245,1182],grip:[119/245,862/1182],tip:[119/245,12/1182],height:465,edge:flowerEdge};
+// Standing and stepping into a frontal strike use the same edge-on drawing
+// and handle landmark as the guard cel; side artwork has a different hilt.
+const carryEdges=new Map([[STAR_SWORD_ID,starBlade.edge],['mist-flower-sword',flowerEdge],['bamboo-sheath-sword',bambooEdge]]);
+export const depthCarryEdge=id=>carryEdges.get(id);
 export function swordGroundDensity(outfit,gender,facing){
  return sharedIdleRegistrations[outfit+':'+gender+':'+facing]?.density;
 }
@@ -188,7 +196,7 @@ function drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,hurt,mot
  const edgeOn=active&&(facing==='front'&&!contact||facing==='back'&&!!contact);
  const bladeArt=edgeOn?blade.edge:blade;
  const body=sprite(contact?.image??profile.image),item=sprite(bladeArt.image);
- if(body.naturalWidth!==(contact?768:1536)||body.naturalHeight!==(contact?512:1024)||!item.naturalWidth)return 'pending';
+ if(decoding.has(body)||decoding.has(item)||body.naturalWidth!==(contact?768:1536)||body.naturalHeight!==(contact?512:1024)||!item.naturalWidth)return 'pending';
  const [x,sole,gx,gy,hx,hy]=contact?.[facing]??profile[facing][frame];
  const density=swordGroundDensity(water?'water-armor':'cloud-robes',gender,facing),scale=size/density;
  const head={x:point.x+(hx-x)*scale,y:point.y+(hy-sole)*scale};
@@ -203,19 +211,20 @@ function drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,hurt,mot
  const projection=contact?Math.min(1,(facing==='front'?174:165)/fullReach):1;
  const h=fullHeight*projection,w=nativeWidth*projection;
  const dx=(bladeArt.tip[0]-bladeArt.grip[0])*w,up=(bladeArt.grip[1]-bladeArt.tip[1])*h;
+ const sideGuard=active&&!depth&&(frame===0||frame===3);
  let heading;
  if(contact){
   heading=facing==='front'?Math.PI-.42:Math.min(.62,Math.atan2(x-gx-48,Math.hypot(dx,up)));
  }else if(depth){
   heading=starSwordDepthAngle(facing,frame,x,gx,Math.hypot(dx,up));
- }else if(flower&&(frame===0||frame===3)){
-  heading=sign*1.05;
+ }else if(sideGuard){
+  heading=sign*WOODEN_SIDE_GUARD;
  }else{
   heading=sign*(profile.arc?.[facing]||ARC)[frame];
  }
  const angle=heading-Math.atan2(dx,up);
  const carry=blade.sheathed&&!active;
- const visibleGrip=flower&&!depth;
+ const visibleGrip=flower&&!depth||sideGuard;
  const inFront=carry?facing==='back':facing==='front'||visibleGrip;
  wear?.(point,size,head,false);
  ctx.save();ctx.translate(point.x-x*scale,point.y-sole*scale);ctx.scale(scale,scale);
@@ -240,7 +249,7 @@ function drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,hurt,mot
  const data=ctx.canvas.dataset;
  const tip=[gx+dx*Math.cos(angle)+up*Math.sin(angle),gy+dx*Math.sin(angle)-up*Math.cos(angle)];
  data.sharedSwordAction=JSON.stringify({weapon,facing,active,frame,density,grip:[gx,gy],tip,origin:x,sole,bladeArtwork:bladeArt.image,...(contact?{contactArtwork:contact.image}:{})});
- if(star)data.starSwordDepth=body.src;
+ if(star)data[depth?'starSwordDepth':'starSwordSide']=body.src;
  data.equipmentAttackFrame=active?`${weapon}:${facing}:${star?'star':'shared'}-${frame}`:'';
  data.bodyAtlasSprite=String(water);data.rigHandAsset=weapon;data.rigReady='true';
  return 'drawn';
@@ -252,7 +261,7 @@ export function drawStarSwordWalk(ctx,point,size,loadout,weapon,walk,facing,wear
  if(!profile) return 'unused';
  const body=sprite(profile.image),sword=sprite(STAR_SWORD_IMAGE);
  const expected=facing==='back'?[1254,1254]:[1536,1024];
- if(body.naturalWidth!==expected[0]||body.naturalHeight!==expected[1]||!sword.naturalWidth) return 'pending';
+ if(decoding.has(body)||decoding.has(sword)||body.naturalWidth!==expected[0]||body.naturalHeight!==expected[1]||!sword.naturalWidth) return 'pending';
  const frame=starSwordWalkFrame(walk),[x,sole,handX,handY,headX,headY]=profile.frames[frame];
  const scale=size/profile.density,bladeScale=profile.density*465/(560*BLADE.h);
  const head={x:point.x+(headX-x)*scale,y:point.y+(headY-sole)*scale};
@@ -280,11 +289,11 @@ export function drawStarSwordSide(ctx, point, size, loadout, weapon, attack, hur
  if (!profile) return 'unused';
  const frontSword = facing==='front';
  const frame=starSwordSideFrame(attack,facing);
- if(depth&&frame===2)return drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,hurt,motion,wear,{side,blade:starBlade});
+ if(depth?frame===2:frame===0||frame===3)return drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,hurt,motion,wear,{side,blade:starBlade});
  const edgeOn=frontSword;
  const art=edgeOn?starEdge:BLADE;
  const body=sprite(profile.image),sword=sprite(edgeOn?THREE_SWORD_EDGES_IMAGE:STAR_SWORD_IMAGE);
- if (body.naturalWidth !== 1536 || body.naturalHeight !== 1024 || !sword.naturalWidth) return 'pending';
+ if (decoding.has(body)||decoding.has(sword)||body.naturalWidth !== 1536 || body.naturalHeight !== 1024 || !sword.naturalWidth) return 'pending';
  const [x, sole, handX, handY, headX, headY] = profile[facing][frame];
  const gender=loadout.heroGender==='girl'?'girl':'boy',water=side===armor[gender];
  const density = swordGroundDensity(water?'water-armor':'cloud-robes',gender,facing);

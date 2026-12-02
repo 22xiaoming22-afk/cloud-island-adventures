@@ -7,6 +7,8 @@ import {flightToolsBodies,flightPaddleBodies,flightFluteBodies} from './flightTo
 import {HAND_EQUIPMENT} from './handEquipment.mjs';
 import {weaponPresentation} from './weaponPresentation.mjs';
 import {flightIdentityLayers,paintFlightIdentity} from './flightIdentity.mjs';
+import {adventureArtwork} from './decodedArtwork.mjs';
+import {equipmentAttackFrame} from './equipmentAction.mjs';
 
 const facingColumn = {front: 0, back: 1, left: 2, right: 3};
 // Angle measured from the upward-facing tip of the painted weapon.
@@ -195,4 +197,84 @@ export function drawFlightAttack(ctx, foot, size, loadout, weapon, facing, progr
   }
   ctx.restore();
   return pose.frame;
+}
+
+// Original, planted full-body cels. Ground characters use the walking atlas
+// as their size reference; the rider's head overlay is not part of this pose.
+// One calibration per sheet/view, never one scale per frame of a gesture.
+const groundDensity = new Map([
+  [flightSweepFrames,[[334,349,343,345],[275,293,275,269],[405,396,410,402],[363,373,371,369]]],
+  [flightCastFrames,[[350,364,360,362],[280,301,281,281],[407,396,422,419],[680,293,296,294]]],
+  [flightInstrumentFrames,[[391,409,400,399],[291,311,290,289],[291,288,299,293],[289,300,302,292]]],
+  [flightToolsBodies,[[382,393,391,395],[288,310,283,282],[400,390,409,401],[341,349,356,351]]],
+  [flightPaddleBodies,[[336,341,341,343],[281,292,281,279],[404,396,409,400],[403,416,410,404]]],
+  [flightFluteBodies,[[384,391,396,389],[285,310,288,284],[373,370,383,382],[398,403,407,402]]],
+]);
+function groundBitmap(url){
+  const ready=adventureArtwork.get(url);
+  if(!ready&&!adventureArtwork.isPending(url))void adventureArtwork.load(url).catch(()=>{});
+  return ready;
+}
+export function groundToolFrame(loadout,id,dir,progress){
+  if(!id||id==='practice'||id.includes('sword'))return null;
+  let pose=flightAttackFrame(loadout,id,dir,progress);
+  if(!pose)return null;
+  // The inventory paddle has a short grip. The overhead two-fist painting
+  // is for a long shaft: its second fist would close on air. Keep the actual
+  // paddle at its inventory size and use this character's one-arm sweep.
+  if(pose.action.bodies===flightPaddleBodies){
+    const sweep=flightAttackFrame(loadout,'cloud-folding-fan',dir,progress);
+    pose={...sweep,blade:pose.blade};
+  }
+  // Some original pole frontal cels alternate dominant arms. Use the intact
+  // one-handed cast sequence of this SAME outfit/character for those views,
+  // while retaining the pole, its handle and its thrust direction.
+  if((pose.action.bodies===flightToolsBodies&&pose.key.endsWith('boy')&&
+      (dir==='front'||dir==='back'&&pose.key==='water-armor-boy'))||
+     (pose.action.bodies===flightCastFrames&&pose.key==='water-armor-girl'&&(dir==='front'||dir==='back'))){
+    const donor=flightAttackFrame(loadout,pose.action.bodies===flightToolsBodies?'lotus-ladle':'pearl-maraca',dir,progress);
+    pose={...donor,blade:pose.blade,angle:pose.angle};
+  }
+  // Rear pole paintings use the other hand for the entire sequence. Reflect
+  // the complete cel AND prop about their common foot pivot, not a limb.
+  if(dir==='back'&&pose.action.bodies===flightToolsBodies)pose={...pose,mirror:!pose.mirror};
+  // Side-on, the sweep/thrust sheets throw with the far hand to the right;
+  // the spoon can instead use the near hand to the left. The walking right
+  // hand is the near arm on the right and far arm on the left. Use a whole
+  // directional body that actually acts with that arm, preserving prop pitch.
+  const sideDonor=dir==='right'&&(pose.action.bodies===flightSweepFrames||pose.action.bodies===flightToolsBodies)?'lotus-ladle':
+    dir==='left'&&pose.action.bodies===flightCastFrames?'jade-compass-staff':null;
+  if(sideDonor){
+    const donor=flightAttackFrame(loadout,sideDonor,dir,progress);
+    const angle=Boolean(pose.mirror)!==Boolean(donor.mirror)?-pose.angle:pose.angle;
+    pose={...donor,blade:pose.blade,angle};
+  }
+  return pose;
+}
+export function groundToolPose(ctx,foot,size,loadout,id,dir,attack){
+  const progress=attack>0?Math.max(0,Math.min(1,1-attack/.7)):0;
+  const pose=groundToolFrame(loadout,id,dir,progress);
+  if(!pose)return null;
+  const table=groundDensity.get(pose.action.bodies);
+  if(!table)return null;
+  const rider=groundBitmap(pose.body.image),held=groundBitmap(pose.blade.image);
+  if(attack<=0)return null;
+  if(!rider||!held)return 'pending';
+  const density=table[(pose.key.startsWith('water-armor')?2:0)+(pose.key.endsWith('girl')?1:0)][facingColumn[dir]];
+  const [x,y,w,h,px,py]=pose.cell,[hx,hy,r,,hx2,hy2]=pose.grip;
+  const scale=size/density,source=pose.blade.cell??[0,0,held.naturalWidth,held.naturalHeight];
+  const wh=pose.blade.height*density/560,ww=wh*source[2]/source[3];
+  ctx.save();ctx.translate(foot.x,foot.y);ctx.scale(pose.mirror?-scale:scale,scale);ctx.translate(-px,-py);
+  const body=()=>ctx.drawImage(rider,x,y,w,h,x,y,w,h);
+  const prop=()=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(pose.angle);
+    ctx.drawImage(held,...source,-ww*pose.blade.hand[0],-wh*pose.blade.hand[1],ww,wh);ctx.restore();};
+  if(r<0)prop();
+  body();
+  if(r>=0){prop();if(r>0){ctx.beginPath();ctx.ellipse(hx,hy,r,r*.83,0,0,2*Math.PI);
+    if(hx2!==undefined){ctx.moveTo(hx2+r,hy2);ctx.ellipse(hx2,hy2,r,r*.83,0,0,2*Math.PI);}
+    ctx.clip();body();}}
+  ctx.restore();
+  ctx.canvas.dataset.equipmentAttackFrame=id+':'+dir+':'+equipmentAttackFrame(progress).index;
+  ctx.canvas.dataset.groundToolCel=String(pose.frame);
+  return 'painted';
 }

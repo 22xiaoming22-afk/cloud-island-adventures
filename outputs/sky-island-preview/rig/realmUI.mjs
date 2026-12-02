@@ -1,7 +1,6 @@
 import {attackAim} from '../cave/combatAim.mjs';
 import {appURL,islandURL} from './siteRuntime.mjs';
 import {drawPlayerOverhead} from './playerOverhead.mjs';
-import {maxHeroHp} from './speakingHealth.mjs';
 import {syncRunHeroHealth,syncRunHealthToWorld} from './heroHealth.mjs';
 import {beginnerSpeechURL} from "./beginnerSupport.mjs";
 import {drawTaskMarker,hitTaskMarker} from './taskMarker.mjs';
@@ -113,7 +112,7 @@ export function mountRealms({getState,getScale,save,notify,sounds,onOpen,onClose
  const point=(x,y,h=0)=>({x:ox+(x-y)*36*scale,y:oy+(x+y)*19*scale-h*scale});
  function resize(){pausePainting.invalidate();if(!open)return;const r=canvas.getBoundingClientRect(),d=renderRatio(devicePixelRatio,matchMedia('(pointer:coarse)').matches,r.width,r.height);W=r.width;H=r.height;const width=Math.round(W*d),height=Math.round(H*d);if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;c.setTransform(d,0,0,d,0,0);scale=getScale();}
  new ResizeObserver(resize).observe(canvas);
- function leave(defeated=false,notice=''){if(!open)return;syncRunHeroHealth(run,getState());visitNonce++;preparingVisit=false;if(realm)floorJobs.get(realm.id)?.controller.abort();popup?.close();popup=null;nonce='';held.clear();open=false;animation.stop();overlay.hidden=true;getState().hp=defeated?maxHeroHp(getState()):Math.max(1,run.hp);save();onClose();notify(notice||(defeated?'Your friend brought you back. Your treasures are safe.':'Back on your island. Your progress is safe.'));}
+ function leave(defeated=false,notice=''){if(!open)return;syncRunHeroHealth(run,getState());visitNonce++;preparingVisit=false;if(realm)floorJobs.get(realm.id)?.controller.abort();popup?.close();popup=null;nonce='';held.clear();open=false;animation.stop();overlay.hidden=true;if(!defeated)getState().hp=Math.max(1,run.hp);onClose(defeated);save();notify(notice||(defeated?'Your friend brought you home. Your treasures are safe.':'Back on your island. Your progress is safe.'));}
  function returnToIsland(){
   if(!open)return;if(flight||preparingVisit){leave();return;}
   const result=realmExitResult(getState(),realm.id,run.hero);

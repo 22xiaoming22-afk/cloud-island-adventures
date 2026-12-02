@@ -1,3 +1,4 @@
+import {mountSpeakingCoinBalance} from './speakingCoinBalance.mjs';
 import {requireParentDevice} from './parentDevice.mjs';
 import {compactEntryArt} from './entryAtlas.mjs';
 import {adventureArtwork} from './decodedArtwork.mjs';
@@ -36,4 +37,4 @@ window.addEventListener('error',event=>{if(event.error&&event.filename?.startsWi
 // Reuse the same decoded entry texture; never read or preload account data.
 if(document.documentElement.dataset.parentAccess==='required'&&location.pathname==='/island/'&&!location.search&&!location.hash)
  void adventureArtwork.load(compactEntryArt.ground,10).catch(()=>{});
-requireParentDevice().then(allowed=>{if(!allowed){entrance.remove();return;}waitingFor='Preparing your island.';describe();return import('./jadeBoot.mjs').then(()=>import('../game.mjs'));}).catch(report);
+requireParentDevice().then(allowed=>{if(!allowed){entrance.remove();return;}mountSpeakingCoinBalance();waitingFor='Preparing your island.';describe();return import('./jadeBoot.mjs').then(()=>import('../game.mjs'));}).catch(report);

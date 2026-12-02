@@ -1,7 +1,19 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {weaponMenuEntries} from '../outputs/sky-island-preview/equipment.mjs';
-import {flightAttackFrame} from '../outputs/sky-island-preview/rig/flightAttackArt.mjs';
+import {flightAttackFrame,groundToolFrame} from '../outputs/sky-island-preview/rig/flightAttackArt.mjs';
+
+test('changing the painted arm never reflects a ground tool toward the wrong target at contact',()=>{
+  for(const heroGender of ['boy','girl'])for(const bodyAtlas of [null,'armor'])for(const direction of ['left','right']){
+    for(const id of ['jade-compass-staff','silk-lantern-pole','amber-bell-staff','cloud-rake','cloud-folding-fan',
+      'ribbon-gym-baton','bamboo-butterfly-net','feather-whisk','cloud-pinwheel','cloud-wood-paddle','lotus-ladle',
+      'moon-tambourine','pearl-maraca','lotus-rattle','crystal-tuning-fork','pearl-hand-bell']){
+      const p=groundToolFrame({heroGender,bodyAtlas},id,direction,.5);
+      const tipX=Math.sin(p.angle)*(p.mirror?-1:1);
+      assert.ok(tipX*(direction==='right'?1:-1)>.25,[heroGender,bodyAtlas,direction,id,tipX].join('/'));
+    }
+  }
+});
 
 const profiles = [
   {outfit: 'cloud-robes', heroGender: 'boy'},

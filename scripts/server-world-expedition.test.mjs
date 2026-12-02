@@ -4,7 +4,7 @@ import {applyWorldIntent,freshServerWorld} from '../src/modules/ServerProgress/w
 import {atFlightEdge} from '../src/modules/ServerProgress/world-flight.mjs';
 import {packWorld,unpackWorld} from '../src/modules/ServerProgress/world-service.mjs';
 import {blocked,land,WORLD_WIDTH,WORLD_HEIGHT} from '../outputs/sky-island-preview/world.mjs';
-import {flightState,startIslandFlight,shouldAutoLand,predictFlightDisplay,createFlightPresentation,FLIGHT_SPEED,FLIGHT_PREVIEW_SECONDS,FLIGHT_LIFT_MS,FLIGHT_TOUCHDOWN_MS} from '../outputs/sky-island-preview/rig/islandFlight.mjs';
+import {flightState,startIslandFlight,shouldAutoLand,predictFlightDisplay,createFlightPresentation,stepSkyRespawns,queueSkyRespawn,FLIGHT_SPEED,FLIGHT_PREVIEW_SECONDS,FLIGHT_LIFT_MS,FLIGHT_TOUCHDOWN_MS} from '../outputs/sky-island-preview/rig/islandFlight.mjs';
 
 test('flight presentation eases up and down; the sword is gone on the touchdown frame',()=>{
  const pose=createFlightPresentation();
@@ -128,6 +128,41 @@ test('flight requires a shore, persists everyone in the sky, rejects forged dama
  assert.equal(act({kind:'sky_attack',target:o.id}).ok,true);assert.ok(s.state.materials.crystal>before);assert.equal(s.state.defeated,1);
  assert.equal(act({kind:'sky_attack',target:o.id}).reason,'unknown_target');
  assert.equal(act({kind:'land'}).ok,true);assert.equal(s.flight.active,false);assert.equal(blocked(s.state,s.state.hero.x,s.state.hero.y),false);
+});
+test('sky respawn counts idle flight plus outdoor time after landing, not inactive time; rewards once per defeat',()=>{
+ let s=freshServerWorld(1000);
+ const act=(cmd,ms=0)=>{const v=applyWorldIntent(s,cmd,s.last+ms);assert.ok(v.ok,v.reason);s=v.next;};
+ let shore;for(let y=0;y<WORLD_HEIGHT&&!shore;y++)for(let x=0;x<WORLD_WIDTH;x++)if(atFlightEdge({x,y})&&!blocked(s.state,x,y)){shore={x,y};break;}
+ s.state.hero={...shore};s.state.objects=s.state.objects.filter(o=>o.type!=='slime');act({kind:'takeoff'});
+ const candidate=s.flight.foes.find(o=>Math.hypot(o.homeX-shore.x,o.homeY-shore.y)>=7);
+ assert.ok(candidate);const {id,homeX,homeY}=candidate,crystals=s.state.materials.crystal;
+ Object.assign(candidate,{x:shore.x,y:shore.y,kind:'cloud-owl',hp:1,maxHp:4});s.flight.foes=[candidate];
+ const foe=()=>s.flight.foes.find(o=>o.id===id);
+ act({kind:'sky_attack',target:id});assert.equal(foe().hp,0);assert.equal(foe().respawnRemaining,120);
+ assert.equal(s.state.materials.crystal,crystals+1);
+ const timer=value=>assert.ok(Math.abs(foe().respawnRemaining-value)<1e-7,`expected ${value}, got ${foe().respawnRemaining}`);
+ act({kind:'flight_input',x:0,y:0},500);timer(119.5);
+ act({kind:'land'});s=reload(s);timer(119.5);
+ act({kind:'outdoor_tick'},86400000);timer(119);
+ for(let i=0;i<237;i++)act({kind:'outdoor_tick'},500);
+ assert.equal(foe().hp,0);timer(.5);
+ s.defense.paused=true;assert.equal(applyWorldIntent(s,{kind:'outdoor_tick'},s.last+500).reason,'world_paused');timer(.5);s.defense.paused=false;
+ act({kind:'outdoor_tick'},500);
+ assert.deepEqual({x:foe().x,y:foe().y,hp:foe().hp},{x:homeX,y:homeY,hp:4});
+ assert.equal(foe().skyRewardClaimed,false);assert.equal(s.state.materials.crystal,crystals+1);
+ s.state.hero={...shore};act({kind:'takeoff'});Object.assign(foe(),shore,{hp:1});act({kind:'sky_attack',target:id});
+ assert.equal(s.state.materials.crystal,crystals+2);assert.equal(s.state.defeated,2);
+});
+test('elite sky creatures use five minutes and return clear of player, other creatures and land',()=>{
+ const f=flightState(),hero={x:5,y:5},world={width:40,height:40,isLand:(x,y)=>y>=7};
+ const elite={id:'elite',kind:'sky-ray',hp:0,maxHp:12,homeX:5,homeY:5,engaged:true,windup:1,skyRewardClaimed:true};
+ const neighbor={id:'neighbor',hp:3,x:12,y:5};f.foes=[elite,neighbor];queueSkyRespawn(elite);
+ stepSkyRespawns(f,hero,299,world);assert.equal(elite.hp,0);assert.equal(elite.respawnRemaining,1);
+ stepSkyRespawns(f,hero,1,{...world,isLand:()=>true});assert.equal(elite.hp,0);assert.equal(elite.respawnRemaining,0);
+ stepSkyRespawns(f,hero,.05,world);assert.equal(elite.hp,12);assert.equal(elite.respawnRemaining,null);assert.equal(elite.windup,0);
+ assert.ok(!world.isLand(elite.x,elite.y));assert.ok(Math.hypot(elite.x-hero.x,elite.y-hero.y)>=7);
+ assert.ok(Math.hypot(elite.x-neighbor.x,elite.y-neighbor.y)>=2.6);
+ assert.deepEqual([elite.homeX,elite.homeY],[5,5]);
 });
 test('night completion is server-owned: winning the last wave pays once, survives reload and cannot be fast-forwarded',()=>{
  let s=freshServerWorld(1000);const act=(cmd,dt=0)=>{const v=applyWorldIntent(s,cmd,s.last+dt);if(v.ok)s=reload(v.next);return v;};

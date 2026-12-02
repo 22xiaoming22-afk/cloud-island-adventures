@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {drawSharedSwordAction,usesSharedSwordAction,starSwordSideFrame,swordDepthContact,STAR_SWORD_IMAGE,WOODEN_SWORD_EDGE_IMAGE,THREE_SWORD_EDGES_IMAGE} from '../outputs/sky-island-preview/rig/starSwordSide.mjs';
 import {attackAim,updateStrikeAim} from '../outputs/sky-island-preview/cave/combatAim.mjs';
-import {sharedWeaponIdleProfile} from '../outputs/sky-island-preview/rig/sharedWeaponWalk.mjs';
+import {sharedWeaponIdleProfile,woodenPalm} from '../outputs/sky-island-preview/rig/sharedWeaponWalk.mjs';
 
 const flower='mist-flower-sword',bamboo='bamboo-sheath-sword',outfits=['cloud-robes','waterfall-jade-armor'];
 const art=id=>id===flower?{handAsset:{id,image:STAR_SWORD_IMAGE}}:{};
@@ -30,6 +30,10 @@ test('the exact Flower, Wooden, and Bamboo Sword overlays use fixed-scale full-b
      assert.equal(drawSharedSwordAction(ctx,{x:100,y:200},132,loadout,id,attack,0,{facing}),'drawn');
      const {frame,active,tip,grip,origin,sole,contactArtwork}=JSON.parse(canvas.dataset.sharedSwordAction);
      assert.equal(active,i!==0);assert.equal(frame,i?i-1:0);
+     if(active&&frame===0&&(id==='practice'||id==='wooden-spirit-sword')&&outfit==='cloud-robes'&&(heroGender==='boy'&&facing==='right'||heroGender==='girl'&&facing==='left')){
+      const [,,handX,handY]=sharedWeaponIdleProfile(loadout,id,facing).frames[0];
+      assert.deepEqual(grip,woodenPalm(loadout,facing,true,handX,handY),'the sword stays on its authored hand when the swing begins');
+     }
      const scale=calls.filter(a=>a[0]==='scale'&&a[1]!==1);
      assert.equal(scale.length,1);assert.equal(scale[0][1],scale[0][2]);sameScale??=scale[0][1];assert.equal(scale[0][1],sameScale);
      assert.equal(scale[0][1],132/sharedWeaponIdleProfile(loadout,id===bamboo?'practice':id,facing).density);
@@ -42,6 +46,11 @@ test('the exact Flower, Wooden, and Bamboo Sword overlays use fixed-scale full-b
      const expectedBlade=edgeOn?(wooden?WOODEN_SWORD_EDGE_IMAGE:THREE_SWORD_EDGES_IMAGE):
       id===flower?STAR_SWORD_IMAGE:id===bamboo?'/assets/room/accessories/bamboo-sheath-sword-v1.png':'/assets/room/accessories/wooden-spirit-sword.png';
      const bladePaints=paints.filter(a=>a[1].src===expectedBlade);
+     if(active&&!depth&&(frame===0||frame===3)){
+      const ahead=(facing==='right'?1:-1)*(tip[0]-grip[0]),rise=grip[1]-tip[1];
+      assert.ok(ahead>rise&&rise>0,'entry and recovery maintain the forward guard');
+      assert.equal(paints[1],bladePaints[0],'guard remains visible on the same side of the body as in locomotion');
+     }
      assert.ok(bladePaints.length>0,'the front-facing chop uses its own edge even during its lift');
      if(edgeOn&&!wooden)assert.deepEqual(bladePaints[0].slice(2,6),[id===flower?128:0,0,128,768]);
      if(active)assert.equal(bladePaints.length,1,'there is only one visible weapon layer during an attack');

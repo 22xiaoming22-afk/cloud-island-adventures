@@ -10,7 +10,7 @@ import {stepWildBehavior} from '../../../outputs/sky-island-preview/rig/wildBeha
 import {stepCreatureLife} from '../../../outputs/sky-island-preview/creature-life.mjs';
 import {nearHome} from '../../../outputs/sky-island-preview/rig/homeSafety.mjs';
 import {addFloor,changeFloor,craft,enterHome,homestead,insideRoute,placeFurniture} from '../../../outputs/sky-island-preview/homestead.mjs';
-import {homeExit,rescueExit} from '../../../outputs/sky-island-preview/rig/homeExit.mjs';
+import {homeExit,recoverAtHome,rescueExit} from '../../../outputs/sky-island-preview/rig/homeExit.mjs';
 import {craftStoryNest} from '../../../outputs/sky-island-preview/rig/homeBuilding.mjs';
 import {adventure,collectHomeGift,homeStage,stepHomeCare,welcomeFox,homeGatheringSpot} from '../../../outputs/sky-island-preview/rig/homeAdventure.mjs';
 import {combatParticipants,attackPreparation} from '../../../outputs/sky-island-preview/rig/combatPressure.mjs';
@@ -23,7 +23,7 @@ import {realmExitResult} from '../../../outputs/sky-island-preview/rig/realmExit
 import {taskDefinition} from '../../../outputs/sky-island-preview/rig/islandTasks.mjs';
 import {beginRealmPhrase,answerRealmPhrase} from '../../../outputs/sky-island-preview/rig/realmPhrases.mjs';
 import {advanceTrailFinds,beginTrailReview,answerTrailReview} from './world-trail-finds.mjs';
-import {applyFlight} from './world-flight.mjs';
+import {applyFlight,advanceGroundedSky} from './world-flight.mjs';
 import {bindDefense} from '../../../outputs/sky-island-preview/rig/fortifications.mjs';
 import {starterTools} from '../../../outputs/sky-island-preview/cave/starterJourney.mjs';
 import {CAVES} from '../../../outputs/sky-island-preview/cave/caveContent.mjs';
@@ -163,6 +163,7 @@ export function applyWorldIntent(prior,c,now,{liveClock=false,trailActive=true}=
   const error=applyFlight(next,c,now,w);if(error)return fail(error);next.last=now;return {ok:true,next};
  }
  if(!next.cave)advanceOutdoorCombat(s,d,next.combat??={immune:0,shots:[]},now-prior.last);
+ advanceGroundedSky(next,now-prior.last);
  if(c.kind==='trail_answer'||c.kind==='trail_begin'){
   const error=(c.kind==='trail_begin'?beginTrailReview:answerTrailReview)(next,c);if(error)return fail(error);next.last=now;return {ok:true,next};
  }
@@ -208,22 +209,28 @@ export function applyWorldIntent(prior,c,now,{liveClock=false,trailActive=true}=
   if(defeated)s.defeated+=defeated;
   if(snow)(next.cave.hall?claimSnowHallVictory:claimSnowVictory)(s,run);
   else if(run.enemies.some(e=>e.boss&&e.hp===0))claimPrismrootVault(s.caveAdventure,s.materials);
+  if(run.hp<=0){
+   // Rescue receipts require a living cave scene to grant the spirit reward.
+   // Leave this hit for the next simulation tick if it races an answer.
+   if(c.kind==='cave_phrase_rescue')return fail('not_alive');
+   recoverAtHome(s);next.cave=null;next.nextHit=now+800;next.last=now;
+   return {ok:true,next};
+  }
   if(c.kind==='cave_phrase_rescue'){
-   if(run.hp<=0)return fail('not_alive');
    const q=nearbyRescue(next.cave,s.caveAdventure);
    if(!q)return fail('out_of_range');
    if(c.question!==q.id||!q.choices.some(([key])=>key===c.answer))return fail('invalid_command');
    if(c.answer!==q.answer)return fail('wrong_answer');
    s.caveAdventure.rescued.push(next.cave.id);settleRescuedCave(run,s.caveAdventure,next.cave.id);next.cave.input=null;
   }
-  if(realm&&run.hp>0){
+  if(realm){
    if(c.kind==='realm_answer'){const err=answerRealmPhrase(s,realm.id,run,c.question,c.choice);if(err)return fail(err);}
    if(c.kind==='realm_work'&&(s.realmProgress.runs[realm.id].step!==c.step||!realmWork(s,realm.id,run.hero)))return fail('out_of_range');
    if(c.kind==='realm_walk'){if(!Number.isInteger(c.x)||!Number.isInteger(c.y)||!run.layout.floor.has(c.x+','+c.y))return fail('blocked');run.path=realmPath(run,{x:c.x,y:c.y});next.cave.input=null;run.target=null;}
    if(c.kind==='realm_claim'&&realmExitResult(s,realm.id,run.hero).kind!=='claimed')return fail('out_of_range');
   }
-  if(run.hp<=0||c.kind==='cave_leave'||c.kind==='realm_claim'){
-   s.hp=run.hp<=0?maxHeroHp(s):run.hp;next.cave=null;next.nextHit=now+800;
+  if(c.kind==='cave_leave'||c.kind==='realm_claim'){
+   s.hp=run.hp;next.cave=null;next.nextHit=now+800;
   }else{
    s.hp=run.hp;
    if(c.kind==='cave_input')next.cave.input=c.x||c.y?{x:c.x,y:c.y}:null;

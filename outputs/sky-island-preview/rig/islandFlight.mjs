@@ -85,6 +85,37 @@ export const SKY_RESPAWN_SECONDS=120;
 export const SKY_MAX_ATTACKERS=3;
 export const SKY_CREATURE_KINDS=SKY_SCHOOLS.flat();
 const SCHOOL_SIZE=3,HOME_SPACING=2.6,PATROL_RADIUS_X=1.3,PATROL_RADIUS_Y=1.1;
+const skyDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+export const hasPendingSkyRespawn=f=>!!f?.foes?.some(o=>o.hp<=0);
+export function queueSkyRespawn(o){o.respawnRemaining=skyRespawnDelay(o);}
+
+function safeSkyReturn(home,hero,live,world){
+ const clear=p=>skyDistance(p,hero)>=7&&live.every(q=>skyDistance(q,p)>=HOME_SPACING);
+ const open=p=>!world?.isLand||flightBounds(p,world.width,world.height)&&!world.isLand(p.x,p.y);
+ if(open(home)&&clear(home))return home;
+ if(!world?.isLand)return null;
+ // Keep the original patrol home, but do not let a parked rider or a sibling
+ // patrol block the respawn forever. Use the nearest clear open-sky tile.
+ for(const radius of [3,5,7,9])for(let i=0;i<8;i++){
+  const angle=i*Math.PI/4,p={x:home.x+Math.round(radius*Math.cos(angle)),y:home.y+Math.round(radius*Math.sin(angle))};
+  if(open(p)&&clear(p))return p;
+ }
+ return null;
+}
+export function stepSkyRespawns(f,hero,dt,world=f?.skyWorld){
+ if(!Number.isFinite(dt)||dt<=0||!hasPendingSkyRespawn(f))return;
+ const live=f.foes.filter(o=>o.hp>0);
+ for(const o of f.foes){
+  if(o.hp>0)continue;
+  o.engaged=false;o.moving=false;clearSkyAttack(o);
+  o.respawnRemaining=Math.max(0,(o.respawnRemaining??skyRespawnDelay(o))-dt);
+  if(o.respawnRemaining>1e-8)continue;
+  const spot=safeSkyReturn({x:o.homeX,y:o.homeY},hero,live,world);
+  if(!spot)continue;
+  Object.assign(o,spot,{hp:o.maxHp||3,fade:0,hitTime:0,rest:1.2,moving:false,engaged:false,respawnRemaining:null,skyRewardClaimed:false,cloudRecovery:null,skyTurn:0,walk:0});
+  live.push(o);
+ }
+}
 function createSkyCreatures(f,hero){
  if(f.foes.length)return;
  f.patrolOrigin={x:hero.x,y:hero.y};
@@ -103,7 +134,7 @@ export function requestSkyAttack(f,hero){
  f.target=foe?.id||null;f.goal=null;return foe||null;
 }
 export function startIslandFlight(f,hero){if(f.active)return false;createSkyCreatures(f,hero);f.active=true;f.anchor={x:hero.x,y:hero.y};f.goal=null;f.target=null;f.age=0;f.landing=0;f.cooldown=0;f.invulnerable=1;f.attackers=[];f.reachedOpenSky=false;return true;}
-export function landIslandFlight(f,hero,canLand){if(!f.active)return false;const p=canLand(Math.round(hero.x),Math.round(hero.y))?hero:f.anchor;hero.x=p.x;hero.y=p.y;hero.moving=false;f.active=false;f.landing=.25;f.goal=null;f.target=null;return true;}
+export function landIslandFlight(f,hero,canLand){if(!f.active)return false;const p=canLand(Math.round(hero.x),Math.round(hero.y))?hero:f.anchor;hero.x=p.x;hero.y=p.y;hero.moving=false;f.active=false;f.landing=.25;f.goal=null;f.target=null;f.shots=[];return true;}
 export function safeFlightSave(s,f){return f.active?{...s,hero:{...s.hero,...f.anchor,moving:false},fox:{...s.fox,x:f.anchor.x-1,y:f.anchor.y}}:s;}
 export function ensureSkyPatrols(f,hero,isLand,width,height){
  if(f.seeded)return f.foes;
@@ -173,7 +204,8 @@ export function stepSkyCreatures(f,hero,dt,engage=false){
  // Only simulation dt counts. Paused, hidden, indoor and modal callers skip
  // this step; elapsed wall-clock time never advances a respawn timer.
  f.age+=dt;f.patrolAge=(f.patrolAge||0)+dt;f.cooldown=Math.max(0,f.cooldown-dt);f.invulnerable=Math.max(0,f.invulnerable-dt);
- const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),live=f.foes.filter(o=>o.hp>0),attacking=engage&&f.active;
+ stepSkyRespawns(f,hero,dt);
+ const distance=skyDistance,live=f.foes.filter(o=>o.hp>0),attacking=engage&&f.active;
  const withinHome=o=>!Number.isFinite(o.homeX)||distance({x:o.homeX,y:o.homeY},hero)<14;
  const old=f.attackers||[],near=live.filter(o=>distance(o,hero)<7&&withinHome(o)).sort((a,b)=>distance(a,hero)-distance(b,hero));
  const target=near.find(o=>o.id===f.target),ids=target?[target.id]:[];
@@ -181,17 +213,9 @@ export function stepSkyCreatures(f,hero,dt,engage=false){
  f.attackers=attacking?ids:[];
  let hurt=stepSkyShots(f,hero,dt,attacking);
  for(const o of f.foes){
+  if(o.hp<=0)continue;
   recoverEnemy(o,dt,!attacking||distance(o,hero)>9);
   const profile=skyProfile(o);o.skyPulse=Math.max(0,(o.skyPulse||0)-dt);
-  if(o.hp<=0){
-   o.engaged=false;o.moving=false;clearSkyAttack(o);
-   o.respawnRemaining=Math.max(0,(o.respawnRemaining??skyRespawnDelay(o))-dt);
-   const home={x:o.homeX,y:o.homeY};
-   if(o.respawnRemaining===0&&distance(home,hero)>=7&&live.every(q=>distance(q,home)>=HOME_SPACING)){
-    Object.assign(o,home,{hp:o.maxHp||3,fade:0,hitTime:0,windup:0,rest:1.2,moving:false,engaged:false,respawnRemaining:null,skyRewardClaimed:false,skyTurn:0});live.push(o);
-   }
-   continue;
-  }
   const slot=f.attackers.indexOf(o.id),chasing=slot>=0,phase=o.patrolPhase??o.phase??0;
   o.engaged=chasing;
   if(!chasing)clearSkyAttack(o);

@@ -5,8 +5,11 @@ import sharp from 'sharp';
 import {weapons} from '../outputs/sky-island-preview/equipment.mjs';
 import {isActiveGear} from '../outputs/sky-island-preview/rig/archivedGear.mjs';
 import {rareArmorLoadout} from '../outputs/sky-island-preview/rig/rareGearUI.mjs';
-import {drawSharedWeaponIdle,drawSharedWeaponWalk,sharedWeaponIdleProfile,sharedWalkProfile,sharedWalkFamily,walkingPlacement} from '../outputs/sky-island-preview/rig/sharedWeaponWalk.mjs';
+import {drawSharedWeaponIdle,drawSharedWeaponWalk,sharedWeaponIdleProfile,sharedWalkProfile,sharedWalkFamily,walkingPlacement,woodenPalm} from '../outputs/sky-island-preview/rig/sharedWeaponWalk.mjs';
 import {adventureSheathedSwordPose} from '../outputs/sky-island-preview/rig/handEquipment.mjs';
+import {depthCarryEdge} from '../outputs/sky-island-preview/rig/starSwordSide.mjs';
+import {starSwordDepthAngle} from '../outputs/sky-island-preview/rig/starSwordDepth.mjs';
+import {frontToolPalms,rearRightPalms,sideToolPalms} from '../outputs/sky-island-preview/rig/sharedWalkRegistrations.mjs';
 
 const headings=['back','front','left','right'],outfits=['cloud-robes','waterfall-jade-armor'],genders=['boy','girl'];
 const avail=Object.keys(weapons).filter(isActiveGear);
@@ -18,6 +21,26 @@ const tips={
  'sky-seal-sword':[141/305,12/1182],
 };
 const armor='waterfall-jade-armor',quests=['sky-seal-sword','mist-flower-sword'];
+const wooden=id=>id==='practice'||id==='wooden-spirit-sword';
+
+test('a known image size cannot publish the weapon before the character pixels decode',async()=>{
+ const {drawSharedWeaponWalk:draw}=await import('../outputs/sky-island-preview/rig/sharedWeaponWalk.mjs?decode-test');
+ const Original=globalThis.Image,wait=new Map(),ops=[];
+ globalThis.Image=class{
+  complete=true;
+  get naturalWidth(){return this.src.includes('-side-walk-')?1536:400;}
+  get naturalHeight(){return this.naturalWidth===1536?1024:700;}
+  decode(){return new Promise(resolve=>wait.set(this.src,resolve));}
+ };
+ try{
+  const c=new Proxy({canvas:{dataset:{}}},{get:(o,k)=>o[k]??((...args)=>ops.push([k,...args]))});
+  const paint=()=>draw(c,{x:0,y:0},150,{outfit:armor,heroGender:'girl'},'cloud-folding-fan',0,'left');
+  assert.equal(paint(),'pending');
+  const [body,item]=[...wait.values()];item();await Promise.resolve();
+  assert.equal(paint(),'pending');assert.equal(ops.length,0);
+  body();await Promise.resolve();assert.equal(paint(),'drawn');
+ }finally{globalThis.Image=Original;}
+});
 
 test('sword scabbards stay on the same shoulder as stand transitions into a side step',()=>{
  const [x,y]=[200,105];
@@ -32,14 +55,20 @@ test('sword scabbards stay on the same shoulder as stand transitions into a side
 
 test('all released weapons have planted poses paired to the walking character palette, size and grip',async()=>{
  const images=new Map();
- const sample=async(profile,frame)=>{
-  const [cx,cy,w,h]=profile.cel(frame),[,,gx,gy,,hy]=profile.frames[frame];
+ const sample=async(profile,frame,loadout,facing,idle)=>{
+  const [cx,cy,w,h]=profile.cel(frame),[,,handX,handY,,hy]=profile.frames[frame];
+  const [gx,gy]=woodenPalm(loadout,facing,idle,handX,handY,frame);
   if(!images.has(profile.image)){
    const source=await readFile(new URL('../public'+profile.image,import.meta.url));
    images.set(profile.image,await sharp(source).ensureAlpha().raw().toBuffer({resolveWithObject:true}));
   }
   const {data,info}=images.get(profile.image);
-  assert.ok(data[4*((cy+gy)*info.width+cx+gx)+3]>200,`${profile.image} grip ${cx+gx},${cy+gy}`);
+  let skin=0;
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+   const p=4*((cy+gy+dy)*info.width+cx+gx+dx),[r,g,b,a]=data.subarray(p,p+4);
+   if(a>200&&r>g+18&&g>b+9)skin++;
+  }
+  assert.ok(skin>=20,`${profile.image} ${facing} ${frame} grip ${cx+gx},${cy+gy} must be on the painted palm, not just any opaque pixel`);
   let left=w,right=0,top=h,count=0;const brown=[0,0,0];
   for(let y=0;y<hy*1.35;y++)for(let x=0;x<w;x++){
    const k=4*((cy+y)*info.width+cx+x),r=data[k],g=data[k+1],b=data[k+2];
@@ -54,7 +83,7 @@ test('all released weapons have planted poses paired to the walking character pa
   const loadout={outfit,heroGender},idle=sharedWeaponIdleProfile(loadout,'practice',facing),walk=sharedWalkProfile(loadout,facing);
   for(const id of avail)assert.equal(sharedWeaponIdleProfile(loadout,id,facing),idle);
   const key=[outfit,heroGender,facing].join('/');
-  const stand=await sample(idle,0),stride=await Promise.all([0,1,2,3].map(i=>sample(walk,i)));
+  const stand=await sample(idle,0,loadout,facing,true),stride=await Promise.all([0,1,2,3].map(i=>sample(walk,i,loadout,facing,false)));
   const average=f=>stride.reduce((sum,s)=>sum+f(s),0)/stride.length;
   assert.ok(Math.abs(stand.width/average(s=>s.width)-1)<.075,key+' head width');
   assert.ok(stand.brown.every((n,i)=>Math.abs(n-average(s=>s.brown[i]))<12),key+' hair palette');
@@ -106,7 +135,9 @@ test('all weapon walks pin the original item to its own grip and present one und
     ops.length=0;
     assert.equal(drawSharedWeaponWalk(ctx,{x:200,y:400},137,gear,id,(expected+.1)/.68,facing),'drawn');
     const {id:held,family,frame,inFront}=JSON.parse(canvas.dataset.sharedWeaponWalk);
-    assert.equal(held,id);assert.equal(family,mode.family);assert.equal(frame,expected);assert.equal(inFront,mode.inFront);
+    const sideTool=['left','right'].includes(facing)&&!['sword','sheathed','flute'].includes(mode.family);
+    const hiddenFist=sideTool&&outfit===armor&&gender==='boy'&&facing==='left'&&frame===2;
+    assert.equal(held,id);assert.equal(family,mode.family);assert.equal(frame,expected);assert.equal(inFront,hiddenFist?false:mode.inFront);
     const paint=ops.filter(([op])=>op==='drawImage');
     assert.equal(paint.length,inFront&&mode.family!=='sheathed'?3:2);
     const body=paint[inFront?0:1],crop=profile.cel(frame);
@@ -118,20 +149,42 @@ test('all weapon walks pin the original item to its own grip and present one und
     assert.ok(!ops.some(([op])=>['transform','clearRect','setTransform'].includes(op)));
     if(mode.family==='sheathed')assert.ok(!ops.some(([op])=>op==='ellipse'));
     else{
-     const [, ,gx,gy]=profile.frames[frame];
+     const [,,handX,handY]=profile.frames[frame];
+     const side=['left','right'].includes(facing);
+     const key=(outfit===armor?'water-armor':'cloud-robes')+':'+gender;
+     const rearTool=facing==='back'&&mode.family!=='sword'&&id!=='jade-flute';
+     const [gx,gy]=sideTool?sideToolPalms[key+':'+facing][frame+1]:rearTool?rearRightPalms[key][frame+1]:facing==='front'&&mode.family!=='sword'?frontToolPalms[key][frame+1]:wooden(id)||side&&mode.family==='sword'?woodenPalm(gear,facing,false,handX,handY,frame):[handX,handY];
+     if(sideTool)assert.ok(gx<profile.frames[frame][0]||facing==='right'&&outfit===armor&&gender==='girl','the wrist must belong to the painted right arm');
+     if(rearTool)assert.ok(gx>profile.frames[frame][0],id+' stays in the right hand when seen from behind');
+     if(facing==='front'&&mode.family!=='sword')assert.ok(gx<profile.frames[frame][0]&&mode.angle<=0,id+' stays on the side of its painted attack hand');
+     if(side)assert.ok((inFront||hiddenFist)&&(facing==='right'?1:-1)*mode.angle>0,id+' carries forward even when the palm is occluded by armor');
+     if(side&&id==='silk-lantern-pole')assert.equal(mode.flip,facing==='left');
      assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===gx&&y===gy));
      assert.equal(ops.some(([op])=>op==='ellipse'),inFront);
+     if(wooden(id)||side&&mode.family==='sword'){
+      assert.equal(inFront,true);
+      const ellipse=ops.find(([op])=>op==='ellipse');
+      assert.deepEqual(ellipse.slice(1,3),[gx,gy],'the original fingers cover the handle at the same point');
+     }
     }
     if(tips[id]){
-     const [,sole,,gy]=profile.frames[frame];
      const blade=paint[inFront?1:0];
      const [,angle]=ops.find(([op])=>op==='rotate');
-     const tipX=blade[6]+blade[8]*tips[id][0],tipY=blade[7]+blade[9]*tips[id][1];
+     const edge=facing==='front'&&depthCarryEdge(id),tip=edge?edge.tip:tips[id];
+     if(edge){assert.equal(blade[1].src,edge.image);assert.deepEqual(blade.slice(2,6),edge.crop);}
+     const tipX=blade[6]+blade[8]*tip[0],tipY=blade[7]+blade[9]*tip[1];
      const down=tipX*Math.sin(angle)+tipY*Math.cos(angle);
      const across=tipX*Math.cos(angle)-tipY*Math.sin(angle);
-     assert.ok(down>0&&gy+down<sole,id+' points down without crossing the ground');
-     if(facing==='left'||facing==='right'){
-      assert.equal(Math.sign(across),facing==='left'?1:-1);
+     if(wooden(id)||facing==='left'||facing==='right'){
+      const forward=facing==='left'||facing==='back'?-1:1;
+      assert.ok(down<0&&forward*across>0,'the actual tip, not merely the palm, must point in the facing direction');
+      if(facing==='left'||facing==='right')assert.ok(forward*across>-down,'side guard projects ahead, not almost vertically over the fist');
+     }else{
+      assert.ok(-down>Math.abs(across));
+      assert.ok(Math.abs(Math.atan2(across,-down)-starSwordDepthAngle(facing,0))<1e-6,id+' matches first strike guard');
+     }
+     if(!wooden(id)&&(facing==='left'||facing==='right')){
+      assert.equal(Math.sign(across),facing==='left'?-1:1);
       assert.equal(inFront,true,'the grip stays in front of the side-facing torso');
       const mask=ops.find(([op])=>op==='ellipse');
       assert.ok(mask[3]>=16*profile.density/560,'the painted fingers cover the handle');

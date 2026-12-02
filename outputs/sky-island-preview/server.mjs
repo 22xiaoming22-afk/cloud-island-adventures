@@ -141,7 +141,11 @@ if(url.pathname==='/gender-fit.html'||url.pathname==='/speaking-friends.html'||u
    }
   }
   if(url.pathname.startsWith('/assets/')&&!fs.existsSync(file)&&fs.existsSync(path.join(localAssets,url.pathname)))file=path.join(localAssets,url.pathname);
-  fs.stat(file,(err,stat)=>{if(err){res.writeHead(404);res.end('Missing asset');return;}
+  fs.stat(file,(err,stat)=>{
+   // Switching equipment/scene may cancel this request while stat runs.
+   // Do not construct a pipeline to a response that has already closed.
+   if(res.destroyed||res.writableEnded||req.aborted)return;
+   if(err){res.writeHead(404);res.end('Missing asset');return;}
    const isArt=url.pathname.startsWith('/assets/'),etag=`"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`,kind=path.extname(file);
    const compressible=!isArt&&kind==='.mjs'&&stat.size>=12288,gzip=compressible&&acceptsGzip(req.headers['accept-encoding']);
    const headers={'Content-Type':types[kind]||'text/plain','Cache-Control':isArt?'private, max-age=0, must-revalidate':'no-store',...(isArt?{'ETag':etag,'Vary':'Accept'}:compressible?{'Vary':'Accept-Encoding'}:{})};

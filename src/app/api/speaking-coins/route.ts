@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {parentRequestContext,privateParentResponse} from '@/modules/ParentAccess/requests';
-import {getCoinSpeaker,speakingCoinPilotId} from '@/modules/Operations/speakingCoins';
+import {getCoinSpeaker,readOwnCoinWallet,speakingCoinPilotId} from '@/modules/Operations/speakingCoins';
 import {coinMission} from '@/modules/Speaking/coinMissionCatalog';
 import {coinBackend} from '@/modules/Speaking/coinDatabase';
 import {audible,limitedBody,maxBytes} from '@/modules/AdultTrial/trial.mjs';
@@ -43,6 +43,10 @@ export async function GET(request:NextRequest){
  try{
   const access=await context(request);
   if(!access)return response({error:'not_found'},404);
+  if(request.nextUrl.searchParams.get('view')==='balance'){
+   const balance=await readOwnCoinWallet(access.client);
+   return access.finish(balance===null?NextResponse.json({error:'unavailable'},{status:503}):NextResponse.json({balance}));
+  }
   const mission=coinMission(request.nextUrl.searchParams.get('mission')??'');
   if(!mission)return response({error:'invalid_mission'},400);
   const {data,error}=await access.client.rpc('speaking_coin_status',{p_mission:mission.id});

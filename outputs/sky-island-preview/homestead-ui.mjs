@@ -200,7 +200,7 @@ export function mountHomestead(getState,getDefense,save,walk,notify,spirits,play
  function update(){resumeButton.hidden=!getDefense().paused;siege.hidden=getDefense().phase==='day'&&!getDefense().paused;siege.textContent=nightShelter()?t('Safe inside. Your towers guard the village.','屋裡很安全，防禦塔正在守村。'):indoorDefenseMessage(getState(),getDefense());const s=getState(),list=homes(s),key=JSON.stringify(list);if(key!==lastUI){lastUI=key;const target=houseList;target.replaceChildren();if(!list.length)target.textContent='Build a home with a roof and door first!';for(const home of list){const row=document.createElement('div');for(const[label,fn]of [['🐾 Walk home',()=>walk(home)],['🚪 Go inside',()=>{if(sendHome){walk(home);return;}const error=enterHome(s,home.id);if(error)notify(error);else open();}]]){const b=document.createElement('button');b.textContent=`${label} (${home.id})`;b.onclick=()=>{if(allowed())fn();};row.append(b);}target.append(row);}}}
  update();if(!sendHome&&homestead(getState()).location)open();requestAnimationFrame(draw);
  let roomKey='';
- function applyOnline(){
+ function applyLocation(){
   const location=homestead(getState()).location;
   if(location?.kind!=='house'){if(!scene.hidden)hideScene();roomKey='';return;}
   const s=getState(),h=homestead(s);
@@ -210,5 +210,5 @@ export function mountHomestead(getState,getDefense,save,walk,notify,spirits,play
   else if(key!==roomKey)refresh();
   roomKey=key;
  }
- return {update,applyOnline,onIsland:()=>inPlace,islandActors,chooseIslandTile:chooseTile,isOpen:()=>!scene.hidden,enter(id){if(!allowed())return;const error=enterHome(getState(),id);if(error)notify(error);else open();}};
+ return {update,applyLocation,onIsland:()=>inPlace,islandActors,chooseIslandTile:chooseTile,isOpen:()=>!scene.hidden,enter(id){if(!allowed())return;const error=enterHome(getState(),id);if(error)notify(error);else open();}};
 }

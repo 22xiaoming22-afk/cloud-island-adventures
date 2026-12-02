@@ -34,7 +34,7 @@ test('shared side renderer uses exact left/right cells, one scale, and one sword
  };
  try{
   const ctx={canvas:{dataset:{}},ops:[]};
-  for(const name of ['save','restore','translate','scale','rotate','drawImage'])ctx[name]=(...args)=>ctx.ops.push([name,...args]);
+  for(const name of ['save','restore','translate','scale','rotate','drawImage','arc','clip','beginPath'])ctx[name]=(...args)=>ctx.ops.push([name,...args]);
   for(const heroGender of genders)for(const outfit of outfits){
    const loadout={outfit,heroGender,handAsset:star}, p={x:90,y:110},size=175;
    const profile=starSwordSideProfile(loadout,STAR_SWORD_ID);
@@ -50,7 +50,13 @@ test('shared side renderer uses exact left/right cells, one scale, and one sword
     assert.equal(starSwordSideFrame(at(phase)),index);
     assert.equal(draw(facing,at(phase)),'drawn');
     assert.equal(ctx.canvas.dataset.equipmentAttackFrame,`${STAR_SWORD_ID}:${facing}:star-${index}`);
-    const [weapon,body]=ctx.ops.filter(([op])=>op==='drawImage');
+    const paints=ctx.ops.filter(([op])=>op==='drawImage'),guard=index===0||index===3;
+    const weapon=paints[guard?1:0],body=paints[guard?0:1];
+    if(guard){
+     assert.deepEqual(paints[2],body);
+     const {tip,grip}=JSON.parse(ctx.canvas.dataset.sharedSwordAction);
+     assert.ok((facing==='left'?-1:1)*(tip[0]-grip[0])>grip[1]-tip[1]&&grip[1]>tip[1]);
+    }
     assert.equal(weapon[1].src,STAR_SWORD_IMAGE);
     assert.deepEqual(weapon.slice(2,6),[750,0,305,1182]);
     assert.equal(body[1].src,profile.image);

@@ -5,7 +5,9 @@ import {packWorld,unpackWorld} from '../src/modules/ServerProgress/world-service
 import {BOSS_RESPAWN_SECONDS,ELITE_RESPAWN_SECONDS,encounterReward} from '../outputs/sky-island-preview/rig/encounters.mjs';
 import {stepEliteRespawns} from '../outputs/sky-island-preview/rig/eliteRespawn.mjs';
 import {recoverEnemy} from '../outputs/sky-island-preview/cave/enemyRecovery.mjs';
-import {newSnowRun,stepSnow,claimSnowVictory} from '../outputs/sky-island-preview/cave/snowIsland.mjs';
+import {SNOW_GATE,SNOW_ID,newSnowRun,stepSnow,claimSnowVictory} from '../outputs/sky-island-preview/cave/snowIsland.mjs';
+import {flightState} from '../outputs/sky-island-preview/rig/islandFlight.mjs';
+import {SNOW_ICE_GATE} from '../outputs/sky-island-preview/rig/snowPreparation.mjs';
 import {CAVES} from '../outputs/sky-island-preview/cave/caveContent.mjs';
 import {encounters} from '../outputs/sky-island-preview/cave/phraseRescue.mjs';
 test('all three rescues require the right phrase at the living friend; practicing or visiting the boss earns nothing',()=>{
@@ -123,4 +125,69 @@ test('Snow King can return after victory without a duplicate first-time gift',()
  stepSnow(run,.05,weapon);assert.equal(boss.hp,boss.maxHp);assert.equal(run.victory,false);
  boss.hp=0;assert.equal(claimSnowVictory(world.state,run).first,false);
  assert.equal(world.state.materials.crystal,20);
+});
+
+test('lethal cave, snow and aerial combat return to the same home after reconnect',()=>{
+ const seed=freshServerWorld(1000);
+ seed.state.materials={wood:999,stone:999,crystal:0};
+ const built=act(seed,{kind:'blueprint',plan:'family',x:13,y:7,turn:0});
+ assert.ok(built.ok);
+ const origin=built.next,homeId='15,10';
+ origin.state.hp=1;
+ origin.state.materials.wood=87;
+ for(const scene of ['cave','snow','hall','flight']){
+  let world=structuredClone(origin),command={kind:'cave_input',x:0,y:0};
+  if(scene==='flight'){
+   const position={x:-1,y:4};
+   world.flight={...flightState(),active:true,anchor:{x:14,y:14},position,input:{x:0,y:0},foes:[{id:'sky-bat',kind:'sky-bat',hp:3,maxHp:3,x:-1,y:4,homeX:-1,homeY:4}],shots:[{...position,dx:0,dy:0,life:1,owner:'sky-bat'}]};
+   command={kind:'flight_input',x:0,y:0};
+  }else{
+   const cave=CAVES[0];
+   world.state.hero=scene==='cave'?{x:cave.x,y:cave.y}:{...SNOW_GATE};
+   const entered=act(world,{kind:'cave_enter',id:scene==='cave'?cave.id:SNOW_ID});
+   assert.ok(entered.ok,scene);world=entered.next;
+   if(scene==='hall'){
+    world.cave.run.hero={...SNOW_ICE_GATE};
+    const hall=act(world,{kind:'snow_hall'});assert.ok(hall.ok);world=hall.next;
+   }
+   const run=world.cave.run,enemy=run.enemies[0];
+   run.enemies=[enemy];Object.assign(run.hero,{x:enemy.x,y:enemy.y});enemy.warn=.01;
+  }
+  if(scene==='cave'){
+   const q=encounters[world.cave.id];
+   const answer={kind:'cave_phrase_rescue',question:q.id,answer:q.answer};
+   assert.equal(act(world,answer,1050).reason,'not_alive');
+   assert.deepEqual(world.state.caveAdventure.rescued,[]);
+  }
+  const alive=structuredClone(world);
+  const advanced=act(world,command,1050);
+  assert.ok(advanced.ok,scene);
+  const saved=unpackWorld(JSON.parse(JSON.stringify(packWorld(advanced.next))));
+  assert.equal(saved.cave?.id??null,null,scene);
+  assert.equal(saved.flight?.active??false,false,scene);
+  assert.equal(saved.state.hp,5,scene);
+  assert.deepEqual(saved.state.homestead.location,{kind:'house',id:homeId,floor:0,x:2,y:3},scene);
+  assert.equal(saved.state.materials.wood,87,scene);
+  assert.equal(saved.state.fortifications.openGates.includes(homeId),false,scene);
+  assert.ok(act(saved,{kind:'home_leave'},1100).ok,scene);
+  if(scene!=='flight'){
+   const left=act(alive,{kind:'cave_leave'},1000).next;
+   assert.deepEqual(left.state.hero,alive.state.hero,scene);
+   assert.equal(left.state.homestead.location,null,scene);
+   assert.equal(left.state.hp,1,scene);
+  }
+ }
+});
+
+test('a player with no finished home returns to the safe Cloudhaven clearing',()=>{
+ let s=freshServerWorld(1000);
+ const cave=CAVES[0];s.state.hero={x:cave.x,y:cave.y};s.state.hp=1;
+ s=act(s,{kind:'cave_enter',id:cave.id}).next;
+ const run=s.cave.run,enemy=run.enemies[0];run.enemies=[enemy];
+ Object.assign(enemy,run.hero,{warn:.01});
+ const next=act(s,{kind:'cave_input',x:0,y:0},1050).next;
+ assert.equal(next.cave,null);
+ assert.equal(next.state.homestead.location,null);
+ assert.deepEqual(next.state.hero,{x:7,y:9,moving:false});
+ assert.equal(next.state.hp,5);
 });

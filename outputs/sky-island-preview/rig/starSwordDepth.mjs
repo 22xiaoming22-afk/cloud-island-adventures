@@ -35,11 +35,11 @@ const frontFistMasks = [
  [1,1,22,20,0],
  [0,1,20,18,-.32],
 ];
-export function paintDepthSwordFingers(ctx,paintBody,facing,frame,gripX,gripY){
+export function paintDepthSwordFingers(ctx,paintBody,facing,frame,gripX,gripY,scale=1){
  const [x,y,rx,ry,angle]=facing==='front'?frontFistMasks[frame]:[-1,0,17,18,0];
  ctx.save();
  ctx.beginPath();
- ctx.ellipse(gripX+x,gripY+y,rx,ry,angle,0,Math.PI*2);
+ ctx.ellipse(gripX+x*scale,gripY+y*scale,rx*scale,ry*scale,angle,0,Math.PI*2);
  ctx.clip();
  paintBody();
  ctx.restore();

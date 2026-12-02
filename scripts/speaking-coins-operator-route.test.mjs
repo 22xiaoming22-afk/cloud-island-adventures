@@ -313,3 +313,17 @@ test('real game routes: admin grant, start in every world, wrong answer and reco
   assert.equal((await f.db.query("select count(*)::int as n from private.speaking_coin_event where kind='unlock'")).rows[0].n,4);
  }finally{await f.db.close();}
 });
+
+test('island balance reads only the current wallet and works with voice disabled',async()=>{
+ const url=origin+'/api/speaking-coins?view=balance';
+ for(const [options,status,body] of [
+  [{voice:'0',rpc:()=>({data:{balance:0,run:'private'},error:null})},200,{balance:0}],
+  [{actor:learner},404,{error:'not_found'}],
+  [{rpc:()=>({data:null,error:{code:'unavailable'}})},503,{error:'unavailable'}],
+ ]){
+  const f=mockRoute(options),r=await f.load('src/app/api/speaking-coins/route.ts').GET(new NextRequest(url));
+  assert.equal(r.status,status);assert.deepEqual(await r.json(),body);
+  assert.match(r.headers.get('cache-control'),/no-store/);
+  assert.deepEqual(f.calls.map(call=>call.name),status===404?[]:['speaking_coin_status']);
+ }
+});

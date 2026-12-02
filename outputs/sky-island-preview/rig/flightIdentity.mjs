@@ -4,6 +4,7 @@ import robesGirl from './flightIdentityFits2.mjs';
 import armorBoy from './flightIdentityFits3.mjs';
 import armorGirl from './flightIdentityFits4.mjs';
 import paddleLifts from './flightPaddleHeadFits.mjs';
+import {flightNeckContact,flightNeckPins} from './flightNeckFit.mjs';
 
 const density=239.5,foot=Object.freeze({x:181,y:300});
 const profileFits={ 'cloud-robes-boy':robesBoy,'cloud-robes-girl':robesGirl,'water-armor-boy':armorBoy,'water-armor-girl':armorGirl };
@@ -11,7 +12,8 @@ const plate=(x,y,edge)=>({neck:[x,y],edge});
 // Cel-local hair streaks outside the main head cutout on the overhead pose.
 // These boxes sit in transparent space or above the collar, away from cuffs.
 const overheadDust={
- 'cloud-robes-girl':{left:[[196,126,44,12]],right:[[94,126,37,13]]},
+ 'cloud-robes-boy':{left:[[146,11,36,16],[172,101,59,18]],right:[[43,11,47,18],[53,103,49,13]]},
+ 'cloud-robes-girl':{left:[[196,126,44,12]],right:[[94,126,37,13],[125,125,17,12]]},
  'water-armor-boy':{back:[[98,13,34,16]],left:[[109,9,57,23]],right:[[17,105,60,30]]},
  'water-armor-girl':{front:[[129,14,49,14]],back:[[112,16,47,15]],left:[[174,128,46,16]],right:[[17,122,75,21]]},
 };
@@ -54,7 +56,7 @@ export function flightIdentityFit(pose,facing){
  return {key,facing,source,edge,neck:[neckX,neckY],densityRatio:body.density/density,mirror,raised:frame===1&&name.endsWith('-paddle')};
 }
 
-const heads=new Map(),bodies=new WeakMap();
+const heads=new Map(),bodies=new WeakMap(),joins=new WeakMap();
 function context(width,height){
  const layer=document.createElement('canvas');layer.width=width;layer.height=height;
  return layer.getContext('2d');
@@ -91,14 +93,48 @@ function clearDetachedFlecks(brush){
  }
  if(cleared)brush.putImageData(bitmap,0,0);
 }
+function skinOrHair(r,g,b){return r-g>=12&&r-b>=12&&g-b<1.65*(r-g)+6;}
+// The source pose includes its own V collar. Keep original skin and hair,
+// but insert only the attack cel's collar at the seam (not two collars).
+function trimIdleCollar(brush,[x,y]){
+ const left=x-59,top=y-17,pixels=brush.getImageData(left,top,118,26),rgba=pixels.data;
+ for(let off=0;off<rgba.length;off+=4){
+  const row=Math.floor(off/(118*4)),col=off/4%118;
+  if((row>=7||Math.abs(col-59)>26)&&!skinOrHair(rgba[off],rgba[off+1],rgba[off+2]))rgba[off+3]=0;
+ }
+ brush.putImageData(pixels,left,top);
+}
+// A clipped rim of the old painted jaw or hair can survive outside the
+// head polygon. Remove its narrow floating fringe, not the authored arms.
+function trimAttackFringe(brush,fit,hands){
+ const [x,y]=fit.neck,{width:w,height:h}=brush.canvas;
+ const left=Math.max(0,x-65),right=Math.min(w,x+66),top=Math.max(0,y-32),bottom=Math.min(h,y+15);
+ const pixels=brush.getImageData(left,top,right-left,bottom-top),rgba=pixels.data,width=pixels.width,height=pixels.height;
+ const offset=(px,py)=>(py*width+px)*4;
+ for(let px=0;px<width;px++)for(let from=0;from<height;){
+  if(rgba[offset(px,from)+3]<24){from++;continue;}
+  let end=from+1;while(end<height&&rgba[offset(px,end)+3]>=24)end++;
+  if(end-from<=7&&end+2<height&&rgba[offset(px,end+1)+3]<24&&rgba[offset(px,end+2)+3]<24){
+   for(let py=from;py<end;py++){
+    const off=offset(px,py);
+    if(hands.some(([hx,hy,r])=>Math.hypot(px+left-hx,py+top-hy)<r*2.4))continue;
+    if(skinOrHair(rgba[off],rgba[off+1],rgba[off+2]))rgba[off+3]=0;
+   }
+  }
+  from=end;
+ }
+ brush.putImageData(pixels,left,top);
+}
 function headPlane(fit,paintIdle){
  const id=fit.key+':'+fit.facing;
  if(heads.has(id))return heads.get(id);
  const brush=context(362,327);
  trace(brush,fit.source.edge);brush.clip();
  if(!paintIdle(brush,foot,density/.94,fit.facing))return null;
+ trimIdleCollar(brush,fit.source.neck);
  clearDetachedFlecks(brush);
- heads.set(id,brush.canvas);return brush.canvas;
+ const head={canvas:brush.canvas,pins:flightNeckPins(brush.getImageData(0,0,brush.canvas.width,brush.canvas.height),fit.source.neck)};
+ heads.set(id,head);return head;
 }
 function bodyPlane(rider,cell,fit,grip){
  let bank=bodies.get(rider);
@@ -122,6 +158,7 @@ function bodyPlane(rider,cell,fit,grip){
  if(secondX!==undefined&&Math.hypot(secondX-handX,secondY-handY)>r*2)protect(secondX,secondY);
  brush.clip('evenodd');
  brush.clearRect(0,0,w,h);brush.restore();
+ trimAttackFringe(brush,fit,[[handX-x,handY-y,r],...(secondX===undefined?[]:[[secondX-x,secondY-y,r]])]);
  if(fit.raised){
   for(const rect of overheadDust[fit.key]?.[fit.facing]??[])brush.clearRect(...rect);
   clearDetachedFlecks(brush);
@@ -133,7 +170,16 @@ export function flightIdentityLayers(pose,rider,facing,paintIdle){
  const fit=flightIdentityFit(pose,facing);
  if(!fit||!paintIdle)return null;
  const head=headPlane(fit,paintIdle);
- return head?{fit,head,body:bodyPlane(rider,pose.cell,fit,pose.grip)}:null;
+ if(!head)return null;
+ const body=bodyPlane(rider,pose.cell,fit,pose.grip);
+ let stitches=joins.get(body);
+ if(!stitches){stitches=new Map();joins.set(body,stitches);}
+ if(!stitches.has(facing)){
+  const pixels=body.getContext('2d').getImageData(0,0,body.width,body.height);
+  stitches.set(facing,flightNeckContact(pixels,head.pins,fit));
+ }
+ const join=stitches.get(facing);
+ return {fit:{...fit,neck:join.neck},head:head.canvas,body,contact:join.contact};
 }
 
 export function paintFlightIdentity(brush,layers,x,y){

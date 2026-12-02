@@ -5,7 +5,7 @@ const fit=(height:number,x:number,y:number,front:number,side:number,carry:number
 export const WEAPON_PRESENTATION:Record<string,Fit>={
  'jade-training-axe':fit(265,.59,.72,-2.45,-1.90,0,'cleave'),
  'cloud-trident':fit(355,.50,.67,-.28,.32,.16,'thrust'),
- 'lotus-ladle':fit(215,.50,.70,-.30,-.48,.20,'cast'),
+ 'lotus-ladle':fit(215,.50,.58,-.30,-.48,.20,'cast'),
  'moon-magnifier':fit(140,.50,.78,-.18,-.38,.32,'cast'),
  'bamboo-butterfly-net':fit(300,.50,.77,-.22,.36,.20,'sweep'),
  'crane-signal-baton':fit(165,.50,.78,-.38,-.65,.35,'cast'),
@@ -19,13 +19,13 @@ export const WEAPON_PRESENTATION:Record<string,Fit>={
  'jade-compass-staff':fit(335,.50,.64,-.28,.32,.16,'thrust'),
  'lotus-hand-mirror':fit(160,.50,.78,-.22,-.44,.36,'cast'),
  'ribbon-gym-baton':fit(245,.50,.65,-.30,-.50,.32,'sweep'),
- 'moon-tambourine':fit(150,.50,.76,.12,.22,.22,'instrument'),
+ 'moon-tambourine':fit(150,.56,.74,.12,.22,.22,'instrument'),
  'cloud-rake':fit(330,.50,.71,-.28,.32,.16,'thrust'),
  'silk-lantern-pole':fit(345,.35,.70,-.28,.32,.16,'thrust'),
  'pearl-maraca':fit(155,.50,.76,-.10,-.22,.26,'instrument'),
  'cloud-brush':fit(235,.50,.67,-.38,-.55,.30,'sweep'),
  'moon-scepter':fit(230,.50,.72,-.12,-.30,.35,'cast'),
- 'lotus-rattle':fit(150,.50,.76,.08,.20,.22,'instrument'),
+ 'lotus-rattle':fit(150,.50,.65,.08,.20,.22,'instrument'),
  'jade-flute':fit(190,.50,.27,-.08,-.12,.15,'instrument'),
  'bamboo-training-mallet':fit(245,.50,.74,.25,.42,.18,'cleave'),
  'crystal-tuning-fork':fit(200,.50,.74,-.12,-.32,.24,'instrument'),
@@ -43,7 +43,7 @@ export const WEAPON_PRESENTATION:Record<string,Fit>={
  'moon-lantern':fit(180,.86,.245,0,.06,.10,'carry'),
  'wooden-spirit-sword':fit(280,.42,.665,3.2,3.05,0,'sword'),
  'jade-bamboo-staff':fit(365,.50,.52,-.28,.28,.28,'thrust'),
- 'cloud-folding-fan':fit(150,.50,.69,-.95,-.95,0,'sweep'),
+ 'cloud-folding-fan':fit(150,.50,.61,-.95,-.95,0,'sweep'),
  'moon-practice-sword':fit(265,.50,.78,3.05,2.90,0,'sword'),
 };
 export function weaponPresentation(id:string){return WEAPON_PRESENTATION[id==='practice'?'wooden-spirit-sword':id];}

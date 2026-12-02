@@ -20,6 +20,9 @@ export const HAND_EQUIPMENT = [
     { id: "moon-practice-sword", name: "Moon Sword", image: "/assets/room/accessories/moon-practice-sword-v1.png", cost: 3, description: "A little moon sword for pretend quests.", grip: [.5, .78], height: 155, angle: 3.05 },
 ];
 export const isBackCarriedSword = (id) => id === "wooden-spirit-sword" || id === "moon-practice-sword" || id === "bamboo-sheath-sword";
+export const WOODEN_SWORD_PALM = Object.freeze([.443,.673]);
+// Measured clockwise from vertical. Left/right use opposite signs.
+export const WOODEN_SIDE_GUARD = 1.10;
 // Ground cels share one shoulder attachment for standing and walking.
 // Side offsets are signed from the painted head centre toward the back.
 export function adventureSheathedSwordPose(facing,headX,headY,density,height,moving){

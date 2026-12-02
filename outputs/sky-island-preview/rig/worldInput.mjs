@@ -20,6 +20,7 @@ import {stopHintNarration} from './hintNarration.mjs';
 import {isLiveIslandObject} from './meadowTrees.mjs';
 import {describeBuildSelection,mountBuildingConfirmation} from './buildingEditor.mjs';
 import {previewBlueprint} from '../building.mjs';
+import {hasPendingSkyRespawn} from './islandFlight.mjs';
 // Drive the original canvas via server-acknowledged commands. The legacy
 // simulation/input handlers must not also award a hit under the same pointer.
 export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,world,air,edge,canFly,cave,nearCave,nearRealm,defense,planCave,pick,tile,arrival,canEnterAdventure=()=>true,groundMoving=()=>false,apply,message,phase,routeTo,animateStep,windup=()=>{},pendingStrike=()=>{},selectGroundTarget=()=>{},pickBuilding=()=>null,buildingEditor,onBuildingChange=()=>{}}){
@@ -445,12 +446,14 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
    if(queuedSwing){const targetScene=queuedSwing;queuedSwing=null;if(targetScene===sceneKey()){key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});return;}}
    if(current?.snow&&client.snowDirection)return;
    const dir=wanted;
-   if(flying){if(changed||dir.x||dir.y){pulseDue=ms+300;void send({kind:'flight_input',...dir});}}
+   const skyReturning=!client.live&&!world().creative&&!defense().paused&&hasPendingSkyRespawn(air());
+   if(flying){if(changed||dir.x||dir.y||skyReturning){pulseDue=ms+(changed||dir.x||dir.y?300:450);void send({kind:'flight_input',...dir});}}
    // The live snow simulation already advances enemies and tap routes while idle.
    // An unnecessary idle command occupies the only pending slot when a child starts walking.
    else if(client.live&&current?.snow&&!changed&&!dir.x&&!dir.y)return;
    else if(current&&(dir.x||dir.y||current.input||current.run.path?.length||current.run.strike||current.run.enemies.some(e=>e.hp>0))){pulseDue=ms+410;void send({kind:'cave_input',...dir});}
    else if(client.live)return; // The live worker, not client polling, advances monsters.
+   else if(!current&&skyReturning){pulseDue=ms+450;void send({kind:'outdoor_tick'});}
    else if(defense().phase!=='day'){pulseDue=ms+520;void send({kind:'outdoor_tick'});}
    else if(!build&&!current&&!flying){
     pulseDue=ms+600;const s=world();

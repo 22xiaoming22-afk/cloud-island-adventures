@@ -1,9 +1,30 @@
 import {connectedHomes} from '../house-layout.mjs';
+import {enterHome,homestead} from '../homestead.mjs';
+import {maxHeroHp} from './speakingHealth.mjs';
 import {blocked,routeToAny,WORLD_WIDTH,WORLD_HEIGHT} from '../world.mjs';
 
 export function rescueExit(s){
  for(let r=0;r<Math.max(WORLD_WIDTH,WORLD_HEIGHT);r++)for(let dx=-r;dx<=r;dx++)for(const dy of (Math.abs(dx)===r?Array.from({length:r*2+1},(_,i)=>i-r):[-r,r])){const x=7+dx,y=9+dy;if(x<0||y<0||x>=WORLD_WIDTH||y>=WORLD_HEIGHT)continue;if(!blocked(s,x,y)&&!s.tiles.get(`${x},${y}`)?.roof&&!s.objects.some(o=>o.hp>0&&o.type==='slime'&&Math.hypot(o.x-x,o.y-y)<3))return {x,y};}
  return null;
+}
+
+export function recoverAtHome(s){
+ s.hp=maxHeroHp(s);
+ homestead(s).location=null;
+ const preferred=s.homeAdventure?.homeId;
+ const homes=connectedHomes(s).sort((a,b)=>Number(b.id===preferred)-Number(a.id===preferred));
+ for(const {id,x,y} of homes){
+  const gates=s.fortifications?.openGates;
+  const wasOpen=gates?.includes(id);
+  s.hero={x,y,moving:false};
+  if(enterHome(s,id))continue;
+  if(!wasOpen)s.fortifications.openGates=s.fortifications.openGates.filter(door=>door!==id);
+  s.fox={x,y,moving:false};
+  return;
+ }
+ const safe=rescueExit(s)??{x:7,y:9};
+ s.hero={...safe,moving:false};
+ s.fox={...safe,moving:false};
 }
 
 // Find a reachable outside tile, rather than returning to the indoor-side proxy.
