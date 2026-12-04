@@ -1,3 +1,4 @@
+import {countHunt} from '../economy.mjs';
 import {homestead} from '../homestead.mjs';
 import {homeGatheringSpot} from './homeAdventure.mjs';
 import {nearHome,inStarterClearing} from './homeSafety.mjs';
@@ -108,6 +109,7 @@ export function encounterReward(s,o){
  if(o.rewardClaimed)return 'Mist cleared!';
  const first=!s.fieldGuide.includes(o.kind),repeatWild=def.tier==='Wild'&&o.wildRespawn===true;if(!first&&!o.rematch&&!repeatWild)return 'Mist cleared!';
  o.rewardClaimed=true;if(first)s.fieldGuide.push(o.kind);
+ if(def.tier==='Wild')countHunt(s);
  if(first||repeatWild)for(const[key,n]of Object.entries(def.reward))s.materials[key]+=n;
  const essence=def.tier==='Wild'?0:def.tier==='Boss'?(first?5:2):(first?3:1);
  if(essence){const inv=homestead(s).inventory;inv.essence=(inv.essence||0)+essence;}
