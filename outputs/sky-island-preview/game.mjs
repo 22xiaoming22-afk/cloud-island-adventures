@@ -147,6 +147,7 @@ import {mountRealms} from './rig/realmUI.mjs';
 import {createSpiritEncounter,onlineVocabularyScope} from './rig/spiritVocabulary.mjs';
 import {mountConnectedTrail} from './rig/connectedTrailReview.mjs';
 import {mountSnowIsland} from './rig/snowIslandUI.mjs';
+import {flightSwordFit,drawMountedSword} from './rig/starSwordSide.mjs';
 import {drawFlightAttack,warmFlightAttack,groundToolPose} from './rig/flightAttackArt.mjs';
 import {flightTurnFrame} from './rig/flightTurn.mjs';
 import {mountRareGear,drawRareEquipment,drawFlyingSword,hasWaterwardArmor,rareArmorLoadout} from './rig/rareGearUI.mjs';
@@ -627,9 +628,12 @@ function hero(moving,inside=null){
  const poseAttack=inAir?0:attackTime;
  const aim=attackTime>0?strike?.aim:null,swing=attackTime>0?1-attackTime/.7:0;
  const wantedFacing=inside?.facing||aim?.facing||heroLocomotion.facing;
- const turn=inAir&&aim?flightTurnFrame(strike?.flightFrom,wantedFacing,strike?.flightFace,swing,reduced):null;
+ const loadout=rareArmorLoadout(s);
+ const armedFlight=islandFlight.active&&flightPose.height>0;
+ const weapon=currentWeapon(s),swordFit=armedFlight&&flightSwordFit(loadout,weapon.id);
+ const turn=inAir&&aim&&!swordFit?flightTurnFrame(strike?.flightFrom,wantedFacing,strike?.flightFace,swing,reduced):null;
  const facing=turn?.facing??wantedFacing,renderFace=inside?.face??(turn?.turning&&(facing==='left'||facing==='right')?(facing==='left'?-1:1):aim?.face??face);
- const ground=point(actor.x,actor.y,inside?.z||0),p=point(actor.x,actor.y,(inside?.z||0)+flightPose.height+(inAir?0:jump.height)),weapon=currentWeapon(s),idleSide=facing==='left'||facing==='right';
+ const ground=point(actor.x,actor.y,inside?.z||0),p=point(actor.x,actor.y,(inside?.z||0)+flightPose.height+(inAir?0:jump.height)),idleSide=facing==='left'||facing==='right';
  heroHitPosition=p;
  const renderMotion={...heroLocomotion,facing,airborne:inAir,running:inAir?false:heroLocomotion.running};
  setCanvasDiagnostic('attackAim',aim?JSON.stringify({target:strike.obj?.id||null,facing:aim.facing,face:aim.face,dx:aim.dx,dy:aim.dy,angle:aim.screenAngle}):'');
@@ -640,18 +644,18 @@ function hero(moving,inside=null){
  const rearUrl=inAir&&renderMotion.facing==='back'?FLIGHT_REAR_OUTFITS[s.loadout?.outfit||'cloud-robes']:null,rearImage=rearUrl?adventureArtwork.get(rearUrl):null,rearHand=rearImage?registerIdleRear(rearImage)?.hand:null;
  setCanvasDiagnostic('heroMotion',JSON.stringify({moving,airborne:inAir,jumpHeight:jump.height,jumpDodging:jump.dodging,facing:renderMotion.facing,running:renderMotion.running,renderer:custom?'equipment':'combat',frame:rearHand?0:custom?(moving&&!poseAttack&&hurt<=1.6?walkingFrame(walkPhase):actionPose(clock,moving,poseAttack,hurt,s.weapon||'practice',idleSide||moving).frame):combatFrame({attackTime:poseAttack,hurt,moving,walk:walkPhase})}));
  const rigStarted=perfEnabled?performance.now():0;
- const loadout=rareArmorLoadout(s);
- const armedFlight=islandFlight.active&&flightPose.height>0;
  const paintIdleFlight=(brush,foot,size,view)=>{
   const side=view==='left'||view==='right';
   flightReferenceRig??=createAdventureRig();
   return flightReferenceRig(brush,foot,size,loadout,'practice',false,view==='left'?-1:1,0,0,0,0,side,{facing:view,airborne:true,running:false,stableBody:true})&&brush.canvas.dataset.rigReady==='true';
  };
- if(armedFlight)warmFlightAttack(loadout,weapon.id,facing,!attackTime?paintIdleFlight:null);
- const flightFrame=armedFlight&&attackTime>0&&!turn?.turning?drawFlightAttack(ctx,p,heroSize,loadout,weapon.id,facing,turn?.progress??swing,paintIdleFlight):null;
+ if(armedFlight&&!swordFit)warmFlightAttack(loadout,weapon.id,facing,!attackTime?paintIdleFlight:null);
+ const mountedPose=swordFit?drawMountedSword(ctx,p,heroSize,loadout,weapon.id,swordFit,facing,attackTime):null;
+ const mountedDrawn=typeof mountedPose==='number';
+ const flightFrame=mountedDrawn&&attackTime>0?mountedPose:armedFlight&&!swordFit&&attackTime>0&&!turn?.turning?drawFlightAttack(ctx,p,heroSize,loadout,weapon.id,facing,turn?.progress??swing,paintIdleFlight):null;
  setCanvasDiagnostic('flightAttackFrame',flightFrame===null?'':`${weapon.id}:${facing}:${flightFrame}`);
  const sheet=art[weapon.art]||art.combat;
- const drawn=flightFrame!==null||custom&&drawCombatEquipment(ctx,p,heroSize,loadout,s.weapon||'practice',moving&&!jump.active,renderFace,clock,poseAttack,hurt,walkPhase,idleSide,renderMotion);
+ const drawn=mountedDrawn||flightFrame!==null||custom&&drawCombatEquipment(ctx,p,heroSize,loadout,s.weapon||'practice',moving&&!jump.active,renderFace,clock,poseAttack,hurt,walkPhase,idleSide,renderMotion);
  if(perfEnabled)heroFrameCost={rig:+(performance.now()-rigStarted).toFixed(1),attack:attackTime,moving,facing,authored:canvas.dataset.authoredCombat,outfit:canvas.dataset.outfitCombat,ready:canvas.dataset.rigReady};
  if(!drawn){
   if(sheet&&!custom){const frame=combatFrame({attackTime:poseAttack,hurt,moving,walk:walkPhase});sprite(sheet,frame,4,2,p,heroSize,renderFace<0,.94);}

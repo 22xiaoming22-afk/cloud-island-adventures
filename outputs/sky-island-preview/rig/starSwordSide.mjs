@@ -183,17 +183,34 @@ export const usesSharedSwordAction=(loadout,weapon)=>!!sharedSwordFit(loadout,we
 export function drawSharedSwordAction(ctx,point,size,loadout,weapon,attack,hurt,motion,wear){
  return drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,hurt,motion,wear,sharedSwordFit(loadout,weapon));
 }
-function drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,hurt,motion,wear,fit){
+// The rider keeps the same complete, foot-registered figure from guard through
+// contact and back to guard. The flying mount is drawn independently.
+export function flightSwordFit(loadout,weapon){
+ if(loadout.head||loadout.aura||loadout.back||loadout.shoes)return undefined;
+ const side=starSwordSideProfile(loadout,weapon);
+ return side?{side,blade:starBlade}:sharedSwordFit(loadout,weapon);
+}
+export function drawMountedSword(ctx,point,size,loadout,weapon,fit,facing,attack){
+ if(facing==='front'||facing==='back'){
+  // Wait in guard until every image needed by this stroke has decoded.
+  // Otherwise a cold contact cel could briefly switch back to the idle rig.
+  const images=[sprite(contactProfile(fit.side,loadout).image),sprite(fit.blade.image),sprite(fit.blade.edge.image)];
+  if(images.some(image=>!image.naturalWidth||decoding.has(image)))attack=0;
+ }
+ return drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,0,{facing},null,fit,true);
+}
+function drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,hurt,motion,wear,fit,mounted=false){
  const facing=motion?.facing;
  const depth=facing==='front'||facing==='back';
  if(!fit||hurt>1.6||motion?.airborne||(!depth&&!Object.hasOwn(VIEW,facing)))return 'unused';
  const {side,blade}=fit,profile=depth?depthProfile(side,loadout):side;
- if(blade===bambooBlade&&!(attack>0))return 'unused';
- const active=attack>0,frame=active?starSwordSideFrame(attack,facing):0;
+ if(!mounted&&blade===bambooBlade&&!(attack>0))return 'unused';
+ const active=attack>0,phase=active?starSwordSideFrame(attack,facing):0;
+ const frame=mounted&&phase===3?0:phase;
  const flower=blade===flowerBlade,star=blade===starBlade;
  const gender=loadout.heroGender==='girl'?'girl':'boy',water=side===armor[gender];
  const contact=depth&&frame===2?contactProfile(side,loadout):null;
- const edgeOn=active&&(facing==='front'&&!contact||facing==='back'&&!!contact);
+ const edgeOn=(active||mounted)&&(facing==='front'&&!contact||facing==='back'&&!!contact);
  const bladeArt=edgeOn?blade.edge:blade;
  const body=sprite(contact?.image??profile.image),item=sprite(bladeArt.image);
  if(decoding.has(body)||decoding.has(item)||body.naturalWidth!==(contact?768:1536)||body.naturalHeight!==(contact?512:1024)||!item.naturalWidth)return 'pending';
@@ -211,7 +228,7 @@ function drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,hurt,mot
  const projection=contact?Math.min(1,(facing==='front'?174:165)/fullReach):1;
  const h=fullHeight*projection,w=nativeWidth*projection;
  const dx=(bladeArt.tip[0]-bladeArt.grip[0])*w,up=(bladeArt.grip[1]-bladeArt.tip[1])*h;
- const sideGuard=active&&!depth&&(frame===0||frame===3);
+ const sideGuard=(active||mounted)&&!depth&&(frame===0||frame===3);
  let heading;
  if(contact){
   heading=facing==='front'?Math.PI-.42:Math.min(.62,Math.atan2(x-gx-48,Math.hypot(dx,up)));
@@ -223,8 +240,8 @@ function drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,hurt,mot
   heading=sign*(profile.arc?.[facing]||ARC)[frame];
  }
  const angle=heading-Math.atan2(dx,up);
- const carry=blade.sheathed&&!active;
- const visibleGrip=flower&&!depth||sideGuard;
+ const carry=blade.sheathed&&!active&&!mounted;
+ const visibleGrip=(flower||mounted)&&!depth||sideGuard;
  const inFront=carry?facing==='back':facing==='front'||visibleGrip;
  wear?.(point,size,head,false);
  ctx.save();ctx.translate(point.x-x*scale,point.y-sole*scale);ctx.scale(scale,scale);
@@ -234,7 +251,12 @@ function drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,hurt,mot
    drawSheathedSword(ctx,wooden,item,adventureSheathedSwordPose(facing,hx,hy,density,245,false));
    return;
   }
-  ctx.save();ctx.translate(gx,gy);ctx.rotate(angle);
+  ctx.save();ctx.translate(gx,gy);
+  if(mounted&&facing==='left'){
+   // Reflect the painted edge about its grip-to-tip axis. A rotated right
+   // blade points left too, but its cutting edge faces the opposite way.
+   ctx.rotate(heading);ctx.scale(-1,1);ctx.rotate(-Math.atan2(dx,up));
+  }else ctx.rotate(angle);
   ctx.drawImage(item,...src,-bladeArt.grip[0]*w,-bladeArt.grip[1]*h,w,h);ctx.restore();
  };
  if(!inFront)paintBlade();
@@ -252,7 +274,7 @@ function drawRegisteredSwordAction(ctx,point,size,loadout,weapon,attack,hurt,mot
  if(star)data[depth?'starSwordDepth':'starSwordSide']=body.src;
  data.equipmentAttackFrame=active?`${weapon}:${facing}:${star?'star':'shared'}-${frame}`:'';
  data.bodyAtlasSprite=String(water);data.rigHandAsset=weapon;data.rigReady='true';
- return 'drawn';
+ return mounted?phase:'drawn';
 }
 
 export function drawStarSwordWalk(ctx,point,size,loadout,weapon,walk,facing,wear) {

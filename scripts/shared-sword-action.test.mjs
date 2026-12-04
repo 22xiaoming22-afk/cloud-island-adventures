@@ -109,3 +109,35 @@ test('crossing the target at release does not switch a registered sword pose mid
  }
  assert.equal(updateStrikeAim(from,next,initial,'moon-magnifier').facing,'front');
 });
+
+test('mounted swords recover into the identical guard cel; side strikes mirror the blade about its grip',async()=>{
+ const {drawMountedSword,flightSwordFit}=await import('../outputs/sky-island-preview/rig/starSwordSide.mjs');
+ const previous=globalThis.Image;
+ globalThis.Image=class{
+  get naturalWidth(){return this.src.includes('-contact-')?768:1536;}
+  get naturalHeight(){return this.src.includes('-contact-')?512:1024;}
+  async decode(){}
+ };
+ try{
+  for(const outfit of outfits)for(const heroGender of ['boy','girl'])
+   for(const weapon of ['practice','wooden-spirit-sword',bamboo,flower,'sky-seal-sword']){
+    const gear={outfit,heroGender,...(weapon===flower||weapon==='sky-seal-sword'?{handAsset:{id:weapon,image:STAR_SWORD_IMAGE}}:{})};
+    const fit=flightSwordFit(gear,weapon);
+    assert.ok(fit);
+    for(const facing of ['left','right','front','back']){
+     const shots=[];
+     for(const [time,phase] of [[0,0],[.69,0],[.49,1],[.36,2],[.1,3],[0,0]]){
+      const ops=[],canvas={dataset:{}},ctx=new Proxy({canvas},{get:(target,key)=>target[key]??((...args)=>ops.push([key,...args]))});
+      assert.equal(drawMountedSword(ctx,{x:160,y:200},132,gear,weapon,fit,facing,time),phase);
+      shots.push(ops);
+      if(facing==='left'||facing==='right'){
+       const pose=JSON.parse(canvas.dataset.sharedSwordAction);
+       if(phase===2)assert.ok((pose.tip[0]-pose.grip[0])*(facing==='left'?-1:1)>0);
+       assert.equal(ops.some(([op,x,y])=>op==='scale'&&x===-1&&y===1),facing==='left');
+      }
+     }
+     for(const i of [1,4,5])assert.deepEqual(shots[i],shots[0]);
+    }
+   }
+ }finally{globalThis.Image=previous;}
+});

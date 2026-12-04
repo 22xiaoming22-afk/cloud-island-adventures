@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {rareArmorLoadout} from '../outputs/sky-island-preview/rig/rareGearUI.mjs';
 import {weaponMenuEntries} from '../outputs/sky-island-preview/equipment.mjs';
 import {flightAttackFrame,groundToolFrame} from '../outputs/sky-island-preview/rig/flightAttackArt.mjs';
 
@@ -23,6 +24,18 @@ const profiles = [
 ];
 const directions = ['front','back','left','right'];
 const progress = [0,.31,.51,.83];
+
+test('a girl without an equipped outfit can use every flight attack with her default robes', () => {
+  for (const loadout of [undefined, Object.freeze({})]) {
+    const actor = rareArmorLoadout({backpack: {heroGender: 'girl'}, loadout});
+    assert.equal(actor.heroGender, 'girl');
+    assert.equal(actor.outfit, 'cloud-robes');
+    for (const [weapon] of weaponMenuEntries()) for (const facing of directions) {
+      const pose = flightAttackFrame(actor, weapon, facing, .51);
+      assert.equal(pose?.key, 'cloud-robes-girl', weapon + '/' + facing);
+    }
+  }
+});
 
 test('fitted flight actions have a registered hand inside every full-body cel', () => {
   for (const [weapon] of weaponMenuEntries()) {
