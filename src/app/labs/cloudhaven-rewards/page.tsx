@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { redeemAdventure } from "@/modules/Save/adventureWallet";
+import { redeemAdventure,withAdventureWallet } from "@/modules/Save/adventureWallet";
 import {validCloudhavenSlot} from '@/modules/Adventure/cloudhavenBackpack';
 import {consumeBrowserTicket,gameUrls} from '@/modules/Network/siteRuntime.mjs';
 
@@ -22,18 +22,21 @@ export default function CloudhavenRewards(){
    if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('link');
    const payload=raw as Record<string,unknown>;
    if(!validCloudhavenSlot(payload.slot))throw Error('slot');
-   const key=`pokemon-adventure-save-v2-slot-${payload.slot}`;
+   const slot=payload.slot;
+   await withAdventureWallet(slot,()=>{
+   const key=`pokemon-adventure-save-v2-slot-${slot}`;
    // Read immediately before writing; never replace progress with the snapshot
    // originally sent to the island. Credit and receipt IDs are one atomic save.
    const data=JSON.parse(localStorage.getItem(key)||'null');
    if(!data?.missions?.inventory)throw Error('save');
-   const result=redeemAdventure(payload.receipts,payload.slot,data.adventureWallet);
+   const result=redeemAdventure(payload.receipts,slot,data.adventureWallet);
    const balance=data.missions.inventory['Poké Coin']??0;
    if(!Number.isFinite(balance)||balance<0)throw Error('balance');
    data.missions.inventory['Poké Coin']=balance+result.coins;
    data.adventureWallet=result.ledger;data.updatedAt=new Date().toISOString();
    localStorage.setItem(key,JSON.stringify(data));
    setDone(true);setMessage(`Slot ${payload.slot}: +${result.coins} coins. My Room balance: ${balance+result.coins}. Already collected rewards cannot be paid twice.`);
+   });
   }catch{setMessage('Could not collect. Your island keeps the reward list. Return there and try again.');}
   finally{setBusy(false);}
  }

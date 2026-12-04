@@ -127,11 +127,11 @@ test('approved edits for the river, shelter and First Then stories keep all ques
   assert.equal(chapter(id).questions[step+4].beat.text,full);
  }
  const expected=[
-  ['First, the map. Then, the gate.','What is next?','gate map bag','gate'],
+  ['First, the map. Then, the gate.','What comes after the map?','gate map bag','gate'],
   ['First, the door. Then, the bag.','What is first?','bag book door','door'],
   ['First, take the pencil. Then, pick up the book.','What is next?','pencil book bag','book'],
   ['First, look at the tree. Then, walk to the bridge.','What is first?','tree bridge basket','tree'],
-  ['First, wash the apple. Then, put it in the basket.','What is next?','apple bridge basket','basket'],
+  ['First, take the apple. Then, get the basket.','What do you get after the apple?','apple bridge basket','basket'],
  ];
  const firstThen=chapter(38);
  assert.equal(firstThen.level,40);

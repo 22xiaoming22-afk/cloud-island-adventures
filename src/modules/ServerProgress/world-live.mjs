@@ -56,6 +56,11 @@ export async function openLiveWorld({accountId,sessionId,io,clock=Date.now,makeI
     const result=await io.commit(write.requestId,write.base,row.roomRevision,write.command,write.snapshot);
     if(!result?.ok){const code=result?.error||'unavailable';if(fatal.has(code))stop(code);else{lastError=code;retryAt=clock()+500;publish({type:'save_pending',error:code});}return;}
     if(result.revision!==write.base+1||typeof result.replayed!=='boolean'){stop('invalid_response');return;}
+    if(result.coinRoomRevision!==undefined){
+     const maximum=row.roomRevision+(write.command.kind==='cave_phrase_rescue'?2:1);
+     if(!Number.isSafeInteger(result.coinRoomRevision)||result.coinRoomRevision<=row.roomRevision||result.coinRoomRevision>maximum){stop('conflict');return;}
+     row.roomRevision=result.coinRoomRevision;
+    }
     if(write.command.kind==='cave_phrase_rescue'){
      // The existing SQL receipt trigger grants the companion and increments the
      // room revision atomically. Keep this semantic receipt, then refresh its

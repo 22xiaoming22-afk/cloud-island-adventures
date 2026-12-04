@@ -7,7 +7,7 @@ const letterOrders=[[1,2,0],[2,0,1],[1,0,2],[2,1,0],[0,2,1]];
 export function spellLetters(word,round){return letterOrders[round%letterOrders.length].map(index=>word[index]);}
 // Read unfamiliar CVC words before hearing them. No word here is used for 6B spelling.
 export const newWordReads=[
- fresh('fan',['fan','fin']),fresh('hen',['hat','hen']),fresh('log',['log','lid']),fresh('fin',['fan','fin']),fresh('mug',['mug','map']),
+ fresh('fan',['fan','fin']),fresh('hen',['hat','hen']),fresh('log',['log','leaf']),fresh('fin',['fan','fin']),fresh('mug',['mug','map']),
 ];
 export const firstSounds=[
  onset('cat',['cup','dog']),
@@ -23,10 +23,10 @@ export const phonicsReviews={
  'story-trail-6':[read('box',['box','bus']),read('dog',['door','dog']),fresh('bed',['bed','box'])],
  'story-trail-7':[read('box',['bed','box']),fresh('fin',['fin','fan']),onset('table',['window','towel'])],
  'story-trail-8':[read('sun',['seed','sun']),fresh('mug',['mug','map']),onset('path',['paper','sun'])],
- 'story-trail-9':[read('sun',['sun','sand']),fresh('pen',['pan','pen']),onset('seed',['water','sun'])],
- 'story-trail-10':[read('bag',['box','bed','bag']),read('sun',['sun','sand','seed']),fresh('pig',['pan','pig','pin'])],
+ 'story-trail-9':[read('sun',['sun','sand']),fresh('pen',['pig','pen']),onset('seed',['water','sun'])],
+ 'story-trail-10':[read('bag',['box','bed','bag']),read('sun',['sun','sand','seed']),fresh('pig',['pen','pig','pin'])],
  'story-trail-11':[read('fox',['fox','fin','fan']),read('bag',['box','bag','bed']),fresh('lid',['leaf','log','lid'])],
- 'story-trail-12':[read('map',['mug','map','mat']),read('fox',['fan','fin','fox']),fresh('mud',['mud','mat','map'])],
+ 'story-trail-12':[read('map',['mug','map','mat']),read('fox',['fan','fin','fox']),fresh('mud',['mud','mug','map'])],
  'story-trail-17':[read('net',['nest','nut','net']),read('map',['map','mat','mug']),fresh('mat',['mug','mat','map']),onset('sand',['paper','bag','seed'])],
  'story-trail-21':[read('map',['mat','map','mug']),fresh('log',['log','leaf','lid']),onset('moon',['sun','paper','map'])],
 };

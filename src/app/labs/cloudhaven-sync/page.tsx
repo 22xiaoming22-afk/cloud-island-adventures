@@ -1,6 +1,7 @@
 "use client";
 import {useEffect} from 'react';
 import {backpackFor,cloudhavenAllowed,cloudhavenOrigin,CLOUDHAVEN_GRANT,validCloudhavenSlot} from '@/modules/Adventure/cloudhavenBackpack';
+import {withAdventureWallet} from '@/modules/Save/adventureWallet';
 import {creditCloudhaven} from '@/modules/Adventure/cloudhavenCredit';
 import {syncIslandArmor} from '@/modules/Adventure/cloudhavenAppearance';
 import {saveSpeakingPreference} from '@/modules/Save/speakingPreference';
@@ -15,7 +16,7 @@ export default function CloudhavenSync(){
   const send=(data:Record<string,unknown>)=>window.parent.postMessage({type:'cloudhaven-sync',nonce,slot,...data},origin);
   const authorized=()=>cloudhavenAllowed(slot);
   function refresh(){try{if(!authorized()){send({status:'connect'});return;}send({status:'ready',payload:backpackFor(slot!)});}catch{send({status:'unavailable'});}}
-  function receive(event:MessageEvent){
+  async function receive(event:MessageEvent){
    if(event.source!==window.parent||event.origin!==origin||event.data?.nonce!==nonce||event.data?.slot!==slot)return;
    if(event.data.type==='cloudhaven-refresh'){
     if(!authorized()){send({status:'connect'});return;}
@@ -32,7 +33,7 @@ export default function CloudhavenSync(){
    const requestId=event.data.requestId;
    try{
     if(!authorized()){send({status:'connect',requestId});return;}
-    const result=creditCloudhaven(localStorage,slot!,event.data.receipts);
+    const result=await withAdventureWallet(slot!,()=>creditCloudhaven(localStorage,slot!,event.data.receipts));
     send({status:'claimed',requestId,receiptIds:result.receiptIds,payload:result.payload});
    }catch{send({status:'retry',requestId});}
   }

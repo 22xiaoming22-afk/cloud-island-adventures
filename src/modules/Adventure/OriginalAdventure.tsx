@@ -10,7 +10,8 @@ import {bilingual,ChineseHintsSwitch} from './ChineseHints';
 import { normalizePlayerProfile } from '@/modules/Save/playerProfile';
 import {roomFriends} from './roomFriends';
 import { refillParentTestCoins } from "./parentTestCoins";
-import { mergeAdventureCredit } from "@/modules/Save/adventureWallet";
+import {saveStoryAnswer} from "@/modules/Save/storyCoin";
+import { mergeAdventureCredit,withAdventureWallet } from "@/modules/Save/adventureWallet";
 import {mergeSpeakingHealthSave} from '@/modules/Save/speakingHealth';
 import {mergePhraseProgressSave} from '@/modules/Save/phraseAdventureProgress';
 import {StoryTrailAdventure as PhraseAdventure} from '@/modules/PhraseAdventure/StoryTrailAdventure';
@@ -87,12 +88,11 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
   if((!player||editingHero)&&screen!=='settings'&&screen!=='dashboard')return <PlayerSetup slot={activeSlot} onBack={player?()=>setEditingHero(false):undefined} onHelp={()=>setScreen('settings')} onComplete={(slot,next)=>{selectSaveSlot(slot);loadedSlotRef.current=slot;setActiveSlot(slot);setRawSave(next);setEditingHero(false);setScreen(initialScreen);}}/>;
   if (screen === "home") return <main className="game-shell adventure-home-screen"><ForestDecor /><AdventureHome chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} speakingAllowed={speakingAllowed} playerName={player?.name} onGo={setScreen} onSpiritRoom={goRoom} /></main>;
   if (screen === "dashboard") return <OriginalParentDashboard speakingAllowed={speakingAllowed} onSpeaking={()=>setScreen('cultivation')} onPhrases={()=>setScreen('phrases')} save={save} slot={String(activeSlot)} onBack={goHome} />;
-  if (screen === "phrases") return <PhraseAdventure key={String(activeSlot)} phonicsSaveKey={'local:'+String(activeSlot)} onStudyWords={words=>noteTrailPreview(String(activeSlot),words)} onWordAnswer={(word,ok)=>notePlayWord(String(activeSlot),word,ok?"right":"miss")} chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} progress={save.phraseAdventure} onBack={goHome} onProgress={progress=>{
-    setSave(current=>{
-      const next=mergePhraseProgressSave({...current,phraseAdventure:progress},current);
-      persistSave(next,activeSlot);return next;
-    });
-  }}/>;
+  if (screen === "phrases") return <PhraseAdventure key={String(activeSlot)} phonicsSaveKey={'local:'+String(activeSlot)} onStudyWords={words=>noteTrailPreview(String(activeSlot),words)} onWordAnswer={(word,ok)=>notePlayWord(String(activeSlot),word,ok?"right":"miss")} chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} progress={save.phraseAdventure} onBack={goHome} onAnswer={(id,answer)=>withAdventureWallet(String(activeSlot),()=>{
+    if(loadedSlotRef.current!==activeSlot)throw Error('Save slot changed');
+    const result=saveStoryAnswer(loadSave(activeSlot),String(activeSlot),id,answer);
+    persistSave(result.save,activeSlot);setRawSave(result.save);return result.correct;
+  })}/>;
   if (screen === "cultivation") {
     if(speakingAllowed===undefined)return <AdventureLoading step="access"/>;
     if(!speakingAllowed)return <main className="game-shell"><section className="settings-card"><h1>This mode is not available.</h1><button onClick={goHome}>Back to your adventure</button></section></main>;

@@ -15,7 +15,7 @@ export function earnCoin(s,event,date=utcDay()){
 }
 export function countHunt(s){if(s.creative||!s.backpack)return;s.earnings??=normalizeEarnings();s.earnings.kills++;if(s.earnings.kills%3===0)earnCoin(s,'hunt-'+s.earnings.kills);}
 export function mountEarnings(getState,save,notify){
- const panel=document.createElement('section');panel.className='save-panel';panel.innerHTML='<small>ADVENTURE COINS</small><h3>Small rewards, big adventures</h3><p>Three wild creatures or one night defended: 1 coin. Up to 3 daily. Creative mode gives no coins.</p><p class="earnings-count"></p><button>Send coins to My Room</button><p>Speaking rescues: 8 coins first time, 4 on return visits.</p>';
+ const panel=document.createElement('section');panel.className='save-panel';panel.innerHTML='<small>ADVENTURE COINS</small><h3>Small rewards, big adventures</h3><p>Defeat three wild creatures, defend a night, or finish a Lantern story for the first time. Earn 1 coin, up to 3 each day.</p><p class="earnings-count"></p><button>Send coins to My Room</button><p>Speaking rescues: 8 coins first time, 4 on return visits.</p>';
  document.querySelector('aside').prepend(panel);
  function receipts(){const s=getState(),earliest=new Date(Date.now()-7*86400000).toISOString().slice(0,10);return(s.earnings?.receipts||[]).filter(r=>r.slot===s.backpack?.slot&&r.date>=earliest);}
  panel.querySelector('button').textContent='Retry coin sync';

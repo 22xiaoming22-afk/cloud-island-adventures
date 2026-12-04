@@ -42,9 +42,9 @@ const scenes = [
   {
     slug: "table", beast: "Maple Beaver", image: "maple-beaver-v1", place: "Snack Room", title: "Cleaning the Table", icon: "🧽",
     opening: "Snack time is over. A used paper wrapper is on the table. The bin is beside us.", question: "Where should the used wrapper go?",
-    choices: [["🛏️", "Under the pillow", "That would make the bed messy.", false], ["🗑️", "In the bin", "Yes, that clears the rubbish away.", true], ["🥣", "In the clean bowl", "The clean bowl is for food.", false]],
+    choices: [["🛏️", "Under the pillow", "That would make the bed messy.", false], ["🗑️", "In the bin", "Yes, that clears the trash away.", true], ["🥣", "In the clean bowl", "The clean bowl is for food.", false]],
     turns: [
-      ["The used wrapper is still beside my plate. Tell me to remove it from the table.", "Take it away.", "Take the wrapper away.", "remove or take away the wrapper; not take away the food or add rubbish"],
+      ["The used wrapper is still beside my plate. Tell me to remove it from the table.", "Take it away.", "Take the wrapper away.", "remove or take away the wrapper; not take away the food or add trash"],
       ["I am holding the used wrapper. The bin is open. What should I do next?", "Throw it away.", "Put the wrapper in the bin.", "put or throw the wrapper in the bin"],
       ["The wrapper is gone. There is spilled water on the table. Here is a cloth. What should I do?", "Wipe it up.", "Wipe up the water with the cloth.", "wipe or dry spilled water with cloth"],
       ["The table is dry. The chair sticks out into our walking path. What should I do with it?", "Push it in.", "Push the chair under the table.", "push or move chair under table to clear path"],
@@ -90,7 +90,7 @@ const scenes = [
   {
     slug: "bed", beast: "Mint Tapir", image: "mint-tapir-v1", place: "Cloud Bedroom", title: "My Cozy Bed", icon: "🛏️",
     opening: "My pillow fell on the floor. My blanket is in a pile. I want a tidy bed.", question: "Where does my pillow belong?",
-    choices: [["🛏️", "On the bed", "Yes! Your head can rest on it.", true], ["🚪", "Outside the door", "Your pillow would be far from your bed.", false], ["🗑️", "In the bin", "The pillow is not rubbish.", false]],
+    choices: [["🛏️", "On the bed", "Yes! Your head can rest on it.", true], ["🚪", "Outside the door", "Your pillow would be far from your bed.", false], ["🗑️", "In the bin", "The pillow is not trash.", false]],
     turns: [
       ["The pillow is still on the floor. Tell me how to lift it.", "Pick it up.", "Pick up the pillow.", "pick up or lift pillow from floor"],
       ["I am holding the pillow. Where should I put it for my head?", "Put it on the bed.", "Put the pillow at the top of the bed.", "put pillow on bed; accept at head or top of bed"],

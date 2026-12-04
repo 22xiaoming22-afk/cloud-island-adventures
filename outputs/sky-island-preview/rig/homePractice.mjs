@@ -4,10 +4,8 @@ import {readPlayVocabulary,notePlayWord} from './playVocabulary.mjs';
 
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 
-export function homeChinese(online,slot){
- if(!online)return read('pokemon-adventure-save-v2-slot-'+slot,null)?.settings?.chineseAssistance===true;
- try{return sessionStorage.getItem('skysprig.phrase.chinese')!=='off';}catch{return true;}
-}
+export {homeChinese} from './homeChinese.mjs';
+import {homeChinese} from './homeChinese.mjs';
 
 function recentWords(scope){
  if(!scope)return [];

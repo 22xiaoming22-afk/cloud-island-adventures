@@ -30,7 +30,7 @@ export function reviewedChoices(id: string, original: CultivationChoice[]) {
   const [labels, answer] = plan;
   return keepAuthoredChoiceOrder(labels.map((label, index) => {
     const correct = index === answer;
-    const previous = original.find(choice => choice.label === label && choice.correct === correct)
+    const previous = original.find(choice => choice.label.toLowerCase() === label.toLowerCase() && choice.correct === correct)
       ?? (correct ? original.find(choice => choice.correct) : undefined);
     return {label, correct, emoji: previous?.emoji ?? '', response: previous?.response ?? 'Look at the clue. Try again!'};
   }));

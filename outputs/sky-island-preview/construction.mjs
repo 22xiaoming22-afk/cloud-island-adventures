@@ -70,5 +70,5 @@ export function removeConstruction(s,d,k,layer){
  if(layer==='garden')s.gardenTimers.delete(k);
  if(['wall','gate','tower','frost'].includes(layer)){d.damage.delete(k);d.cooldowns.delete(k);s.fortifications.reinforced=s.fortifications.reinforced.filter(v=>v!==k);s.fortifications.openGates=s.fortifications.openGates.filter(v=>v!==k);}
  if(layer==='lantern')s.fortifications.beacons=s.fortifications.beacons.filter(v=>v!==k);
- if(!Object.keys(t).length)s.tiles.delete(k);return {ok:true,message:'Removed! Paid materials returned.'};
+ if(!Object.keys(t).length)s.tiles.delete(k);return {ok:true,message:'Removed! The materials you used were returned.'};
 }

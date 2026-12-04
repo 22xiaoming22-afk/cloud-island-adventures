@@ -72,11 +72,10 @@
       "transcript": "月兔看起來很擔心。請描述一下這條路。"
     },
     "The bridge is safe now. Explain how light helps.": {
-      "text": "現在橋很安全了。請說明光是如何幫助的。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/248d7a67e6df8a8dea8c6a52.wav",
-      "seconds": 4.35,
-      "transcript": "現在橋很安全了。請說明光是如何幫助的。",
-      "rawTranscript": "現在橋很安全了。請說明光是如何幫助的。"
+      "text": "橋現在安全了。說說有了光，我們就能做什麼。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/a1d3a8826c47ac43c582b284.wav",
+      "seconds": 3.95,
+      "transcript": "橋現在安全了。說說有了光，我們就能做什麼。"
     },
     "Rain is falling on the little bird's nest.": {
       "text": "雨水正落在小鳥的鳥巢上。",
@@ -169,10 +168,10 @@
       "transcript": "鳥可以吃什麼？石頭還是莓果？"
     },
     "Offer the berries to the sparrow.": {
-      "text": "要把莓果給麻雀嗎？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/11dc264cfc10d0d9812943a5.wav",
-      "seconds": 2.3,
-      "transcript": "要把莓果給麻雀嗎？"
+      "text": "把莓果分給麻雀。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/0e6ab3faa7860f9c42c3c7bb.wav",
+      "seconds": 1.7,
+      "transcript": "把莓果分給麻雀。"
     },
     "Ask if the sparrow is hungry.": {
       "text": "問麻雀是否餓了。",
@@ -206,11 +205,10 @@
       "rawTranscript": "什麼能修復我的巢？冰還是細枝？"
     },
     "Tell River Turtle how the twigs help.": {
-      "text": "告訴 River Turtle 這些樹枝是如何幫助的。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/cddaa2208996a07e80c1bc33.wav",
-      "seconds": 3.7,
-      "transcript": "告訴 River Turtle 這些樹枝是如何幫助的。",
-      "rawTranscript": "告訴 River Turtle 這些樹枝是如何幫助的。"
+      "text": "告訴河龜，這些小樹枝有什麼用。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/280afd4fe3d1ba58b8aaf2f1.wav",
+      "seconds": 3.45,
+      "transcript": "告訴河龜，這些小樹枝有什麼用。"
     },
     "Describe the nest before it is fixed.": {
       "text": "在修好之前，請描述一下這個鳥巢。",
@@ -248,18 +246,16 @@
       "rawTranscript": "花需要什麼？水還是火？"
     },
     "Offer the water bucket to Dew Frog.": {
-      "text": "把水桶交給Dew Frog。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/7f4ee1376bf6dace1b9b4d44.wav",
-      "seconds": 2.7,
-      "transcript": "把水桶交給Dew Frog。",
-      "rawTranscript": "把水桶交給Dew Frog。"
+      "text": "把水桶交給露蛙。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/eccfeff0b35f119dd214f920.wav",
+      "seconds": 2.1,
+      "transcript": "把水桶交給露蛙。"
     },
     "Tell Dew Frog what the pond needs.": {
-      "text": "告訴 Dew Frog 這個池塘需要什麼。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/40ef583375e288ceaea3b476.wav",
-      "seconds": 3.7,
-      "transcript": "告訴 Dew Frog 這個池塘需要什麼。",
-      "rawTranscript": "告訴 Dew Frog 這個池塘需要什麼。"
+      "text": "告訴露蛙，池塘需要什麼。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/9a5e0181ad9e26cb9695489a.wav",
+      "seconds": 2.9,
+      "transcript": "告訴露蛙，池塘需要什麼。"
     },
     "Tell Dew Frog what happens after the pond is full.": {
       "text": "告訴露蛙在池塘滿了之後會發生什麼事。",
@@ -287,25 +283,22 @@
       "transcript": "我們可以分享什麼水果？桃子還是石頭？"
     },
     "Offer peaches to Peach Panda.": {
-      "text": "要把桃子送給 Peach Panda 嗎？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/2c492c2047aaf21e5461663c.wav",
-      "seconds": 2.8,
-      "transcript": "要把桃子送給 Peach Panda 嗎？",
-      "rawTranscript": "要把桃子送給 Peach Panda 嗎？"
+      "text": "把桃子分給桃熊貓。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/6e0e2a8d029c13361a9522e0.wav",
+      "seconds": 2.35,
+      "transcript": "把桃子分給桃熊貓。"
     },
     "Tell Peach Panda what is empty.": {
-      "text": "告訴桃子熊貓什麼是空的。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/68e5ef6408cfda42b7219110.wav",
-      "seconds": 2.75,
-      "transcript": "告訴桃子熊貓什麼是空的。",
-      "rawTranscript": "告訴桃子熊貓什麼是空的。"
+      "text": "告訴桃熊貓什麼是空的。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/f39de7d6159e4814895bbb8a.wav",
+      "seconds": 2.45,
+      "transcript": "告訴桃熊貓什麼是空的。"
     },
     "Tell Peach Panda who can eat the peaches.": {
-      "text": "告訴 Peach Panda 誰可以吃這些桃子。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/1357cf3d32b2d0ae7a07dd5c.wav",
-      "seconds": 3.3,
-      "transcript": "告訴 Peach Panda 誰可以吃這些桃子。",
-      "rawTranscript": "告訴 Peach Panda 誰可以吃這些桃子。"
+      "text": "告訴桃熊貓，誰可以吃這些桃子。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/acaa9e676b868cfdf6d49122.wav",
+      "seconds": 3.2,
+      "transcript": "告訴桃熊貓，誰可以吃這些桃子。"
     },
     "The mountain path is cold. My neck feels chilly.": {
       "text": "山上的小路很冷。我的脖子也覺得好冷。",
@@ -329,11 +322,10 @@
       "rawTranscript": "什麼可以讓我的脖子暖起來？圍巾還是石頭？"
     },
     "Offer the scarf to Snow Lamb.": {
-      "text": "把圍巾遞給 Snow Lamb。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/abd3d1b00fa6d6e93d416354.wav",
-      "seconds": 2.15,
-      "transcript": "把圍巾遞給 Snow Lamb。",
-      "rawTranscript": "把圍巾遞給 Snow Lamb。"
+      "text": "把圍巾遞給雪羊。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/3576f26f501921546d65e494.wav",
+      "seconds": 2.05,
+      "transcript": "把圍巾遞給雪羊。"
     },
     "Ask Snow Lamb if it feels cold.": {
       "text": "問問雪羊是不是覺得冷。",
@@ -343,11 +335,10 @@
       "rawTranscript": "問問雪羊是不是覺得冷。"
     },
     "Tell Snow Lamb how the scarf helps.": {
-      "text": "告訴 Snow Lamb 圍巾如何幫助。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/a3da1c2b80b06f83a15ada01.wav",
-      "seconds": 3.1,
-      "transcript": "告訴 Snow Lamb 圍巾如何幫助。",
-      "rawTranscript": "告訴 Snow Lamb 圍巾如何幫助。"
+      "text": "告訴雪羊，圍巾有什麼用。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/8af0e16c3662f3e474ec7369.wav",
+      "seconds": 2.95,
+      "transcript": "告訴雪羊，圍巾有什麼用。"
     },
     "I'm thirsty. A jug of clean drinking water is beside Moon Lake. Let us stay on land.": {
       "text": "我好渴。月亮湖旁的水壺裡，裝著乾淨的飲用水。我們留在岸上就好。",
@@ -1033,11 +1024,10 @@
       "rawTranscript": "我們應該對害怕的小狗大喊，還是用溫柔的聲音說話？"
     },
     "Invite the lost pup to come home with us.": {
-      "text": "邀請迷路的小狗跟我們回家嗎？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/d63bdd9602d65215a478d565.wav",
-      "seconds": 2.8,
-      "transcript": "邀請迷路的小狗跟我們回家嗎？",
-      "rawTranscript": "邀請迷路的小狗跟我們回家嗎？"
+      "text": "邀請迷路的小狗跟我們一起回家。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/23df261a839d93a66d70d936.wav",
+      "seconds": 3.55,
+      "transcript": "邀請迷路的小狗跟我們一起回家。"
     },
     "Where should we take the pup?": {
       "text": "我們該把小狗帶到哪裡？",
@@ -1047,11 +1037,10 @@
       "rawTranscript": "我們該把小狗帶到哪裡？"
     },
     "How can we help the lost pup?": {
-      "text": "我們要如何幫助迷路的小狗？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/1aaba3ace417c34e4c5610e4.wav",
-      "seconds": 3.05,
-      "transcript": "我們要如何幫助迷路的小狗？",
-      "rawTranscript": "我們要如何幫助迷路的小狗？"
+      "text": "我們可以怎麼幫這隻迷路的小狗？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/a23c95b84e1a1f16da0c6eba.wav",
+      "seconds": 2.85,
+      "transcript": "我們可以怎麼幫這隻迷路的小狗？"
     },
     "What should we do if the pup stops walking?": {
       "text": "如果小狗停止走路，我們該怎麼做？",
@@ -1448,11 +1437,10 @@
       "rawTranscript": "這個盒子是給住在藍色門的月兔的。它應該放到哪裡？"
     },
     "This box is for Moon Bunny, who lives at the blue door. Tell me where to send it.": {
-      "text": "這個盒子是給住在藍色門的Moon Bunny的。請告訴我要寄去哪裡。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/63f1c45b4771bce4fa988182.wav",
+      "text": "這個盒子是給住在藍色門的月兔的。請告訴我要寄去哪裡。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/26235244183c6bed9c36ff28.wav",
       "seconds": 5.25,
-      "transcript": "這個盒子是給住在藍色門的 Moon Bunny 的。請告訴我要寄去哪裡。",
-      "rawTranscript": "這個盒子是給住在藍色門的 Moon Bunny 的。請告訴我要寄去哪裡。"
+      "transcript": "這個盒子是給住在藍色門的月兔的。請告訴我要寄去哪裡。"
     },
     "The box is for Moon Bunny. The label says Moon Bunny lives at the blue door. How can we deliver it to the right place?": {
       "text": "這個盒子是給月兔的。標籤上寫著月兔住在藍色的門。我們該如何把它送到正確的地方？",
@@ -2543,11 +2531,10 @@
       "rawTranscript": "小山羊在花園裡。打開的門口通往一條繁忙的道路。關上門可以讓小山羊保持安全。我們能做什麼？"
     },
     "The little goat is inside the garden. The open gate leads to a busy road. Closing it keeps the goat safe. Tell me how to help.": {
-      "text": "小山羊在花園裡。敞開的門通往一條繁忙的道路。把門關起來可以讓小山羊安全。告訴我如何幫助。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/129ed5d8927271ab62432b43.wav",
-      "seconds": 9.4,
-      "transcript": "小山羊在花園裡。敞開的門通往一條繁忙的道路。把門關起來可以讓小山羊安全。告訴我如何幫助。",
-      "rawTranscript": "小山羊在花園裡。敞開的門通往一條繁忙的道路。把門關起來可以讓小山羊安全。告訴我如何幫助。"
+      "text": "小山羊在花園裡。從開著的門走出去，就是車很多的馬路。關上門，小山羊就安全了。告訴我該怎麼做。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/67bb27dfb2e752fbf427c8b8.wav",
+      "seconds": 9.55,
+      "transcript": "小山羊在花園裡。從開著的門走出去，就是車很多的馬路。關上門，小山羊就安全了。告訴我該怎麼做。"
     },
     "The little goat is inside the garden. The open gate leads to a busy road. Closing it keeps the goat safe. Why would this help: Close the garden gate.": {
       "text": "小山羊在花園裡面。打開的門通到一條車流繁忙的道路。關上它可以讓小山羊更安全。這樣為什麼有幫助：請關上花園的門。",
@@ -3015,11 +3002,10 @@
       "rawTranscript": "我們的車票是搭綠色火車。綠色火車和紅色火車正在等我們。我們必須符合我們的車票。那我們可以怎麼做？"
     },
     "Our ticket is for the green train. A green train and a red train are waiting. We must match our ticket. Tell me how to help.": {
-      "text": "我們的車票是去綠色火車的。一臺綠色火車和一臺紅色火車正在等候。我們必須符合車票。你可以告訴我怎麼幫忙嗎？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/ee38cc158d60f22963ac8b87.wav",
-      "seconds": 10.4,
-      "transcript": "我們的車票是去綠色火車的。一臺綠色火車和一臺紅色火車正在等候。我們必須符合車票。你可以告訴我怎麼幫忙嗎？",
-      "rawTranscript": "我們的車票是去綠色火車的。一臺綠色火車和一臺紅色火車正在等候。我們必須符合車票。你可以告訴我怎麼幫忙嗎？"
+      "text": "我們的票是搭綠色火車的。眼前停著一列綠色火車和一列紅色火車。我們得搭車票上指定的那一列。告訴我該怎麼做。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/a590e3857a80246ba10dfa69.wav",
+      "seconds": 11.5,
+      "transcript": "我們的票是搭綠色火車的。眼前停著一列綠色火車和一列紅色火車。我們得搭車票上指定的那一列。告訴我該怎麼做。"
     },
     "Our ticket is for the green train. A green train and a red train are waiting. We must match our ticket. Why would this help: Get on the green train.": {
       "text": "我們的車票是為綠色列車準備的。綠色列車和紅色列車正在等候。 我們必須匹配我們的車票。這會有什麼幫助：搭上綠色列車。",
@@ -3749,11 +3735,10 @@
       "rawTranscript": "有四個餅乾和兩個朋友。每個人給兩個餅乾就會平分。那我們可以怎麼做？"
     },
     "There are four cookies and two friends. Giving two to each friend makes the shares equal. Tell me how to help.": {
-      "text": "有四個餅乾和兩位朋友。各給每位朋友兩個餅乾就能讓份額相等。告訴我我可以如何幫助。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/bc7edfaee80db71d62fbaf5d.wav",
-      "seconds": 9.3,
-      "transcript": "有四個餅乾和兩位朋友。各給每位朋友兩個餅乾就能讓份額相等。告訴我我可以如何幫助。",
-      "rawTranscript": "有四個餅乾和兩位朋友。各給每位朋友兩個餅乾就能讓份額相等。告訴我我可以如何幫助。"
+      "text": "這裡有四塊餅乾和兩個朋友。一人分兩塊，兩個人就一樣多。告訴我該怎麼分。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/2d388a2cbe9baf2a8f01d911.wav",
+      "seconds": 7.15,
+      "transcript": "這裡有四塊餅乾和兩個朋友。一人分兩塊，兩個人就一樣多。告訴我該怎麼分。"
     },
     "There are four cookies and two friends. Giving two to each friend makes the shares equal. Why would this help: Give each friend two cookies.": {
       "text": "有四塊餅乾和兩個朋友。每個朋友給兩塊餅乾，份額就會相等。這樣為什麼有幫助：給每個朋友兩塊餅乾。",
@@ -4171,11 +4156,10 @@
       "rawTranscript": "有一小截樹枝卡在玩具車輪裡。那根小枝讓它轉不動。我們可以輕輕把它取出。請告訴我該怎麼幫忙。"
     },
     "A twig is stuck in the toy wheel. The twig stops it turning. We can gently take the twig out. Why would this help: Take the twig out of the wheel.": {
-      "text": "一根小樹枝卡在玩具車輪裡。那根小樹枝讓車輪停住不能轉。我們可以輕輕把小樹枝取出。這樣會有什麼幫助：把小樹枝從車輪裡取出嗎？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/90f61ec2ac6035a0e12a1199.wav",
-      "seconds": 13.9,
-      "transcript": "一根小樹枝卡在玩具車輪裡。那根小樹枝讓車輪停住不能轉。我們可以輕輕把小樹枝取出。這樣會有什麼幫助：把小樹枝從車輪裡取出嗎？",
-      "rawTranscript": "一根小樹枝卡在玩具車輪裡。那根小樹枝讓車輪停住不能轉。我們可以輕輕把小樹枝取出。這樣會有什麼幫助：把小樹枝從車輪裡取出嗎？"
+      "text": "一根小樹枝卡住玩具的輪子，輪子轉不動了。我們可以輕輕把樹枝拿出來。為什麼這樣做有用？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/900f589618dc6ad23483a24d.wav",
+      "seconds": 8.8,
+      "transcript": "一根小樹枝卡住玩具的輪子，輪子轉不動了。我們可以輕輕把樹枝拿出來。為什麼這樣做有用？"
     },
     "A twig is stuck in the toy wheel. The twig stops it turning. We can gently take the twig out. Tell me how to help. A twig is stuck in the toy wheel. The twig stops it turning. We can gently take the twig out. Why would this help: Take the twig out of the wheel.": {
       "text": "有一根小枝卡在玩具車輪裡。這根小枝阻止它轉動。我們可以輕輕把小枝取出。告訴我怎麼幫忙。這樣為什麼有幫助：把小枝從車輪中取出。",
@@ -4280,11 +4264,10 @@
       "rawTranscript": "跟著琥珀燈走、保持靠近，怎麼會幫助我們安全出去？"
     },
     "Your lantern may get dim too. Make a plan to guide us out safely. How will following the amber lamps and staying close help us get out safely?": {
-      "text": "你的燈也可能變暗。請想個計畫帶我們安全走出去。沿著琥珀色燈跟著走、還有保持靠近，會如何幫助我們安全出去？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/015c14e3c447d4c4298aa94e.wav",
-      "seconds": 12.35,
-      "transcript": "你的燈也可能變暗。請想個計畫帶我們安全走出去。沿著琥珀色燈跟著走、還有保持靠近，會如何幫助我們安全出去？",
-      "rawTranscript": "你的燈也可能變暗。請想個計畫帶我們安全走出去。沿著琥珀色燈跟著走、還有保持靠近，會如何幫助我們安全出去？"
+      "text": "你的燈籠也可能變暗。想個辦法，帶大家安全走出去。跟著琥珀色的燈走，彼此靠近一點，為什麼會比較安全？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/a695d170fd4514d4bc38bfd1.wav",
+      "seconds": 10.05,
+      "transcript": "你的燈籠也可能變暗。想個辦法，帶大家安全走出去。跟著琥珀色的燈走，彼此靠近一點，為什麼會比較安全？"
     },
     "My paw hurts. Sharp crystals cover one path. The other path has smooth stones. Help me get out.": {
       "text": "我的爪子痛。尖銳的晶體覆蓋了一條路。另一條路有光滑的石子。幫我出去。",
@@ -4395,11 +4378,10 @@
       "rawTranscript": "什麼可以讓藤蔓變軟？是水還是石頭？"
     },
     "Offer me some water for the vine.": {
-      "text": "你能給我一些水，用在藤蔓身上嗎？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/aa84719a2c2384db14ab241b.wav",
-      "seconds": 3.15,
-      "transcript": "你能給我一些水，用在藤蔓身上嗎？",
-      "rawTranscript": "你能給我一些水，用在藤蔓身上嗎？"
+      "text": "給我一點水，好讓我澆在藤蔓上。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/e0482cf39ec4f6b43ecef1ba.wav",
+      "seconds": 3.2,
+      "transcript": "給我一點水，好讓我澆在藤蔓上。"
     },
     "What is holding my tail?": {
       "text": "是什麼在抓住我的尾巴？",
@@ -4468,11 +4450,10 @@
       "transcript": "雲狐向你揮手。"
     },
     "Say hello to your friend.": {
-      "text": "跟你的朋友打個招呼嗎？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/23202144643b07b19bb62043.wav",
-      "seconds": 2.05,
-      "transcript": "跟你的朋友打個招呼嗎？",
-      "rawTranscript": "跟你的朋友打個招呼嗎？"
+      "text": "跟朋友打個招呼。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/c41df8e422eb79d298497d34.wav",
+      "seconds": 1.75,
+      "transcript": "跟朋友打個招呼。"
     },
     "Cloud Fox is hungry. An apple is ready.": {
       "text": "雲狐很餓。一顆蘋果已經準備好。",
@@ -4482,11 +4463,10 @@
       "rawTranscript": "雲狐很餓。一顆蘋果已經準備好。"
     },
     "Give your friend the apple.": {
-      "text": "要把那顆蘋果給你的朋友嗎？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/78ff61a53739646f08997a26.wav",
-      "seconds": 2.4,
-      "transcript": "要把那顆蘋果給你的朋友嗎？",
-      "rawTranscript": "要把那顆蘋果給你的朋友嗎？"
+      "text": "把蘋果交給朋友。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/f3e14e050435cf85160f33fd.wav",
+      "seconds": 1.75,
+      "transcript": "把蘋果交給朋友。"
     },
     "Cloud Fox is thirsty. Clean water is in the jug.": {
       "text": "雲狐渴了。乾淨的水在水壺裡。",
@@ -4536,17 +4516,16 @@
       "rawTranscript": "我的水結冰了。現在是硬冰。"
     },
     "Tell Mist Otter how the sun can help.": {
-      "text": "告訴 Mist Otter 太陽可以如何幫助嗎？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/f19967237bced1b69edbdc29.wav",
-      "seconds": 3.65,
-      "transcript": "告訴 Mist Otter 太陽可以如何幫助嗎？",
-      "rawTranscript": "告訴 Mist Otter 太陽可以如何幫助嗎？"
+      "text": "告訴霧水獺，太陽能幫上什麼忙。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/0a91c88c7f0c868b48c0458f.wav",
+      "seconds": 3.15,
+      "transcript": "告訴霧水獺，太陽能幫上什麼忙。"
     },
     "Tell Mist Otter what is in the bowl.": {
-      "text": "告訴 Mist Otter 碗裡有什麼。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/9db99e5b7583236dcc3219c5.wav",
-      "seconds": 3.2,
-      "transcript": "告訴 Mist Otter 碗裡有什麼。"
+      "text": "告訴霧水獺，碗裡有什麼。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/903f2bce95923320f9824e91.wav",
+      "seconds": 3.45,
+      "transcript": "告訴霧水獺，碗裡有什麼。"
     },
     "Describe what changed in the bowl.": {
       "text": "請描述碗裡發生了什麼變化。",
@@ -4563,11 +4542,10 @@
       "rawTranscript": "我的朋友在霧裡迷路了。她能聽到我，但看不到我。"
     },
     "Tell Jade Owl what to do with the bell.": {
-      "text": "告訴 Jade Owl 要怎麼處理那個鈴鐺。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/e32d905cc846d405057183fc.wav",
+      "text": "告訴翡翠貓頭鷹，該怎麼用鈴鐺。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/c1ac5700634cb7398e493c5d.wav",
       "seconds": 3.1,
-      "transcript": "告訴 Jade Owl 要怎麼處理那個鈴鐺。",
-      "rawTranscript": "告訴 Jade Owl 要怎麼處理那個鈴鐺。"
+      "transcript": "告訴翡翠貓頭鷹，該怎麼用鈴鐺。"
     },
     "Tell Jade Owl why her friend needs help.": {
       "text": "告訴翡翠貓頭鷹，她的朋友需要幫助的原因是：她朋友在霧中迷路了，她雖然能聽到我，但看不到我。",
@@ -4657,11 +4635,10 @@
       "rawTranscript": "告訴風鶴怎麼安全地拿到它。"
     },
     "Tell Wind Crane where the feather is.": {
-      "text": "告訴 Wind Crane 羽毛在哪裡？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/b39f18c046c35cc590124d20.wav",
-      "seconds": 3.15,
-      "transcript": "告訴 Wind Crane 羽毛在哪裡？",
-      "rawTranscript": "告訴 Wind Crane 羽毛在哪裡？"
+      "text": "告訴風鶴，羽毛在哪裡。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/a6c5ddf96f43b2c0eb536a1e.wav",
+      "seconds": 2.8,
+      "transcript": "告訴風鶴，羽毛在哪裡。"
     },
     "Give Wind Crane the feather.": {
       "text": "把羽毛交給風鶴。",
@@ -4677,18 +4654,16 @@
       "rawTranscript": "有一塊大石頭堵住了小溪。水無法流進我的池塘。"
     },
     "Tell Pearl Koi how to move the rock.": {
-      "text": "告訴 Pearl Koi 如何移動這塊石頭。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/6feebab1426106ef2a745494.wav",
-      "seconds": 3.05,
-      "transcript": "告訴 Pearl Koi 如何移動這塊石頭。",
-      "rawTranscript": "告訴 Pearl Koi 如何移動這塊石頭。"
+      "text": "告訴珍珠錦鯉，怎麼把石頭移開。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/9bfd03c6d26aa2bee88b9cbc.wav",
+      "seconds": 3.3,
+      "transcript": "告訴珍珠錦鯉，怎麼把石頭移開。"
     },
     "Tell Pearl Koi what blocks the stream.": {
-      "text": "告訴 Pearl Koi 是什麼阻塞了小溪。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/1ac5d7e89783cfdd0d2f6a69.wav",
-      "seconds": 3.05,
-      "transcript": "告訴 Pearl Koi 是什麼阻塞了小溪。",
-      "rawTranscript": "告訴 Pearl Koi 是什麼阻塞了小溪。"
+      "text": "告訴珍珠錦鯉，是什麼堵住了小溪。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/d5472cbb17ac3eeac7f4648d.wav",
+      "seconds": 3.65,
+      "transcript": "告訴珍珠錦鯉，是什麼堵住了小溪。"
     },
     "Describe the stream after the rock moves.": {
       "text": "描述一下岩石移開後的小溪。",
@@ -4705,11 +4680,10 @@
       "rawTranscript": "竹林好暗。我看不到回家的小路。"
     },
     "Offer the lantern to Amber Beetle.": {
-      "text": "把燈籠交給 Amber Beetle 嗎？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/e0293a9f39db4de5d033a32f.wav",
-      "seconds": 3.1,
-      "transcript": "把燈籠交給 Amber Beetle 嗎？",
-      "rawTranscript": "把燈籠交給 Amber Beetle 嗎？"
+      "text": "把燈籠遞給琥珀甲蟲。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/abdcecbb837fdbdd0bbb1b01.wav",
+      "seconds": 2.65,
+      "transcript": "把燈籠遞給琥珀甲蟲。"
     },
     "Describe the bamboo grove.": {
       "text": "請描述這片竹林。",
@@ -4719,11 +4693,10 @@
       "rawTranscript": "請描述這片竹林。"
     },
     "Tell Amber Beetle what light helps it do.": {
-      "text": "告訴 Amber Beetle 哪種光可以幫助它做事。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/c5eab0bf672853a7eecd876b.wav",
-      "seconds": 3.6,
-      "transcript": "告訴 Amber Beetle 哪種光可以幫助它做事。",
-      "rawTranscript": "告訴 Amber Beetle 哪種光可以幫助它做事。"
+      "text": "告訴琥珀甲蟲，有了光，牠就能做什麼。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/06da50de8ff9c96934e4ca72.wav",
+      "seconds": 3.35,
+      "transcript": "告訴琥珀甲蟲，有了光，牠就能做什麼。"
     },
     "A rain drop made my letter wet. I want to keep the words safe.": {
       "text": "一滴雨把我的信弄濕了。我想把這些字保護好。",
@@ -4758,11 +4731,10 @@
       "rawTranscript": "雨水讓石階變得滑，我得慢慢走過去。"
     },
     "Tell Plum Turtle what can help.": {
-      "text": "告訴 Plum Turtle 有什麼可以幫忙。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/f78c95e30ef0ad3483db7898.wav",
-      "seconds": 3.3,
-      "transcript": "告訴 Plum Turtle 有什麼可以幫忙。",
-      "rawTranscript": "告訴 Plum Turtle 有什麼可以幫忙。"
+      "text": "告訴梅子龜，什麼能幫上忙。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/64b231842f317779198c4db4.wav",
+      "seconds": 2.8,
+      "transcript": "告訴梅子龜，什麼能幫上忙。"
     },
     "Tell Plum Turtle why the steps are slippery.": {
       "text": "告訴梅子龜，臺階為什麼會滑。",
@@ -4772,11 +4744,10 @@
       "rawTranscript": "告訴梅子龜，臺階為什麼會滑。"
     },
     "Tell Plum Turtle how to cross safely.": {
-      "text": "告訴Plum Turtle怎麼安全地跨過去。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/76d3d508ae973b261443217f.wav",
-      "seconds": 3.6,
-      "transcript": "告訴Plum Turtle怎麼安全地跨過去。",
-      "rawTranscript": "告訴Plum Turtle怎麼安全地跨過去。"
+      "text": "告訴梅子龜怎麼安全地跨過去。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/29616c3ec42739b309492767.wav",
+      "seconds": 2.95,
+      "transcript": "告訴梅子龜怎麼安全地跨過去。"
     },
     "My paws are muddy. I want to help make lunch.": {
       "text": "我的爪子很髒，帶著泥。我想幫忙做午餐。",
@@ -6008,11 +5979,10 @@
       "rawTranscript": "左邊的隧道鐘聲很清晰，右邊的隧道鐘聲很淡。比較這兩種聲音。"
     },
     "Tell Mist Otter which clue to follow.": {
-      "text": "告訴 Mist Otter 應該跟哪個線索。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/8b94b9d94c31deb28719bb2b.wav",
-      "seconds": 2.9,
-      "transcript": "告訴 Mist Otter 應該跟哪個線索。",
-      "rawTranscript": "告訴 Mist Otter 應該跟哪個線索。"
+      "text": "告訴霧水獺，該跟著哪個線索走。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/6e82d81916e3a74ab3328239.wav",
+      "seconds": 3.05,
+      "transcript": "告訴霧水獺，該跟著哪個線索走。"
     },
     "Explain why listening worked.": {
       "text": "解釋為什麼聆聽有效。",
@@ -6042,11 +6012,10 @@
       "rawTranscript": "比較五片葉子和兩片葉子。"
     },
     "Explain what Jade Owl should do.": {
-      "text": "說明 Jade Owl 應該做什麼。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/da4c8ca8088462b14cd80a86.wav",
-      "seconds": 2.75,
-      "transcript": "說明 Jade Owl 應該做什麼。",
-      "rawTranscript": "說明 Jade Owl 應該做什麼。"
+      "text": "說說翡翠貓頭鷹該怎麼做。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/5dd4e51605bc25a0ccc049fa.wav",
+      "seconds": 2.55,
+      "transcript": "說說翡翠貓頭鷹該怎麼做。"
     },
     "Round bean seeds and long rice seeds are mixed in one basket.": {
       "text": "圓豆種和長米種混在同一個籃子裡。",
@@ -6063,11 +6032,10 @@
       "rawTranscript": "請描述這兩個種子的形狀。"
     },
     "Tell Lantern Lynx how to sort them.": {
-      "text": "告訴 Lantern Lynx 要如何將它們分類。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/5233767e913664f045dd5b43.wav",
-      "seconds": 3.25,
-      "transcript": "告訴 Lantern Lynx 要如何將它們分類。",
-      "rawTranscript": "告訴 Lantern Lynx 要如何將它們分類。"
+      "text": "告訴燈籠猞猁，怎麼把它們分好類。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/d60a6d990396ffddd9770efc.wav",
+      "seconds": 3.45,
+      "transcript": "告訴燈籠猞猁，怎麼把它們分好類。"
     },
     "Explain why sorting helps.": {
       "text": "請解釋分揀為什麼有幫助。",
@@ -6152,11 +6120,10 @@
       "rawTranscript": "比較三個杯子和一個杯子。"
     },
     "Tell Dew Frog what to do.": {
-      "text": "告訴露水蛙要做什麼。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/95c51fe761807f5df2d43f69.wav",
-      "seconds": 2.55,
-      "transcript": "告訴露水蛙要做什麼。",
-      "rawTranscript": "告訴露水蛙要做什麼。"
+      "text": "告訴露蛙要做什麼。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/f02f327bffad5f8e3209a3b8.wav",
+      "seconds": 2.1,
+      "transcript": "告訴露蛙要做什麼。"
     },
     "The map shows the herb garden east of the red gate and beside the pond.": {
       "text": "這張地圖顯示草藥花園在紅門的東側，並且靠近池塘。",
@@ -6166,18 +6133,16 @@
       "rawTranscript": "這張地圖顯示草藥花園在紅門的東側，並且靠近池塘。"
     },
     "Tell Star Cat where the garden is.": {
-      "text": "告訴 Star Cat 花園在哪裡。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/6930ed694541f6129c1b8d89.wav",
-      "seconds": 2.75,
-      "transcript": "告訴 Star Cat 花園在哪裡。",
-      "rawTranscript": "告訴 Star Cat 花園在哪裡。"
+      "text": "告訴星貓，花園在哪裡。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/d2dae68e7bccfa85957d25ae.wav",
+      "seconds": 2.55,
+      "transcript": "告訴星貓，花園在哪裡。"
     },
     "Tell Star Cat which way to go.": {
-      "text": "告訴 Star Cat 哪一條路要走。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/1aabbbbccfa0b054f0bb3920.wav",
-      "seconds": 3.15,
-      "transcript": "告訴 Star Cat 哪一條路要走。",
-      "rawTranscript": "告訴 Star Cat 哪一條路要走。"
+      "text": "告訴星貓，該往哪邊走。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/975de56767100ea786de07bf.wav",
+      "seconds": 2.95,
+      "transcript": "告訴星貓，該往哪邊走。"
     },
     "Explain why the map helped.": {
       "text": "說明一下地圖為什麼有幫助。",
@@ -6201,11 +6166,10 @@
       "rawTranscript": "請描述一下遮蔽處的問題。"
     },
     "Tell Wind Crane how ropes help.": {
-      "text": "告訴 Wind Crane 繩子是如何有幫助的。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/cf24e23c8c3e44a19b994076.wav",
-      "seconds": 3.15,
-      "transcript": "告訴 Wind Crane 繩子是如何有幫助的。",
-      "rawTranscript": "告訴 Wind Crane 繩子是如何有幫助的。"
+      "text": "告訴風鶴，這些繩子有什麼用。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/f0356e3ac9307a1b759f4eb9.wav",
+      "seconds": 2.95,
+      "transcript": "告訴風鶴，這些繩子有什麼用。"
     },
     "Describe the shelter after using ropes.": {
       "text": "使用繩子之後，描述一下庇護所。",
@@ -6520,17 +6484,16 @@
       "rawTranscript": "選擇最強的信號並為它提供理由。"
     },
     "Describe how Mist Otter should ring it.": {
-      "text": "描述 Mist Otter 應該如何敲響它？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/ddf2981ce6762626342f7c8a.wav",
-      "seconds": 3.6,
-      "transcript": "描述 Mist Otter 應該如何敲響它。"
+      "text": "說說霧水獺該怎麼搖鈴。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/be75caa5a10392e4aaed7ff0.wav",
+      "seconds": 2.55,
+      "transcript": "說說霧水獺該怎麼搖鈴。"
     },
     "Choose the strongest signal and justify it. Describe how Mist Otter should ring it.": {
-      "text": "選擇最強的信號並為它做出合理說明。描述 Mist Otter 應該如何鳴響它。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/57a1d88dc9201081db7dae8a.wav",
-      "seconds": 7.95,
-      "transcript": "選擇最強的信號並為它做出合理說明。描述 Mist Otter 應該如何鳴響它。",
-      "rawTranscript": "選擇最強的信號並為它做出合理說明。描述 Mist Otter 應該如何鳴響它。"
+      "text": "選出最容易被注意到的訊號，說說你的理由。再告訴霧水獺該怎麼搖鈴。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/e72b5879b3d8562c3f030ddd.wav",
+      "seconds": 7,
+      "transcript": "選出最容易被注意到的訊號，說說你的理由。再告訴霧水獺該怎麼搖鈴。"
     },
     "One map piece shows a river beside the temple. Another shows the same river below a bridge.": {
       "text": "一張地圖碎片顯示一條河在寺廟旁邊。另一張顯示同一條河在橋下。",
@@ -6615,11 +6578,10 @@
       "rawTranscript": "河龜想要測試溫暖是否能讓種子更快發芽。"
     },
     "What question is River Turtle testing?": {
-      "text": "River Turtle 正在測試哪個問題？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/09b4f401a19bfa2365ab61de.wav",
-      "seconds": 2.95,
-      "transcript": "River Turtle 正在測試哪個問題？",
-      "rawTranscript": "River Turtle 正在測試哪個問題？"
+      "text": "河龜想用實驗弄清楚什麼？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/3f8befc4e20ef7e1acee6baa.wav",
+      "seconds": 3.05,
+      "transcript": "河龜想用實驗弄清楚什麼？"
     },
     "What should stay equal in both pots?": {
       "text": "在這兩個花盆中，什麼應該保持相同？",
@@ -6698,11 +6660,10 @@
       "rawTranscript": "解釋草怎麼幫助池塘。"
     },
     "Predict what will happen after grass grows.": {
-      "text": "雨後泥土流進池塘。你能預測草長出來之後會發生什麼事情嗎？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/98fe6355a65154b2ebf88f62.wav",
-      "seconds": 5.6,
-      "transcript": "雨後泥土流進池塘。你能預測草長出來之後會發生什麼事情嗎？",
-      "rawTranscript": "雨後泥土流進池塘。你能預測草長出來之後會發生什麼事情嗎？"
+      "text": "猜猜看，草長出來之後會發生什麼事。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/39a8fc68a9ab8b0571c28504.wav",
+      "seconds": 3.75,
+      "transcript": "猜猜看，草長出來之後會發生什麼事。"
     },
     "Explain how grass helps the pond. Predict what will happen after grass grows.": {
       "text": "解釋草怎麼幫助池塘。預測草長出來後會發生什麼事。",
@@ -6768,18 +6729,16 @@
       "rawTranscript": "旗子和雲可能會告訴風鶴什麼？"
     },
     "Give the safest plan for Wind Crane.": {
-      "text": "請給 Wind Crane 最安全的計畫？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/b7cd8f0a3d65d7d6e9e27ace.wav",
-      "seconds": 2.7,
-      "transcript": "請給 Wind Crane 最安全的計畫？",
-      "rawTranscript": "請給 Wind Crane 最安全的計畫？"
+      "text": "幫風鶴想個最安全的做法。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/b0e89dcd5372d85155a4e436.wav",
+      "seconds": 2.45,
+      "transcript": "幫風鶴想個最安全的做法。"
     },
     "What might the flags and clouds tell Wind Crane? Give the safest plan for Wind Crane.": {
-      "text": "旗子和雲可能在告訴 Wind Crane 什麼？請給出 Wind Crane 的最安全行動計劃。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/b372c43ec92ddf9d81da3cc3.wav",
-      "seconds": 6.7,
-      "transcript": "旗子和雲可能在告訴 Wind Crane 什麼？請給出 Wind Crane 的最安全行動計劃。",
-      "rawTranscript": "旗子和雲可能在告訴 Wind Crane 什麼？請給出 Wind Crane 的最安全行動計劃。"
+      "text": "看著旗子和雲，風鶴能發現什麼？幫牠想個最安全的做法。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/cd2ba03065d68753229b9b6c.wav",
+      "seconds": 5.75,
+      "transcript": "看著旗子和雲，風鶴能發現什麼？幫牠想個最安全的做法。"
     },
     "The low garden path floods after rain. The raised stone path stays dry. Rain clouds are coming, and I carry a paper invitation.": {
       "text": "低矮的花園小徑在雨後會淹水。被抬高的石板路保持乾燥。雨雲正在靠近，我手裡拿著一張紙頭邀請卡。",
@@ -6900,11 +6859,10 @@
       "rawTranscript": "哪個細節顯示問題是平衡，而不是有人碰到這個鍋子？"
     },
     "How could a wider base and shorter pot help?": {
-      "text": "更寬的底座和較短的工具罐如何幫助？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/940321d17a0bf03e05cd26af.wav",
-      "seconds": 3.55,
-      "transcript": "更寬的底座和較短的工具罐如何幫助？",
-      "rawTranscript": "更寬的底座和較短的工具罐如何幫助？"
+      "text": "如果底座寬一點、罐子矮一點，會有什麼好處？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/5b850920c11d8375db6f60fb.wav",
+      "seconds": 4.55,
+      "transcript": "如果底座寬一點、罐子矮一點，會有什麼好處？"
     },
     "The new pot stays upright with the same brushes. What evidence suggests our change helped?": {
       "text": "新的工具盆用同樣的刷子仍然保持直立。有哪些證據顯示我們的改變有幫助？",
@@ -6928,11 +6886,10 @@
       "rawTranscript": "小賢應該帶什麼東西來幫助雲狐？"
     },
     "What should Little Sage bring to help Moon Bunny see?": {
-      "text": "Little Sage 應該帶什麼來幫助月兔看見？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/7fc372105d56a80c5f046d05.wav",
-      "seconds": 3.75,
-      "transcript": "Little Sage 應該帶什麼來幫助月兔看見？",
-      "rawTranscript": "Little Sage 應該帶什麼來幫助月兔看見？"
+      "text": "小賢者應該帶什麼來幫助月兔看見？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/32e811af19186a37f9c1b0f1.wav",
+      "seconds": 3.3,
+      "transcript": "小賢者應該帶什麼來幫助月兔看見？"
     },
     "What can Leaf Deer use to keep the nest dry?": {
       "text": "葉鹿可以用什麼來讓鳥巢保持乾燥？",
@@ -6942,18 +6899,16 @@
       "rawTranscript": "葉鹿可以用什麼來讓鳥巢保持乾燥？"
     },
     "What should Little Sage bring to warm Fire Bird safely?": {
-      "text": "小聖應該帶什麼東西來安全地讓火鳥保暖？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/e422f062407a5f1c80dc3760.wav",
-      "seconds": 4.3,
-      "transcript": "小聖應該帶什麼東西來安全地讓火鳥保暖？",
-      "rawTranscript": "小聖應該帶什麼東西來安全地讓火鳥保暖？"
+      "text": "小賢者應該帶什麼東西來安全地讓火鳥保暖？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/a73d803159682c9d3757f523.wav",
+      "seconds": 3.95,
+      "transcript": "小賢者應該帶什麼東西來安全地讓火鳥保暖？"
     },
     "What should Lantern Lynx bring for the sparrow to eat?": {
-      "text": "Lantern Lynx 應該帶什麼給麻雀吃？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/b41d72d7356cb2071ba38b26.wav",
-      "seconds": 3.6,
-      "transcript": "Lantern Lynx 應該帶什麼給麻雀吃？",
-      "rawTranscript": "Lantern Lynx 應該帶什麼給麻雀吃？"
+      "text": "燈籠猞猁該帶什麼給麻雀吃？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/212476cc3c9e3894237e1117.wav",
+      "seconds": 2.65,
+      "transcript": "燈籠猞猁該帶什麼給麻雀吃？"
     },
     "What can River Turtle use to fix the nest?": {
       "text": "河龜可以用什麼來修補巢穴？",
@@ -6963,11 +6918,10 @@
       "rawTranscript": "河龜可以用什麼來修補巢穴？"
     },
     "What should Little Sage bring to fill Dew Frog's pond?": {
-      "text": "Little Sage 應該 帶什麼 來 填滿 Dew Frog 的 池塘？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/2d1703aea78887cefd519f19.wav",
-      "seconds": 5.4,
-      "transcript": "Little Sage 應該 帶什麼 來 填滿 Dew Frog 的 池塘？",
-      "rawTranscript": "Little Sage 應該 帶什麼 來 填滿 Dew Frog 的 池塘？"
+      "text": "小賢者該帶什麼，才能把露蛙的池塘裝滿？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/7c024a69a46906d8a7b66897.wav",
+      "seconds": 4.15,
+      "transcript": "小賢者該帶什麼，才能把露蛙的池塘裝滿？"
     },
     "What should Little Sage put in Peach Panda's basket?": {
       "text": "小賢者該把什麼放進桃熊貓的籃子裡？",
@@ -6977,11 +6931,10 @@
       "rawTranscript": "小賢者該把什麼放進桃熊貓的籃子裡？"
     },
     "What should Little Sage bring to help Snow Lamb stay warm?": {
-      "text": "小聖該帶什麼給雪羊，讓她保持溫暖？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/979ac1447bf0100138150985.wav",
-      "seconds": 3.75,
-      "transcript": "小聖該帶什麼給雪羊，讓她保持溫暖？",
-      "rawTranscript": "小聖該帶什麼給雪羊，讓她保持溫暖？"
+      "text": "小賢者該帶什麼給雪羊，讓她保持溫暖？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/5fdfc822ed047733549ebfbb.wav",
+      "seconds": 4.05,
+      "transcript": "小賢者該帶什麼給雪羊，讓她保持溫暖？"
     },
     "What will help Glowtail see the path?": {
       "text": "什麼可以幫助亮尾巴看清道路？",
@@ -7012,18 +6965,16 @@
       "rawTranscript": "要讓石熊寶寶搬動這扇門，最安全的方法是什麼？"
     },
     "What can safely melt the ice for Mist Otter?": {
-      "text": "有什麼可以安全融化 Mist Otter 的冰？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/3dfafe759c3755972b9aed85.wav",
-      "seconds": 3.15,
-      "transcript": "有什麼可以安全融化 Mist Otter 的冰？",
-      "rawTranscript": "有什麼可以安全融化 Mist Otter 的冰？"
+      "text": "用什麼能安全地融化霧水獺的冰？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/4fdfbaea5df4f8b63146ed95.wav",
+      "seconds": 3.45,
+      "transcript": "用什麼能安全地融化霧水獺的冰？"
     },
     "What should Jade Owl use to help her friend find the path?": {
-      "text": "Jade Owl 應該用什麼幫助她的朋友找到道路？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/667c53f915251e7a3710f1e5.wav",
-      "seconds": 4.1,
-      "transcript": "Jade Owl 應該用什麼幫助她的朋友找到道路？",
-      "rawTranscript": "Jade Owl 應該用什麼幫助她的朋友找到道路？"
+      "text": "翡翠貓頭鷹可以用什麼幫朋友找到路？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/ca37c3b86aa77962a28bfc89.wav",
+      "seconds": 3.45,
+      "transcript": "翡翠貓頭鷹可以用什麼幫朋友找到路？"
     },
     "What should Bamboo Panda use to reach the scroll safely?": {
       "text": "竹熊貓應該用什麼方式才能安全地拿到那捲軸？",
@@ -7033,18 +6984,16 @@
       "rawTranscript": "竹熊貓應該用什麼方式才能安全地拿到那捲軸？"
     },
     "What can Little Sage use to bring the kite down safely?": {
-      "text": "Little Sage 可以用什麼把風箏安全地拿下來？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/ccca6190c184891a7c71a290.wav",
-      "seconds": 3.75,
-      "transcript": "Little Sage 可以用什麼把風箏安全地拿下來？",
-      "rawTranscript": "Little Sage 可以用什麼把風箏安全地拿下來？"
+      "text": "小賢者可以用什麼把風箏安全地拿下來？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/e1eae71050009106f7d91960.wav",
+      "seconds": 3.6,
+      "transcript": "小賢者可以用什麼把風箏安全地拿下來？"
     },
     "What should Little Sage use to pick up the feather safely?": {
-      "text": "Little Sage應該用什麼東西來安全地撿起那根羽毛？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/7f9194abd734d07e68253846.wav",
-      "seconds": 4.05,
-      "transcript": "Little Sage應該用什麼東西來安全地撿起那根羽毛？",
-      "rawTranscript": "Little Sage應該用什麼東西來安全地撿起那根羽毛？"
+      "text": "小賢者應該用什麼東西來安全地撿起那根羽毛？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/a98577a64e58cbdec9607643.wav",
+      "seconds": 4.5,
+      "transcript": "小賢者應該用什麼東西來安全地撿起那根羽毛？"
     },
     "What should Little Sage use to move the rock safely?": {
       "text": "小賢應該用什麼來安全地移動石頭？",
@@ -7068,11 +7017,10 @@
       "rawTranscript": "小賢應該用什麼來把雲朵小狗的信弄乾？\n\n"
     },
     "What should Little Sage bring to make the steps safer?": {
-      "text": "小聖該帶什麼東西來讓階梯更安全？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/e6c2ee294bd24d5df44e7951.wav",
-      "seconds": 3.6,
-      "transcript": "小聖該帶什麼東西來讓階梯更安全？",
-      "rawTranscript": "小聖該帶什麼東西來讓階梯更安全？"
+      "text": "小賢者該帶什麼東西來讓階梯更安全？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/37ff429cb2ed87f1f9ba0eee.wav",
+      "seconds": 3.75,
+      "transcript": "小賢者該帶什麼東西來讓階梯更安全？"
     },
     "What should we do before making lunch?": {
       "text": "我們在做午餐前應該做什麼？",
@@ -7117,11 +7065,10 @@
       "rawTranscript": "我們該如何找到那個藏起來的風鈴？"
     },
     "How can Crystal Snail get into the garden?": {
-      "text": "Crystal Snail 要怎麼進入花園？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/955bc6c08970323a7e36a171.wav",
-      "seconds": 2.85,
-      "transcript": "Crystal Snail 要怎麼進入花園？",
-      "rawTranscript": "Crystal Snail 要怎麼進入花園？"
+      "text": "水晶蝸牛要怎麼進花園？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/5163450c7f8d92cb407d73b3.wav",
+      "seconds": 2.6,
+      "transcript": "水晶蝸牛要怎麼進花園？"
     },
     "How can we hold the gift box closed?": {
       "text": "我們要如何把禮物盒蓋著並保持關閉？",
@@ -7131,11 +7078,10 @@
       "rawTranscript": "我們要如何把禮物盒蓋著並保持關閉？"
     },
     "How can Lotus Duck bring the toy back?": {
-      "text": "我要怎麼讓Lotus Duck把這個玩具帶回來？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/890b9a49024a65d22f401fc5.wav",
-      "seconds": 3.25,
-      "transcript": "我要怎麼讓Lotus Duck把這個玩具帶回來？",
-      "rawTranscript": "我要怎麼讓Lotus Duck把這個玩具帶回來？"
+      "text": "我要怎麼讓蓮花鴨把這個玩具帶回來？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/1916b676ced0f54a642beb15.wav",
+      "seconds": 3.45,
+      "transcript": "我要怎麼讓蓮花鴨把這個玩具帶回來？"
     },
     "What can move the bead toward us?": {
       "text": "什麼可以把珠子往我們這裡移動？",
@@ -7355,18 +7301,16 @@
       "rawTranscript": "石熊寶寶應該拿掉什麼，才能讓推車輕很多？"
     },
     "How can Mist Otter find the tunnel that leads to the bell?": {
-      "text": "霧鱔要怎麼找到通往鈴鐺的隧道？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/f82bcfc901ef951a4baa1884.wav",
-      "seconds": 2.95,
-      "transcript": "霧鱔要怎麼找到通往鈴鐺的隧道？",
-      "rawTranscript": "霧鱔要怎麼找到通往鈴鐺的隧道？"
+      "text": "霧水獺要怎麼找到通往鈴鐺的隧道？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/01c1496e1781e25879a0016f.wav",
+      "seconds": 3.7,
+      "transcript": "霧水獺要怎麼找到通往鈴鐺的隧道？"
     },
     "What should Jade Owl do before making the tea?": {
-      "text": "在做茶之前，Jade Owl 應該先做什麼？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/671c5de7465a0dec6d684187.wav",
-      "seconds": 4,
-      "transcript": "在做茶之前，Jade Owl 應該先做什麼？",
-      "rawTranscript": "在做茶之前，Jade Owl 應該先做什麼？"
+      "text": "泡茶前，翡翠貓頭鷹要先做什麼？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/550d277080a9780e027efa9f.wav",
+      "seconds": 3.45,
+      "transcript": "泡茶前，翡翠貓頭鷹要先做什麼？"
     },
     "What is the best way to prepare the seeds for two garden beds?": {
       "text": "要為兩個菜園花床準備種子，最佳方式是什麼？",
@@ -7612,11 +7556,10 @@
       "rawTranscript": "你找到小狗了。點選回家。我們會一起走回家。"
     },
     "Cloud Pup is home and safe. Tap the gift.": {
-      "text": "Cloud Pup已經回家而且很安全。點一下禮物。",
-      "url": "/assets/cultivation/speech-zh-TW-v1/f9a36f21c11ecaa2684e7ed4.wav",
-      "seconds": 4.5,
-      "transcript": "Cloud Pup已經回家而且很安全。點一下禮物。",
-      "rawTranscript": "Cloud Pup已經回家而且很安全。點一下禮物。"
+      "text": "雲朵小狗已經回家而且很安全。點一下禮物。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/5213f94029290cb9bdf6de1c.wav",
+      "seconds": 4.7,
+      "transcript": "雲朵小狗已經回家而且很安全。點一下禮物。"
     },
     "You helped a friend. Now let us explore your island, one step at a time.": {
       "text": "你幫助過一位朋友。現在讓我們一步一步探索你的島嶼。",
@@ -8234,10 +8177,10 @@
       "transcript": "你應該帶什麼，才能安全地讓火鳥保暖？"
     },
     "What should you bring to fill Dew Frog's pond?": {
-      "text": "你應該帶什麼來填滿 Dew Frog 的池塘？",
-      "url": "/assets/cultivation/speech-zh-TW-v1/4623b5291b717161b97a3039.wav",
-      "seconds": 3.35,
-      "transcript": "你應該帶什麼來填滿 Dew Frog 的池塘？"
+      "text": "你該帶什麼，才能把露蛙的池塘裝滿？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/1222ae8fca009ca594269a75.wav",
+      "seconds": 3.1,
+      "transcript": "你該帶什麼，才能把露蛙的池塘裝滿？"
     },
     "What should you put in Peach Panda's basket?": {
       "text": "你該把什麼放進桃熊貓的籃子裡？",
@@ -8286,6 +8229,444 @@
       "url": "/assets/cultivation/speech-zh-TW-v1/7f1cf5701001e7e10c98cf35.wav",
       "seconds": 2.9,
       "transcript": "你該帶什麼東西來讓階梯更安全？"
+    },
+    "My paw hurts. One path is sharp. One is smooth.": {
+      "text": "我的腳掌好痛。一條路上有尖尖的石頭，另一條路很平滑。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/622861065f5838ca167a09c1.wav",
+      "seconds": 6,
+      "transcript": "我的腳掌好痛。一條路上有尖尖的石頭，另一條路很平滑。"
+    },
+    "My tail light is weak. It is dark, and I cannot see the path.": {
+      "text": "我尾巴上的光好微弱。四周很暗，我看不清路。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/9d06657d134aac4890e4805f.wav",
+      "seconds": 4.85,
+      "transcript": "我尾巴上的光好微弱。四周很暗，我看不清路。"
+    },
+    "What can we step on to keep our socks dry?": {
+      "text": "我們可以踩在什麼上面，讓襪子保持乾爽？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/2edc980839ab5207401d46a3.wav",
+      "seconds": 3.55,
+      "transcript": "我們可以踩在什麼上面，讓襪子保持乾爽？"
+    },
+    "I am thirsty after our walk. What can I drink?": {
+      "text": "走了這麼久，我好渴。我可以喝什麼？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/8ee7c67e152eef3b45402b1d.wav",
+      "seconds": 3.3,
+      "transcript": "走了這麼久，我好渴。我可以喝什麼？"
+    },
+    "The path is dark tonight. What can we carry for light?": {
+      "text": "今晚小路好暗。我們可以拿什麼來照路？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/5f7e8921524e50d3a3587440.wav",
+      "seconds": 3.5,
+      "transcript": "今晚小路好暗。我們可以拿什麼來照路？"
+    },
+    "Rain is falling on my nest. What can cover it?": {
+      "text": "雨滴落在我的巢上。可以用什麼蓋住它？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/4f0cc4dde55c43278985e736.wav",
+      "seconds": 4,
+      "transcript": "雨滴落在我的巢上。可以用什麼蓋住它？"
+    },
+    "I am shivering in the cold. What can keep me warm?": {
+      "text": "我冷得發抖。用什麼可以讓我暖起來？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/02949988d15ca25377158ba8.wav",
+      "seconds": 3.5,
+      "transcript": "我冷得發抖。用什麼可以讓我暖起來？"
+    },
+    "Our little bird is hungry. What can we offer it?": {
+      "text": "小鳥餓了。我們可以拿什麼給牠吃？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/2b5a6268c3f4a2f39283041a.wav",
+      "seconds": 3.25,
+      "transcript": "小鳥餓了。我們可以拿什麼給牠吃？"
+    },
+    "My nest has a hole. What can we build with?": {
+      "text": "我的巢破了一個洞。我們可以用什麼補起來？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/bac4b06a050e67b8cc065b36.wav",
+      "seconds": 3.7,
+      "transcript": "我的巢破了一個洞。我們可以用什麼補起來？"
+    },
+    "Our flowers look thirsty today. What do they need to grow?": {
+      "text": "花兒好像渴了。它們需要什麼才能長大？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/7814dcde9a16865f7b51c932.wav",
+      "seconds": 3.95,
+      "transcript": "花兒好像渴了。它們需要什麼才能長大？"
+    },
+    "My friends are coming over. Which fruit can we share?": {
+      "text": "朋友們要來了。我們可以分什麼水果給大家？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/5ec0e63b948a421ce6c08905.wav",
+      "seconds": 3.45,
+      "transcript": "朋友們要來了。我們可以分什麼水果給大家？"
+    },
+    "The wind feels cold today. What can warm my neck?": {
+      "text": "今天的風好冷。什麼可以讓我的脖子暖起來？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/5a55ff70638ecb42cb634d24.wav",
+      "seconds": 4.45,
+      "transcript": "今天的風好冷。什麼可以讓我的脖子暖起來？"
+    },
+    "I feel hot out here. What is making me hot?": {
+      "text": "我在外面覺得好熱。是什麼讓我這麼熱？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/3ef3ab225e62923cd7b6b3d0.wav",
+      "seconds": 3.75,
+      "transcript": "我在外面覺得好熱。是什麼讓我這麼熱？"
+    },
+    "We are done exploring today. Where should we go now?": {
+      "text": "今天的冒險結束了。我們現在該去哪裡？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/163788b37a8ba4926fe3ecce.wav",
+      "seconds": 3.5,
+      "transcript": "今天的冒險結束了。我們現在該去哪裡？"
+    },
+    "Look at the flowers along our trail. What color are they?": {
+      "text": "看看小路旁當記號的花。它們是什麼顏色？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/8715de2e92bd902056e757ab.wav",
+      "seconds": 3.9,
+      "transcript": "看看小路旁當記號的花。它們是什麼顏色？"
+    },
+    "Look at our picture clue. Which picture should go first?": {
+      "text": "看看圖畫線索。哪張圖該放在第一個？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/c5c20d8c7ad182be2ed2b91f.wav",
+      "seconds": 3.6,
+      "transcript": "看看圖畫線索。哪張圖該放在第一個？"
+    },
+    "Part of the bridge is broken. What can fix it?": {
+      "text": "橋有一部分壞了。可以用什麼修？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/d44d8fec8bdda98bcee62977.wav",
+      "seconds": 3.45,
+      "transcript": "橋有一部分壞了。可以用什麼修？"
+    },
+    "The little pup is lost. Where should we take it?": {
+      "text": "小狗迷路了。我們該帶牠去哪裡？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/28f87bded70a858ccd771836.wav",
+      "seconds": 2.65,
+      "transcript": "小狗迷路了。我們該帶牠去哪裡？"
+    },
+    "I am ready for my snack. Which food do I want?": {
+      "text": "點心時間到了。我想吃什麼？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/63c472f09d7f95d6dd9835bc.wav",
+      "seconds": 2.8,
+      "transcript": "點心時間到了。我想吃什麼？"
+    },
+    "I need to rest after walking. How do I feel?": {
+      "text": "走完路我想休息一下。你覺得我怎麼了？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/7cd9c1c133d5c1376dac684b.wav",
+      "seconds": 3.35,
+      "transcript": "走完路我想休息一下。你覺得我怎麼了？"
+    },
+    "It is time for bed now. Where can I sleep?": {
+      "text": "該睡覺了。我可以在哪裡睡？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/fc4e974f00e17e90cf071b90.wav",
+      "seconds": 4.55,
+      "transcript": "該睡覺了。我可以在哪裡睡？"
+    },
+    "I cannot read our directions. What am I holding upside down?": {
+      "text": "我看不懂路線。手上什麼東西拿反了？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/3498b0fb09c5e5e26c6217bc.wav",
+      "seconds": 3.45,
+      "transcript": "我看不懂路線。手上什麼東西拿反了？"
+    },
+    "I only have one mitten. Where is the other one?": {
+      "text": "我手上只有一隻連指手套。另一隻在哪裡？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/26421d9c11993fbb0ce63fc2.wav",
+      "seconds": 3.65,
+      "transcript": "我手上只有一隻連指手套。另一隻在哪裡？"
+    },
+    "Something I wear is caught outside. What is on the twig?": {
+      "text": "我穿戴的東西被勾住了。小樹枝上勾著什麼？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/0199c62d102489ee42897e11.wav",
+      "seconds": 3.8,
+      "transcript": "我穿戴的東西被勾住了。小樹枝上勾著什麼？"
+    },
+    "My boots are getting the floor dirty. Where can I wipe them?": {
+      "text": "我的靴子弄髒了地板。我可以在哪裡擦靴底？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/d7c3ee5d11276326034d86ba.wav",
+      "seconds": 4.15,
+      "transcript": "我的靴子弄髒了地板。我可以在哪裡擦靴底？"
+    },
+    "We are ready to paint together. What color shall we use?": {
+      "text": "我們準備好一起畫畫了。要用什麼顏色？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/ae2804b9ad8b32ebfd4e15f3.wav",
+      "seconds": 3.7,
+      "transcript": "我們準備好一起畫畫了。要用什麼顏色？"
+    },
+    "Look on the ground by the pole. What fell down?": {
+      "text": "看看桿子旁邊的地上。什麼東西掉下來了？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/5b95c4a87436ffc64ab70fb6.wav",
+      "seconds": 3.7,
+      "transcript": "看看桿子旁邊的地上。什麼東西掉下來了？"
+    },
+    "Our cart cannot roll any farther. What is blocking the way?": {
+      "text": "推車推不動了。什麼擋住了路？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/7f79a5f270a9c3d8a375e131.wav",
+      "seconds": 3.65,
+      "transcript": "推車推不動了。什麼擋住了路？"
+    },
+    "The water is too deep here. What can we cross?": {
+      "text": "這裡的水太深了。我們可以從哪裡過去？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/c2a91d2bddb16829346bf7c9.wav",
+      "seconds": 3.7,
+      "transcript": "這裡的水太深了。我們可以從哪裡過去？"
+    },
+    "Look inside the basket before we pack. What covers the bottom?": {
+      "text": "裝東西前，看看籃子裡面。底下墊了什麼？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/762b7a2d1923b3c68094f4a9.wav",
+      "seconds": 4.1,
+      "transcript": "裝東西前，看看籃子裡面。底下墊了什麼？"
+    },
+    "The seed is in a dark spot. What does it need?": {
+      "text": "種子在暗暗的地方。它需要什麼？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/9d51ece94f0f4b863c89312f.wav",
+      "seconds": 3.2,
+      "transcript": "種子在暗暗的地方。它需要什麼？"
+    },
+    "Look up at the branch above us. What is caught there?": {
+      "text": "抬頭看看樹枝。什麼東西卡在那裡？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/8a76dfbfdae74fccf0e0e326.wav",
+      "seconds": 3.9,
+      "transcript": "抬頭看看樹枝。什麼東西卡在那裡？"
+    },
+    "We must cross this puddle. What can we step on?": {
+      "text": "我們得穿過這個水窪。可以踩在哪裡？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/1eb0ed9753e17720050464b0.wav",
+      "seconds": 3.2,
+      "transcript": "我們得穿過這個水窪。可以踩在哪裡？"
+    },
+    "Before you taste the soup, tell me how it feels.": {
+      "text": "喝湯前，告訴我這碗湯摸起來怎麼樣。",
+      "url": "/assets/cultivation/speech-zh-TW-v1/c1592337d7552eda3e39771e.wav",
+      "seconds": 3.7,
+      "transcript": "喝湯前，告訴我這碗湯摸起來怎麼樣。"
+    },
+    "It has started to rain. What must we keep dry?": {
+      "text": "開始下雨了。我們得保護什麼，別讓它淋濕？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/bb5230c8f53309946f07c897.wav",
+      "seconds": 3.85,
+      "transcript": "開始下雨了。我們得保護什麼，別讓它淋濕。"
+    },
+    "We need a ribbon for our work. Which color is right?": {
+      "text": "我們需要一條緞帶。要哪種顏色？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/06edad192de7f711acda2089.wav",
+      "seconds": 3.5,
+      "transcript": "我們需要一條緞帶。要哪種顏色？"
+    },
+    "Be quiet by the bell. Which animal is sleeping here?": {
+      "text": "在鈴鐺旁要小聲一點。哪種動物正在睡覺？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/7b18a1cc2271c48ebb5a4bd3.wav",
+      "seconds": 4.15,
+      "transcript": "在鈴鐺旁要小聲一點。哪種動物正在睡覺？"
+    },
+    "Leaves are all over the path. What can sweep them away?": {
+      "text": "小路上滿是葉子。可以用什麼掃走它們？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/671c19fe5dfe4fef0429e0d7.wav",
+      "seconds": 4.45,
+      "transcript": "小路上滿是葉子。可以用什麼掃走它們？"
+    },
+    "Look inside the cup before drinking. What made it dirty?": {
+      "text": "喝之前先看看杯子裡。什麼把杯子弄髒了？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/4364b8ccf40223ee2cd05b56.wav",
+      "seconds": 3.7,
+      "transcript": "喝之前先看看杯子裡。什麼把杯子弄髒了？"
+    },
+    "My friend left something behind. What should I give back?": {
+      "text": "朋友落了一樣東西。我該把什麼還給朋友？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/99f58487781a0a3b9ae60e10.wav",
+      "seconds": 3.55,
+      "transcript": "朋友落了一樣東西。我該把什麼還給朋友？"
+    },
+    "My friend is cold at night. What can keep them warm?": {
+      "text": "朋友晚上覺得冷。什麼可以幫朋友保暖？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/767a47229e364d6af6c6d964.wav",
+      "seconds": 4.25,
+      "transcript": "朋友晚上覺得冷。什麼可以幫朋友保暖？"
+    },
+    "I cannot reach something on the shelf. What is too high?": {
+      "text": "架子上有東西我拿不到。什麼放得太高了？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/e9b42ca5de78cb3a5fe5475d.wav",
+      "seconds": 4,
+      "transcript": "架子上有東西我拿不到。什麼放得太高了？"
+    },
+    "Look through the open gate. Which animal is in the garden?": {
+      "text": "從開著的門往裡看。哪種動物在花園裡？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/6cd6bf3e66cd3eb3cb6a295a.wav",
+      "seconds": 4.35,
+      "transcript": "從開著的門往裡看。哪種動物在花園裡？"
+    },
+    "This fruit is still dirty. What should we wash first?": {
+      "text": "這個水果有點髒。我們要先洗什麼？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/b5656d2b3a55ef7446339c56.wav",
+      "seconds": 3.75,
+      "transcript": "這個水果有點髒。我們要先洗什麼？"
+    },
+    "It is cool in this spot. What is making the shade?": {
+      "text": "這個地方好涼。是什麼遮住了陽光？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/906785470afc6aecf0ad0199.wav",
+      "seconds": 3.25,
+      "transcript": "這個地方好涼。是什麼遮住了陽光？"
+    },
+    "Our little boat feels heavy. What has got inside it?": {
+      "text": "我們的小船變重了。什麼跑進船裡了？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/36667444c4e5abee3b6b295d.wav",
+      "seconds": 3.5,
+      "transcript": "我們的小船變重了。什麼跑進船裡了？"
+    },
+    "The tip broke off my pencil. What can fix it?": {
+      "text": "我的鉛筆尖斷了。可以用什麼修好？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/a0006b2c509baa2ae8ed78b3.wav",
+      "seconds": 3.15,
+      "transcript": "我的鉛筆尖斷了。可以用什麼修好？"
+    },
+    "My paws are wet after washing. What can dry them?": {
+      "text": "我的腳掌洗完還是濕的。可以用什麼擦乾？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/fdb6525f95acdaca729d5662.wav",
+      "seconds": 4.55,
+      "transcript": "我的腳掌洗完還是濕的。可以用什麼擦乾？"
+    },
+    "Our picnic napkins keep flying away. What is blowing them?": {
+      "text": "野餐用的餐巾一直飛走。是什麼把它們吹走？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/c58d4c49105e344cab61076e.wav",
+      "seconds": 4.35,
+      "transcript": "野餐用的餐巾一直飛走。是什麼把它們吹走？"
+    },
+    "It is hard to see the steps. What can light them?": {
+      "text": "這裡看不清楚階梯。可以用什麼照亮它們？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/75a6561aca2fe21dd3bbef91.wav",
+      "seconds": 4.4,
+      "transcript": "這裡看不清楚階梯。可以用什麼照亮它們？"
+    },
+    "Check the ticket before we board. What color is our train?": {
+      "text": "上車前看看車票。我們要搭什麼顏色的火車？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/461042af3190753d9bdf4b50.wav",
+      "seconds": 4.5,
+      "transcript": "上車前看看車票。我們要搭什麼顏色的火車？"
+    },
+    "Look at the front of my coat. What is loose?": {
+      "text": "看看我外套的前面。什麼東西鬆了？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/09f67e666082f7d325076516.wav",
+      "seconds": 3.25,
+      "transcript": "看看我外套的前面。什麼東西鬆了？"
+    },
+    "Let us move away from the nest. Which animals need space?": {
+      "text": "我們離巢遠一點吧。哪些動物需要一些空間？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/b26016f9f8eec4a6533a8a9c.wav",
+      "seconds": 3.85,
+      "transcript": "我們離巢遠一點吧。哪些動物需要一些空間？"
+    },
+    "There is enough for us both. What food can we share?": {
+      "text": "這些夠我們兩個吃。我們可以分享什麼食物？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/b58a8f64ec291052d6ab0a95.wav",
+      "seconds": 3.7,
+      "transcript": "這些夠我們兩個吃。我們可以分享什麼食物？"
+    },
+    "Check the clock and our plan. What time do we meet?": {
+      "text": "看看時鐘，再想想約好的時間。我們幾點見？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/ede3700fd101b78c86a26fe7.wav",
+      "seconds": 4.7,
+      "transcript": "看看時鐘，再想想約好的時間。我們幾點見？"
+    },
+    "Look at the tip of my brush. What color is there?": {
+      "text": "看看我的畫筆尖。上面是什麼顏色？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/ec06e1eff17a04245931be17.wav",
+      "seconds": 3.6,
+      "transcript": "看看我的畫筆尖。上面是什麼顏色？"
+    },
+    "I want to throw this snowball. Where should I aim?": {
+      "text": "我想丟這顆雪球。應該瞄準哪裡？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/c4615a41595bac9364ad4e2b.wav",
+      "seconds": 3.55,
+      "transcript": "我想丟這顆雪球。應該瞄準哪裡？"
+    },
+    "Help me find the matching boot. Which color do we need?": {
+      "text": "幫我找能配成一雙的靴子。我們需要什麼顏色？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/c89e2fdcdedbac463c50e28c.wav",
+      "seconds": 4.2,
+      "transcript": "幫我找能配成一雙的靴子。我們需要什麼顏色？"
+    },
+    "We want to close this jar. What can go on top?": {
+      "text": "我們想把罐子蓋起來。上面可以蓋什麼？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/fc50d00abffca3847bdcbae5.wav",
+      "seconds": 3.75,
+      "transcript": "我們想把罐子蓋起來。上面可以蓋什麼？"
+    },
+    "Listen to the music again. Is it loud or quiet?": {
+      "text": "再聽一次。音樂現在大聲還是小聲？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/b14c994bc7d9756405787f4e.wav",
+      "seconds": 3.7,
+      "transcript": "再聽一次。音樂現在大聲還是小聲？"
+    },
+    "We are looking for the pond. Which way should we turn?": {
+      "text": "我們正在找池塘。該往哪邊轉？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/f5fbfcc4240084c6c4291a12.wav",
+      "seconds": 3.65,
+      "transcript": "我們正在找池塘。該往哪邊轉？"
+    },
+    "We want equal shares. How many cookies does each friend get?": {
+      "text": "我們想公平地分餅乾。每個朋友分到幾塊？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/8e21858b87d5eeb8ccf8ee51.wav",
+      "seconds": 4.45,
+      "transcript": "我們想公平地分餅乾。每個朋友分到幾塊？"
+    },
+    "Our ball is flat. What can we use to fill it?": {
+      "text": "我們的球扁了。可以用什麼把球打飽？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/97266cf3834c3b4414b043b6.wav",
+      "seconds": 3.3,
+      "transcript": "我們的球扁了。可以用什麼把球打飽？"
+    },
+    "My glasses are dirty. What can I use to clean them?": {
+      "text": "我的眼鏡髒了。可以用什麼擦乾淨？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/26064f1ac11f4eb6efd97c05.wav",
+      "seconds": 3.7,
+      "transcript": "我的眼鏡髒了。可以用什麼擦乾淨？"
+    },
+    "Our sand keeps falling apart. What can help it stick?": {
+      "text": "沙子一直散開。用什麼能讓沙子黏在一起？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/a56175d0bb88ecda764a9da0.wav",
+      "seconds": 4.1,
+      "transcript": "沙子一直散開。用什麼能讓沙子黏在一起？"
+    },
+    "Look on the ground under the tree. Which fruit fell down?": {
+      "text": "看看樹下的地面。什麼水果掉下來了？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/60c6c9dc6cf8199d8f21ef50.wav",
+      "seconds": 4,
+      "transcript": "看看樹下的地面。什麼水果掉下來了？"
+    },
+    "It is raining outside. What can keep my clothes dry?": {
+      "text": "外面下雨了。什麼可以讓我的衣服保持乾爽？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/1c35f871b867316d5b381743.wav",
+      "seconds": 3.95,
+      "transcript": "外面下雨了。什麼可以讓我的衣服保持乾爽？"
+    },
+    "Our wheel will not turn. What is stuck inside it?": {
+      "text": "我們的輪子轉不動了。裡面卡了什麼？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/443e893491ea3938e119617f.wav",
+      "seconds": 3.85,
+      "transcript": "我們的輪子轉不動了。裡面卡了什麼？"
+    },
+    "My paw hurts when I walk. Which path should I take?": {
+      "text": "我的腳掌走起路來好痛。我該走哪條路？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/9eb1a2cdcf9d76011b335082.wav",
+      "seconds": 3.6,
+      "transcript": "我的腳掌走起路來好痛。我該走哪條路？"
+    },
+    "The vine is tight around my tail. What can soften it?": {
+      "text": "藤蔓纏緊了我的尾巴。什麼可以讓藤蔓變軟？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/cdf039a919486b8b8ef7c283.wav",
+      "seconds": 4,
+      "transcript": "藤蔓纏緊了我的尾巴。什麼可以讓藤蔓變軟？"
+    },
+    "This box needs to go home. What color door is right?": {
+      "text": "這個箱子要送到家。要找什麼顏色的門？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/778a8c46543abbbb6bfc5b8a.wav",
+      "seconds": 4.65,
+      "transcript": "這個箱子要送到家。要找什麼顏色的門？"
+    },
+    "We lost a piece from our game. Where did it roll?": {
+      "text": "我們玩遊戲時掉了一顆棋子。它滾到哪裡去了？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/2df9005b05f3f896dd01731d.wav",
+      "seconds": 4.25,
+      "transcript": "我們玩遊戲時掉了一顆棋子。它滾到哪裡去了？"
+    },
+    "Look down before we walk. What is on the path?": {
+      "text": "往前走之前先低頭看看。小路上有什麼？",
+      "url": "/assets/cultivation/speech-zh-TW-v1/804a0645c3d0328ee69b94c2.wav",
+      "seconds": 4.3,
+      "transcript": "往前走之前先低頭看看。小路上有什麼？"
     }
   },
   "audioReview": {

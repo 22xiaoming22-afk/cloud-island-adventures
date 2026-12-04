@@ -1,0 +1,282 @@
+{
+  "What can I drink?": {
+    "prompt": "I am thirsty after our walk. What can I drink?",
+    "example": "Some water."
+  },
+  "What can light the path?": {
+    "prompt": "The path is dark tonight. What can we carry for light?",
+    "example": "A lantern."
+  },
+  "What can cover the nest?": {
+    "prompt": "Rain is falling on my nest. What can cover it?",
+    "example": "A big leaf."
+  },
+  "What can keep me warm?": {
+    "prompt": "I am shivering in the cold. What can keep me warm?",
+    "example": "A sunstone."
+  },
+  "What can the bird eat?": {
+    "prompt": "Our little bird is hungry. What can we offer it?",
+    "example": "Some berries."
+  },
+  "What can fix my nest?": {
+    "prompt": "My nest has a hole. What can we build with?",
+    "example": "Some twigs."
+  },
+  "What do the flowers need?": {
+    "prompt": "Our flowers look thirsty today. What do they need to grow?",
+    "example": "Some water."
+  },
+  "What fruit can we share?": {
+    "prompt": "My friends are coming over. Which fruit can we share?",
+    "example": "Some peaches."
+  },
+  "What can warm my neck?": {
+    "prompt": "The wind feels cold today. What can warm my neck?",
+    "example": "A soft scarf."
+  },
+  "What makes me hot?": {
+    "prompt": "I feel hot out here. What is making me hot?",
+    "example": "The bright sun."
+  },
+  "Where shall we go?": {
+    "prompt": "We are done exploring today. Where should we go now?",
+    "example": "Go home."
+  },
+  "What color are our flower marks?": {
+    "prompt": "Look at the flowers along our trail. What color are they?",
+    "example": "They are blue."
+  },
+  "Which picture goes first?": {
+    "prompt": "Look at our picture clue. Which picture should go first?",
+    "example": "The sun."
+  },
+  "What can fix the bridge?": {
+    "prompt": "Part of the bridge is broken. What can fix it?",
+    "example": "Some wood."
+  },
+  "Where shall we take the pup?": {
+    "prompt": "The little pup is lost. Where should we take it?",
+    "example": "Back home."
+  },
+  "What food do I want?": {
+    "prompt": "I am ready for my snack. Which food do I want?",
+    "example": "An apple."
+  },
+  "How do I feel?": {
+    "prompt": "I need to rest after walking. How do I feel?",
+    "example": "You're tired."
+  },
+  "Where can I sleep?": {
+    "prompt": "It is time for bed now. Where can I sleep?",
+    "example": "In the house."
+  },
+  "What is upside down?": {
+    "prompt": "I cannot read our directions. What am I holding upside down?",
+    "example": "The map."
+  },
+  "Where is the other mitten?": {
+    "prompt": "I only have one mitten. Where is the other one?",
+    "example": "In the bag."
+  },
+  "What color is the right door?": {
+    "prompt": "This box needs to go home. What color door is right?",
+    "example": "The blue door."
+  },
+  "What is caught on the twig?": {
+    "prompt": "Something I wear is caught outside. What is on the twig?",
+    "example": "The scarf."
+  },
+  "Where can I wipe my boots?": {
+    "prompt": "My boots are getting the floor dirty. Where can I wipe them?",
+    "example": "On the mat."
+  },
+  "What color shall we use?": {
+    "prompt": "We are ready to paint together. What color shall we use?",
+    "example": "Use yellow."
+  },
+  "What fell down?": {
+    "prompt": "Look on the ground by the pole. What fell down?",
+    "example": "The flag."
+  },
+  "What blocks the cart?": {
+    "prompt": "Our cart cannot roll any farther. What is blocking the way?",
+    "example": "A stone."
+  },
+  "What can we cross?": {
+    "prompt": "The water is too deep here. What can we cross?",
+    "example": "The bridge."
+  },
+  "What covers the basket inside?": {
+    "prompt": "Look inside the basket before we pack. What covers the bottom?",
+    "example": "A cloth."
+  },
+  "What does the seed need?": {
+    "prompt": "The seed is in a dark spot. What does it need?",
+    "example": "Some sunlight."
+  },
+  "What is on the branch?": {
+    "prompt": "Look up at the branch above us. What is caught there?",
+    "example": "A kite."
+  },
+  "What can keep our socks dry?": {
+    "prompt": "We must cross this puddle. What can we step on?",
+    "example": "The stones."
+  },
+  "Is the soup hot or cold?": {
+    "prompt": "Before you taste the soup, tell me how it feels.",
+    "example": "It's hot."
+  },
+  "What must we keep dry?": {
+    "prompt": "It has started to rain. What must we keep dry?",
+    "example": "The book."
+  },
+  "What color ribbon do we need?": {
+    "prompt": "We need a ribbon for our work. Which color is right?",
+    "example": "A red ribbon."
+  },
+  "What animal is asleep?": {
+    "prompt": "Be quiet by the bell. Which animal is sleeping here?",
+    "example": "A little bird."
+  },
+  "What can sweep the path?": {
+    "prompt": "Leaves are all over the path. What can sweep them away?",
+    "example": "A broom."
+  },
+  "What is in the dirty cup?": {
+    "prompt": "Look inside the cup before drinking. What made it dirty?",
+    "example": "Some mud."
+  },
+  "What belongs to my friend?": {
+    "prompt": "My friend left something behind. What should I give back?",
+    "example": "The shell."
+  },
+  "What can keep my friend warm?": {
+    "prompt": "My friend is cold at night. What can keep them warm?",
+    "example": "A blanket."
+  },
+  "What is too high?": {
+    "prompt": "I cannot reach something on the shelf. What is too high?",
+    "example": "The toy."
+  },
+  "What animal is in the garden?": {
+    "prompt": "Look through the open gate. Which animal is in the garden?",
+    "example": "A little goat."
+  },
+  "What fruit needs washing?": {
+    "prompt": "This fruit is still dirty. What should we wash first?",
+    "example": "The peach."
+  },
+  "What makes the shade?": {
+    "prompt": "It is cool in this spot. What is making the shade?",
+    "example": "The tree."
+  },
+  "What makes our boat heavy?": {
+    "prompt": "Our little boat feels heavy. What has got inside it?",
+    "example": "Some water."
+  },
+  "What can fix the pencil tip?": {
+    "prompt": "The tip broke off my pencil. What can fix it?",
+    "example": "A pencil sharpener."
+  },
+  "What can dry my paws?": {
+    "prompt": "My paws are wet after washing. What can dry them?",
+    "example": "A towel."
+  },
+  "What blows the napkins away?": {
+    "prompt": "Our picnic napkins keep flying away. What is blowing them?",
+    "example": "The wind."
+  },
+  "What can light the steps?": {
+    "prompt": "It is hard to see the steps. What can light them?",
+    "example": "A lantern."
+  },
+  "What color is our train?": {
+    "prompt": "Check the ticket before we board. What color is our train?",
+    "example": "The green train."
+  },
+  "What is loose on my coat?": {
+    "prompt": "Look at the front of my coat. What is loose?",
+    "example": "A button."
+  },
+  "What animals need space?": {
+    "prompt": "Let us move away from the nest. Which animals need space?",
+    "example": "The birds."
+  },
+  "What food can we share?": {
+    "prompt": "There is enough for us both. What food can we share?",
+    "example": "Some bread."
+  },
+  "What time do we meet?": {
+    "prompt": "Check the clock and our plan. What time do we meet?",
+    "example": "At three."
+  },
+  "What color is on the brush now?": {
+    "prompt": "Look at the tip of my brush. What color is there?",
+    "example": "It's blue."
+  },
+  "Where is it safe to aim?": {
+    "prompt": "I want to throw this snowball. Where should I aim?",
+    "example": "At the target."
+  },
+  "What color boot do we need?": {
+    "prompt": "Help me find the matching boot. Which color do we need?",
+    "example": "A red boot."
+  },
+  "What lies across the path?": {
+    "prompt": "Look down before we walk. What is on the path?",
+    "example": "A rope."
+  },
+  "What can close the jar?": {
+    "prompt": "We want to close this jar. What can go on top?",
+    "example": "A lid."
+  },
+  "Is the music loud or quiet now?": {
+    "prompt": "Listen to the music again. Is it loud or quiet?",
+    "example": "It's loud."
+  },
+  "Which way is the pond?": {
+    "prompt": "We are looking for the pond. Which way should we turn?",
+    "example": "Turn left."
+  },
+  "How many cookies for each friend?": {
+    "prompt": "We want equal shares. How many cookies does each friend get?",
+    "example": "Two cookies."
+  },
+  "What can fill the ball?": {
+    "prompt": "Our ball is flat. What can we use to fill it?",
+    "example": "A pump."
+  },
+  "What can clean my glasses?": {
+    "prompt": "My glasses are dirty. What can I use to clean them?",
+    "example": "A soft cloth."
+  },
+  "What can help dry sand stick?": {
+    "prompt": "Our sand keeps falling apart. What can help it stick?",
+    "example": "Some water."
+  },
+  "What fruit is on the ground?": {
+    "prompt": "Look on the ground under the tree. Which fruit fell down?",
+    "example": "An apple."
+  },
+  "What can keep my clothes dry?": {
+    "prompt": "It is raining outside. What can keep my clothes dry?",
+    "example": "A raincoat."
+  },
+  "What is stuck in the wheel?": {
+    "prompt": "Our wheel will not turn. What is stuck inside it?",
+    "example": "A little twig."
+  },
+  "Which path is safer?": {
+    "prompt": "My paw hurts when I walk. Which path should I take?",
+    "example": "The smooth stones."
+  },
+  "What can soften the vine?": {
+    "prompt": "The vine is tight around my tail. What can soften it?",
+    "example": "Some water."
+  },
+  "Where did the piece roll?": {
+    "prompt": "We lost a piece from our game. Where did it roll?",
+    "example": "Under the table."
+  }
+}

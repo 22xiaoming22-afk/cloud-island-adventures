@@ -216,7 +216,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  }
  function walkToEntrance(entrance){
   const {kind,id}=entrance;
-  if(defense().paused){message('Unpause to continue.');return;}
+  if(defense().paused){message(sessionStorage.getItem('skysprig.phrase.chinese')==='off'?'Unpause to continue.':'Unpause to continue. · 先解除暫停，就能繼續。');return;}
   if(kind!=='home_enter'&&!canEnterAdventure()){message('Help your island friends first.');return;}
   void walk(entrance,{kind,id:kind==='home_enter'?homeDoorId(entrance):id});
  }
@@ -331,7 +331,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
   if(stopped){clearInterval(livePulse);unsubscribe?.();unwatch?.();return;}
   syncPresence();
  },200):null;
- const more=document.createElement('button');more.textContent='Practise more phrases';more.type='button';more.hidden=true;bar.append(more);
+ const more=document.createElement('button');more.textContent='Practice more phrases';more.type='button';more.hidden=true;bar.append(more);
  async function openRealmCards(){if(openingQuestion||!ready()||needsCheck)return;openingQuestion=true;clearDirection();try{while(busy&&ready()&&!stopped)await wait(25);const v=cave();if(v?.realm&&await send({kind:'realm_begin'}))realmCards.open(v.id);}finally{openingQuestion=false;}}
  more.onclick=openRealmCards;const layouts=new Map(REALMS.map(r=>[r.id,realmLayout(r.id)]));
  const fly=document.createElement('button');fly.type='button';fly.className='flight-menu-button';bar.append(fly);fly.onclick=travel;

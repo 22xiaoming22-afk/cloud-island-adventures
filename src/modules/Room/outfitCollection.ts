@@ -8,7 +8,7 @@ export const NEW_OUTFITS = [
   { id: "winter-coat", name: "Winter Coat", description: "A padded toggle coat for snowy quests." },
   { id: "jade-armor", name: "Jade Armor", description: "Light armor for a kind guardian." },
   { id: "patchwork-poncho", name: "Patchwork Coat", description: "A woven poncho with a soft fringe." },
-  { id: "martial-wrap", name: "Mountain Student", description: "A short wrap jacket and roomy trousers." },
+  { id: "martial-wrap", name: "Mountain Student", description: "A short wrap jacket and roomy pants." },
 ].map(item => ({ ...item, cost: 3, image: `/assets/room/avatars/${item.id}-atlas-v1.png` }));
 
 export const ISLAND_OUTFITS = [{ id: "waterfall-jade-armor", name: "Water Armor", description: "A rare outfit earned beyond the island.", cost: 0, image: "/assets/room/avatars/waterfall-jade-armor-atlas-v1.png" }];

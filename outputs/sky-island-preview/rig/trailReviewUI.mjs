@@ -1,4 +1,5 @@
 import {TRAIL_REVIEW_CATALOG as catalog} from './trailReviewCatalog.mjs';
+import {homeChinese} from './homeChinese.mjs';
 import {pickupReward} from './trailMaterialDrop.mjs';
 import {REVIEW_TIMING as timing,normalizeTrailReview,normalizeTrailExposure,exposureCount,chooseTrailReview,pickupQuestions,recordTrailReview,applyTrailReward,newReviewInvitation,stepReviewInvitation} from './trailReview.mjs';
 
@@ -83,7 +84,7 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
  function showWord(word){
   card.replaceChildren(picture(word,word));
   const label=document.createElement('strong');label.textContent=word;
-  const meaning=document.createElement('span');meaning.textContent=catalog.words[word].zh?' · '+catalog.words[word].zh:'';
+  const meaning=document.createElement('span');meaning.textContent=homeChinese(!!claimCloud,getWorld().backpack?.slot||'1')&&catalog.words[word].zh?' · '+catalog.words[word].zh:'';
   card.append(label,meaning);card.hidden=false;
  }
  function playCurrent(){if(question)void voice.play((retried||result)?catalog.words[question.word].audio:question.audio);}
@@ -98,8 +99,7 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
    const button=document.createElement('button');button.type='button';button.dataset.word=word;
    button.setAttribute('aria-label','Picture '+(index+1));button.append(picture(word));button.onclick=()=>void answer(word);choices.append(button);
   }
-  if(chestIntro&&!retried)showWord(row.word);
-  if(retried){showWord(row.word);for(const option of choices.children)option.dataset.correct=String(option.dataset.word===row.word);}
+  if(homeChinese(!!claimCloud,getWorld().backpack?.slot||'1'))instruction.textContent+=' · 聽一聽，選一張圖。';
   listen.focus();if(autoplay)playCurrent();
  }
  function offer(row,autoplay,pile=null,claim=null,plan=null){
@@ -138,10 +138,10 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
   const world=getWorld(),stamp=openVersion,row=question,prior=structuredClone(state),oldHp=world.hp,materials={...world.materials},wasRetried=retried;
   result=recordTrailReview(state,row,word,{retried,night,pickup:!!pickup});if(!result)return;
   if(!result.done){retried=true;if(pickup)pickup.retried=true;}
-  for(const option of choices.children){option.dataset.picked=String(option.dataset.word===word);option.dataset.correct=String(option.dataset.word===row.word);}
-  showWord(row.word);
+  for(const option of choices.children){option.dataset.picked=String(option.dataset.word===word);option.dataset.correct=String(result.correct&&option.dataset.word===row.word);}
+  if(result.correct)showWord(row.word);
   if(!result.done)void voice.play(row.audio);else playCurrent();
-  if(!result.done){if(!row.intro&&!wasRetried)onPractice(row.word,'miss');feedback.textContent='Here it is. Try the highlighted picture.';return;}
+  if(!result.done){if(!row.intro&&!wasRetried)onPractice(row.word,'miss');feedback.textContent='Listen again and try another picture.';return;}
   busy=true;for(const option of choices.children)option.disabled=true;close.disabled=true;
   const finishedChest=pickup?.kind==='chest'&&pickup.index===pickup.plan.length-1;
   const rewards=pickup?.kind==='chest'?(finishedChest?[{resource:'wood',amount:5},{resource:'stone',amount:5}]:[]):pickup?[pickupReward(pickup,retried)]:result.reward?[result.reward]:[];

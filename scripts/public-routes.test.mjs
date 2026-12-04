@@ -94,7 +94,7 @@ test('cultivation controls keep readable labels, local shared branding and decor
   assert.match(html,new RegExp(english+'</span><span> · '+chinese+'</span>'));
  }
  assert.ok(html.indexOf('Sky Palace</span>')>html.indexOf('My Room</span>'));
- assert.match(html,/挑戰 Crystal King/);
+ assert.match(html,/挑戰水晶王/);
  assert.match(html,/60 多隻靈寵/);
  assert.doesNotMatch(html,/探索故事|href="\/play\?practice=phrases"/);
  assert.match(html,/Sky Palace<\/span><\/div><span[^>]*>Coming soon<\/span>/);
@@ -174,7 +174,7 @@ function adventureFixture({profile=true,speaking=false,onlineAccount=null}={}){
   './roomFriends':{roomFriends:()=>[]},
   '@/modules/ServerProgress/ProgressModeBoundary':{useOnlineAccount:()=>onlineAccount},
   '@/modules/ServerProgress/OnlineAdventure':{OnlineAdventure:Online},
-  '@/modules/Save/adventureWallet':{mergeAdventureCredit:unchanged},'@/modules/Save/speakingHealth':{mergeSpeakingHealthSave:unchanged},
+  '@/modules/Save/storyCoin':{},'@/modules/Save/adventureWallet':{mergeAdventureCredit:unchanged},'@/modules/Save/speakingHealth':{mergeSpeakingHealthSave:unchanged},
   '@/modules/ParentAccess/useSpeakingAccess':{useSpeakingAccess:()=>speaking},
   '@/modules/PhraseAdventure/trailExposure':{noteTrailPreview:()=>{},trailExposure:()=>({words:{},sentences:[]})},
   '../../../outputs/sky-island-preview/rig/playVocabulary.mjs':{notePlayWord:()=>{}},

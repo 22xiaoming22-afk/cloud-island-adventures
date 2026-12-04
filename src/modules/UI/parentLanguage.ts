@@ -14,6 +14,7 @@ export function rememberParentLanguage(storage:Pick<Storage,'setItem'>|undefined
 export const ENGLISH_PARENT_LEVELS=[
  {label:'Picture naming',detail:'One concrete word, with a picture and a spoken example first.'},
  {label:'Listen and choose',detail:'Choose the useful answer from two options in the scene.'},
+ {label:'Answer in a phrase',detail:'Listen to a short scene. Try two or three words. Getting the meaning across is enough.'},
  {label:'A short phrase',detail:'A short invitation, request, or offer to help.'},
  {label:'Everyday phrases · with help',detail:'Earlier Grade 1 scenes, with pictures and answer examples already available.'},
  {label:'Everyday phrases · on their own',detail:'The same everyday skills; try first and ask for a hint when needed.'},

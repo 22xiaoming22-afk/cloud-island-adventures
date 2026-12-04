@@ -148,7 +148,7 @@ export function CultivationWorld({ saveSlot, progress, speakingLevel, microphone
         <section className="cultivation-trail">
           <button className="cultivation-back" onClick={() => setView("home")}>‹ Sky Palace</button>
           <header><small>SKY PALACE WORD PATH</small><h1>Spirit Rescue</h1><p><SpeakableText text="Pick a friend. Listen. Then help!" /></p></header>
-          <details className="cultivation-grade-summary"><summary>For parents · Level {speakingLevel}</summary><p>{SPEAKING_LEVELS[speakingLevel-1].detail}</p><a href="/labs/speaking-settings">調整兩邊共用的口說難度 →</a></details>
+          <details className="cultivation-grade-summary"><summary>For parents · Level {speakingLevel===2.5?'2A':speakingLevel}</summary><p>{SPEAKING_LEVELS.find(item=>item.level===speakingLevel)?.detail}</p><a href="/labs/speaking-settings">調整兩邊共用的口說難度 →</a></details>
           <div className="cultivation-quest-grid">
             {availableQuests.map((nextQuest) => {
               const done = (progress.completed[nextQuest.id] ?? 0) > 0;
@@ -216,6 +216,7 @@ export function CultivationWorld({ saveSlot, progress, speakingLevel, microphone
               <div className="cultivation-progress"><span style={{ width: `${((voice.turnIndex + 1) / quest.turns.length) * 100}%` }} /></div>
               <small>SPIRIT BOND {Math.min(voice.turnIndex + 1, quest.turns.length)} / {quest.turns.length}</small>
               <p className="cultivation-turn-context">{turnContext}</p>
+              {voice.turnIndex===0&&choiceMessage&&<p data-reviewed-answer>{choiceMessage}</p>}
               <h1>{currentTurn.prompt}</h1>
               <QuestionReplay text={currentTurn.prompt} manifest="/assets/cultivation/speech-mini-v1/manifest.json" voice={voice} volume={microphoneVolume}/>
               <ChineseMissionHelp key={'zh-'+currentTurn.id} prompt={currentTurn.prompt} opening={quest.speakingOpening??quest.opening} voiceState={voice.state} onPause={voice.cancelAttempt} onSupport={voice.markSupport} volume={microphoneVolume}/>

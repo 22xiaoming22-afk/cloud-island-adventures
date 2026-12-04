@@ -11,9 +11,16 @@ const {missions,artwork,audioFiles,levels}=buildSpeakingCoinCatalog();
 const all=[...missions.values()];
 test('coin trial covers every written mission and level, with real turn IDs and local audio',()=>{
  const levelIds=levels.map(l=>l.level);
- assert.deepEqual(levelIds,[1,2,3,4,5,6,7,8,9,10]);
+ assert.deepEqual(levelIds,[1,2,2.5,3,4,5,6,7,8,9,10]);
  assert.equal(new Set(all.map(m=>m.world+':'+m.sceneKey)).size,156);
- assert.equal(missions.size,945);
+ const bridge=all.filter(m=>m.level===2.5);
+ assert.equal(bridge.length,all.filter(m=>m.level===2).length);
+ for(const m of bridge){
+  const live=realCoinMission(m.id);
+  assert.deepEqual(live?.turns.map(t=>t.prompt),m.turns.map(t=>t.prompt),m.id);
+  for(const turn of m.turns)assert.ok(turn.audio&&existsSync(audioFiles.get(turn.audio)),turn.id);
+ }
+ assert.equal(missions.size,945+bridge.length);
  const authored=new Map(all.map(m=>[m.world+':'+m.sceneKey+':'+m.level,m]));
  assert.equal(authored.size,missions.size);
  let expected=0;
@@ -35,8 +42,8 @@ test('coin trial covers every written mission and level, with real turn IDs and 
    }
   }
  }
- assert.equal(expected,missions.size);
- assert.equal(audioFiles.size,1509);
+ assert.equal(expected+bridge.length,missions.size);
+ assert.equal(audioFiles.size,1509+bridge.reduce((sum,m)=>sum+m.turns.length,0));
  assert.equal(missions.get('cloud-fox-level-4').turns.length,3);
  assert.equal(missions.get('berry-hamster-level-4').turns.length,4);
  assert.equal(missions.get('island-mist-trail-level-1').opening,'I am lost. Follow the blue flowers.');

@@ -55,7 +55,7 @@ export const PHRASE_LESSONS=[{
   ]},
   {id:"trail-share",sentence:"We can share small pieces.",meaning:"我們可以分成小塊一起吃。",focus:"share small pieces",focusMeaning:"把小塊分著吃",context:"There is one peach in the pack and two hungry friends.",art:trailArt,questions:[
    question("trail-share-listen","listen","How will the friends eat the peach?",["Save all of it for later.","Give all of it to one friend.","Split it so each gets a bite."],3,"One peach can feed two friends if you divide it.","Both friends get to taste the peach."),
-   question("trail-share-use","apply","You break the peach into four pieces. Which plan shares it equally?",["Keep three and give one.","Give two to each friend.","Keep all four in the pack."],2,"Give each friend the same number.","Everyone has a fair share."),
+   question("trail-share-use","apply","You and Glowtail have four peach pieces. How can you share them equally?",["Keep three and give one.","You get two pieces, and Glowtail gets two.","Keep all four in the pack."],2,"Give each friend the same number.","Everyone has a fair share."),
   ]},
   {id:"trail-rest",sentence:"We can rest under the tree.",meaning:"我們可以在樹下休息。",focus:"under the tree",focusMeaning:"在樹下",context:"The afternoon sun is hot. There is a shady tree beside the trail.",art:trailArt,questions:[
    question("trail-rest-listen","listen","Where will the friends take a break?",["At the top of a tree.","Beside a sunny rock.","In the shade beneath the branches."],3,"Look for a spot with branches overhead.","The leaves keep the sun off your faces."),

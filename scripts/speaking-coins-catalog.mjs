@@ -64,7 +64,7 @@ export function buildSpeakingCoinCatalog(){
  const missions=new Map(),artwork=new Map(),audioFiles=new Map();
  function add(world,sceneKey,level,quest,title,art,friend){
   const alias=world==='palace'&&level===4?localAliases.get(sceneKey):null;
-  const id=alias?.[0]??`${world}-${sceneKey}-level-${level}`;
+  const id=alias?.[0]??`${world}-${sceneKey}-level-${level===2.5?'2a':level}`;
   if(!/^[a-z0-9][a-z0-9-]{0,127}$/.test(id)||missions.has(id)||!quest||quest.turns.length<1||quest.turns.length>20)
    throw Error('Invalid mission catalog entry: '+id);
   const turns=quest.turns.map((t,index)=>{

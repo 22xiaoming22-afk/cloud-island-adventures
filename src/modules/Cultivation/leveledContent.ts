@@ -4,6 +4,8 @@ import {reviewedChoiceId,reviewedChoices,reviewedOpening} from './questionRevisi
 
 type Starter=readonly [question:string,answer:string,other:string];
 // Written against each scene, not guessed by truncating a sentence or word list.
+import bridgeSpeaking from './bridgeSpeaking.json';
+const bridgePrompts:Record<string,{prompt:string;example:string}>=bridgeSpeaking;
 export const PALACE_STARTERS:Record<string,Starter>={
  'cultivation-cloud-fox-water':['What can I drink?','Water','Cake'],
  'cultivation-moon-bunny-lantern':['What can light the path?','Lantern','Box'],
@@ -56,11 +58,15 @@ function starterTurn(id:string,starter:Starter,level:SpeakingLevel):CultivationT
  const [question,answer,other]=starter;
  // Alternate the offered order; the right choice is not always first.
  const options:readonly [string,string]=id.length%2?[answer,other]:[other,answer];
+ if(level===2.5){
+  const {prompt,example}=bridgePrompts[question];
+  return {id:id+'-level-2a',prompt,goal:`Communicate ${answer} in this scene. Model a two- or three-word phrase, such as "${example}". Accept a shorter answer with the same meaning. Reject ${other}, silence, or repeating the question.`,hints:{1:example,2:example,3:example}};
+ }
  const prompt=level===1?question:`${question} ${options[0]} or ${options[1]}?`;
  return {id:`${id}-level-${level}`,prompt,goal:`Communicate ${answer} in this scene. Accept a relevant single word, synonyms, or a short understandable phrase. Reject ${other}, an unrelated answer, silence, or merely repeating the question without choosing.`,hints:{1:answer+'.',2:answer+'.',3:answer+'.'},beginnerChoices:options};
 }
 export function levelTurns(turns:CultivationTurn[],level:SpeakingLevel,starter?:Starter,opening=''):CultivationTurn[]{
- if(level<=2){if(!starter)throw Error('Missing authored beginner scene');return[starterTurn(turns[0].id,starter,level)];}
+ if(level<=2.5){if(!starter)throw Error('Missing authored beginner scene');return[starterTurn(turns[0].id,starter,level)];}
  if(level===3){const turn=turns[Math.min(1,turns.length-1)];return[{...turn,id:`${turn.id}-level-3`,hints:{1:turn.hints[1],2:turn.hints[1],3:turn.hints[1]}}];}
  if(level<10)return turns;
  if(turns.length===1){const turn=turns[0];return[{...turn,id:`${turn.id}-level-10`,prompt:turn.prompt+' Tell me how your idea helps.',goal:turn.goal+' Also give one helpful consequence grounded in the stated scene. A short connected answer is enough; no exact wording or perfect grammar is required.'}];}
@@ -69,14 +75,14 @@ export function levelTurns(turns:CultivationTurn[],level:SpeakingLevel,starter?:
  return [...turns.slice(0,-2),{id:`${a.id}-level-10`,prompt:a.prompt+' '+nextPrompt,goal:`Communicate both ideas in this one scene: (1) ${a.goal}; (2) ${b.goal}. Accept short connected phrases, not necessarily full sentences.`,hints:{1:a.hints[1]+' '+b.hints[1],2:a.hints[2]+' '+b.hints[2],3:a.hints[3]+' '+b.hints[3]}}];
 }
 export function palaceQuestsForLevel(quests:CultivationQuest[],level:SpeakingLevel){
- return quests.filter(quest=>quest.grade===speakingGrade(level)&&(level>2||PALACE_STARTERS[quest.id])).map(quest=>{
+ return quests.filter(quest=>quest.grade===speakingGrade(level)&&(level>2.5||PALACE_STARTERS[quest.id])).map(quest=>{
   const turns=levelTurns(quest.turns,level,PALACE_STARTERS[quest.id],quest.opening);
   // These exact daily-action lessons enter the authored second step at Level
   // 3. Its question already describes the new state. Do not say the old
   // problem is still happening, or invent an unrecorded transition.
-  const choiceId=reviewedChoiceId(quest.id,level<=2?1:level<=5?3:level<=7?6:8);
-  const opening=level<=2?reviewedOpening(choiceId,quest.opening):quest.opening;
-  const speakingOpening=level===3&&quest.id.startsWith('cultivation-g1-everyday-')?turns[0].prompt:level<=2?reviewedOpening(turns[0].id,opening):opening;
+  const choiceId=reviewedChoiceId(quest.id,level<=2.5?1:level<=5?3:level<=7?6:8);
+  const opening=level<=2.5?reviewedOpening(choiceId,quest.opening):quest.opening;
+  const speakingOpening=level===3&&quest.id.startsWith('cultivation-g1-everyday-')?turns[0].prompt:level<=2.5?reviewedOpening(turns[0].id.replace(/-level-2a$/,'-level-1'),opening):opening;
   const choices=reviewedChoices(choiceId,quest.choices);
   return {...quest,turns,speakingOpening,opening,choices};
  });

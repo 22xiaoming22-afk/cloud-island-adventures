@@ -31,7 +31,7 @@ export function normalizeBackpack(raw){
  result.heroGender=raw.heroGender==='girl'?'girl':'boy';
  if(validPlayerName(raw.heroName))result.heroName=playerName(raw.heroName);
  if(Object.hasOwn(raw,'speakingHealth'))result.speakingHealth=normalizeSpeakingHealthSummary(raw.speakingHealth);
- if(Number.isInteger(raw.speakingLevel)&&raw.speakingLevel>=1&&raw.speakingLevel<=10)result.speakingLevel=raw.speakingLevel;
+ if((Number.isInteger(raw.speakingLevel)||raw.speakingLevel===2.5)&&raw.speakingLevel>=1&&raw.speakingLevel<=10)result.speakingLevel=raw.speakingLevel;
  for(const kind of ['accessories','avatars']){if(!Array.isArray(raw[kind])||raw[kind].length>1000)throw Error('Invalid items');result[kind]=raw[kind].map(item=>{if(!item||typeof item.id!=='string'||!/^[a-z0-9-]{1,100}$/.test(item.id)||typeof item.name!=='string'||typeof item.image!=='string'||!/^\/assets\/room\/[a-zA-Z0-9/_-]+\.(png|webp)$/.test(item.image))throw Error('Invalid item');return{id:item.id,name:item.name.slice(0,100),image:item.image,...(['head','hand','back','aura','shoes'].includes(item.slot)?{slot:item.slot}:{})};});}
  // Discard room furnishings from older exports without invalidating island saves.
  if(Object.hasOwn(raw,'equippedWeapon'))result.equippedWeapon=typeof raw.equippedWeapon==='string'&&result.accessories.some(i=>i.id===raw.equippedWeapon)&&gearCatalog.get(raw.equippedWeapon)?.slot==='hand'?raw.equippedWeapon:null;

@@ -200,11 +200,11 @@ const firstThenRead=[
  ['tree','bridge','bag'],['apple','bridge','basket'],
 ];
 const firstThenListen=[
- ['First, the map. Then, the gate.','What is next?','gate',['gate','map','bag'],'先看地圖，再到大門。'],
+ ['First, the map. Then, the gate.','What comes after the map?','gate',['gate','map','bag'],'先看地圖，再到大門。'],
  ['First, the door. Then, the bag.','What is first?','door',['bag','book','door'],'先到門邊，再拿袋子。'],
  ['First, take the pencil. Then, pick up the book.','What is next?','book',['pencil','book','bag'],'先拿鉛筆，再拿書。'],
  ['First, look at the tree. Then, walk to the bridge.','What is first?','tree',['tree','bridge','basket'],'先看樹，再走到橋邊。'],
- ['First, wash the apple. Then, put it in the basket.','What is next?','basket',['apple','bridge','basket'],'先洗蘋果，再把它放進籃子裡。'],
+ ['First, take the apple. Then, get the basket.','What do you get after the apple?','basket',['apple','bridge','basket'],'先拿蘋果，再拿籃子。'],
 ];
 function withChoices(question,words,answer){
  // Keep the answer ID valid in both the old and new client during a rollout.

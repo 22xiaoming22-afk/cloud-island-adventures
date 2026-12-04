@@ -46,11 +46,11 @@ export function PhraseAdventure({progress,onProgress,onAnswer,onBack,chinese=tru
   if(step.index<lesson.phrases.length-1)change(step.index+1,'learn');else change(step.index,'complete');
  }
  return <main className={styles.shell} lang="en">
-  <header className={styles.header}><div><p className={styles.eyebrow}>LANTERN TRAIL · SIDE STORY</p><h1>Help Glowtail Get Home</h1>{chinese&&<p lang="zh-Hant">幫 Glowtail 回家</p>}<p>Listen, understand, and help a friend.</p></div><button disabled={checking} className={styles.secondary} onClick={onBack}>Back to the story map</button></header>
-  <section className={styles.trail} aria-label="Story practice progress"><span>{lesson.title}</span><strong>{summary.correct} / {summary.total} practised</strong><progress max={summary.total} value={summary.correct} aria-label="Phrases and meanings practised"/></section>
+  <header className={styles.header}><div><p className={styles.eyebrow}>LANTERN TRAIL · SIDE STORY</p><h1>Help Glowtail Get Home</h1>{chinese&&<p lang="zh-Hant">幫亮尾巴回家</p>}<p>Listen, understand, and help a friend.</p></div><button disabled={checking} className={styles.secondary} onClick={onBack}>Back to the story map</button></header>
+  <section className={styles.trail} aria-label="Story practice progress"><span>{lesson.title}</span><strong>{summary.correct} / {summary.total} practiced</strong><progress max={summary.total} value={summary.correct} aria-label="Phrases and meanings practiced"/></section>
   {complete?<section className={styles.finish}>
    <div className={styles.portrait}><Image src={lesson.phrases.at(-1)!.art.image} alt="Glowtail after reaching safety" width={380} height={380}/></div>
-   <div><p className={styles.eyebrow}>STORY COMPLETE</p><h2>You finished Glowtail’s story!</h2><p>You practised {lesson.phrases.length} useful phrases with Glowtail.</p>{chinese&&<p className={styles.translation} lang="zh-Hant">要邀請靈獸到房間，請到洞穴裡找到牠。</p>}<div className={styles.finishActions}><button className={styles.primary} onClick={()=>change(0,'learn')}>Practise this story again</button><button className={styles.secondary} onClick={onBack}>Back to the story map</button></div></div>
+   <div><p className={styles.eyebrow}>STORY COMPLETE</p><h2>You finished Glowtail’s story!</h2><p>You practiced {lesson.phrases.length} useful phrases with Glowtail.</p>{chinese&&<p className={styles.translation} lang="zh-Hant">要邀請靈獸到房間，請到洞穴裡找到牠。</p>}<div className={styles.finishActions}><button className={styles.primary} onClick={()=>change(0,'learn')}>Practice this story again</button><button className={styles.secondary} onClick={onBack}>Back to the story map</button></div></div>
    <div className={styles.review}>{lesson.phrases.map(row=><article key={row.id}><strong>{row.sentence}</strong>{chinese&&<span lang="zh-Hant">{row.meaning}</span>}{listen?listen(row.sentence):<QuestionReplay text={row.sentence} manifest={PHRASE_MANIFEST} recordedOnly label="Listen"/>}</article>)}</div>
   </section>:<section className={styles.story}>
    <figure className={`${styles.art} ${phrase.art.portrait?styles.portrait:''}`}><Image src={phrase.art.image} alt={phrase.art.alt} width={960} height={960} sizes="(max-width: 800px) 94vw, 46vw" priority/><figcaption><span>GLOWTAIL&apos;S STORY</span>{phrase.context} {listen?.(phrase.context)}</figcaption></figure>
@@ -66,7 +66,7 @@ export function PhraseAdventure({progress,onProgress,onAnswer,onBack,chinese=tru
       {orderedPhraseChoices(question).map(option=>{
        const optionResult=answer===option.id?result:undefined;
        return <div className={styles.optionRow} key={option.id}>
-        <button className={styles.answerButton} data-result={optionResult} disabled={solved||checking} onClick={()=>void choose(option.id)}>
+        <button data-copy-skip className={styles.answerButton} data-result={optionResult} disabled={solved||checking} onClick={()=>void choose(option.id)}>
          <span>{option.label}</span>
          {optionResult&&<span className={styles.resultIcon} aria-hidden="true">{solved?'✓':'×'}</span>}
         </button>
@@ -75,7 +75,7 @@ export function PhraseAdventure({progress,onProgress,onAnswer,onBack,chinese=tru
       })}
      </div>
      <div className={styles.feedbackRow} data-result={result}>
-      <p className={styles.feedback} role="status">
+      <p data-reviewed-answer={solved?true:undefined} className={styles.feedback} role="status">
        {result&&<strong>{solved?'Correct!':'Try again.'}{chinese&&<span lang="zh-Hant"> {solved?'答對了！':'再試一次。'}</span>}</strong>}
        {checking?'Checking your answer…':feedback||'Choose the idea that fits this story.'}
       </p>

@@ -2,7 +2,7 @@ import {normalizeSpeakingLevel, type SpeakingLevel} from '@/modules/Speaking/spe
 
 /** Presentation variants keep the same authored-question credit identity. */
 export function canonicalCultivationSpeakingQuestionId(turnId: string): string {
-  const authoredId = turnId.replace(/-level-(?:10|[1-9])$/, '');
+  const authoredId = turnId.replace(/-level-(?:2a|10|[1-9])$/, '');
   // Guided introductions repeat the same fixed question at every saved grade.
   // Friend identity is deliberately not part of this adapter's input or key.
   return authoredId.replace(/^(help-guided-[a-z0-9-]+)-g[1-3]-(\d+)$/, '$1-$2');

@@ -11,12 +11,12 @@ const authored={
  ['pause','Cloud Pup is out of breath. There is a quiet spot by the tree. What should we say?','Let’s rest here.','Run one more lap.','Bark as loudly as you can.','Give the pup time to catch its breath.'],
  ['listen','The path splits. We hear a little bark on the right. What is our next clue?','Listen on the right.','Search the silent left path first.','Cover both ears.','Follow the sound of the bark.'],
  ['wait','You reach the old tree first. Your friend is still coming. What does “wait for me” mean?','Stay there until I arrive.','Walk ahead without me.','Hide so I cannot find you.','Your friend wants to catch up.'],
- ['mud','Soft mud covers the paw prints. How can we keep the clue safe?','Walk beside the prints.','Step on every print.','Brush the prints away.','Leave the marks as you found them.'],
+ ['mud','The paw prints are in soft mud. How can we keep the clue safe?','Walk beside the prints.','Step on every print.','Brush the prints away.','Leave the marks as you found them.'],
  ['safe','We reach the safe grove together. What can we tell the worried pup?','You are safe here.','We lost you again.','We still cannot find the grove.','Think about where you just arrived.']
  ],
  'waterfall-garden':[
  ['fill','Our jug is empty. We need water for the garden. What comes first?','Fill the jug.','Empty the jug.','Put the jug away.','The jug needs something to carry.'],
- ['shallow','One pool is deep. Another barely covers your toes. Which is the shallow pool?','The one by your toes.','The one over your head.','Both are equally deep.','Shallow water is not very deep.'],
+ ['shallow','One pool is deep. Another barely covers your toes. Which is the shallow pool?','The one that covers just your toes.','The one over your head.','Both are equally deep.','Shallow water is not very deep.'],
  ['upright','The jug is full. How can we carry it without spilling?','Keep it upright.','Turn it upside down.','Shake it as we walk.','Keep the open end at the top.'],
  ['roots','The soil around the roots is dry. Where should we pour the water?','Onto the soil.','Onto the empty path.','Back into the stream.','Roots take in water below the plant.'],
  ['gentle','Tiny flowers bend under a strong splash. How should we water them?','Pour a little at a time.','Dump all the water at once.','Throw the jug into the bed.','A gentle stream will not flatten them.'],

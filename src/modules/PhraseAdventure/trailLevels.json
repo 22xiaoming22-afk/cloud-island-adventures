@@ -535,7 +535,7 @@
     "level": 5,
     "title": "Tomorrow’s garden",
     "zh": "種下明天的花園",
-    "intro": "Inside the gate, Leaf Deer saves one small seed. Help it grow for the next traveller.",
+    "intro": "Inside the gate, Leaf Deer saves one small seed. Help it grow for the next traveler.",
     "skill": "順序",
     "image": "/assets/cultivation/mission-scenes/batch-v1/cultivation-g2-leaf-deer-seed-v1.webp",
     "alt": "Leaf Deer looks at a seed in a prepared soil bed with an unused watering jug beside it.",
@@ -822,7 +822,7 @@
           },
           {
             "id": "2",
-            "label": "Space for two travellers."
+            "label": "Space for two travelers."
           },
           {
             "id": "3",
@@ -994,7 +994,7 @@
         "sentence": "The cart carries less weight after Stone Cub removes the rock.",
         "audio": "/assets/cultivation/speech-mini-v1/9da84674f1c5c7d0516f5cbb.wav",
         "word": "removes",
-        "meaning": "石熊把石頭搬走後，車載的重量變小了。",
+        "meaning": "石熊寶寶把石頭搬走後，車載的重量變小了。",
         "prompt": "What did Cub change?",
         "choices": [
           {

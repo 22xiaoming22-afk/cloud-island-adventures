@@ -19,7 +19,7 @@ function ChineseClip({source,enabled}:{source:string;enabled:boolean}){
  useEffect(()=>{const element=audio.current;return()=>{element?.pause();element?.removeAttribute('src');};},[enabled,clip?.url]);
  useEffect(()=>{const stop=()=>{if(!own.current)audio.current?.pause();};document.addEventListener('game-narration-interrupt',stop);document.addEventListener('visibilitychange',stop);return()=>{document.removeEventListener('game-narration-interrupt',stop);document.removeEventListener('visibilitychange',stop);};},[]);
  if(!enabled)return null;
- return <div className={styles.chinese} lang="zh-Hant">{failed?<p role="status">這一句的中文錄音無法載入，不會呼叫付費語音。</p>:clip?<><p>{clip.text}</p><audio ref={audio} controls preload="none" src={clip.url} aria-label="播放這一句的中文錄音" onPlay={()=>{own.current=true;document.dispatchEvent(new Event('game-narration-interrupt'));own.current=false;}}/></>:<p>準備中文錄音…</p>}</div>;
+ return <div className={styles.chinese} lang="zh-Hant">{failed?<p role="status">這句話的中文錄音暫時無法播放。</p>:clip?<><p>{clip.text}</p><audio ref={audio} controls preload="none" src={clip.url} aria-label="播放這一句的中文錄音" onPlay={()=>{own.current=true;document.dispatchEvent(new Event('game-narration-interrupt'));own.current=false;}}/></>:<p>準備中文錄音…</p>}</div>;
 }
 
 export default function SpeakingQuestions(){

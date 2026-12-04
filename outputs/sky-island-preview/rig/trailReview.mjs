@@ -85,7 +85,7 @@ export function recordTrailReview(state,question,choice,{retried=false,night=fal
  const {word,intro}=question,correct=choice===word;
  const row=state.rows[word]??={seen:0,right:0,miss:0,due:0,review:false};
  if(intro){
-  if(pickup&&!correct)return {done:false,correct,intro:true,reward:null};
+  if(!correct)return {done:false,correct,intro:true,reward:null};
   row.seen=Math.min(2,row.seen+1);row.due=state.elapsed+REVIEW_TIMING.teach;
   return {done:true,correct,intro:true,reward:null};
  }

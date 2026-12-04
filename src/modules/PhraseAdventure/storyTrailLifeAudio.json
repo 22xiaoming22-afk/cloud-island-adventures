@@ -316,6 +316,14 @@
     "What is first?": "/assets/cultivation/lantern-life-marin-v1/c2bf7757464388a47f67ec4e.wav",
     "What is next?": "/assets/cultivation/lantern-life-marin-v1/32801ae1a4138e651eacb241.wav",
     "Where are my pants?": "/assets/cultivation/lantern-life-marin-v1/c9c759d8b12a695cd2844bad.wav",
-    "Your shoes are by the door.": "/assets/cultivation/lantern-life-marin-v1/52b2e38acfbeb6233afd2a8d.wav"
+    "Your shoes are by the door.": "/assets/cultivation/lantern-life-marin-v1/52b2e38acfbeb6233afd2a8d.wav",
+    "First, take the apple. Then, get the basket.": "/assets/cultivation/speech-mini-v1/67c99e5fd9c03d5b9c48e20e.wav",
+    "What do you get after the apple?": "/assets/cultivation/speech-mini-v1/5446b09efe4b2f993b220cbe.wav",
+    "What comes after the map?": "/assets/cultivation/speech-mini-v1/6e748ccaba9f28c88fc57a8b.wav",
+    "My paw hurts. One path is sharp. One is smooth.": "/assets/cultivation/speech-mini-v1/1321a440d7f3f4004742fdd0.wav",
+    "My tail light is weak. It is dark, and I cannot see the path.": "/assets/cultivation/speech-mini-v1/d094a4c9083cf341b751d6dc.wav",
+    "What can we step on to keep our socks dry?": "/assets/cultivation/speech-mini-v1/d6bbd3befcaf8f8dc11402e5.wav",
+    "You get two pieces, and Glowtail gets two.": "/assets/cultivation/speech-mini-v1/16c9f61c67ea117b156be0d7.wav",
+    "You and Glowtail have four peach pieces. How can you share them equally?": "/assets/cultivation/speech-mini-v1/61d8a34b775d641f4ee0fc63.wav"
   }
 }

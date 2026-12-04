@@ -15,6 +15,7 @@ const revisions=asModule(read('src/modules/Cultivation/questionRevisions.ts')
 const {beginnerChoicePicture}=await import(asModule(read('src/modules/Speaking/beginnerPictures.ts')));
 const {PALACE_STARTERS,HELP_STARTERS,CAVE_STARTERS,levelTurns}=await import(asModule(read('src/modules/Cultivation/leveledContent.ts')
  .replace("'@/modules/Speaking/speakingLevels'",JSON.stringify(speakingLevels))
+ .replace("'./bridgeSpeaking.json'",JSON.stringify(asModule('export default '+read('src/modules/Cultivation/bridgeSpeaking.json'))))
  .replace("'./questionRevisions'",JSON.stringify(revisions))));
 const starters=[...Object.entries(PALACE_STARTERS),...Object.entries(HELP_STARTERS),...Object.entries(CAVE_STARTERS)];
 

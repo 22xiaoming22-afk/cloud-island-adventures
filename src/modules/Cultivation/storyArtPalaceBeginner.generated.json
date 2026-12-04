@@ -1050,14 +1050,14 @@
       "turns": {
         "cultivation-g1-everyday-table-turn-2-level-3": {
           "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-table-turn-2-v2.webp",
-          "alt": "Maple Beaver holds the used wrapper above the table beside an open rubbish bin.",
+          "alt": "Maple Beaver holds the used wrapper above the table beside an open trash can.",
           "caption": "The wrapper is in my paw. The bin is open.",
           "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-table-turn-2-v2.json"
         },
         "cultivation-g1-everyday-table-turn-1": "problem",
         "cultivation-g1-everyday-table-turn-2": {
           "image": "/assets/cultivation/mission-scenes/turn-refinement-v2/cultivation-g1-everyday-table-turn-2-v2.webp",
-          "alt": "Maple Beaver holds the used wrapper above the table beside an open rubbish bin.",
+          "alt": "Maple Beaver holds the used wrapper above the table beside an open trash can.",
           "caption": "The wrapper is in my paw. The bin is open.",
           "provenance": "docs/mission-turn-refinement-v2/art/cultivation-g1-everyday-table-turn-2-v2.json"
         },

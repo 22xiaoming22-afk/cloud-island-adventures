@@ -110,7 +110,7 @@ function uiFixture(initialProgress,onAnswer){
 }
 test('actual SSR shows a whole sentence, clear non-microphone mode, large controls and no account identities',()=>{
  const f=uiFixture(),tree=f.render(),html=renderToStaticMarkup(tree);
- assert.match(html,/Help Glowtail Get Home/);assert.match(html,/The cave <mark>is dark<\/mark>/);assert.doesNotMatch(html,/microphone/i);assert.match(html,/SIDE STORY/);assert.match(html,/0 \/ 30 practised/);
+ assert.match(html,/Help Glowtail Get Home/);assert.match(html,/The cave <mark>is dark<\/mark>/);assert.doesNotMatch(html,/microphone/i);assert.match(html,/SIDE STORY/);assert.match(html,/0 \/ 30 practiced/);
  assert.doesNotMatch(html,/nicolas|\bGM\b|<input|<textarea|api_key|access_token|PRIVATE_NAME/);
  assert.ok(f.nodes(tree).filter(row=>row.type?.name==='QuestionReplay').every(row=>row.props.recordedOnly===true));
  assert.match(css,/min-height:56px/);assert.match(css,/font:700 21px/);assert.match(css,/focus-visible/);assert.match(css,/max-width:800px/);assert.doesNotMatch(css,/url\(https?:/);
@@ -126,7 +126,7 @@ test('synthetic UI requires correct contextual answers, reports wrong answers ki
   const next=f.button(tree,index%2===0?'Use the phrase':index===questions.length-1?'Finish the story':'Continue the story');assert.ok(next,'needs explicit next button');next.props.onClick();
  }
  tree=f.render();assert.ok(f.text(tree).includes('You finished Glowtail’s story!'));assert.ok(!f.text(tree).includes('You brought Glowtail home.'));assert.equal(phraseLessonProgress(f.progress).complete,true);assert.equal(f.writes.length,31);
- const before=JSON.stringify(f.progress);f.button(tree,'Practise this story again').props.onClick();tree=f.render();assert.ok(f.text(tree).includes('The cave is dark.'));assert.equal(JSON.stringify(f.progress),before);
+ const before=JSON.stringify(f.progress);f.button(tree,'Practice this story again').props.onClick();tree=f.render();assert.ok(f.text(tree).includes('The cave is dark.'));assert.equal(JSON.stringify(f.progress),before);
  f.button(tree,'Back to the story map').props.onClick();assert.equal(f.back,1);
 });
 

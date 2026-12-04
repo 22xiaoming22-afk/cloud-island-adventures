@@ -74,7 +74,7 @@ const gameplayFeatures = [
   {
     label: "洞穴探險",
     title: "打倒小怪，挑戰 Boss",
-    description: "帶著裝備走進洞穴，一路打倒小怪，最後挑戰 Crystal King。",
+    description: "帶著裝備走進洞穴，一路打倒小怪，最後挑戰水晶王。",
     image: gameplayImages[1],
   },
   {

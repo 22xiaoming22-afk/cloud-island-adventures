@@ -35,7 +35,7 @@ function fixture(progress,chinese=true,phonicsSaveKey,storage=new Map()){
   '../../../outputs/sky-island-preview/rig/spiritVocabularyAudio.mjs':require('../outputs/sky-island-preview/rig/spiritVocabularyAudio.mjs'),
   './content.mjs':content,'./storyTrail.mjs':trail,'./storyTrailGloss.mjs':{storyGloss:{}},'./lanternPhonics.mjs':phonics,
   '../Adventure/ChineseHints':{useChineseHints:()=>[true,()=>{}],bilingual:(_zh,en)=>en,ChineseHintsSwitch:()=>null},
-  './TrailAdventure':{},'./PhraseAdventure':{},'next/image':{__esModule:true,default:()=>null},
+  './TrailAdventure':{LegacyTrailAdventure:function LegacyTrailAdventure(){return null;}},'./PhraseAdventure':{},'next/image':{__esModule:true,default:()=>null},
   './TrailAdventure.module.css':{__esModule:true,default:new Proxy({},{get:(_,key)=>key})},
  };
  const localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)};
@@ -346,6 +346,22 @@ test('all eleven reviews keep their story and legacy badges after reordering',as
  }
  assert.deepEqual(found,levels);
  assert.deepEqual(nodes(f.render(),node=>node.type==='li'&&node.props['data-collected']).map(words),levels.map(level=>'Level '+level+'Collected'));
+});
+
+test('a missing river answer blocks entry even with later chapters and existing review history',async()=>{
+ const river=trail.storyById.get(trail.earlierReviewStory);
+ const other=trail.storyLevels[river.level];
+ const progress=progressFor([[other,other.questions.length],[river,river.questions.length]]);
+ progress.questions['lantern-1-1']={correct:true,attempts:1};
+ for(const complete of [false,true]){
+  progress.questions[river.questions[7].id].correct=complete;
+  const f=fixture(progress);
+  await f.click(caption('Help a friend'));
+  const entry=nodes(f.render(),node=>node.type==='button'&&caption('Revisit')(node))[0];
+  assert.equal(entry.props.disabled,!complete);
+  await f.click(caption('Revisit'));
+  assert.equal(f.render().type?.name==='LegacyTrailAdventure',complete);
+ }
 });
 
 test('earlier review uses the original river story and recommendation respects the current saved frontier',async()=>{

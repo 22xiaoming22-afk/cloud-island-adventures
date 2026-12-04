@@ -33,3 +33,9 @@ export function mergeAdventureCredit<T extends {adventureWallet?:AdventureLedger
  if(delta<=0&&receipts.length===incoming.receipts.length&&Object.entries(days).every(([day,count])=>incoming.days[day]===count))return save;
  return {...save,adventureWallet:{receipts,days,credited:Math.max(incoming.credited||0,disk.credited||0)},missions:{...save.missions,inventory:{...save.missions.inventory,'Poké Coin':(save.missions.inventory['Poké Coin']||0)+Math.max(0,delta)}}};
 }
+
+// Island redemption and story completion share a read/modify/write across tabs.
+export function withAdventureWallet<T>(slot:string,work:()=>T):Promise<T>{
+ if(typeof navigator!=='undefined'&&navigator.locks)return navigator.locks.request('skysprig-adventure-coins:'+slot,work);
+ return Promise.resolve(work());
+}

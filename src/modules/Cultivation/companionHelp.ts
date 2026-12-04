@@ -17,7 +17,7 @@ export const HELP_QUEST_IDS=[...HELP_PLACES,...ISLAND_TASKS,...BUDDY_REQUESTS,..
 export function leveledHelpQuest(id:string,level:SpeakingLevel){
  const quest=helpQuest(id,speakingGrade(level));if(guidedHelpQuest(id,speakingGrade(level)))return quest;
  const base=level===10?[helpQuest(id,2).turns[0],...quest.turns]:quest.turns;
- const turns=levelTurns(base,level,HELP_STARTERS[id],quest.opening);
- const opening=level<=2?reviewedOpening(turns[0].id,id==='bridge'?'The wooden bridge is broken. New wood can fix it.':quest.opening):quest.opening;
+ const turns=levelTurns(base,level,level===1&&id==='moment-puddle'?['What can we step on to keep our socks dry?','Stones','Puddle']:HELP_STARTERS[id],quest.opening);
+ const opening=level<=2.5?reviewedOpening(turns[0].id.replace(/-level-2a$/,'-level-1'),id==='bridge'?'The wooden bridge is broken. New wood can fix it.':quest.opening):quest.opening;
  return {...quest,opening,turns};
 }

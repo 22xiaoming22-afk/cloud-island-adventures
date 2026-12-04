@@ -55,7 +55,7 @@ export function leveledCaveQuest(level:SpeakingLevel,id=CAVE_ID){
  const quest=caveQuest(speakingGrade(level),id);
  const turns=levelTurns(quest.turns,level,CAVE_STARTERS[id],quest.opening);
  const choiceId=reviewedChoiceId(id,level<=5?1:level<=7?6:8);
- return {...quest, turns, choices:reviewedChoices(choiceId,quest.choices), opening:level<=2?reviewedOpening(turns[0].id,reviewedOpening(choiceId,quest.opening)):quest.opening};
+ return {...quest, turns, choices:reviewedChoices(choiceId,quest.choices), opening:level<=2.5||choiceId==='choice-glow-grotto-8'?reviewedOpening(choiceId,quest.opening):quest.opening, speakingOpening:level<=2.5?reviewedOpening(turns[0].id.replace(/-level-2a$/,'-level-1'),quest.opening):quest.opening};
 }
 export type CaveProgress={grade:1|2|3;rescued:string[];clearedDungeons:string[];visits:number};
 export function normalizeCaveProgress(raw?:Partial<CaveProgress>):CaveProgress{return{grade:raw?.grade===2||raw?.grade===3?raw.grade:1,rescued:CAVES.filter(c=>!('dungeon' in c)&&Array.isArray(raw?.rescued)&&raw.rescued.includes(c.id)).map(c=>c.id),clearedDungeons:CAVES.filter(c=>'dungeon' in c&&Array.isArray(raw?.clearedDungeons)&&raw.clearedDungeons.includes(c.id)).map(c=>c.id),visits:Number.isSafeInteger(raw?.visits)&&raw!.visits!>=0?Math.min(100000,raw!.visits!):0};}

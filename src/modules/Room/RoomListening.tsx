@@ -1,5 +1,6 @@
 'use client';
 
+import {useChineseHints} from '@/modules/Adventure/ChineseHints';
 import Image from 'next/image';
 import {useEffect,useId,useRef,useState} from 'react';
 import {roomQuizArt,type FurnitureWord} from './furnitureWords';
@@ -13,7 +14,10 @@ type Props={friend:string;questions:ReturnType<typeof roomQuest>;onPractice?:(wo
 export function RoomListening({friend,questions,onPractice,onClose,play,stop}:Props){
  const dialog=useRef<HTMLDialogElement>(null), title=useId(), misses=useRef(new Set<string>());
  const [step,setStep]=useState<0|1>(0),[chosen,setChosen]=useState(false),[solved,setSolved]=useState(false),[feedback,setFeedback]=useState(''),[showWords,setShowWords]=useState(false);
+ const [chinese]=useChineseHints();
  const prompt=questions[step];
+ const roomMeanings:Record<string,string>={chair:'椅子',table:'桌子',bed:'床',lamp:'燈',train:'火車',fox:'狐狸',boat:'船',ball:'球',drum:'鼓'};
+ const meaning=storyWords[prompt.target]?.zh??spiritReviewWords[prompt.target]?.zh??roomMeanings[prompt.target];
  const item=prompt.kind==='place'?prompt.item:null;
  const art=(word:string)=>{
   const trailImage=storyWords[word]?.image??spiritReviewWords[word]?.image;
@@ -37,7 +41,7 @@ export function RoomListening({friend,questions,onPractice,onClose,play,stop}:Pr
  return <dialog className={styles.dialog} ref={dialog} aria-labelledby={title} onCancel={e=>{e.preventDefault();onClose();}}>
   <div className={styles.panel} lang="en">
    <small>{friend} · A little room quest</small><h2 id={title}>Help your friend <span>{step+1} / 2</span></h2>
-   <p>{prompt.kind==='find'?'Listen and tap a picture.':'Tap the object, then tap where it goes. You can also drag it.'}</p>
+   <p>{prompt.kind==='find'?(chinese?'Listen and tap a picture. · 聽一聽，點一張圖。':'Listen and tap a picture.'):'Tap the object, then tap where it goes. You can also drag it.'}</p>
    <div className={styles.controls}>
     <button type="button" onClick={()=>play(prompt.audio)}>🔊 Listen</button>
     <button type="button" aria-expanded={showWords} onClick={()=>setShowWords(v=>!v)}>{showWords?'Hide words':'Show words'}</button>
@@ -54,7 +58,7 @@ export function RoomListening({friend,questions,onPractice,onClose,play,stop}:Pr
      </button>
     )}
    </div>
-   <p className={styles.feedback} role="status">{feedback}{solved&&item&&<span> Lamp {prompt.target==='table'?'on':'beside'} the {prompt.target}.</span>}</p>
+   <p className={styles.feedback} role="status">{feedback}{solved&&chinese&&meaning&&<span lang="zh-Hant"> · {meaning}</span>}{solved&&item&&<span> Lamp {prompt.target==='table'?'on':'beside'} the {prompt.target}.</span>}</p>
    <div className={styles.controls}>
     <button type="button" onClick={onClose}>{solved&&step===1?'Done':'Back to room'}</button>
     {solved&&step===0&&<button type="button" onClick={()=>{misses.current.clear();setStep(1);setChosen(false);setSolved(false);setFeedback('');setShowWords(false);play(questions[1].audio);}}>Next</button>}
