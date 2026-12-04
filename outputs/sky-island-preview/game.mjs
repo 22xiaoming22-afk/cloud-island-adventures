@@ -3,6 +3,7 @@ import {createActivityReporter,islandActivityArea} from './rig/activityReporter.
 import {maxHeroHp} from './rig/speakingHealth.mjs';
 import {mountLearningHealth,syncActiveSceneHealth} from './rig/heroHealth.mjs';
 import {sceneryCell,sceneryVisible} from './rig/scenerySprites.mjs';
+import {christmasTreeActor,cloudChristmasTree} from './rig/christmasTree.mjs';
 import {prepareCreatureFrames} from './rig/creatureFrameIsolation.mjs';
 import {prepareFlyingCreatures} from './rig/flyingAnimation.mjs';
 import {recoverEnemy} from './cave/enemyRecovery.mjs';
@@ -764,6 +765,8 @@ function render(){heroHitPosition=null;enemyHits.clear();const renderStart=perfE
  
   landmarkLabels.push({p,text:(visited?'✓ ':'◇ ')+l.name});}
  for(const o of scenery(s)){const p=point(o.x,o.y),margin=o.size*zoom;if(!sceneryVisible(p,margin,W,H))continue;items.push({depth:o.x+o.y,draw:()=>{ctx.save();ctx.globalAlpha=occlusionAlpha(point(o.x,o.y),point(s.hero.x,s.hero.y),o.size*.4*zoom,o.size*zoom);prop(o.prop,o.x,o.y,o.size);ctx.restore();}});}
+ const christmasTree=christmasTreeActor(cloudChristmasTree(s),ctx,point,point(s.hero.x,s.hero.y),zoom,W,H);
+ if(christmasTree)items.push(christmasTree);
  const storyGift=gathering?.active();if(storyGift){const at=point(storyGift.x,storyGift.y);if(projectedVisible(at,W,H,zoom))items.push({depth:storyGift.x+storyGift.y+.05,draw:()=>drawHomeGift(ctx,storyGift,point,zoom,giftImage(storyGift.kind),gathering.selected()===storyGift.kind,gathering.progress())});const p=at;canvas.dataset.storyGift=JSON.stringify({kind:storyGift.kind,x:p.x,y:p.y,selected:gathering.selected()===storyGift.kind});}else canvas.dataset.storyGift='';
  const homeLevels=buildingTopology().levels;
  const inside=homesUI?.onIsland()?islandHouseView(s):null;

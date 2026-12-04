@@ -230,7 +230,7 @@ test('share-image GET composes local assets at 1200x630 without network/Auth/pri
 test('celestial sprout icon shares one design across favicon, header, Apple icon and share art without external resources',()=>{
  const icon=read('src/app/icon.svg');assert.match(icon,/<svg\b/);assert.match(icon,/viewBox=/);assert.doesNotMatch(icon,/<script|<foreignObject|<image|\son\w+=|(?:href|src)=["']https?:\/\//i);
  assert.equal(icon,read('public/assets/brand/skysprig-mark.svg'),'favicon must match the shared brand master');
- for(const file of ['src/modules/Marketing/LandingPage.tsx','src/app/apple-icon.tsx','src/app/share-image/route.ts'])assert.match(read(file),/assets\/brand\/skysprig-mark\.svg/);
+ for(const file of ['src/modules/Marketing/MarketingNavigation.tsx','src/app/apple-icon.tsx','src/app/share-image/route.ts'])assert.match(read(file),/assets\/brand\/skysprig-mark\.svg/);
  assert.ok(!/\p{Extended_Pictographic}/u.test(icon));
 });
 test('Next global headers share the source flag and cover static resources without expanding Proxy/Auth',async()=>{

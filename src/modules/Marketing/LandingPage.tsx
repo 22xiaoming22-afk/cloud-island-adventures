@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MarketingFooter, MarketingHeader } from "./MarketingNavigation";
 /* eslint-disable @next/next/no-img-element -- Reuse existing local artwork without an extra image-proxy request. */
 import styles from "./LandingPage.module.css";
 
@@ -152,17 +153,7 @@ export function LandingPage() {
     <div className={styles.page} lang="zh-Hant">
       <a className={styles.skipLink} href="#main">跳至主要內容</a>
 
-      <header className={styles.header}>
-        <Link prefetch={false} className={styles.brand} href="/" aria-label="Skysprig 首頁">
-          <img className={styles.brandMark} src="/assets/brand/skysprig-mark.svg" alt="" width="64" height="64" aria-hidden="true" />
-          <span className={styles.brandType}>Skysprig<small>雲島冒險記</small></span>
-        </Link>
-        <nav className={styles.navigation} aria-label="主要導覽">
-          <a href="#worlds">探索世界</a>
-          <Link prefetch={false} className={styles.loginLink} href="/login">登入</Link>
-          <Link prefetch={false} className={styles.navButton} href="/signup">建立家長帳號</Link>
-        </nav>
-      </header>
+      <MarketingHeader />
 
       <main id="main">
         <section className={styles.hero} aria-labelledby="hero-title">
@@ -265,10 +256,7 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className={styles.footer}>
-        <Link prefetch={false} className={styles.footerBrand} href="/"><img src="/assets/brand/skysprig-mark.svg" alt="" width="44" height="44" aria-hidden="true" /><span>Skysprig<small>雲島冒險記</small></span></Link>
-        <div><Link prefetch={false} href="/login">家長登入</Link></div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

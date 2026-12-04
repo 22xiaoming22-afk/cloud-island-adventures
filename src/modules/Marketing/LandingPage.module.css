@@ -48,7 +48,7 @@
 .brandType small { margin-top: 8px; color: #d4c394; font-size: 15px; font-weight: 500; letter-spacing: 3px; }
 .navigation { display: flex; align-items: center; gap: 30px; font-size: 17px; font-weight: 550; }
 .navigation > a { padding-block: 14px; }
-.navigation > a:hover { color: var(--landing-jade); }
+.navigation > a:hover, .navigation > a[aria-current="page"] { color: var(--landing-jade); }
 .loginLink { margin-left: 14px; text-decoration: underline !important; text-decoration-color: #bda47470 !important; text-underline-offset: 8px; }
 .navButton { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 23px !important; border: 1px solid #bda4748c; border-radius: 13px 4px 13px 4px; background: linear-gradient(145deg, #28302b, #151e1b); color: #f3e6c9 !important; box-shadow: inset 0 1px 0 #f8e4b21a, 0 3px 0 #050a08; }
 .navButton::before, .primaryButton::before { position: absolute; inset: 4px; border: 1px solid #d8bd8133; border-radius: 9px 2px 9px 2px; content: ""; pointer-events: none; }
@@ -198,7 +198,7 @@
   .brandType { font-size: 27px; }
   .brandType small { font-size: 14px; }
   .navigation { justify-content: flex-end; flex-wrap: wrap; gap: 3px 20px; font-size: 16px; }
-  .navigation > a[href="#worlds"] { display: none; }
+  .navigation > a[href$="#worlds"] { display: none; }
   .navButton { min-height: 50px; padding: 11px 17px !important; font-size: 16px; }
   .hero { width: calc(100% - 20px); min-height: 0; border-radius: 23px; }
   .heroArt { object-position: 66% center; }

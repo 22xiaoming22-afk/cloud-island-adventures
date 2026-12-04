@@ -39,6 +39,7 @@ import {drawSnowLake} from './snowLake.mjs';
 import {heroDrawSize} from './heroSize.mjs';
 import {createHeroHitFeedback} from './heroHitFeedback.mjs';
 import {snowMainTrail,snowTrailScenery} from './snowTrailScenery.mjs';
+import {christmasTreeActor,snowChristmasTree} from './christmasTree.mjs';
 import {SNOW_REQUIRED_ART,SNOW_ICE_GATE,snowEntryArtwork,snowApproachArtwork,loadConnectedSnowArtwork,prepareSnowVisit} from './snowPreparation.mjs';
 
 // Independent scene: world coordinates, actors and transient combat never
@@ -247,7 +248,13 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  if(preview){canvas.dataset.snowTerrain=JSON.stringify(terrainView.stats());canvas.dataset.snowTarget=run.target||'';}
  if(preview)canvas.dataset.snowGait=JSON.stringify(run.enemies.filter(e=>e.hp>0).map(e=>({id:e.id,kind:e.kind,moving:e.moving,walk:e.walk,facing:e.facing,pose:snowMotionFrame(e,run.clock)})));
  const sceneDecor=inHall()?hallDecor:decor;
- const objects=sceneDecor.map(d=>({depth:d.x+d.y,draw:()=>{const p=point(d.x,d.y);if(p.x>-260&&p.x<W+260&&p.y>-50&&p.y<H+300)scenery(d,p);}}));if(!inHall())objects.push(...drawTrail(c,point,z,canvas));for(const e of run.enemies)if(e.hp>0){const p=point(e.x,e.y);if(p.x>-250&&p.x<W+250&&p.y>-100&&p.y<H+300)objects.push({depth:e.x+e.y,draw:()=>{drawContactShadow(c,p,snowCreature(e.kind).size*.26,z,'flying'in snowCreature(e.kind)?36:0);drawCreature(e);}});}objects.push({depth:run.hero.x+run.hero.y,draw:()=>{const ground=point(run.hero.x,run.hero.y),p={x:ground.x,y:ground.y-jump.height*z};
+ const objects=sceneDecor.map(d=>({depth:d.x+d.y,draw:()=>{const p=point(d.x,d.y);if(p.x>-260&&p.x<W+260&&p.y>-50&&p.y<H+300)scenery(d,p);}}));
+ if(!inHall()){
+  const christmasTree=christmasTreeActor(snowChristmasTree,c,point,point(run.hero.x,run.hero.y),z,W,H);
+  if(christmasTree)objects.push(christmasTree);
+  objects.push(...drawTrail(c,point,z,canvas));
+ }
+ for(const e of run.enemies)if(e.hp>0){const p=point(e.x,e.y);if(p.x>-250&&p.x<W+250&&p.y>-100&&p.y<H+300)objects.push({depth:e.x+e.y,draw:()=>{drawContactShadow(c,p,snowCreature(e.kind).size*.26,z,'flying'in snowCreature(e.kind)?36:0);drawCreature(e);}});}objects.push({depth:run.hero.x+run.hero.y,draw:()=>{const ground=point(run.hero.x,run.hero.y),p={x:ground.x,y:ground.y-jump.height*z};
  drawContactShadow(c,ground,20,heroScale,jump.height*z/heroScale);
  drawHero(p,heroSize,visualClock,pose,aim);}});objects.sort((a,b)=>a.depth-b.depth).forEach(o=>o.draw());const heroHud=point(run.hero.x,run.hero.y,jump.height);drawPlayerOverhead(c,{x:heroHud.x,y:heroHud.y-142*heroScale-8},{name:getState().backpack?.heroName,hp:run.hp,maxHp:run.maxHp,viewport:{width:W,height:H}});
  if(inHall())for(const lamp of run.layout.lamps){const p=point(lamp.x,lamp.y,24),g=c.createRadialGradient(p.x,p.y,4*z,p.x,p.y,75*z);g.addColorStop(0,'#b2f8ff77');g.addColorStop(1,'#8bd8ff00');c.fillStyle=g;c.fillRect(p.x-75*z,p.y-75*z,150*z,150*z);}

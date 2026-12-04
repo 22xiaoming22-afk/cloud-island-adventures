@@ -62,7 +62,7 @@
   ],
   "generators": {
     "outputs/sky-island-preview/cave/snowIsland.mjs": "ed6198d9c88d5621ff3c9d16d38e6568a4286db8f9d0e88e20d48303532c3fe1",
-    "outputs/sky-island-preview/game.mjs": "7accfa21b6c101bc1fe010cba194585242cc00331e2dddafa6fa2617ead1dec4",
+    "outputs/sky-island-preview/game.mjs": "40d4b3a9f2d120046ee7be26c70f22ee065a09a8bcf8d2910e6da3b2fdb1eed1",
     "outputs/sky-island-preview/homestead-ui.mjs": "dcbcbf26659a1164edc2120fd85ece9487aa4b363bc6045f675d52a376b9bcfc",
     "outputs/sky-island-preview/layout.mjs": "38524597ebbe87d0cb33950aca699f321740dddc6562f223ad2928af0b2f4ab6",
     "outputs/sky-island-preview/rig/adventureMotion.mjs": "fc3ff787f0a19f0a85b10128ff19469bfb9d8c3da23c88390145371eeba440f0",
@@ -141,6 +141,7 @@
     "/assets/cultivation/cave-lantern-v1.png",
     "/assets/cultivation/cave-moss-puff-v1.png",
     "/assets/cultivation/cave-rock-v1.png",
+    "/assets/cultivation/christmas-tree-v1.webp",
     "/assets/cultivation/cloud-fox.png",
     "/assets/cultivation/cloud-pup-motion-v1.png",
     "/assets/cultivation/cloud-pup.png",
