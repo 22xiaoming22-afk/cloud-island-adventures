@@ -20,7 +20,7 @@ import {stopHintNarration} from './hintNarration.mjs';
 import {isLiveIslandObject} from './meadowTrees.mjs';
 import {describeBuildSelection,mountBuildingConfirmation} from './buildingEditor.mjs';
 import {previewBlueprint} from '../building.mjs';
-import {hasPendingSkyRespawn} from './islandFlight.mjs';
+import {hasPendingSkyRespawn,nearestSkyTarget,withinSkyReach} from './islandFlight.mjs';
 // Drive the original canvas via server-acknowledged commands. The legacy
 // simulation/input handlers must not also award a hit under the same pointer.
 export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,world,air,edge,canFly,cave,nearCave,nearRealm,defense,planCave,pick,tile,arrival,canEnterAdventure=()=>true,groundMoving=()=>false,apply,message,phase,routeTo,animateStep,windup=()=>{},pendingStrike=()=>{},selectGroundTarget=()=>{},pickBuilding=()=>null,buildingEditor,onBuildingChange=()=>{}}){
@@ -155,17 +155,20 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  }
  async function retryConnection(){if(busy||stopped||(!needsCheck&&motion.pending()))return false;stopRoute();busy=true;try{const envelope=await client.refresh({keepConnected:checkSessionOnly});if(stopped)return false;show(envelope);syncPresence();return true;}finally{busy=false;}}
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- function walk(goal,action,previewed=false,keepSteering=false){
+ function swingHere(actor){
+  selectGroundTarget(actor?.id??null);
+  windup(actor,'attack');
+  if(!actor)return;
+  const cmd={kind:'attack',target:actor.id};
+  nearAction={cmd,mark:motion.mark()};pendingStrike(actor.id);
+  if(!busy&&!motion.pending()){nearAction=null;void send(cmd,true);}
+ }
+ function walk(goal,action){
   const planned=routeTo(goal,action,motion.end());
-  // A swing while holding a direction must not replace manual movement with
-  // tap-to-approach steps waiting for cloud receipts. Out-of-range swings stay
-  // visual only; release the direction or click a target to approach it.
-  if(keepSteering&&planned?.length!==0)return false;
   if(!planned){message('There is no clear path.');return false;}
   selectGroundTarget(action?.kind==='attack'?action.target:null);
   route=planned.slice();after=action||null;
-  if(after?.kind==='attack'&&!route.length){if(!previewed)windup(goal,'attack');nearAction={cmd:after,mark:motion.mark()};pendingStrike(after.target);after=null;
-   if(!busy&&!motion.pending()){const a=nearAction;nearAction=null;void send(a.cmd,true);}}
+  if(after?.kind==='attack'&&!route.length){after=null;swingHere(goal);}
   return true;
  }
  function visitQuest(point,kind){
@@ -186,11 +189,17 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
   if(air()?.active||cave()){if(k===' '){e.preventDefault();if(!e.repeat)(air()?.active?skySwing:caveSwing)();}return;}
   if(k==='r'&&build){e.preventDefault();turn=(turn+1)%4;choosePlan();}
   if(k===' '||k==='e'){
-   e.preventDefault();if(e.repeat||build)return;const s=world(),direction=held.read(),steering=thumb.x||thumb.y||direction.x||direction.y;
-   const targets=s.objects.filter(o=>isLiveIslandObject(o)&&(k===' '?o.type==='slime':o.type!=='slime')).sort((a,b)=>Math.hypot(a.x-s.hero.x,a.y-s.hero.y)-Math.hypot(b.x-s.hero.x,b.y-s.hero.y));
-   const target=k===' '&&steering?targets.find(o=>canAttackTarget(motion.end(),o,currentWeapon(s).range,(x,y)=>groundBlocked(s,x,y))):targets[0];
-   if(k===' ')windup(target,'attack'); // Display only: no target means no damage command.
-   if(target)void walk(target,{kind:k===' '?'attack':'gather',target:target.id},k===' ',k===' '&&!!steering);
+   e.preventDefault();if(e.repeat||build)return;
+   const s=world(),from=motion.end();
+   if(k===' '){
+    if(after?.kind==='attack'){after=null;route=[];}
+    const range=currentWeapon(s).range;
+    const nearby=s.objects.filter(o=>o.type==='slime'&&isLiveIslandObject(o)&&canAttackTarget(from,o,range,(x,y)=>groundBlocked(s,x,y)));
+    swingHere(nearby.sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y))[0]);
+   }else{
+    const resource=s.objects.filter(o=>o.type!=='slime'&&isLiveIslandObject(o)).sort((a,b)=>Math.hypot(a.x-s.hero.x,a.y-s.hero.y)-Math.hypot(b.x-s.hero.x,b.y-s.hero.y))[0];
+    if(resource)void walk(resource,{kind:'gather',target:resource.id});
+   }
   }
  }
  function keyup(e){const k=e.code==='Space'?' ':e.key.toLowerCase();if(held.has(k)){held.up(k);caveDir=held.read();if(cave()||air()?.active)e.stopImmediatePropagation();}}
@@ -203,7 +212,11 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
  }
  function returnToView(){if(document.hidden)return;backgroundTab=false;syncPresence();}
  function visibility(){if(document.hidden)leaveView();else returnToView();}
- function skySwing(){const f=air();if(!f?.active)return;const o=f.foes.filter(o=>o.hp>0).sort((a,b)=>Math.hypot(a.x-f.position.x,a.y-f.position.y)-Math.hypot(b.x-f.position.x,b.y-f.position.y))[0];if(o)queueSwing('sky_attack',o.id);else windup(null,'sky_attack');}
+ function skySwing(picked){
+  const f=air();if(!f?.active)return;
+  const foe=picked?(withinSkyReach(f.position,picked)?picked:null):nearestSkyTarget(f,f.position);
+  if(foe)queueSwing('sky_attack',foe.id);else windup(null,'sky_attack');
+ }
  function caveSwing(id){
   const scene=cave(),r=scene?.run;
   if(!r)return;
@@ -226,7 +239,7 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
   if(cave()&&e.target.closest('.cave-overlay canvas,.realm-overlay canvas')){e.preventDefault();e.stopImmediatePropagation();const c=planCave(e);if(c?.kind==='cave_attack')queueSwing(c.kind,c.target);else if(c)void send(c);return;}
   if(e.target!==canvas||e.button!==0||stopped)return;e.preventDefault();e.stopImmediatePropagation();
   if(!ready()||needsCheck)return;canvas.focus();const p=tile(e),actor=pick(e);
-  if(air()?.active){if(actor)queueSwing('sky_attack',actor.id);else skySwing();return;}
+  if(air()?.active){skySwing(actor);return;}
   if(build){sequence++;
    if(edit==='home'||edit==='move'){if(selected)preview({kind:'move_building',...selected,toX:p.x,toY:p.y,whole:edit==='home'},'Move here?');return;}
    if(plan){

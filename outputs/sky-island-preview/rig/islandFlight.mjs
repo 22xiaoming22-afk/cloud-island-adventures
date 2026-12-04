@@ -127,11 +127,17 @@ function createSkyCreatures(f,hero){
   return {id:i===0?'sky-bat':i===1?'sky-dragonfly':`sky-patrol-${i}`,kind,type:'slime',hp,maxHp:hp,x,y,homeX:x,homeY:y,phase:i*2,school,patrolPhase:school*2.399,engaged:false};
  });
 }
-// Space keeps a live selected target, otherwise acquires the nearest local foe.
-export function requestSkyAttack(f,hero){
- let foe=f.foes.find(o=>o.id===f.target&&o.hp>0);
- if(!foe)foe=f.foes.filter(o=>o.hp>0&&Math.hypot(o.x-hero.x,o.y-hero.y)<=8).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))[0];
- f.target=foe?.id||null;f.goal=null;return foe||null;
+export function withinSkyReach(hero, foe) {
+ return foe?.hp > 0 && Math.hypot(foe.x - hero.x, foe.y - hero.y) <= 3;
+}
+export function nearestSkyTarget(flight, hero) {
+ let nearest = null, best = Infinity;
+ for (const foe of flight.foes) {
+  if (!withinSkyReach(hero, foe)) continue;
+  const distance = Math.hypot(foe.x - hero.x, foe.y - hero.y);
+  if (distance < best) { nearest = foe; best = distance; }
+ }
+ return nearest;
 }
 export function startIslandFlight(f,hero){if(f.active)return false;createSkyCreatures(f,hero);f.active=true;f.anchor={x:hero.x,y:hero.y};f.goal=null;f.target=null;f.age=0;f.landing=0;f.cooldown=0;f.invulnerable=1;f.attackers=[];f.reachedOpenSky=false;return true;}
 export function landIslandFlight(f,hero,canLand){if(!f.active)return false;const p=canLand(Math.round(hero.x),Math.round(hero.y))?hero:f.anchor;hero.x=p.x;hero.y=p.y;hero.moving=false;f.active=false;f.landing=.25;f.goal=null;f.target=null;f.shots=[];return true;}
@@ -195,10 +201,14 @@ export function ensureSkyPatrols(f,hero,isLand,width,height){
 }
 // Legacy callers may still prepare the coast just after their first takeoff.
 export function positionSkyCreatures(f,isLand,width,height){return ensureSkyPatrols(f,f.patrolOrigin||f.anchor||{x:0,y:0},isLand,width,height);}
-export function stepIslandFlight(f,hero,dt,input,width,height){if(!Number.isFinite(dt)||dt<=0)return{hurt:false,dx:0,dy:0,attack:null};dt=Math.min(.05,dt);if(input.x||input.y){f.goal=null;f.target=null;}let dx=input.x,dy=input.y;const selected=f.foes.find(o=>o.id===f.target&&o.hp>0);if(selected){const d=Math.hypot(selected.x-hero.x,selected.y-hero.y);if(d>2.7){dx=selected.x-hero.x;dy=selected.y-hero.y;}else{dx=dy=0;}}
- if((input.x||input.y)){f.goal=null;f.target=null;}else if(!selected&&f.goal){dx=f.goal.x-hero.x;dy=f.goal.y-hero.y;if(Math.hypot(dx,dy)<.12){f.goal=null;dx=dy=0;}}
+export function stepIslandFlight(f,hero,dt,input,width,height){
+ if(!Number.isFinite(dt)||dt<=0)return {hurt:false,dx:0,dy:0};
+ dt=Math.min(.05,dt);
+ let dx=input.x,dy=input.y;
+ if(dx||dy){f.goal=null;f.target=null;}
+ else if(f.goal){dx=f.goal.x-hero.x;dy=f.goal.y-hero.y;if(Math.hypot(dx,dy)<.12){f.goal=null;dx=dy=0;}}
  const d=Math.hypot(dx,dy),step=Math.min(d,dt*FLIGHT_SPEED),nx=hero.x+(d?dx/d*step:0),ny=hero.y+(d?dy/d*step:0);hero.moving=d>.01;if(flightBounds({x:nx,y:ny},width,height)){hero.x=nx;hero.y=ny;}else{f.goal=null;hero.moving=false;}
- const event=stepSkyCreatures(f,hero,dt,true);return {...event,dx:hero.moving?dx:0,dy:hero.moving?dy:0,attack:selected&&Math.hypot(selected.x-hero.x,selected.y-hero.y)<=3&&!f.cooldown?selected:null};}
+ const event=stepSkyCreatures(f,hero,dt,true);return {...event,dx:hero.moving?dx:0,dy:hero.moving?dy:0};}
 export function stepSkyCreatures(f,hero,dt,engage=false){
  if(!Number.isFinite(dt)||dt<=0)return {hurt:false};
  // Only simulation dt counts. Paused, hidden, indoor and modal callers skip

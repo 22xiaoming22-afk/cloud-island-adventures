@@ -49,6 +49,16 @@ export function mountHomestead(getState,getDefense,save,walk,notify,spirits,play
  const craftingDrawer=document.createElement('details'),craftingSummary=document.createElement('summary');craftingSummary.textContent='Make something';const craftingPanel=scene.querySelector('.indoor-layout > aside');craftingPanel.before(craftingDrawer);craftingDrawer.append(craftingSummary,craftingPanel);
  const roomDrawer=document.createElement('details'),roomSummary=document.createElement('summary');roomSummary.textContent='Decorate or change this room';const roomControls=scene.querySelector('.indoor-actions');roomControls.before(roomDrawer);roomDrawer.append(roomSummary,roomControls);
  const tools=document.createElement('section');tools.className='homestead-tools';tools.hidden=true;
+ const craftNotice=document.createElement('div');craftNotice.className='craft-receipt';craftNotice.setAttribute('role','status');craftNotice.setAttribute('aria-atomic','true');document.body.append(craftNotice);
+ const floorHint=document.createElement('p');floorHint.className='floor-material-hint';craftingPanel.querySelector('.recipes').after(floorHint);
+ let craftBusy=false,craftVisit=0,receiptTimer;
+ function showCraft(text,state,detail=''){
+  clearTimeout(receiptTimer);craftNotice.replaceChildren();craftNotice.dataset.state=state;
+  if(!text)return;
+  const title=document.createElement('strong');title.textContent=text;craftNotice.append(title);
+  if(detail){const line=document.createElement('span');line.textContent=detail;craftNotice.append(line);}
+  if(state!=='pending')receiptTimer=setTimeout(()=>showCraft('',''),state==='error'?4000:2300);
+ }
  tools.append(roomDrawer,craftingDrawer);
  function showScene(){
   document.querySelector('main > aside').prepend(tools);
@@ -57,6 +67,7 @@ export function mountHomestead(getState,getDefense,save,walk,notify,spirits,play
   scene.hidden=false;tools.hidden=false;(inPlace?worldCanvas:canvas).focus({preventScroll:true});
  }
  function hideScene(){
+  craftVisit++;craftBusy=false;showCraft('','');
   stairsControl.hide();movement.reset();voice.stop();scene.hidden=true;tools.hidden=true;
   inPlace=false;mapProject=null;exitWalk=false;document.body.classList.remove('inside-homestead','island-house-open');
   document.getElementById('world').focus({preventScroll:true});
@@ -90,10 +101,32 @@ export function mountHomestead(getState,getDefense,save,walk,notify,spirits,play
  craftingSummary.replaceChildren(icon(woodIcon),t('Craft','製作'));roomSummary.replaceChildren(icon(stepIcon),t('Change room','佈置木屋'));
  craftingPanel.querySelector('h3').hidden=true;craftingPanel.querySelector('p:last-child').hidden=true;
  craftingPanel.querySelectorAll('h3')[1].textContent=t('🎒 My items','我的物品');
+ const showFloor=l?.kind==='house'&&h.homes[l.id].floors<3;
+ const readyFloor=showFloor&&(s.creative||(inventory(s).stairs||0)>=1&&(inventory(s).planks||0)>=8);
+ floorHint.hidden=!showFloor;floorHint.dataset.ready=String(!!readyFloor);
+ floorHint.textContent=!showFloor?'':readyFloor?t('✓ Ready to add a floor!','✓ 材料齊了，可以加蓋一層！'):t('For the next floor','加蓋所需')+' · '+t('Planks','木板')+' '+Math.min(8,inventory(s).planks||0)+'/8 · '+t('Stair kit','樓梯組')+' '+Math.min(1,inventory(s).stairs||0)+'/1';
  placementHints=l?.kind==='house'&&furnitureKinds.includes(action)&&(s.creative||(inventory(s)[action]||0)>0)?indoorLayout(h.homes[l.id]).cells.filter(p=>!furniturePlacementError(s,action,p.x,p.y)):[];canvas.dataset.placementHints=JSON.stringify(placementHints);welcomeButton.hidden=!(l?.kind==='house'&&homeStage(s)==='home'&&cozyHomes(s).some(home=>home.id===l.id));scene.querySelector('h2').textContent=l?.kind==='house'?`${t('My home','我的家')} · ${l.floor+1} / ${h.homes[l.id].floors}`:l?.kind==='mine'?'💎 Crystal mine':'🛠 Crafting table';craftingPanel.querySelector('.materials').textContent=`🪵 ${s.materials.wood} · 🪨 ${s.materials.stone} · 💎 ${s.materials.crystal}${s.creative?' · Free Build: no materials needed':''}`;craftingPanel.querySelector('.inventory').textContent=Object.entries(inventory(s)).filter(([,n])=>n>0).map(([id,n])=>`${itemLabels[id]||id}：${n}`).join(' · ')||'No items yet. Gather some materials!';
- const recipeList=craftingPanel.querySelector('.recipes');recipeList.replaceChildren();for(const[id,r]of Object.entries(recipes)){if(sendHome&&!['planks','stairs'].includes(id))continue;const b=document.createElement('button');b.textContent=`${itemLabels[id]||r.name} — ${Object.entries(r.cost).map(([k,n])=>`${itemLabels[k]||k} ${n}`).join(' + ')}`;b.disabled=!s.creative&&Object.entries(r.cost).some(([k,n])=>count(s,k)<n)||!!(r.unique&&inventory(s)[r.output]);if(b.disabled&&!s.creative){const missing=Object.entries(r.cost).filter(([k,n])=>count(s,k)<n).map(([k,n])=>`${n-count(s,k)} ${itemLabels[k]||k}`);if(missing.length)b.textContent+=' · Need '+missing.join(' + ');}b.onclick=()=>{if(sendHome){void sendHome({kind:'home_craft',recipe:id}).then(ok=>{if(ok)status('Made '+r.name+'!');});return;}status(craft(s,id));save();refresh();};if(id==='planks'||id==='stairs'){
-  const cost=id==='planks'?t('Wood ×2','木頭 ×2'):t('6 planks + 2 stones','6 木板＋2 石頭');
-  b.replaceChildren(icon(id==='planks'?woodIcon:stepIcon),t(id==='planks'?'Planks':'Stair kit',id==='planks'?'木板':'樓梯組')+' · '+cost);
+ const recipeList=craftingPanel.querySelector('.recipes');recipeList.replaceChildren();for(const[id,r]of Object.entries(recipes)){if(sendHome&&!['planks','stairs'].includes(id))continue;const b=document.createElement('button');b.textContent=`${itemLabels[id]||r.name} — ${Object.entries(r.cost).map(([k,n])=>`${itemLabels[k]||k} ${n}`).join(' + ')}`;b.disabled=!s.creative&&Object.entries(r.cost).some(([k,n])=>count(s,k)<n)||!!(r.unique&&inventory(s)[r.output]);if(b.disabled&&!s.creative){const missing=Object.entries(r.cost).filter(([k,n])=>count(s,k)<n).map(([k,n])=>`${n-count(s,k)} ${itemLabels[k]||k}`);if(missing.length)b.textContent+=' · Need '+missing.join(' + ');}b.disabled ||= craftBusy;
+  b.onclick=async()=>{
+   if(craftBusy)return;
+   const visit=craftVisit,before=inventory(getState())[r.output]||0;
+   const name=id==='planks'?t('Planks','木板'):id==='stairs'?t('Stair kit','樓梯組'):r.name;
+   craftBusy=true;showCraft(t('Making…','製作中…'),'pending');refresh();
+   try{
+    const ok=sendHome?await sendHome({kind:'home_craft',recipe:id}):craft(getState(),id).startsWith('Made ');
+    if(!sendHome&&ok)await save();
+    if(visit!==craftVisit)return;
+    if(!ok){showCraft(t('Not confirmed. Check your items before trying again.','尚未確認成功，請先查看物品數量。'),'error');return;}
+    const after=inventory(getState())[r.output]||0;
+    showCraft(t('Made!','做好了！'),'success',name+' +'+r.count+'　'+before+' → '+after);
+    playSound('craftDone');
+   }catch{if(visit===craftVisit)showCraft(t('Not confirmed. Check your items.','尚未確認成功，請先查看物品數量。'),'error');}
+   finally{if(visit===craftVisit){craftBusy=false;refresh();}}
+  };if(id==='planks'||id==='stairs'){
+  const name=document.createElement('strong'),cost=document.createElement('small');
+  name.textContent=(id==='planks'?t('Planks','木板'):t('Stair kit','樓梯組'))+' +'+r.count;
+  cost.textContent=id==='planks'?t('Wood','木頭')+' ×2':t('Planks','木板')+' ×6 + '+t('Stone','石頭')+' ×2';
+  b.classList.add('craft-recipe');b.replaceChildren(icon(id==='planks'?woodIcon:stepIcon),name,cost);
  }recipeList.append(b);}
  const controls=roomControls;controls.replaceChildren();function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();save();refresh();};controls.append(b);}
  if(sendHome){

@@ -4,6 +4,11 @@ import {renderCreatureReaction} from './rig/creatureReactionAudio.mjs';
 // Quiet, damped foley and crystal layers, rendered locally without recordings.
 export const soundCues={swing:{duration:.24,noise:.12,tone:0,cutoff:1100},magic:{duration:.42,noise:.055,tone:520,cutoff:1600},ice:{duration:.46,noise:.08,tone:760,cutoff:2100},iceHit:{duration:.32,noise:.13,tone:1050,cutoff:2600},hit:{duration:.17,noise:.14,tone:110,cutoff:720},gather:{duration:.21,noise:.09,tone:230,cutoff:950},step:{duration:.09,noise:.065,tone:0,cutoff:450},hurt:{duration:.22,noise:.07,tone:145,cutoff:620}};
 export function renderCue(name,sampleRate=44100){
+ if(name==='craftDone'){
+  const pcm=new Float32Array(Math.ceil(.28*sampleRate));
+  for(let i=0;i<pcm.length;i++){const t=i/sampleRate;for(const [start,hz] of craftNotes){const u=t-start;if(u>=0)pcm[i]+=.16*Math.sin(2*Math.PI*hz*u)*Math.min(1,u/.005)*Math.exp(-28*u)*Math.min(1,(.28-t)/.015);}}
+  return pcm;
+ }
  const cue=soundCues[name];if(!cue)throw new Error('Unknown sound');
  const samples=new Float32Array(Math.ceil(cue.duration*sampleRate));let seed=9817,low=0;
  const smoothing=1-Math.exp(-2*Math.PI*cue.cutoff/sampleRate);
@@ -29,6 +34,8 @@ export function renderCue(name,sampleRate=44100){
  if(name!=='step'){let peak=0;for(const value of samples)peak=Math.max(peak,Math.abs(value));if(peak>0){const gain=.16/peak;for(let i=0;i<samples.length;i++)samples[i]*=gain;}}
  return samples;
 }
+const craftNotes=[[0,660],[.085,880]];
+soundCues.craftDone={duration:.28,noise:0,tone:660,cutoff:0};
 export function createSound(win=window,doc=document){let audio=null,enabled=true,button=null;const recent=new Map(),buffers=new Map(),played=new Map();
  let volume=.65,samples=null;try{const prefs=JSON.parse(win.localStorage?.getItem('cloudhaven.audio.v1')||'{}');if(typeof prefs.enabled==='boolean')enabled=prefs.enabled;if(Number.isFinite(prefs.volume)&&prefs.volume>=0&&prefs.volume<=1)volume=prefs.volume;}catch{}
  const save=()=>{try{win.localStorage?.setItem('cloudhaven.audio.v1',JSON.stringify({enabled,volume}));}catch{}};

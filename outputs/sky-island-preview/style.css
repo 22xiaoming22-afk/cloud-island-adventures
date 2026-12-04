@@ -1403,6 +1403,16 @@ body.island-house-open .homestead-scene .indoor-siege,body.island-house-open .ho
 @media(max-width:650px){body.island-house-open .homestead-scene .indoor-heading h2{font-size:.85rem}body.island-house-open .homestead-scene .indoor-heading button{font-size:.8rem;min-height:40px;padding:3px 8px}}
 
 body.island-house-open .homestead-scene .indoor-status{margin:0;min-height:0;font-size:.85rem}
+.craft-receipt{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:1000;pointer-events:none;text-align:center;box-sizing:border-box;max-width:calc(100vw - 28px);width:max-content;font-variant-numeric:tabular-nums}
+.craft-receipt:not(:empty){padding:.75rem 1.1rem;border:2px solid #dfc185;border-radius:14px;background:#322e24;color:#fff2d3;box-shadow:0 3px 16px #0007}
+.craft-receipt strong,.craft-receipt span{display:block}.craft-receipt strong{font-size:1.15rem}.craft-receipt span{margin-top:.2em}
+.craft-receipt[data-state=success]{background:#183a30;border-color:#8adbb0;color:#e2ffed}
+.homestead-tools details>aside{display:block;min-width:0}
+.homestead-tools .recipes button.craft-recipe{display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:center;gap:.2rem .5rem;width:100%;text-align:start;margin:0}
+.homestead-tools .craft-recipe .room-icon{grid-row:span 2;width:2rem;height:2rem;margin:0}
+.homestead-tools .craft-recipe small{grid-column:2;font-size:.85em}
+@media(max-width:480px){body.inside-homestead>header{flex-wrap:wrap}body.inside-homestead .homestead-tools{min-width:0;grid-column:1/-1}body.inside-homestead .homestead-tools .recipes{display:grid;grid-template-columns:minmax(0,1fr)}}
+.homestead-tools .floor-material-hint[data-ready=true]{font-weight:700;color:#a9edca}
 
 body.inside-homestead .stage>.house-stair-target:not([hidden]){
  position:absolute;z-index:4;display:flex;align-items:stretch;transform:translate(-50%,-100%);

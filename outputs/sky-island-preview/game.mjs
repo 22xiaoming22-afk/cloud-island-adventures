@@ -34,7 +34,7 @@ import {canAttackTarget,attackPositions} from './rig/targetApproach.mjs';
 import {drawQuestBridge} from './rig/questBridge.mjs';
 import {villageDecor,decorNames,drawVillageDecor} from './rig/villageDecor.mjs';
 import {taskWorldDone,ISLAND_TASKS,prepareOutdoorSites} from './rig/islandTasks.mjs';
-import {needsAttackApproach,bindAttackButton,isGameplaySpace} from './rig/combatInput.mjs';
+import {bindAttackButton,isGameplaySpace} from './rig/combatInput.mjs';
 import {mountTouchPilot} from './rig/touchPilot.mjs';
 let equipmentQueue=null;
 import {weaponFeel,strikeEvents} from './rig/weaponFeel.mjs';
@@ -152,7 +152,7 @@ import {flightSwordFit,drawMountedSword} from './rig/starSwordSide.mjs';
 import {drawFlightAttack,warmFlightAttack,groundToolPose} from './rig/flightAttackArt.mjs';
 import {flightTurnFrame} from './rig/flightTurn.mjs';
 import {mountRareGear,drawRareEquipment,drawFlyingSword,hasWaterwardArmor,rareArmorLoadout} from './rig/rareGearUI.mjs';
-import {flightState,startIslandFlight,landIslandFlight,safeFlightSave,stepIslandFlight,flightBounds,positionSkyCreatures,ensureSkyPatrols,isFlightShore,shouldAutoLand,stepSkyCreatures,queueSkyRespawn,requestSkyAttack,predictFlightDisplay,createFlightPresentation} from './rig/islandFlight.mjs';
+import {flightState,startIslandFlight,landIslandFlight,safeFlightSave,stepIslandFlight,flightBounds,positionSkyCreatures,ensureSkyPatrols,isFlightShore,shouldAutoLand,stepSkyCreatures,queueSkyRespawn,nearestSkyTarget,withinSkyReach,predictFlightDisplay,createFlightPresentation} from './rig/islandFlight.mjs';
 import {addWildPacks} from './rig/wildPacks.mjs';
 import {drawEnemyHealth} from './rig/enemyHealth.mjs';
 import {rareDamage} from './rig/realmState.mjs';
@@ -179,8 +179,17 @@ function nearIslandEdge(p){return isFlightShore(p,land)&&!blocked(s,Math.round(p
 function enterRealm(id){if(!starterTools(s).fight){message("Let’s help our island friends first.");return false;}if(islandFlight.active){message('Land on the island first.');return false;}if(id==='snow-island')return snowUI.enter();setMode('explore');const t=ISLAND_TASKS.find(t=>t.id===id);if(!t)return false;void realmUI.prepare(id);if(Math.hypot(s.hero.x-t.x,s.hero.y-t.y)<4)return realmUI.enter(id);const goals=[];for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++)if(Math.hypot(dx,dy)<3.8&&!blocked(s,t.x+dx,t.y+dy))goals.push({x:t.x+dx,y:t.y+dy});const result=routeToAny(s,s.hero,goals);target=null;if(!result.found){pendingRealm=null;message('Clear a path near the entrance first.');return false;}path=result.path;pendingRealm=id;message('Follow the path to '+t.name+'.');return true;}
 function beginIslandFlight(){if(!starterTools(s).flight){path=[];message('Let’s help a friend first.');return;}if(!startIslandFlight(islandFlight,s.hero))return;flightImpact.reset();clearOutdoorThreats(s);positionSkyCreatures(islandFlight,land,WORLD_WIDTH,WORLD_HEIGHT);path=[];target=null;pendingRealm=null;keys.clear();attackBuffer.clear();strike=null;spells=[];cooldown=0;attackTime=0;flyButton.textContent='Land on the island';landButton.hidden=false;const shortcut=document.querySelector('.stage>.pocket-flight');if(shortcut)shortcut.textContent='Land';$('region-name').textContent='CLOUD SEA · SWORD FLIGHT';trailMenu.open=false;islandTasks?.update();canvas.focus();message('Sword flight! Click to fly. Click a flying creature to attack.');}
 function finishIslandFlight(auto=false,defeated=false){const goal=islandFlight.goal;if(!landIslandFlight(islandFlight,s.hero,(x,y)=>!blocked(s,x,y)))return;path=auto===true&&goal&&!blocked(s,goal.x,goal.y)?route(s,s.hero,goal):[];target=null;if(auto!==true)keys.clear();strike=null;attackTime=0;s.fox.x=s.hero.x-1;s.fox.y=s.hero.y;flyButton.textContent='Ride a flying sword';landButton.hidden=true;const shortcut=document.querySelector('.stage>.pocket-flight');if(shortcut)shortcut.textContent='Sword flight';explorationKey='';updateExploration();if(defeated){islandFlight.landing=0;islandFlight.attackers=[];islandFlight.shots=[];recoverLocalHero();saveWorld(true);message('Cloud Fox brought you home. Your bag is safe.');return;}saveWorld(true);message(auto===true?'Back inland. Walking again!':'Landed safely. Your island is unchanged.');}
-function attackFlyingCreature(o=islandFlight.foes.find(o=>o.id===islandFlight.target&&o.hp>0)){if(!o||islandFlight.cooldown||Math.hypot(o.x-s.hero.x,o.y-s.hero.y)>3)return;islandFlight.cooldown=.8;attackTime=.7;const weapon=currentWeapon(s),aim=attackAim(s.hero,o,heroLocomotion.facing,face);strike={aim,obj:o,weapon,flightFrom:heroLocomotion.facing,flightFace:face};heroLocomotion.facing=aim.facing;face=aim.face;sounds.play(weaponCue(weapon,'release'));flightImpact.observe(islandFlight.foes,clock,weapon);o.hp=Math.max(0,o.hp-rareDamage(s,weapon.id));o.hitTime=.3;flightImpact.observe(islandFlight.foes,clock,weapon,(e,w)=>playCombatContact(sounds,e,w));if(!o.hp){queueSkyRespawn(o);checkpointDefeat();islandFlight.target=null;target=null;const reward=claimSkyReward(s,o);updateUI();if(reward)message(reward);saveWorld(true);}}
-function tickIslandFlight(dt){if(document.hidden||defense.paused){keys.clear();return;}clock+=dt;attackTime=Math.max(0,attackTime-dt);cooldown=Math.max(0,cooldown-dt);equipmentQueue?.flush();hurt=Math.max(0,hurt-dt);const sx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),sy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0),event=stepIslandFlight(islandFlight,s.hero,dt,{x:sx+sy,y:sy-sx},WORLD_WIDTH,WORLD_HEIGHT);if(event.dx||event.dy){face=stableFacing(event.dx,event.dy,face);heroLocomotion.facing=locomotionFacing(event.dx,event.dy,heroLocomotion.facing);flightPresentation.steer(heroLocomotion.facing);}if(shouldAutoLand(islandFlight,s.hero,land)){finishIslandFlight(true);return;}if(event.attack)attackFlyingCreature(event.attack);if(event.hurt&&!s.creative){applyIslandHit(charmRuntime.block(s));hurt=1.5;updateUI();if(s.hp<=0){finishIslandFlight(false,true);return;}}
+function attackFlyingCreature(foe){
+ if(islandFlight.cooldown||defense.paused)return;
+ const o=withinSkyReach(s.hero,foe)?foe:null;
+ islandFlight.target=o?.id??null;target=o;
+ islandFlight.cooldown=.8;attackTime=.7;
+ const weapon=currentWeapon(s),aim=attackAim(s.hero,o,heroLocomotion.facing,face);
+ strike={aim,obj:o,weapon,flightFrom:heroLocomotion.facing,flightFace:face};
+ heroLocomotion.facing=aim.facing;face=aim.face;sounds.play(weaponCue(weapon,'release'));
+ if(!o)return;
+ flightImpact.observe(islandFlight.foes,clock,weapon);o.hp=Math.max(0,o.hp-rareDamage(s,weapon.id));o.hitTime=.3;flightImpact.observe(islandFlight.foes,clock,weapon,(e,w)=>playCombatContact(sounds,e,w));if(!o.hp){queueSkyRespawn(o);checkpointDefeat();islandFlight.target=null;target=null;const reward=claimSkyReward(s,o);updateUI();if(reward)message(reward);saveWorld(true);}}
+function tickIslandFlight(dt){if(document.hidden||defense.paused){keys.clear();return;}clock+=dt;attackTime=Math.max(0,attackTime-dt);cooldown=Math.max(0,cooldown-dt);equipmentQueue?.flush();hurt=Math.max(0,hurt-dt);const sx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),sy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0),event=stepIslandFlight(islandFlight,s.hero,dt,{x:sx+sy,y:sy-sx},WORLD_WIDTH,WORLD_HEIGHT);if(event.dx||event.dy){face=stableFacing(event.dx,event.dy,face);heroLocomotion.facing=locomotionFacing(event.dx,event.dy,heroLocomotion.facing);flightPresentation.steer(heroLocomotion.facing);}if(shouldAutoLand(islandFlight,s.hero,land)){finishIslandFlight(true);return;}if(event.hurt&&!s.creative){applyIslandHit(charmRuntime.block(s));hurt=1.5;updateUI();if(s.hp<=0){finishIslandFlight(false,true);return;}}
  advanceDefense(s,defense,dt,{heroAway:true});stepHomes(s,dt);camera.x+=(s.hero.x-camera.x)*Math.min(1,dt*6);camera.y+=(s.hero.y-camera.y)*Math.min(1,dt*6);ox=W*.5-(camera.x-camera.y)*35*zoom;oy=H*.57-(camera.x+camera.y)*18*zoom;for(const e of weaponImpacts)e.life-=dt;for(let i=weaponImpacts.length-1;i>=0;i--)if(weaponImpacts[i].life<=0)weaponImpacts.splice(i,1);if(clock>caveSaveAt){autosave?.request();caveSaveAt=clock+5;}if(clock>toastUntil)$('toast').style.opacity='0';}
 import {syncParty} from './spirits.mjs';
 import {mountHomestead} from './homestead-ui.mjs';
@@ -201,7 +210,7 @@ import {fresh,land,blocked,collisionSnapshot,route,routeToAny,hit,terrain,destin
 const canvas=document.querySelector('#world'),$=id=>document.getElementById(id);let ctx=canvas.getContext('2d');
 const enemyHits=createSpritePicker();
 function setCanvasDiagnostic(name,value){if(canvas.dataset[name]!==value)canvas.dataset[name]=value;}
-canvas.addEventListener('pointerdown',e=>{if(!islandFlight.active||e.button!==0)return;e.preventDefault();e.stopImmediatePropagation();canvas.focus();const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const picked=enemyHits.hit(mx,my,o=>o.hp>0&&islandFlight.foes.includes(o));if(picked){islandFlight.target=picked.id;target=picked;islandFlight.goal=null;}else{const p=tileAt(mx,my);if(flightBounds(p,WORLD_WIDTH,WORLD_HEIGHT)){islandFlight.goal=p;islandFlight.target=null;target=null;}}},true);
+canvas.addEventListener('pointerdown',e=>{if(!islandFlight.active||e.button!==0)return;e.preventDefault();e.stopImmediatePropagation();canvas.focus();const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const picked=enemyHits.hit(mx,my,o=>o.hp>0&&islandFlight.foes.includes(o));if(picked){attackFlyingCreature(picked);}else{const p=tileAt(mx,my);if(flightBounds(p,WORLD_WIDTH,WORLD_HEIGHT)){islandFlight.goal=p;islandFlight.target=null;target=null;}}},true);
 const entryGate=createEntryGate(performance.now()),sceneLoads=[],backgroundSceneJobs=[];
 const insightsEnabled=document.documentElement.dataset.opsInsights==='true';
 let islandArrival=false,islandMilestone=false,caveOpenedAt=null,caveSlow=false;
@@ -501,7 +510,7 @@ window.addEventListener('resize',resize);
 function message(text){const seconds=hintDuration(text);toastUntil=clock+seconds;setHintText($('toast'),text);$('toast').dataset.hintSeconds=String(seconds);$('toast').style.opacity='1';}
 setHintText($('toast'),$('toast').textContent);
 toastUntil=clock+hintDuration('Welcome home!');
-let spiritActors=[];
+let spiritActors=[],followerHitPosition=null;
 const islandSpiritVoice=createSpiritEncounter({
  scope:()=>cloudWorld?cloudVocabularyScope():/\.slot-(1|2|3|test)$/.exec(activeSaveKey)?.[1]??'',
  storage:()=>localStorage,
@@ -574,8 +583,13 @@ window.addEventListener('blur',()=>{keys.clear();attackBuffer.clear();});
 function burst(x,y,color,n=12){for(let i=0;i<n;i++)particles.push({x,y,z:20,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,vz:30+Math.random()*30,life:.7+Math.random()*.5,color});}
 bindAttackButton($('attack'),canvas,requestAttack);
 
-function requestAttack(){if(interactionModalOpen())return;if(islandFlight.active){if(defense.paused)return;const foe=requestSkyAttack(islandFlight,s.hero);if(foe){attackFlyingCreature(foe);if(Math.hypot(foe.x-s.hero.x,foe.y-s.hero.y)>3)message('Flying closer to attack!');}else if(!islandFlight.cooldown){islandFlight.cooldown=.8;attackTime=.7;sounds.play(weaponCue(currentWeapon(s),'release'));message('Fly closer to a sky creature.');}return;}if(defense.paused||mode!=='explore'||homesUI?.isOpen()||hurt>1.6)return;const obj=target?.type==='slime'?target:null;if(needsAttackApproach(obj,reachableEnemy)){goTo(obj,true);return;}if(cooldown>0){attackBuffer.request('slime',obj,cooldown,clock);return;}act('slime',obj);}
-function act(kind,obj){if(kind==='slime'&&!starterTools(s).fight){target=null;path=[];message('Let’s help a friend first.');return;}if(defense.paused||hurt>1.6||cooldown>0||mode==='build')return;gathering?.cancel();if(kind==='slime')provokeGathering(s);const weapon=kind==='slime'?currentWeapon(s):null,range=weapon?.range||1.85;obj=chooseAttackTarget(s.hero,obj,s.objects.filter(o=>isLiveIslandObject(o)&&(kind==='slime'?o.type==='slime':o.type!=='slime')),range);const aim=attackAim(s.hero,obj,heroLocomotion.facing,face);cooldown=weapon?.cooldown||.8;attackTime=.7;strike={obj,weapon,aim,elapsed:0,resolved:false,sounded:false};face=aim.face;heroLocomotion.facing=aim.facing;}
+function requestAttack(){if(interactionModalOpen())return;if(islandFlight.active){attackFlyingCreature(nearestSkyTarget(islandFlight,s.hero));return;}if(defense.paused||mode!=='explore'||homesUI?.isOpen()||hurt>1.6)return;const obj=target?.type==='slime'&&reachableEnemy(target)?target:null;if(target?.type==='slime'){target=null;path=[];}if(cooldown>0){attackBuffer.request('slime',obj,cooldown,clock);return;}act('slime',obj);}
+function act(kind,obj){if(kind==='slime'&&!starterTools(s).fight){target=null;path=[];message('Let’s help a friend first.');return;}if(defense.paused||hurt>1.6||cooldown>0||mode==='build')return;gathering?.cancel();if(kind==='slime')provokeGathering(s);const weapon=kind==='slime'?currentWeapon(s):null,range=weapon?.range||1.85;if(kind==='slime'){
+  const foes=s.objects.filter(o=>o.type==='slime'&&isLiveIslandObject(o)&&reachableEnemy(o,range));
+  obj=chooseAttackTarget(s.hero,foes.includes(obj)?obj:null,foes,range);
+  if(target?.type==='slime'){target=null;path=[];}
+ }else obj=chooseAttackTarget(s.hero,obj,s.objects.filter(o=>isLiveIslandObject(o)&&o.type!=='slime'),range);
+ const aim=attackAim(s.hero,obj,heroLocomotion.facing,face);cooldown=weapon?.cooldown||.8;attackTime=.7;strike={obj,weapon,aim,elapsed:0,resolved:false,sounded:false};face=aim.face;heroLocomotion.facing=aim.facing;}
 function resolveStrike(){const {obj,weapon}=strike;if(obj?.hp>0)strike.aim=updateStrikeAim(s.hero,obj,strike.aim,weapon?.id);face=strike.aim.face;if(weapon&&weapon.kind!=='sword'){const aim=strike.aim;spells.push(makeProjectile(s.hero,{x:s.hero.x+aim.dx,y:s.hero.y+aim.dy},weapon));return;}if(obj&&(obj.type==='slime'?reachableEnemy(obj,weapon?.range||1.85):inRange(s.hero,obj,1.85)))impact(obj,false,weapon);}
 function baseImpact(obj,ice=false,weapon=null){if(!obj||obj.hp<=0)return;if(retreatProtected(s,obj,encounterFor(obj))){message('Step into the wild to fight.');return;}if(shielded(obj)){sounds.play('shield');message('Shield up! Wait for it to open.');rings.push({x:obj.x,y:obj.y,life:.5,color:'#e6ddb0'});return;}const feel=weaponFeel(weapon);if(ice&&obj.type!=='slime')sounds.play('iceHit');else if(obj.type!=='slime')sounds.play('gather');message(hit(s,obj,weapon?.id));obj.hitTime=.22;if(!ice){burst(obj.x,obj.y,obj.type==='slime'?(weapon?.color||'#b5ecdd'):'#edd68f',obj.type==='slime'?feel.particles:8);rings.push({x:obj.x,y:obj.y,life:.5,color:'#fff2bd'});}labels.push({x:obj.x,y:obj.y,life:1,text:obj.type==='slime'?'HIT!':'+2'});if(obj.type==='slime'){const reaction=enemyHitReaction(obj,weapon,clock),dx=obj.x-s.hero.x,dy=obj.y-s.hero.y,d=Math.hypot(dx,dy)||1,nx=obj.x+dx/d*reaction.recoil,ny=obj.y+dy/d*reaction.recoil;if(reaction.recoil&&!(obj.isSummoned&&obj.summonedWake>0)&&!blocked(s,Math.round(nx),Math.round(ny))){startRecoil(obj,dx,dy,reaction.recoil);}}if(obj.hp===0){obj.fade=.75;if(target===obj)target=null;burst(obj.x,obj.y,'#f6d889',30);labels.push({x:obj.x,y:obj.y,life:1.5,text:obj.type==='slime'?(obj.isSummoned?'Summon faded!':encounterFor(obj)?'Mist cleared!':'+3 crystals'):'Collected!'});}updateUI();}
 const weaponImpacts=[];
@@ -687,7 +701,7 @@ function drawAnimatedSlime(o){const p=point(o.x,o.y),kind=encounterFor(o)||creat
  if(windup&&o.school===undefined&&!encounterFor(o)){const progress=1-Math.min(1,windup/(o.school!==undefined?enemyPreparation(.7):attackPreparation(o.kind)));ctx.fillStyle='#e6a65a22';ctx.strokeStyle='#f4bb70';ctx.lineWidth=2*zoom;ctx.beginPath();ctx.ellipse(p.x,p.y,82*zoom,42*zoom,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#fff0b7';ctx.lineWidth=3*zoom;ctx.beginPath();ctx.ellipse(p.x,p.y,82*zoom,42*zoom,0,-Math.PI/2,-Math.PI/2+Math.PI*2*progress);ctx.stroke();}
  if((pendingEnemyId===o.id||!kind.bossHUD)&&(pendingEnemyId===o.id||Math.hypot(o.x-s.hero.x,o.y-s.hero.y)<4||o.isSummoned||o.hp<(o.maxHp||3)||o.id===islandFlight.target||selectedEnemy(o)))drawEnemyHealth(ctx,p,size*zoom,zoom,o.hp,o.maxHp||3,{...point(s.hero.x,s.hero.y),size:heroDrawSize(zoom,ISLAND_HERO_BASE_SIZE),viewportWidth:W});
  if(o.slow>0){ctx.strokeStyle='#aeefff99';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,25*zoom,10*zoom,0,0,Math.PI*2);ctx.stroke();}}
-function fox(){const f=cloudWorld?followerDisplay.view:s.fox,p=point(f.x,f.y);shadow(p,19);const moving=f.moving,direction=cloudWorld?f.face:foxFace;if(spiritsUI){spiritsUI.drawFollower(ctx,p,76*zoom,moving,direction,cloudWorld&&moving?f.stride:clock);return;}if(art.foxWalk){sprite(art.foxWalk,moving?Math.floor(foxWalk)%4:Math.sin(clock*.7)>.995?7:6,4,2,p,76*zoom,moving&&foxFace>0,.95);}else if(art.fox){sprite(art.fox,0,1,1,p,70*zoom,false,.92);}}
+function fox(){const f=cloudWorld?followerDisplay.view:s.fox,p=point(f.x,f.y);followerHitPosition=p;shadow(p,19);const moving=f.moving,direction=cloudWorld?f.face:foxFace;if(spiritsUI){spiritsUI.drawFollower(ctx,p,76*zoom,moving,direction,cloudWorld&&moving?f.stride:clock);return;}if(art.foxWalk){sprite(art.foxWalk,moving?Math.floor(foxWalk)%4:Math.sin(clock*.7)>.995?7:6,4,2,p,76*zoom,moving&&foxFace>0,.95);}else if(art.fox){sprite(art.fox,0,1,1,p,70*zoom,false,.92);}}
 // Organic banks, shallow shelves and broken reflections share the terrain plane.
 function naturalWater(x,y,width,height,seed){
  const p=point(x,y);if(p.x+(width*1.17+18)*zoom<0||p.x-(width*1.17+18)*zoom>W||p.y+(height*1.17+18)*zoom<0||p.y-(height*1.17+18)*zoom>H)return;
@@ -737,7 +751,7 @@ function cachedGround(){
 }
 const caveArtBounds={left:300,right:300,above:450,below:140};
 const caveSearchBounds={left:300+70*CAVE_ENTRANCE_SEARCH_RADIUS,right:300+70*CAVE_ENTRANCE_SEARCH_RADIUS,above:450+36*CAVE_ENTRANCE_SEARCH_RADIUS,below:140+36*CAVE_ENTRANCE_SEARCH_RADIUS};
-function render(){heroHitPosition=null;enemyHits.clear();const renderStart=perfEnabled?performance.now():0;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);drawSkyBackdrop(ctx,W,H);
+function render(){heroHitPosition=null;followerHitPosition=null;enemyHits.clear();const renderStart=perfEnabled?performance.now():0;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);drawSkyBackdrop(ctx,W,H);
  if(perfEnabled)frameActorCost=[];
  drawSkyDistance(ctx,art.skyIsland,W,H,clock,reduced,camera);
  const center=point(7.5,7);ellipse(center.x+25*zoom,center.y+128*zoom,330*zoom,121*zoom,'#557d7020');
@@ -793,7 +807,6 @@ function render(){heroHitPosition=null;enemyHits.clear();const renderStart=perfE
  spiritActors=[
   ...taskNpcActors.map(actor=>actor.npc),
   ...(spiritsUI?.residents()||[]).filter(actor=>actor.spirit).map(actor=>({...actor,name:actor.spirit.name})),
-  {...follower,name:spiritsUI?.follower().name??'Cloud Fox'},
  ];
  items.push(...taskNpcActors);
  if(connectedTrail&&!cloudView?.cave&&!cloudView?.flight?.active)items.push(...connectedTrail.actors(ctx,point,zoom));
@@ -1203,9 +1216,11 @@ spiritsUI=mountSpirits(()=>s,()=>saveWorld(true),message,(name)=>islandSpiritVoi
 function tapSpiritVocabulary(event){
  if(event.target!==canvas||event.button!==0)return;
  const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
- // A follower can stand against the hero. A tap on the boots is a ground tap.
  const feet=heroHitPosition;
  if(feet&&Math.abs(x-feet.x)<=24*zoom&&y>=feet.y-20*zoom&&y<=feet.y+10*zoom)return;
+ // A buddy standing in front of another spirit must not trigger its voice.
+ const buddy=followerHitPosition;
+ if(buddy&&Math.abs(x-buddy.x)<=38*zoom&&y>=buddy.y-76*zoom-15&&y<=buddy.y+12*zoom)return;
  const actor=spiritActors.find(row=>{
   const screen=point(row.x,row.y);
   return Math.abs(x-screen.x)<36*zoom&&y>screen.y-86*zoom&&y<screen.y+12*zoom;

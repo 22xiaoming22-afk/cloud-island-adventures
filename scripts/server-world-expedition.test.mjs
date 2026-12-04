@@ -178,3 +178,36 @@ test('an injured outdoor enemy heals across distinct checkpoints without wall-cl
  step(86400000);assert.equal(s.state.objects.find(a=>a.id===id).hp,1);
  for(let i=0;i<16;i++)step(500);assert.ok(s.state.objects.find(a=>a.id===id).hp>1);
 });
+
+test('one sky attack never steers, chases a saved target, or repeats on idle ticks',()=>{
+ let world=freshServerWorld(1000);
+ const shore={x:0,y:0};
+ const flight=flightState();
+ startIslandFlight(flight,shore);
+ flight.position={x:10,y:-4};flight.input={x:0,y:0};flight.reachedOpenSky=true;
+ flight.foes=flight.foes.slice(0,1);
+ const foe=flight.foes[0];
+ Object.assign(foe,{x:16,y:-4,homeX:16,homeY:-4,hp:6,maxHp:6});
+ flight.target=foe.id;
+ world.flight=flight;
+ const idle={kind:'flight_input',x:0,y:0},attack={kind:'sky_attack',target:foe.id};
+ const act=(command,dt=0)=>{
+  const result=applyWorldIntent(world,command,world.last+dt);
+  assert.ok(result.ok,result.reason);world=result.next;
+ };
+ const start={...flight.position};
+ act(attack);
+ for(let i=0;i<6;i++)act(idle,200);
+ assert.equal(world.flight.foes[0].hp,6);
+ assert.deepEqual([world.flight.position.x,world.flight.position.y],[start.x,start.y]);
+ Object.assign(world.flight.foes[0],start);
+ act(attack);assert.equal(world.flight.foes[0].hp,5);
+ for(let i=0;i<6;i++)act(idle,200);
+ assert.equal(world.flight.foes[0].hp,5);
+ Object.assign(world.flight.foes[0],start);
+ act({kind:'flight_input',x:1,y:0});
+ act(attack);assert.equal(world.flight.foes[0].hp,4);
+ assert.deepEqual(world.flight.input,{x:1,y:0});
+ act({kind:'flight_input',x:1,y:0},100);
+ assert.ok(world.flight.position.x>start.x);
+});
