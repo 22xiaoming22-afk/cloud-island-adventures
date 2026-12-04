@@ -18,25 +18,21 @@
 
 - 唯一正式 origin：`https://skysprig.com`。Metadata 不以 Host、query、帳號或存檔產生網址。
 - 首頁有獨立的繁體中文搜尋標題、描述、canonical、Open Graph 與 Twitter 大圖；分享圖是本機素材產生的 1200×630 PNG。
-- RootLayout 固定 noindex；介紹首頁也遵守關閉中的收錄總開關。日後明確核准啟用後，才只讓介紹首頁 index；帳號與遊戲頁維持不收錄。首頁 canonical 不放在全站 layout，避免其他頁被誤宣告為首頁。
+- RootLayout 以 noindex 為預設值。收錄開關啟用後，只有首頁、遊戲介紹、遊戲公告及已審核的隱私權政策會切換為可收錄。各頁使用自己的 canonical。
 - 登入、註冊、密碼協助、帳號、遊戲、房間、labs、parents、island、API、Auth 回應有 X-Robots-Tag；原本的認證、狀態碼、轉址、cookies、存檔所有權與語音封鎖不改。
-- `/robots.txt` 允許抓取，讓爬蟲看得到 noindex；不把 robots 當作權限保護。停收錄期間不公告網站地圖且 sitemap 為空；只有核准開放後才列可收錄的正式首頁，永不列帳號、玩家、遊戲或票券網址，也不虛構更新時間。
-- JSON-LD 只描述可見的 WebSite／WebPage 與品牌，安全序列化；沒有虛構評分、價格、評論、站內搜尋或尚未完成的功能。
+- `/robots.txt` 允許抓取，讓爬蟲看得到 noindex；不把 robots 當作權限保護。停收錄期間不公告網站地圖且 sitemap 為空；只有核准開放後才列這四個允許收錄的正式頁面，帳號、玩家、遊戲與票券網址持續排除。
+- 首頁 JSON-LD 描述 WebSite、WebPage 與 FAQPage。畫面和 FAQPage 直接共用問答文字。
 - 繁中介紹文件用 `zh-Hant`，遊戲入口保持英文語言標記；尚無獨立英文介紹頁，不捏造 hreflang。
 - 本機雙葉網站圖示與 Apple touch icon；未新增分析、廣告、錄影回放或第三方追蹤 SDK。
 
-## 日後明確核准開放收錄時的手動步驟
+## 上線切換清單
 
-目前不要執行以下開放步驟。需要先取得新的開放收錄決定，才可修改源碼開關、重新檢查並部署；不得由環境變數或日常更新自行解除。
-
-1. 明確核准後才將收錄總開關改為 true，重新檢查並部署，核對 HTTPS、首頁 200、www／舊主機轉址與正式 canonical。只確認核准的介紹首頁改為 index，私人頁仍 noindex；維持暫停階段時不可套用這一步。
-2. 由網域擁有者開啟 Google Search Console，建立 `skysprig.com` 的 Domain property，取得 Google 當次產生的 DNS TXT。
-3. 審閱後，將該筆 TXT 加入 Namecheap。不要改動網站 A／CNAME、寄信 TXT／MX 或刪除其他紀錄；這份程式不會代為更動 DNS，也沒有填入假的驗證碼。
-4. 驗證成功後，提交 `https://skysprig.com/sitemap.xml`，用網址審查檢查首頁並視需要要求建立索引。
-5. 以 Search Console／Rich Results Test 檢視實際 HTML 與結構化資料；以社群平台預覽工具確認分享圖可公開讀取。不要把含驗證碼、玩家暱稱、slot 或票券的 URL 提交給外部工具。
-6. 搜尋資料需要時間出現。網站地圖與結構化資料只是訊號，不保證收錄、特定標題、複合結果或排名。後續看實際索引、載入速度與內容品質，再擴充真正公開的介紹頁。
-
-這份 SEO 配置不會建立 Search Console 資產、提交網站地圖、更新 DNS、啟用 Analytics 或自行發布正式站；正式部署仍須另外取得授權並完成驗證。
+1. 先核對 `src/app/privacy/page.tsx` 的待確認事項，補上正式營運者、利用地區及保存與刪除流程。由營運者審閱後，把 `src/modules/Marketing/site-indexing.mjs` 中的 `PRIVACY_POLICY_APPROVED` 改為 `true`。測試站可以在 `SITE_INDEXING_ENABLED=false` 時先發布審閱完成的政策。
+2. 確認手機實機支援範圍後，在 `src/modules/Marketing/faq.ts` 更新「可用什麼裝置？」。首頁 FAQ 和 FAQPage JSON-LD 會一起更新。
+3. 取得開放搜尋收錄的指示後，才把 `site-indexing.mjs` 中的 `SITE_INDEXING_ENABLED` 改為 `true`。測試階段維持 `false`。
+4. `src/app/robots.ts`、`src/app/sitemap.ts`、`src/modules/Marketing/seo.ts`、`src/proxy.ts` 和 `next.config.mjs` 會隨同一開關切換。sitemap 在政策審核後應恰好列出 `/`、`/about`、`/announcements` 和 `/privacy`。搜尋引擎可抓取頁面以讀取索引指示。
+5. 使用 `npm run check` 重新檢查，按專案流程部署。上線後查這四頁的狀態碼、canonical、網頁 robots meta 與 HTTP 索引標頭。確認 `/play`、`/login`、`/signup`、`/account`、`/parents`、`/room` 等仍有 `noindex, nofollow`。確認首頁分享圖 `/share-image` 可由訪客取得。
+6. 若已設定 Search Console，確認正式網址後提交 `https://skysprig.com/sitemap.xml`。需要建立網域資源時，由網域擁有者在 Search Console 取得 DNS TXT 並設定。首度分享更新後可用 FB／LINE 檢查實際預覽。
 
 ## 分享圖維護
 

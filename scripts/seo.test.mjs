@@ -26,7 +26,7 @@ function sourcePath(name,owner){
  if(!result)throw Error('Unexpected SEO source import: '+name);
  return result;
 }
-function fixture({env={NODE_ENV:'production',CLOUD_ISLAND_NETWORK_PREVIEW:'1'},response=null,allowGame=false,speaking=true}={}){
+function fixture({env={NODE_ENV:'production',CLOUD_ISLAND_NETWORK_PREVIEW:'1'},response=null,allowGame=false,speaking=true,indexingFlags=indexing}={}){
  const calls=[],cache=new Map();
  function localAsset(input){
   const absolutePath=path.resolve(input instanceof URL?fileURLToPath(input):String(input));
@@ -51,7 +51,8 @@ function fixture({env={NODE_ENV:'production',CLOUD_ISLAND_NETWORK_PREVIEW:'1'},r
    if(name==='@/modules/ParentAccess/speakingAccess')return{async speakingRequestContext(){return{allowed:speaking,finish:value=>value};}};
    if(name==='@/modules/Operations/coinMicrophone')return{async allowCoinMicrophone(){return false;}};
    if(name.endsWith('/policy.mjs'))return policy;
-   if(name.endsWith('/site-indexing.mjs'))return indexing;
+   if(name.endsWith('/site-indexing.mjs'))return indexingFlags;
+   if(name==='next/navigation')return{notFound(){throw Error('NEXT_HTTP_ERROR_FALLBACK;404');}};
    if(name==='react'||name==='react/jsx-runtime')return require(name);
    if(name==='next/server')return{NextRequest,NextResponse};
    if(name==='next/og')return{ImageResponse:SyntheticImageResponse};
@@ -101,7 +102,7 @@ test('SEO constants describe the public brand and never depend on Auth, browser 
  assert.equal(typeof module.SITE_DESCRIPTION,'string');assert.ok(module.SITE_DESCRIPTION.length>20);
  assert.doesNotMatch(module.SITE_DESCRIPTION,/口說|speaking/i);
  assert.doesNotMatch(read('src/modules/Marketing/LandingPage.tsx'),/口說|speaking/i);
- for(const name of ['rootMetadata','homeMetadata','siteJsonLd','serializeJsonLd','isPrivateSeoPath'])assert.equal(typeof module[name],'function',name);
+ for(const name of ['rootMetadata','homeMetadata','siteJsonLd','serializeJsonLd','canIndexMarketingPath'])assert.equal(typeof module[name],'function',name);
  const source=ts.transpileModule(read('src/modules/Marketing/seo.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,removeComments:true}}).outputText;
  assert.doesNotMatch(source,/process\.env|headers\(|cookies\(|fetch\(|localStorage|indexedDB|SUPABASE|OPENAI_API_KEY/);
  assert.deepEqual(f.calls,[]);
@@ -118,7 +119,10 @@ test('homepage retains its canonical and preview metadata while indexing hold di
  assert.equal(metadata.robots.index,false);assert.equal(metadata.robots.follow,false);
  assert.equal(metadata.robots.googleBot.index,false);assert.equal(metadata.robots.googleBot.follow,false);
  assert.equal(absolute(metadata.openGraph.url,rootMeta.metadataBase),HOME);
- assert.equal(metadata.openGraph.type,'website');assert.match(metadata.description,/\S/);
+ assert.equal(metadata.openGraph.type,'website');
+ assert.equal(metadata.title.absolute,'雲島冒險記 Skysprig｜零基礎兒童英文遊戲，4–10 歲邊玩邊學');
+ assert.equal(metadata.description,'從聽單字、看圖片開始，零基礎也能玩的兒童英文冒險遊戲。探索空島、結識 60 多隻靈寵，學過的英文會在冒險裡反覆出現。無廣告、無課金。');
+ assert.equal(metadata.openGraph.title,metadata.title.absolute);assert.equal(metadata.openGraph.description,metadata.description);
 });
 test('social preview is a single same-origin 1200x630 PNG and a large-image Twitter card',()=>{
  const metadata=seo().homeMetadata(),images=metadata.openGraph.images;
@@ -143,12 +147,42 @@ test('root layout and homepage actually export their respective metadata factori
 });
 
 const privatePaths=['/login','/login/','/signup','/forgot-password','/account','/play','/room','/labs','/labs/mission-scene','/labs/cave-rescue','/labs/cloudhaven-sync','/labs/synthetic.mjs','/parents','/parents/login','/parents/actions','/parents/game-actions','/parents/session','/island','/island/starter.html','/island/rig/siteRuntime.mjs','/api','/api/realtime','/auth','/auth/confirm','/%6cogin','/%6cabs/mission-scene','/parents%2fdevice'];
-const publicPaths=['/','/robots.txt','/sitemap.xml','/share-image','/icon.svg','/assets/cultivation/sky-palace-hero.png','/fonts/game-fonts.css','/jade-ui.css','/login-help','/signup-guide','/forgot-password-help','/accounting','/playground','/roommate','/labs-extra','/parents-guide','/islands','/apiary','/author'];
-test('private SEO classification uses exact account/game entries and bounded prefixes including encoded paths',()=>{
- const classify=seo().isPrivateSeoPath;
- for(const pathname of privatePaths)assert.equal(classify(pathname),true,pathname);
- for(const pathname of publicPaths)assert.equal(classify(pathname),false,pathname);
- for(const pathname of ['/%','/%E0%A4%A',null,undefined,{},42,'not-a-path','https://wrong.example'])assert.equal(classify(pathname),true,String(pathname));
+const publicPaths=['/','/about','/announcements','/privacy','/robots.txt','/sitemap.xml','/share-image','/icon.svg','/assets/cultivation/sky-palace-hero.png','/fonts/game-fonts.css','/jade-ui.css','/login-help','/signup-guide','/forgot-password-help','/accounting','/playground','/roommate','/labs-extra','/parents-guide','/islands','/apiary','/author'];
+test('launch indexes exactly four approved marketing pages and keeps login and gameplay noindex',async()=>{
+ const indexingFlags={...indexing,SITE_INDEXING_ENABLED:true,PRIVACY_POLICY_APPROVED:true};
+ const response=NextResponse.next(),f=fixture({indexingFlags,response});
+ const publicRoutes=['/','/about','/announcements','/privacy'];
+ const proxy=f.load('src/proxy.ts');
+ for(const pathname of [...new Set([...publicPaths,...privatePaths])]){
+  response.headers.delete('x-robots-tag');
+  const result=await proxy.proxy(new NextRequest(ORIGIN+pathname));
+  assert.equal(result.headers.get('x-robots-tag'),publicRoutes.includes(pathname)?null:'noindex, nofollow',pathname);
+ }
+ const sitemap=normalize(f.load('src/app/sitemap.ts').default());
+ assert.deepEqual(sitemap,publicRoutes.map(pathname=>({url:ORIGIN+pathname})));
+ assert.equal(f.load('src/app/robots.ts').default().sitemap,ORIGIN+'/sitemap.xml');
+ for(const [pathname,file] of publicRoutes.map(pathname=>[pathname,pathname==='/'?'src/app/page.tsx':`src/app${pathname}/page.tsx`])){
+  const metadata=f.load(file).metadata;
+  assert.equal(metadata.robots.index,true,pathname);
+  assert.equal(metadata.alternates.canonical,ORIGIN+pathname);
+ }
+ const draft=fixture({indexingFlags:{...indexingFlags,PRIVACY_POLICY_APPROVED:false}});
+ assert.deepEqual(normalize(draft.load('src/app/sitemap.ts').default()),sitemap.slice(0,-1));
+ await assert.rejects(draft.render('src/app/privacy/page.tsx'),/404/);
+});
+test('the privacy draft and footer link are available for local review only until approved',async()=>{
+ const local=fixture({env:{NODE_ENV:'development'}});
+ const privacy=await local.render('src/app/privacy/page.tsx');
+ assert.match(privacy,/草稿，需人工審閱後才能上線/);
+ assert.match(privacy,/mailto:skysprigtw@gmail.com/);
+ assert.match(privacy,/Render 新加坡區/);
+ assert.match(privacy,/Supabase 日本東京區/);
+ assert.match(privacy,/首次使用口說功能前/);
+ assert.match(await local.render('src/app/about/page.tsx'),/<h2>費用<\/h2><p>【待確認：價格】<\/p>/);
+ assert.match(await local.render('src/app/page.tsx'),/href="\/privacy"/);
+ const production=fixture();
+ await assert.rejects(production.render('src/app/privacy/page.tsx'),/404/);
+ assert.doesNotMatch(await production.render('src/app/page.tsx'),/href="\/privacy"/);
 });
 test('private GET/HEAD browser and crawler responses gain noindex without changing Auth status, redirect or cookies',async()=>{
  for(const pathname of ['/play','/room','/login','/account','/parents/game-actions','/labs/cloudhaven-sync','/island/starter.html','/api/realtime','/auth/confirm','/%6cogin'])for(const method of ['GET','HEAD'])for(const ua of ['Synthetic browser','Googlebot','facebookexternalhit'])for(const status of [200,303,410,503]){
@@ -199,11 +233,11 @@ test('indexing hold publishes an empty sitemap without announcing the homepage o
  const f=fixture(),sitemap=await f.load('src/app/sitemap.ts').default();assert.deepEqual(normalize(sitemap),[]);
  assert.doesNotMatch(JSON.stringify(sitemap),/localhost|127\.0\.0\.1|wrong\.example|\/login|\/parents|\/labs|\/island|\/play|\/room|\/api|\/auth/);assert.deepEqual(f.calls,[]);
 });
-test('JSON-LD contains only the public WebSite and WebPage, not invented reviews, offers or user data',()=>{
+test('JSON-LD contains the public website, page and FAQ without reviews, offers or account data',()=>{
  const data=seo().siteJsonLd();assert.equal(data['@context'],'https://schema.org');assert.ok(Array.isArray(data['@graph']));
- const nodes=data['@graph'];assert.deepEqual(normalize(nodes.map(node=>node['@type']).sort()),['WebPage','WebSite']);
+ const nodes=data['@graph'];assert.deepEqual(normalize(nodes.map(node=>node['@type']).sort()),['FAQPage','WebPage','WebSite']);
  assert.equal(nodes.find(node=>node['@type']==='WebSite').name,seo().SITE_NAME);
- for(const node of nodes){assert.equal(absolute(node.url),HOME);if(node['@id'])assert.equal(new URL(node['@id']).origin,ORIGIN);}
+ for(const node of nodes){assert.equal(absolute(node.url),node['@type']==='FAQPage'?HOME+'#faq':HOME);if(node['@id'])assert.equal(new URL(node['@id']).origin,ORIGIN);}
  const text=JSON.stringify(data);assert.doesNotMatch(text,/aggregateRating|ratingValue|reviewCount|"reviews?"|"offers?"|priceCurrency|priceValidUntil|nicolas|\bGM\b|synthetic|transcript|access_token|email|birthday|dateOfBirth/i);
 });
 test('JSON-LD serialization survives script terminators and round-trips without executable HTML',()=>{
@@ -215,6 +249,11 @@ test('JSON-LD serialization survives script terminators and round-trips without 
 test('actual public SSR contains one safe JSON-LD graph and remains independent of Auth and saved progress',async()=>{
  const f=fixture(),html=await f.render('src/app/page.tsx',{searchParams:Promise.resolve({name:'Synthetic Private Name',next:'https://wrong.example'})});
  const scripts=[...html.matchAll(/<script\b(?=[^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g)];assert.equal(scripts.length,1);assert.deepEqual(JSON.parse(scripts[0][1]),normalize(seo().siteJsonLd()));
+ const faq=JSON.parse(scripts[0][1])['@graph'].find(node=>node['@type']==='FAQPage');
+ const displayed=[...html.matchAll(/<details class="faqItem"><summary>([^<]+)<\/summary><p>([^<]+)<\/p><\/details>/g)].map(([,question,answer])=>({question,answer}));
+ assert.equal(displayed.length,10);
+ assert.equal(displayed.find(row=>row.question==='可用什麼裝置？')?.answer,'建議使用電腦或平板；手機可試玩，部分畫面可能較擠。');
+ assert.deepEqual(faq.mainEntity.map(row=>({question:row.name,answer:row.acceptedAnswer.text})),displayed);
  assert.doesNotMatch(html,/Synthetic Private Name|wrong\.example|nicolas|\bGM\b/);assert.deepEqual(f.calls,[]);
 });
 test('document language is Traditional Chinese while game entrance wrappers explicitly retain English',async()=>{

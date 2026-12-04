@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {authorizeParentRequest} from '@/modules/ParentAccess/requests';
 import {speakingRequestContext} from '@/modules/ParentAccess/speakingAccess';
 import {authRequired} from '@/modules/ParentAccess/policy.mjs';
-import {isPrivateSeoPath,SITE_INDEXING_ENABLED} from '@/modules/Marketing/seo';
+import {canIndexMarketingPath} from '@/modules/Marketing/seo';
 import {allowCoinMicrophone} from '@/modules/Operations/coinMicrophone';
 
 /** Archived private-world artwork must not be served by the original product. */
@@ -28,7 +28,7 @@ export async function proxy(request: NextRequest) {
   }
   // Preserve Auth's status, redirect, cookies and cache policy. Search engines
   // never receive a special bypass, including when their User-Agent is a bot.
-  if(!SITE_INDEXING_ENABLED||isPrivateSeoPath(pathname))response.headers.set('X-Robots-Tag','noindex, nofollow');
+  if(!canIndexMarketingPath(pathname))response.headers.set('X-Robots-Tag','noindex, nofollow');
   if(authRequired(process.env)){
     response.headers.set('X-Content-Type-Options','nosniff');
     // Native POST forms inherit this page policy. no-referrer makes their

@@ -1,22 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/modules/Marketing/MarketingNavigation";
-import { SITE_ORIGIN } from "@/modules/Marketing/seo";
+import { marketingPageMetadata } from "@/modules/Marketing/seo";
 import landing from "@/modules/Marketing/LandingPage.module.css";
 import styles from "./announcements.module.css";
 
 /* eslint-disable @next/next/no-img-element -- Share the same compressed WebP as the island maps. */
-export const metadata: Metadata = {
-  title: "遊戲公告",
-  description: "查看雲島冒險記的遊戲更新與節日消息。",
-  alternates: { canonical: SITE_ORIGIN + "/announcements" },
-};
+export const metadata = marketingPageMetadata("/announcements", "遊戲公告", "查看雲島冒險記的遊戲更新與節日消息。");
 
 export default function AnnouncementsPage() {
   return (
     <div className={landing.page} lang="zh-Hant">
       <a className={landing.skipLink} href="#main">跳至主要內容</a>
-      <MarketingHeader announcements />
+      <MarketingHeader page="announcements" />
       <main id="main" className={styles.main}>
         <h1>遊戲公告</h1>
         <article className={styles.announcement}>
