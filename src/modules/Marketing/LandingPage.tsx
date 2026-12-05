@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { frequentlyAskedQuestions } from "./faq";
 import { MarketingFooter, MarketingHeader } from "./MarketingNavigation";
 /* eslint-disable @next/next/no-img-element -- Reuse existing local artwork without an extra image-proxy request. */
 import styles from "./LandingPage.module.css";
@@ -90,45 +91,6 @@ const learningFeatures = [
   { title: "學過的字會再遇見", description: "找材料、幫靈寵、佈置房間時，會再遇到熟悉的英文。答錯時可以看提示再試一次。" },
   { title: "從聽懂到讀出新單字", description: "先聽懂，再跟著錄音開口讀。用自然發音練習自己讀出新單字。" },
   { title: "用英文完成任務", description: "聽懂線索，選出需要的物品，幫靈寵解決眼前的難題。" },
-] as const;
-
-const frequentlyAskedQuestions = [
-  {
-    question: "孩子完全不會英文，可以玩嗎？",
-    answer: "可以。遊戲從聽單字、看圖開始，不需要先會字母或拼字。建議從燈籠小徑第 1 關開始玩。",
-  },
-  {
-    question: "適合幾歲的孩子？",
-    answer: "建議 4–10 歲。識字前的孩子可以先玩聽力的部分，會認字的孩子可以挑戰讀單字和拼字。",
-  },
-  {
-    question: "孩子學得會拼單字嗎？",
-    answer: "遊戲先帶孩子聽懂、讀懂單字，等讀得熟了，再慢慢練拼字。這也是歐美孩子學英文的順序：先會聽和讀，再學拼寫。",
-  },
-  {
-    question: "真的不用背單字嗎？",
-    answer: "不用。學過的字會在撿材料、幫靈寵、佈置房間時一再出現。遇到不熟的字，可以再聽一次，答錯時也能看提示重試。",
-  },
-  {
-    question: "會有打怪的內容，適合小朋友嗎？",
-    answer: "戰鬥是可愛的卡通風格，沒有血腥畫面。孩子打倒小怪、挑戰 Boss，是為了守護村莊和幫助靈寵。",
-  },
-  {
-    question: "每天要玩多久？",
-    answer: "建議每天 15–30 分鐘。可以每天玩一點，玩到一關或一段故事結束時休息。",
-  },
-  {
-    question: "家長看得到孩子學了什麼嗎？",
-    answer: "可以。在遊戲主選單打開「家長專區」的「學習進度」，就能看到孩子答對了多少題練習。",
-  },
-  {
-    question: "可以用什麼裝置玩？",
-    answer: "電腦、平板的瀏覽器都可以玩。",
-  },
-  {
-    question: "遊戲裡有廣告或課金嗎？",
-    answer: "沒有廣告。遊戲幣只能在遊戲裡賺，不能用真錢購買。",
-  },
 ] as const;
 
 function WorldName({ name }: { name: string }) {
@@ -248,7 +210,7 @@ export function LandingPage() {
           <div className={styles.faqList}>
             {frequentlyAskedQuestions.map(({ question, answer }) => (
               <details key={question} className={styles.faqItem}>
-                <summary>Q：{question}</summary>
+                <summary>{question}</summary>
                 <p>{answer}</p>
               </details>
             ))}

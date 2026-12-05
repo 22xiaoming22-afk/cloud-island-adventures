@@ -31,7 +31,7 @@ function fixture(environment=env,{userId,rpc,gateStatus=200,speaking=false}={}){
    if(name.endsWith('speakingPolicy.mjs'))return speakingPolicy;
    if(name==='@/modules/ParentAccess/requests')return{async authorizeParentRequest(request){calls.push(request);return{response,userId,verifiedClient:userId?{rpc:async(...args)=>{lookups.push(args);return rpc?rpc(...args):{data:{balance:0},error:null};}}:undefined};}};
    if(name==='@/modules/ParentAccess/speakingAccess')return{async speakingRequestContext(){return{allowed:speaking,finish:value=>value};}};
-   if(name==='@/modules/Marketing/seo')return{SITE_INDEXING_ENABLED:false,isPrivateSeoPath:()=>true};
+   if(name==='@/modules/Marketing/seo')return{canIndexMarketingPath:()=>false};
    if(name==='@/modules/Operations/coinMicrophone')return load('src/modules/Operations/coinMicrophone.ts');
    if(name==='./speakingCoins')return load('src/modules/Operations/speakingCoins.ts');
    if(name==='@/modules/ParentAccess/server')return{getParentAccess(){throw Error('Reuse the already verified game session');}};

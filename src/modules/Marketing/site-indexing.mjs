@@ -2,3 +2,6 @@
 // Changing an environment variable, Host or query must never unlock indexing.
 // Enable only after a new approval, a source change, checks and deployment.
 export const SITE_INDEXING_ENABLED=false;
+
+// Publishing the reviewed policy does not enable search indexing.
+export const PRIVACY_POLICY_APPROVED=true;

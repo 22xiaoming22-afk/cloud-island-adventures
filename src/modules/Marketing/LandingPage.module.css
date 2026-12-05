@@ -173,7 +173,7 @@
 .footerBrand > img { width: 44px; height: 44px; flex-shrink: 0; }
 .footerBrand > span { display: grid; }
 .footerBrand small { margin-top: 5px; color: #c7b88e; font-size: 14px; font-weight: 400; letter-spacing: 2px; }
-.footer > div { display: flex; gap: 22px; color: #c2cdbc; font-size: 15px; }
+.footer > div { display: flex; flex-wrap: wrap; gap: 4px 22px; color: #c2cdbc; font-size: 15px; }
 .footer > div a { padding-block: 10px; }
 .footer > div a:hover { text-decoration: underline; text-underline-offset: 6px; }
 
