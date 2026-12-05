@@ -27,6 +27,7 @@ async function proxy(request:Request,context:Context){
   const entry=path.length===0||path.length===1&&path[0]==='index.html';
   const search=[...routeRequest.nextUrl.searchParams];
   const normalSlot=search.length===0||search.length===1&&search[0][0]==='slot'&&search[0][1]==='1';
+  if(entry&&normalSlot)html=html.replace('<html ','<html data-playtime="true" ');
   if(entry&&normalSlot&&
      process.env.SKYSPRIG_OPERATOR_ENABLED==='1'&&process.env.SKYSPRIG_ACTIVITY_ENABLED==='1'){
    html=html.replace('<html ','<html data-ops-activity="true" ');

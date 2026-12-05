@@ -37,6 +37,7 @@ export default async function OperationsPage({searchParams}:{searchParams:Promis
   <p>SKYSPRIG · 管理中心</p><h1>營運後台</h1><p>資料以台灣時間統計。沒有紀錄的欄位不會當成 0。</p>
   <dl className={styles.numbers}>{[['總註冊',o.totals.registered],['今日新註冊',o.totals.registeredToday],['今日活躍',o.totals.activeToday],['今日回訪',o.totals.returningToday],['在線（近 2 分鐘）',o.totals.online]].map(([label,value])=>
    <div key={String(label)}><dt>{label}</dt><dd>{number(value as number|null)}</dd></div>)}</dl>
+  <nav className={styles.filters} aria-label="營運觀察"><a href="/parents/operations/observations">遊玩觀察 · 答題、通關與首購</a></nav>
   {result.insights!==undefined&&<InsightsPanel data={result.insights}/>}
   {await coinPanel()}
   {directory?<OperationsHistory data={directory} filters={filters} registered={o.totals.registered} areas={areas}/>:<section className={styles.panel}><h2>註冊名單與營運趨勢</h2><p>資料來源尚未啟用。</p></section>}

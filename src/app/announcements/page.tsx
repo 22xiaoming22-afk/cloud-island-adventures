@@ -14,6 +14,10 @@ export default function AnnouncementsPage() {
       <MarketingHeader page="announcements" />
       <main id="main" className={styles.main}>
         <h1>遊戲公告</h1>
+        <article><h2>隱私權政策更新與遊玩時間統計</h2>
+          <p>遊玩時間統計預設開啟。家長可在帳號設定關閉，遊戲進度不受影響。</p>
+          <Link href="/privacy">閱讀隱私權政策</Link> · <Link prefetch={false} href="/account">帳號設定</Link>
+        </article>
         <article className={styles.announcement}>
           <div className={styles.copy}>
             <h2>空島和雪島的聖誕樹</h2>

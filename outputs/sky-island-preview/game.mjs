@@ -1,3 +1,4 @@
+import {createPlaytimeReporter} from './rig/playtimeReporter.mjs';
 import {islandHouseView} from './rig/islandHouseView.mjs';
 import {createActivityReporter,islandActivityArea} from './rig/activityReporter.mjs';
 import {maxHeroHp} from './rig/speakingHealth.mjs';
@@ -1391,6 +1392,12 @@ if(cloudWorld){
   for(const [key,element] of pressed)if(!next.includes(key)){keyEvent(element,'keyup',key);pressed.delete(key);}
   const active=scene();if(active)for(const key of next)if(!pressed.has(key)){pressed.set(key,active.canvas);keyEvent(active.canvas,'keydown',key);}
  },attack(){if(cloudActions){cloudActions.touchAttack();return;}const active=scene();if(active){keyEvent(active.canvas,'keydown',' ');keyEvent(active.canvas,'keyup',' ');}},cancel:()=>cloudActions?.cancelTouch()});
+}
+if(document.documentElement.dataset.playtime==='true'){
+ createPlaytimeReporter(window,()=>{
+  if(!entryGate.ready||tourPoint||returnPreparation||defense.paused||(snowUI?.isOpen()&&snowUI.simulationPaused())||(caveUI?.isOpen()&&caveUI.simulationPaused())||(realmUI?.isOpen()&&realmUI.simulationPaused()))return null;
+  return cloudView?.cave||snowUI?.isOpen()||caveUI?.isOpen()||realmUI?.isOpen()?'other':'island';
+ });
 }
 if(document.documentElement.dataset.opsActivity==='true'){
  createActivityReporter(window,()=>{

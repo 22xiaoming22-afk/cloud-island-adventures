@@ -7,6 +7,7 @@ import {useSpeakingAccess} from '@/modules/ParentAccess/useSpeakingAccess';
 import {AdventureLoading} from '@/modules/UI/AdventureLoading';
 import {useWorldAvailable} from './ProgressModeBoundary';
 import {roomFriends} from '@/modules/Adventure/roomFriends';
+import {useActivityArea} from '@/modules/Operations/ActivityPing';
 import {StoryTrailAdventure as PhraseAdventure} from '@/modules/PhraseAdventure/StoryTrailAdventure';
 import {LearnedWords} from '@/modules/Dashboard/LearnedWords';
 import {notePlayWord} from '../../../outputs/sky-island-preview/rig/playVocabulary.mjs';
@@ -78,6 +79,7 @@ export function OnlineGameView({session,accountId,phonicsSaveKey,initialScreen='
  </>;
 }
 function OnlineRoom({model,submit,onBack,trailVocabulary,onVocabulary}:{model:OnlineView;submit:(command:Record<string,unknown>)=>ReturnType<Session['submit']>;onBack:()=>void;trailVocabulary:readonly string[];onVocabulary:(word:string,outcome:"heard"|"right"|"miss")=>void}){
+ useActivityArea('room');
  const companions=useMemo(()=>roomFriends(model.completed,model.caveFriends),[model.completed,model.caveFriends]);
  const buy=async(kind:string,itemId:string,placement?:number)=>{await submit({type:'purchase',kind,itemId,...(placement!==undefined?{placement}:{})});return true;};
  const room={...model.room,heroGender:model.player?.gender??'boy'};

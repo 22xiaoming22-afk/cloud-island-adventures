@@ -1,4 +1,5 @@
 "use client";
+import {PlaytimeSetting} from '@/modules/Operations/PlaytimeSetting';
 import {isAccountGame} from '@/modules/Save/accountGame';
 
 import {useState,useSyncExternalStore} from 'react';
@@ -32,6 +33,7 @@ function Settings(){
   <header className={styles.header}><Link href="/play">{english?'← Main menu':'← 主選單'}</Link><div className={styles.language} role="group" aria-label={english?'Interface language':'介面語言'}>
    {(['zh-Hant','en'] as const).map(id=><button key={id} type="button" lang={id} aria-pressed={id===language} onClick={()=>{setLanguage(id);setTemporary(!rememberParentLanguage(browserStorage(),id));const url=new URL(location.href);url.searchParams.set('parent-lang',id);history.replaceState(null,'',url);}}>{id==='en'?'English':'繁體中文'}</button>)}
   </div></header>
+  {isAccountGame()&&<PlaytimeSetting english={english}/>}
   {temporary&&<p role="status">{english?'Language changed for this visit only. Browser storage is unavailable.':'已切換本次介面語言；瀏覽器無法記住設定。'}</p>}
   <p className={styles.eyebrow}>{english?'FAMILY SETTINGS':'家長專區'}</p><h1>{english?'Learning & language':'學習與語言'}</h1>
   <p className={styles.intro}>{english?'Choose the support that suits your child. Interface language does not change their speaking level or Chinese voice help.':'選擇適合孩子的輔助。介面語言不會改變口說難度或中文語音輔助。'}</p>

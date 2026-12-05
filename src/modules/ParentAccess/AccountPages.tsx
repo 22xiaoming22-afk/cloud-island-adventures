@@ -1,3 +1,4 @@
+import {PlaytimeSetting} from '@/modules/Operations/PlaytimeSetting';
 import Link from "next/link";
 import {redirect} from 'next/navigation';
 import {getParentAccess} from './server';
@@ -35,6 +36,7 @@ export async function ParentAccount({searchParams}:Props){
  if(access.configured&&!access.userId)redirect('/login?next=%2Faccount');
  const namesReady=playerLoginConfigured(),ownName=namesReady&&access.userId&&access.status!=='unverified'?await getOwnPlayerUsername():null;
  return <ParentScreen title="帳號設定" intro="管理登入與遊戲資格。" message={params.message}>
+  {access.active&&<PlaytimeSetting/>}
   {namesReady&&access.userId&&access.status!=='unverified'&&<section aria-label="登入帳號設定"><h2>登入帳號</h2>{!ownName?.available?<p role="status">目前無法讀取登入帳號，請稍後再試。原有家長信箱登入仍可使用。</p>:ownName.username?<p>你的登入帳號：<strong>{ownName.username}</strong>。密碼與原本相同。</p>:<><p>先設定一個帳號名稱。這不是遊戲中人物頭頂顯示的暱稱，也不會授予管理權限。</p><ParentForm action="claim-username" next="/account"><PlayerUsername/><UsernameConsent/><ParentSubmit>設定登入帳號</ParentSubmit></ParentForm></>}</section>}
   {!access.configured?<ServiceNotReady/>:access.active?<><p>家長信箱已驗證，遊戲已開通。</p><div className={styles.actions}><a className={styles.button} href={'/parents/device?next='+encodeURIComponent(params.next==='/account'?'/play':params.next)}>確認裝置並繼續遊戲</a></div></>:<><p>{access.status==='unavailable'?'目前無法確認資格，遊戲仍保持關閉。請稍後再試。':'請先完成家長信箱驗證，再確認家長聲明以開始遊戲。'}</p><ParentLinks><Link prefetch={false} href="/login">重新登入</Link></ParentLinks></>}
   {access.userId&&<><ParentLinks><Link prefetch={false} href="/forgot-password">密碼協助</Link><Link prefetch={false} href="/">返回首頁</Link></ParentLinks><ParentForm action="logout"><ParentSubmit>切換帳號</ParentSubmit></ParentForm></>}
