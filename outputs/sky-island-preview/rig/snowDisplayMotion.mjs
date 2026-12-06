@@ -7,7 +7,8 @@ const noDirection={x:0,y:0};
 // confirmed route, but cannot make the hero walk backwards into held input.
 export function createSnowHeroMotion(walkable){
  let view=null,confirmed=null,at=0,lastHeading=null,preview=null;
- function reset(){view=confirmed=null;lastHeading=null;preview=null;}
+ let manual=false,stopAt=null,receipt=0,stopReceipt=0;
+ function reset(){view=confirmed=null;lastHeading=null;preview=null;manual=false;stopAt=null;}
  function previewWalk(route){
   const path=view?route(view):[];
   preview=path.length?{path}:null;
@@ -16,9 +17,13 @@ export function createSnowHeroMotion(walkable){
  }
  function accept(hero,now,followingRoute=false){
   if(preview?.accepted&&!followingRoute)preview=null;
-  if(!confirmed||Math.hypot(hero.x-confirmed.x,hero.y-confirmed.y)>3||hero.hp<=0){
+  receipt++;
+  // Widely spaced snapshots can be several tiles apart during normal walking.
+  // Snap only if the new position is also far from the already painted hero.
+  if(!confirmed||(Math.hypot(hero.x-confirmed.x,hero.y-confirmed.y)>3&&Math.hypot(hero.x-view.x,hero.y-view.y)>3)||hero.hp<=0){
    view={x:hero.x,y:hero.y,walk:hero.walk||0,face:hero.face,facing:hero.facing};at=now;lastHeading=null;preview=null;
-  }else if(hero.face!==confirmed.face||hero.facing!==confirmed.facing){
+   manual=false;stopAt=null;
+  }else if(!lastHeading&&(hero.face!==confirmed.face||hero.facing!==confirmed.facing)){
    view.face=hero.face;view.facing=hero.facing;
   }
   confirmed=hero;
@@ -29,6 +34,9 @@ export function createSnowHeroMotion(walkable){
   const dx=confirmed.x-view.x,dy=confirmed.y-view.y,gap=Math.hypot(dx,dy);
   const oldX=view.x,oldY=view.y;
   let x=oldX,y=oldY,settling=false;
+  if(len){manual=true;stopAt=null;}
+  else if(manual){manual=false;stopAt=now;stopReceipt=receipt;}
+  if(preview||(!serverDirection&&receipt!==stopReceipt)||(stopAt!==null&&now-stopAt>=320))stopAt=null;
   if(len){
    preview=null;
    const ux=input.x/len,uy=input.y/len,along=dx*ux+dy*uy;
@@ -59,7 +67,7 @@ export function createSnowHeroMotion(walkable){
     if(Math.hypot(x-confirmed.x,y-confirmed.y)>speed*predictionSeconds){x=oldX;y=oldY;}
     else if(travel===distance)preview.path.shift();
    }
-  }else if(gap&&(!lastHeading||!serverDirection)){
+  }else if(gap&&stopAt===null&&(!lastHeading||!serverDirection)){
    settling=!!lastHeading&&(gap<.35||dx*lastHeading.x+dy*lastHeading.y<0);
    const travel=Math.min(gap,speed*dt*(settling ? .65 : 1.18));
    x+=dx/gap*travel;y+=dy/gap*travel;

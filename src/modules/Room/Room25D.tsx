@@ -93,6 +93,7 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   const closeButton = useRef<HTMLButtonElement>(null);
   const panelScroll=useRef<HTMLDivElement>(null);
   const [zone, setZone] = useState<SanctuaryZone>("overview");
+  const [loadPercent,setLoadPercent]=useState(20);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -131,7 +132,7 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
     let mounted = true;
     sound.current = new SanctuarySound();
     try {
-      const instance = createSanctuary(host.current, value => selectZone.current(value), () => { if (mounted) setError(true); },item=>furnitureTap.current(item),()=>friendTap.current());
+      const instance = createSanctuary(host.current, value => selectZone.current(value), () => { if (mounted) setError(true); },item=>furnitureTap.current(item),()=>friendTap.current(),value=>{if(mounted)setLoadPercent(value);});
       controller.current = instance;
       instance.ready.then(() => { if (mounted) setLoading(false); }).catch(() => { if (mounted) { setLoading(false); setError(true); } });
     } catch { queueMicrotask(() => { if (mounted) { setLoading(false); setError(true); } }); }
@@ -215,7 +216,7 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
           {friend&&!panelOpen&&!closeUp&&<button type="button" className={lesson.invite} onClick={startQuest}>Help {friend.name}</button>}
           </div>
         </>}
-        {(loading || error) && <div className="sanctuary-loading" role={error ? "alert" : "status"}><span className="sanctuary-seal"><UiText text={"☯"}/></span><h2>{error ? "Your sanctuary could not open" : "Opening your sanctuary…"}</h2><p>{error ? "Please try again, or return to the main menu." : "Preparing your hero, clothes, and room."}</p>{error && <button onClick={() => { setError(false); setLoading(true); setAttempt(value => value + 1); }}>Try again</button>}</div>}
+        {(loading || error) && <div className="sanctuary-loading" role={error ? "alert" : "status"}><span className="sanctuary-seal"><UiText text={"☯"}/></span><h2>{error ? "Your sanctuary could not open" : "Opening your sanctuary…"}</h2>{!error&&<strong aria-live="off">{loadPercent}%</strong>}<p>{error ? "Please try again, or return to the main menu." : "Preparing your hero, clothes, and room."}</p>{error && <button onClick={() => { setError(false); setLoadPercent(20); setLoading(true); setAttempt(value => value + 1); }}>Try again</button>}</div>}
       </section>
       {panelOpen && <aside className="sanctuary-panel" aria-label={heading} aria-busy={pending} inert={pending}>
         <header><div><small>{zone === "shop" ? "THE TRAVELLER’S CHEST" : "JADE SANCTUARY"}</small><h2>{heading}</h2></div><button ref={closeButton} aria-label="Close panel" onClick={() => open("overview")}>×</button></header>

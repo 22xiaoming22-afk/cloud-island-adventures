@@ -1,3 +1,5 @@
 .wait,.inline{color:#f2efe6;font-size:clamp(1.125rem,3vw,1.5rem);font-weight:600;line-height:1.5;text-align:center}
 .wait{min-height:36vh;display:grid;place-items:center;padding:1rem}
 .inline{margin:.5rem 0}
+
+.percent{display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums}

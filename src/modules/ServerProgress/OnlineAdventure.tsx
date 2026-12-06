@@ -89,7 +89,8 @@ function OnlineRoom({model,submit,onBack,trailVocabulary,onVocabulary}:{model:On
 }
 function Preference({label,zhLabel,chinese,enabled,change}:{label:string;zhLabel:string;chinese:boolean;enabled:boolean;change:()=>Promise<unknown>}){return <button aria-pressed={enabled} onClick={()=>void change().catch(()=>{})}>{bilingual(chinese,label+': '+(enabled?'On':'Off'),zhLabel+'：'+(enabled?'開':'關'))}</button>;}
 function Status({session}:{session:Session}){
- if(session.status==='loading'||session.status==='saving')return <p role="status">{session.status==='saving'?'Waiting for confirmation…':'Loading your cloud progress…'}</p>;
+ if(session.status==='loading')return <AdventureLoading/>;
+ if(session.status==='saving')return <p role="status">Waiting for confirmation…</p>;
  if(session.status==='session'&&session.code==='replaced')return <><h1>Your adventure is open on another device</h1><p>This game has stopped. Sign in again to play here.</p><a href="/login">Sign in</a></>;
  if(session.status==='session')return <><h1>無法確認登入</h1><p>確認帳號前遊戲會暫停，原有進度保留。</p><button onClick={()=>location.reload()}>重試</button><a href="/account">Account</a></>;
  return <><h1>尚未確認雲端進度</h1><p role="alert">{explanation[session.code]||'無法確認雲端進度。請檢查網路後重試，不需要清除瀏覽器資料。'}</p><button onClick={session.retry}>重試</button><a href="/account">Ask a grown-up</a></>;

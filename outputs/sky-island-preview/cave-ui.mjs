@@ -161,7 +161,7 @@ function mountSingleCave({cave,readDirection=()=>({x:0,y:0}),sharedHero,getState
   return true;
  }
  const localWalk=createLocalCaveWalk();
- function render(pose=run){if(preparing){ctx.fillStyle='#17343e';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff4ce';ctx.font='700 22px Inter, Noto Sans TC, sans-serif';ctx.textAlign='center';ctx.fillText('Opening the cave…',W/2,H/2);ctx.textAlign='start';return;}
+ function render(pose=run){if(preparing){ctx.fillStyle='#17343e';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff4ce';ctx.font='700 22px Inter, Noto Sans TC, sans-serif';ctx.textAlign='center';ctx.fillText('Opening the cave… '+Math.round(90*entryArt.filter(name=>images[name].naturalWidth>0).length/entryArt.length)+'%',W/2,H/2);ctx.textAlign='start';return;}
  const hero=run.hero,d2=p=>(p.x-hero.x)**2+(p.y-hero.y)**2,visible=(p,r2)=>d2(p)<r2&&caveSight(hero,p);
  const viewState=getState(),caveProgress=cloudSource?viewState.caveAdventure:progress(),rescued=caveRescueFinished(caveProgress,CAVE_ID),friendVisible=!dungeon&&!rescued&&visible(CAVE_FRIEND,25),near=nearFriend(rescued);
  const enemies=run.enemies.filter(e=>e.hp>0&&visible(e,25)),boss=enemies.find(e=>e.boss),lamps=CAVE_LAMPS.filter(p=>visible(p,36));

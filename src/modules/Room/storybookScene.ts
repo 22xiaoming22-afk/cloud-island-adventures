@@ -16,7 +16,7 @@ const defaultShell="/assets/room/room-preview-v1/scene-jade-empty-v5.webp";
 
 // Each room is already painted with its view through the windows. Keep it
 // intact: an approximate mask cannot follow window frames and railings.
-export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZone) => void, onError: () => void, onFurniture?:(item:RoomDecoration)=>void, onFriend?:()=>void) {
+export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZone) => void, onError: () => void, onFurniture?:(item:RoomDecoration)=>void, onFriend?:()=>void, onLoadProgress?:(value:number)=>void) {
   const stage = document.createElement("div"); stage.className = "storybook-stage";
   const shell = document.createElement("img"); shell.className = "storybook-shell";shell.alt="";shell.src=defaultShell; shell.fetchPriority="high";
   let savedRoom: RoomProgress | null = null;
@@ -57,7 +57,11 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
   };
   let appearanceVersion = 0, roomVersion = 0;
   const imageNode = (src: string, className: string, alt = "") => { const el = document.createElement("img"); el.src = src; el.className = className; el.alt = alt; el.draggable = false; return el; };
-  const ready = Promise.all([sprite.ready,preload(defaultShell)]).then(() => undefined);
+  let finished=0;
+  const ready = Promise.all([sprite.ready,preload(defaultShell)].map(async job=>{
+    await job;
+    onLoadProgress?.(20+40*++finished);
+  })).then(() => undefined);
   function appearance(value: { avatarId: string; gear: RoomProgress["accessories"]; previewHand?: boolean }) {
     const version = ++appearanceVersion;
     const avatar = ROOM_AVATARS.find(item => item.id === value.avatarId) ?? ROOM_AVATARS[0];

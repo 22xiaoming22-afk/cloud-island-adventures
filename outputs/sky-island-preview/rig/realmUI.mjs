@@ -93,13 +93,13 @@ export function mountRealms({getState,getScale,save,notify,sounds,onOpen,onClose
   const ready=adventureArtwork.get(destination.floor),key=id+'|'+(ready?.naturalWidth||0),cached=floorLayers.get(key);
   if(cached)return Promise.all(paintingJobs).then(()=>{enemyHits.prepare(Object.values(images));return{...cached,key};});
   if(floorJobs.has(id)){const pending=floorJobs.get(id);if(!pending.controller.signal.aborted)return pending.promise;floorJobs.delete(id);}
-  const controller=new AbortController(),job={controller,promise:null};
+  const controller=new AbortController(),job={controller,promise:null,progress:0};
   job.promise=adventureArtwork.load(destination.floor,10).catch(()=>({naturalWidth:0,naturalHeight:0})).then(async im=>{
-   await Promise.all(paintingJobs);if(controller.signal.aborted)return null;await prepareCreatureFrames(Object.values(images),layers=>enemyHits.prepare(layers));if(controller.signal.aborted)return null;for(const kind of destination.enemyKinds)await prepareEncounterArtwork(images[`/assets/cultivation/cloudhaven-${kind}-v1.png`],kind);images[destination.floor]=im;
+   await Promise.all(paintingJobs);job.progress=40;if(controller.signal.aborted)return null;await prepareCreatureFrames(Object.values(images),layers=>enemyHits.prepare(layers));if(controller.signal.aborted)return null;for(const kind of destination.enemyKinds)await prepareEncounterArtwork(images[`/assets/cultivation/cloudhaven-${kind}-v1.png`],kind);images[destination.floor]=im;
    for(const kind of destination.enemyKinds)if(images[GROUND_GAIT_ART[kind]]?.naturalWidth)prepareGroundGait(images[GROUND_GAIT_ART[kind]],kind);
    enemyHits.prepare(Object.values(images));
    // realmLayout is pure; prewarming never creates a run or touches progress.
-   const work=createRealmGroundWork(realmLayout(id).tiles,im),result=await prepareRealmGround(work,{signal:controller.signal});
+   const work=createRealmGroundWork(realmLayout(id).tiles,im),result=await prepareRealmGround(work,{signal:controller.signal,onProgress:fraction=>{job.progress=60+Math.round(38*fraction);}});
    if(!result)return null;const completedKey=id+'|'+im.naturalWidth;
    if(im.naturalWidth){floorLayers.set(completedKey,result);while(floorLayers.size>3)floorLayers.delete(floorLayers.keys().next().value);}
    return{...result,key:completedKey,work:work.stats()};
@@ -196,10 +196,11 @@ export function mountRealms({getState,getScale,save,notify,sounds,onOpen,onClose
  }
  function enemyMotionSample(){if(preview)canvas.dataset.realmEnemyMotion=JSON.stringify(run.enemies.map(e=>({id:e.id,kind:e.kind,hp:e.hp,tile:{x:e.x,y:e.y},moving:!paused&&!popup&&!questionOpen&&!!e.moving,walk:e.walk||0,frame:groundGaitFrame({...e,moving:!paused&&!popup&&!questionOpen&&!!e.moving}),facing:e.facing,visible:enemyVisible(e),ready:!GROUND_GAIT_ART[e.kind]||!!adventureArtwork.get(GROUND_GAIT_ART[e.kind]),...point(e.x,e.y)})));}
  const animation=createFrameLoop(frame);
+ function paintPreparation(){c.fillStyle=realm.color;c.fillRect(0,0,W,H);c.fillStyle='#f9f4df';c.font='600 20px Inter, Noto Sans TC, sans-serif';c.textAlign='center';c.fillText('Opening the trail… '+(floorJobs.get(realm.id)?.progress??0)+'%',W/2,H/2);c.textAlign='start';}
  function frame(ms){
   if(!open)return;if(document.documentElement.dataset.parentSessionPaused==='true'){last=ms;held.clear();telemetry?.suspend(ms);return;}if(syncRunHeroHealth(run,getState()))pausePainting.invalidate();
   if(!feedback.hidden&&ms>=feedbackUntil)feedback.hidden=true;
-  if(preparingVisit){last=ms;held.clear();telemetry?.suspend(ms);if(!document.hidden){c.fillStyle=realm.color;c.fillRect(0,0,W,H);c.fillStyle='#f9f4df';c.font='600 20px Inter, Noto Sans TC, sans-serif';c.textAlign='center';c.fillText('Opening the trail…',W/2,H/2);c.textAlign='start';overlay.querySelector('.realm-objective').textContent='Getting the path ready. Your adventure is safe.';}return;}
+  if(preparingVisit){last=ms;held.clear();telemetry?.suspend(ms);if(!document.hidden){paintPreparation();overlay.querySelector('.realm-objective').textContent='Getting the path ready. Your adventure is safe.';}return;}
   if(document.hidden){last=ms;held.clear();telemetry?.suspend(ms);return;}if(!frameReady(ms,last)){return;}if(!pausePainting.shouldPaint(paused)){last=ms;telemetry?.suspend(ms);return;}const rawFrame=ms-last,dt=Math.min(.05,rawFrame/1000)||.016;last=ms;
   if(popup?.closed){popup=null;nonce='';overlay.querySelector('.realm-speech').hidden=true;}const measuring=!!telemetry&&!paused&&!popup&&!questionOpen,cpuStart=measuring?performance.now():0;
   if(!paused&&!popup&&!questionOpen&&!document.hidden){if(!flight)jump.step(dt);const l=held.has('arrowleft')||held.has('a'),r=held.has('arrowright')||held.has('d'),u=held.has('arrowup')||held.has('w'),d=held.has('arrowdown')||held.has('s'),dx=Number(r)-Number(l)+Number(d)-Number(u),dy=Number(l)-Number(r)+Number(d)-Number(u);const input=dx||dy?{x:dx,y:dy}:null;if(flight)caveStep(run,dt,weapon(),input);else{stepRealmMovement(run,energy(),dt,weapon(),input,false);}if(pendingInteraction&&!run.path.length&&Math.hypot(run.hero.x-pendingInteraction.x,run.hero.y-pendingInteraction.y)<=1.6){const action=pendingInteraction;pendingInteraction=null;interact(action);}for(const event of run.events.splice(0)){if(event.name.startsWith("death:"))onDefeat();if(event.weapon)sounds.play(weaponCue(event.weapon,event.name));else if(event.name.includes(':')){const[action,kind]=event.name.split(':');sounds.play(`creature:${kind}:${action}`);}else sounds.play(event.name);}if(run.hp<=0){leave(true);return;}}
@@ -225,6 +226,6 @@ export function mountRealms({getState,getScale,save,notify,sounds,onOpen,onClose
  function cloudHit(event){const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;const foe=enemyAt(x,y);return foe?{kind:'cave_attack',target:foe.id}:{kind:'realm_walk',...pick(x,y)};}
  let swingUntil=0,swingAim=null;
  function previewSwing(actor){if(!cloud||!run)return;cloudTarget=actor?.id??null;swingAim=attackAim(run.hero,actor,run.facing,run.face);swingUntil=performance.now()+480;}
- function paintOnline(){if(!cloud)return;const now=performance.now(),left=swingUntil-now,previous=run;run={...previous,enemies:previous.enemies.map(e=>{const pose=cloudCasts.actor(e,now);return {...pose,hitTime:Math.max(pose.hitTime||0,impactLayer.hurt(e.id,now/1000))};}),...(swingAim&&left>0?{moving:false,facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480}:{})};try{render();}finally{run=previous;}}
+ function paintOnline(){if(!cloud)return;if(preparingVisit){paintPreparation();return;}const now=performance.now(),left=swingUntil-now,previous=run;run={...previous,enemies:previous.enemies.map(e=>{const pose=cloudCasts.actor(e,now);return {...pose,hitTime:Math.max(pose.hitTime||0,impactLayer.hurt(e.id,now/1000))};}),...(swingAim&&left>0?{moving:false,facing:swingAim.facing,face:swingAim.face,attackTime:.7*left/480}:{})};try{render();}finally{run=previous;}}
  return{applyCloudView,cloudHit,previewSwing,paintCloudView:paintOnline,syncHealthToWorld:()=>open&&syncRunHealthToWorld(run,getState()),enter,prepare,isOpen:()=>open,fighting:()=>!!run?.strike?.target||heroHitFeedback.sample(performance.now()/1000)?.kind==='hurt',simulationPaused:()=>preparingVisit||paused||!!popup||questionOpen,flight:()=>flight};
 }

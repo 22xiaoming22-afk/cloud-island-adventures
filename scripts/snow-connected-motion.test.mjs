@@ -71,6 +71,19 @@ test('snow monster stride uses the displayed distance and snaps only on a genuin
  const respawn={...b,x:9};enemies.accept([respawn],500);
  assert.equal(enemies.pose(respawn,510).x,9);
 });
+test('releasing before the first position receipt does not slide the player back to the start',()=>{
+ const motion=createSnowHeroMotion(()=>true);
+ motion.accept(actor(0,0),0);
+ let pos;for(let t=16;t<=128;t+=16)pos=motion.step(east,null,t,4);
+ for(const t of [144,160,192,240]){const stop=motion.step(idle,null,t,4);assert.equal(stop.x,pos.x);assert.equal(stop.moving,false);}
+ motion.accept(actor(pos.x,0),260);assert.equal(motion.step(idle,null,272,4).x,pos.x);
+});
+test('late but plausible walking updates do not snap the player backwards; a true teleport still snaps',()=>{
+ const motion=createSnowHeroMotion(()=>true);motion.accept(actor(0,0),0);
+ let pos;for(let t=16;t<=960;t+=16)pos=motion.step(east,east,t,4);
+ motion.accept(actor(3.2,0),964);assert.ok(motion.step(east,east,976,4).x>=pos.x);
+ motion.accept(actor(31,6),992);assert.equal(motion.step(idle,null,992,4).x,31);
+});
 
 test('a held snow direction keeps walking between regular position updates',()=>{
  const motion=createSnowHeroMotion(()=>true),speed=3.1;

@@ -1,3 +1,4 @@
+import {gameIconURL} from './gameIcons.mjs';
 import {prepareHintNarration,hasHintNarration,playHintNarration,stopHintNarration} from './hintNarration.mjs';
 export const HINT_MIN_SECONDS = 16;
 export const HINT_MAX_SECONDS = 32;
@@ -17,7 +18,7 @@ export function hintDuration(text, {important = false} = {}) {
 }
 
 /** Do not re-announce an unchanged live-region hint on every animation frame. */
-const hintViews=new WeakMap();
+const hintViews=new WeakMap(),hintGuides=new WeakMap();
 export function childHint(text){
  return String(text).replace(/^Treasure received: (.+)! Backpack → Rare gear → Equip\.$/,'You got $1! Open My things.')
  .replace('Back on your island. Your treasure is in Backpack → Rare gear.','Your gift is in My things.')
@@ -38,6 +39,52 @@ export function hintPicture(text){
  if(/build|wood|place/.test(t))return '🔨';
  return '➜';
 }
+function mountHintGuide(host){
+ const key=document.createElement('details');
+ const title=document.createElement('summary');
+ const island=host.matches('.stage');
+ key.className=island?'child-symbol-key island-map-guide':'child-symbol-key';
+ title.textContent=island?'Map signs':'? Map signs';
+ let symbols;
+ if(island){
+  const mapIcon=document.createElement('img');
+  mapIcon.src=gameIconURL('map');mapIcon.alt='';
+  title.prepend(mapIcon);
+  symbols=document.createElement('ul');
+  symbols.className='map-guide-signs';
+  for(const [art,mark,label] of [['chat','','Talk to a friend'],['attack','◆','Fight a monster'],['flag','!','Start a task'],['gift','✓','Get your gift']]){
+   const card=document.createElement('li'),picture=document.createElement('div'),icon=document.createElement('img');
+   icon.src=gameIconURL(art);icon.alt='';
+   picture.className='map-guide-picture';picture.append(icon);
+   if(mark){
+    const badge=document.createElement('span');
+    badge.textContent=mark;badge.setAttribute('aria-hidden','true');picture.append(badge);
+   }
+   const name=document.createElement('span');name.textContent=label;
+   card.append(picture,name);symbols.append(card);
+  }
+ }else{
+  symbols=document.createElement('p');
+  symbols.textContent='💬 Talk to a friend\n◆ Fight a monster\n! Start a task\n✓ Get your gift';
+  symbols.style.whiteSpace='pre-line';
+ }
+ const last=document.createElement('p'),replay=document.createElement('button');
+ last.className='last-map-hint';
+ replay.type='button';replay.textContent='🔊 Hear last hint';replay.disabled=true;
+ const guide={last,replay,read:null};
+ replay.onclick=event=>{event.stopPropagation();guide.read?.click();};
+ if(host.matches('.snow-island')&&host.querySelector('header')){
+  // The directions belong to the scene, but the glossary is optional help.
+  const panel=document.createElement('div'),label=document.createElement('strong');
+  title.textContent='Menu';label.textContent='Map signs';
+  key.classList.add('snow-help-menu');panel.className='snow-help-panel';
+  panel.append(label,symbols,last,replay);key.append(title,panel);host.querySelector('header').append(key);
+  key.addEventListener('keydown',e=>{if(e.key==='Escape'&&key.open){e.preventDefault();key.open=false;title.focus();}});
+ }else{key.append(title,symbols,last,replay);host.append(key);}
+ hintGuides.set(host,guide);
+ return guide;
+}
+
 export function setHintText(element, text) {
   if (!element) return false;
   const next = String(text ?? '');
@@ -46,15 +93,7 @@ export function setHintText(element, text) {
    let view=hintViews.get(element);
    if(view?.source===next)return false;
    const host=element.matches('[data-cave-voice]')?null:element.closest('.stage,.realm-overlay,.cave-overlay,.snow-island');
-   if(host&&!host.querySelector('.child-symbol-key')){
-    const key=document.createElement('details');key.className='child-symbol-key';
-    const title=document.createElement('summary');title.textContent='? Map signs';
-    const symbols=document.createElement('p');symbols.textContent='💬 Talk to a friend\n◆ Fight a monster\n! Start a task\n✓ Get your gift';symbols.style.whiteSpace='pre-line';
-    const last=document.createElement('p');last.className='last-map-hint';
-    const replay=document.createElement('button');replay.type='button';replay.textContent='🔊 Hear last hint';
-    replay.onclick=event=>{event.stopPropagation();key._hintRead?.click();};
-    key.append(title,symbols,last,replay);host.append(key);
-   }
+   const guide=host?(hintGuides.get(host)??mountHintGuide(host)):null;
    if(!view){
     const picture=document.createElement('span'),copy=document.createElement('span'),read=document.createElement('button');
     picture.setAttribute('aria-hidden','true');read.type='button';read.textContent='🔊';read.setAttribute('aria-label','Hear this hint again');
@@ -66,8 +105,13 @@ export function setHintText(element, text) {
    if(view.playing)stopHintNarration();
    view.text=childHint(next);view.source=next;view.copy.textContent=view.text;view.picture.textContent=hintPicture(next);
    view.playing=false;view.read.textContent='🔊';view.read.disabled=true;
-   const expected=view.text;void prepareHintNarration().then(()=>{if(view.text!==expected)return;view.read.disabled=!hasHintNarration(expected);view.read.title=view.read.disabled?'No recording for this hint yet.':'Recorded AI voice · Microphone off';});
-   const key=host?.querySelector('.child-symbol-key');if(key){key.querySelector('.last-map-hint').textContent=view.text;key._hintRead=view.read;}
+   if(guide){guide.last.textContent=view.text;guide.read=view.read;guide.replay.disabled=true;}
+   const expected=view.text;void prepareHintNarration().then(()=>{
+    if(view.text!==expected)return;
+    view.read.disabled=!hasHintNarration(expected);
+    view.read.title=view.read.disabled?'No recording for this hint yet.':'Recorded AI voice · Microphone off';
+    if(guide?.read===view.read)guide.replay.disabled=view.read.disabled;
+   });
    return true;
   }
   if (element.textContent === next) return false;

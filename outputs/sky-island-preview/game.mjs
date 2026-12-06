@@ -221,10 +221,15 @@ function noteIslandMilestones(){
  if(!islandArrival){islandArrival=true;reporter.capture('journey_island','first');}
  if(!s.creative&&s.gathered>=5){islandMilestone=true;reporter.capture('journey_task','first');}
 }
-const entryScreen=document.getElementById('island-opening')||document.createElement('div');entryScreen.className='entry-screen';entryScreen.setAttribute('role','status');if(!entryScreen.childElementCount)entryScreen.innerHTML='<strong>Opening island…</strong><span></span><button type="button" hidden>Try again</button>';
+const entryScreen=document.getElementById('island-opening')||document.createElement('div');entryScreen.className='entry-screen';entryScreen.setAttribute('role','status');if(!entryScreen.childElementCount)entryScreen.innerHTML='<strong>Opening island…</strong><progress aria-label="Opening island" max="100" value="35"></progress><b data-entry-percent aria-live="off">35%</b><span></span><button type="button" hidden>Try again</button>';
+const entryMeter=entryScreen.querySelector('progress'),entryPercent=entryScreen.querySelector('[data-entry-percent]');
+function showEntryPercent(value){
+ if(entryMeter.value===value)return;
+ entryMeter.value=value;entryPercent.textContent=value+'%';
+}
 document.body.append(entryScreen);entryScreen.querySelector('button').onclick=()=>location.reload();
 let returnPreparation=null,returnWork=null;
-function beginSceneReturn(work){returnPreparation=createSceneReturn(performance.now());returnWork=work;keys.clear();attackBuffer.clear();entryScreen.classList.add('return-preparation');entryScreen.querySelector('strong').textContent='Going home…';entryScreen.querySelector('span').textContent='Getting your island ready.';entryScreen.querySelector('button').hidden=true;document.body.append(entryScreen);}
+function beginSceneReturn(work){showEntryPercent(0);returnPreparation=createSceneReturn(performance.now());returnWork=work;keys.clear();attackBuffer.clear();entryScreen.classList.add('return-preparation');entryScreen.querySelector('strong').textContent='Going home…';entryScreen.querySelector('span').textContent='Getting your island ready.';entryScreen.querySelector('button').hidden=true;document.body.append(entryScreen);}
 function recoverLocalHero(){
  recoverAtHome(s);
  camera={...s.hero};path=[];target=null;pendingHome=null;pendingRealm=null;
@@ -900,7 +905,16 @@ if(woodenSwordArtworkMatches(entryLoadout,entryWeapon)){
 }
 const rigJob=prepareRig(entryRig,entryLoadout,entryWeapon,()=>false,(groundArrival||caveArrival)?'entry':'all');
 if(groundArrival||caveArrival)backgroundSceneJobs.unshift(()=>prepareRig(entryRig,entryLoadout,entryWeapon,()=>entryRig!==drawEquipment,'remaining'));
-let sceneLoaded=false;const entryArtReady=Promise.allSettled(sceneLoads);if(groundArrival)void entryArtReady.then(()=>{sceneLoaded=true;});Promise.all([entryArtReady,rigJob]).then(([,prepared])=>{canvas.dataset.equipmentPreparation=JSON.stringify(prepared);sceneLoaded=prepared.ready||!!cloudWorld;}).catch(error=>{if(cloudWorld){sceneLoaded=true;console.warn('Cloud scene preparation:',error?.name,error?.message);return;}message('Some artwork could not get ready. Try refreshing.');});
+let sceneLoaded=false;let finishedEntryJobs=0;
+const entryArtReady=Promise.allSettled(sceneLoads.map(async job=>{
+ try{return await job;}finally{finishedEntryJobs++;}
+}));
+function updateEntryPercent(){
+ const assets=sceneLoads.length?finishedEntryJobs/sceneLoads.length:1;
+ const pct=40+Math.floor(40*assets)+(sceneLoaded?8:0)+(groundReady?5:0)+(canvas.dataset.rigReady==='true'?5:0);
+ showEntryPercent(Math.max(entryMeter.value,pct));
+}
+if(groundArrival)void entryArtReady.then(()=>{sceneLoaded=true;});Promise.all([entryArtReady,rigJob]).then(([,prepared])=>{canvas.dataset.equipmentPreparation=JSON.stringify(prepared);sceneLoaded=prepared.ready||!!cloudWorld;}).catch(error=>{if(cloudWorld){sceneLoaded=true;console.warn('Cloud scene preparation:',error?.name,error?.message);return;}message('Some artwork could not get ready. Try refreshing.');});
 const outdoorHeartbeat=createRenderHeartbeat(render);
 let cloudView=null,cloudActions=null,cloudTween=null;
 let pendingEnemyId=null;
@@ -1023,7 +1037,7 @@ function tickOnlineDisplay(dt,ms,frameMs){
  camera.x+=(s.hero.x-camera.x)*Math.min(1,dt*12);camera.y+=(s.hero.y-camera.y)*Math.min(1,dt*12);ox=W*.5-(camera.x-camera.y)*35*zoom;oy=H*.57-(camera.x+camera.y)*18*zoom;
  if(cloudView?.cave?.snow){if(!entryGate.ready)render();}
  else if(caveArrival&&cloudView?.cave&&!cloudView.cave.realm&&!entryGate.ready){caveUI?.paintCloudView();}else if(cloudView?.cave?.realm&&entryGate.ready)realmUI?.paintCloudView();else if(cloudView?.cave&&entryGate.ready)caveUI?.paintCloudView();else {render();for(const p of cloudActions?.placements||[]){poly([point(p.x-.48,p.y-.48),point(p.x+.48,p.y-.48),point(p.x+.48,p.y+.48),point(p.x-.48,p.y+.48)],'#ead8a566','#fff5c9');}}
- if(!entryGate.ready){canvas.dataset.cloudWarmup=JSON.stringify({sceneLoaded,groundReady,frameMs:Math.round(frameMs)});const check=entryGate.step({time:ms,frame:frameMs,ready:sceneLoaded&&(caveArrival&&cloudView?.cave&&!cloudView.cave.realm?caveUI?.cloudPrepared():groundReady&&canvas.dataset.rigReady==='true'),hidden:document.hidden});canvas.dataset.entryState=check;if(check==='ready'){entryScreen.remove();canvas.focus();}else if(check==='slow')entryScreen.querySelector('button').hidden=false;}
+ if(!entryGate.ready){updateEntryPercent();canvas.dataset.cloudWarmup=JSON.stringify({sceneLoaded,groundReady,frameMs:Math.round(frameMs)});const check=entryGate.step({time:ms,frame:frameMs,ready:sceneLoaded&&(caveArrival&&cloudView?.cave&&!cloudView.cave.realm?caveUI?.cloudPrepared():groundReady&&canvas.dataset.rigReady==='true'),hidden:document.hidden});canvas.dataset.entryState=check;if(check==='ready'){showEntryPercent(100);entryScreen.remove();canvas.focus();}else if(check==='slow')entryScreen.querySelector('button').hidden=false;}
 
 }
 function guideOnlineQuest(id,kind){
@@ -1112,9 +1126,9 @@ function tick(ms){if(document.hidden||document.documentElement.dataset.parentSes
   // Let the browser paint the loading message before any cold GPU work.
   if(returnPreparation.first){requestAnimationFrame(tick);return;}
   if(returnWork){const work=returnWork;returnWork=null;work();}
-  render();const status=returnPreparation.step(ms,frameMs,performance.now()-cpuStart);
+  render();const status=returnPreparation.step(ms,frameMs,performance.now()-cpuStart);showEntryPercent(status==='ready'?100:75);
   canvas.dataset.returnPreparation=JSON.stringify(returnPreparation.report(performance.now()));
-  if(status==='ready'){returnPreparation=null;entryScreen.remove();canvas.focus();last=performance.now();perfAt=ms;perfFrames.length=perfCPU.length=0;}
+  if(status==='ready'){returnPreparation=null;showEntryPercent(100);entryScreen.remove();canvas.focus();last=performance.now();perfAt=ms;perfFrames.length=perfCPU.length=0;}
   else if(status==='slow'){entryScreen.querySelector('span').textContent='Still getting ready. Your save is safe.';entryScreen.querySelector('button').hidden=false;}
   requestAnimationFrame(tick);return;
  }
@@ -1128,8 +1142,8 @@ function tick(ms){if(document.hidden||document.documentElement.dataset.parentSes
  if(interactionModalOpen()){keys.clear();attackBuffer.clear();requestAnimationFrame(tick);return;}
  if(islandFlight.active){jump.reset();tickIslandFlight(dt);render();recordPerformance(ms,frameMs,performance.now()-cpuStart);requestAnimationFrame(tick);return;}
  if(realmUI?.isOpen()){jump.reset();keys.clear();if(!realmUI.simulationPaused()){advanceDefense(s,defense,dt,{heroAway:true});stepHomes(s,dt);clock+=dt;if(clock>caveSaveAt){autosave?.request();caveSaveAt=clock+5;}}requestAnimationFrame(tick);return;}
- if(!entryGate.ready){render();const status=entryGate.step({time:ms,frame:frameMs,ready:sceneLoaded&&(caveArrival&&cloudView?.cave&&!cloudView.cave.realm?caveUI?.cloudPrepared():groundReady&&canvas.dataset.rigReady==='true'),hidden:document.hidden});canvas.dataset.entryState=status;
-  if(status==='ready'){entryScreen.remove();keys.clear();perfAt=ms;perfFrames.length=perfCPU.length=0;if(tourPoint&&new URLSearchParams(location.search).get('realm')){const id=new URLSearchParams(location.search).get('realm');if(id==='cloud-sea')beginIslandFlight();else realmUI.enter(id);}}
+ if(!entryGate.ready){render();updateEntryPercent();const status=entryGate.step({time:ms,frame:frameMs,ready:sceneLoaded&&(caveArrival&&cloudView?.cave&&!cloudView.cave.realm?caveUI?.cloudPrepared():groundReady&&canvas.dataset.rigReady==='true'),hidden:document.hidden});canvas.dataset.entryState=status;
+  if(status==='ready'){showEntryPercent(100);entryScreen.remove();keys.clear();perfAt=ms;perfFrames.length=perfCPU.length=0;if(tourPoint&&new URLSearchParams(location.search).get('realm')){const id=new URLSearchParams(location.search).get('realm');if(id==='cloud-sea')beginIslandFlight();else realmUI.enter(id);}}
   else if(status==='slow'){entryScreen.querySelector('span').textContent='Still loading artwork. You can wait or try again. Your save is safe.';entryScreen.querySelector('button').hidden=false;}
   requestAnimationFrame(tick);return;
  }

@@ -111,6 +111,8 @@ new MutationObserver(()=>{if(document.querySelector('#build').getAttribute('aria
   const drawers=[...more.querySelectorAll(':scope > details')];
   for(const drawer of drawers)drawer.addEventListener('toggle',()=>{if(drawer.open)for(const other of drawers)if(other!==drawer)other.open=false;});
  }
+ const mapGuide=document.querySelector('.stage > .island-map-guide');
+ if(mapGuide)panes.get('adventure').prepend(mapGuide);
  const village=sidebar.querySelector('.fortification-panel');if(village){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Manage buildings';village.before(drawer);drawer.append(summary,village);}
  const plans=sidebar.querySelector('.blueprints');if(plans){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent='More buildings';drawer.append(summary);for(const button of [...plans.children])if(button.dataset.blueprint!=='family')drawer.append(button);plans.append(drawer);}
  const workshop=sidebar.querySelector('.homestead-panel');if(workshop){const drawer=document.createElement('details'),summary=document.createElement('summary');summary.textContent=online?'Your houses':'Crafting and mines';workshop.before(drawer);drawer.append(summary,workshop);}

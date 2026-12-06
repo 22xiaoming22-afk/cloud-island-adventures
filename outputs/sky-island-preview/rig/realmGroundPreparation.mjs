@@ -22,12 +22,12 @@ export function createRealmGroundWork(tiles,image,makeCanvas=()=>document.create
  return{step,result:()=>finished?{layer,origin}:null,stats:()=>({completed:cursor,total:tiles.length,batches,pixels:layer.width*layer.height,ready:finished})};
 }
 
-export function prepareRealmGround(work,{schedule=callback=>requestAnimationFrame(callback),cancel=id=>cancelAnimationFrame(id),signal}={}){
+export function prepareRealmGround(work,{schedule=callback=>requestAnimationFrame(callback),cancel=id=>cancelAnimationFrame(id),signal,onProgress}={}){
  return new Promise((resolve,reject)=>{
   let scheduled=null,settled=false;
   const finish=(result,error)=>{if(settled)return;settled=true;if(scheduled!==null)cancel(scheduled);signal?.removeEventListener('abort',abort);if(error)reject(error);else resolve(result);};
   const abort=()=>finish(null);
-  function batch(){scheduled=null;if(signal?.aborted){finish(null);return;}try{if(work.step())finish(work.result());else scheduled=schedule(batch);}catch(error){finish(null,error);}}
+  function batch(){scheduled=null;if(signal?.aborted){finish(null);return;}try{const done=work.step();if(onProgress){const {completed,total}=work.stats();onProgress(total?completed/total:1);}if(done)finish(work.result());else scheduled=schedule(batch);}catch(error){finish(null,error);}}
   if(signal?.aborted){finish(null);return;}signal?.addEventListener('abort',abort,{once:true});scheduled=schedule(batch);
  });
 }

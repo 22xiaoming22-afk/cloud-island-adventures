@@ -47,7 +47,7 @@ import {SNOW_REQUIRED_ART,SNOW_ICE_GATE,snowEntryArtwork,snowApproachArtwork,loa
 export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDefeat=()=>{},getWorldScale=()=>1,canEnter=()=>true,preview=false,sharedHero,cloudSend=null,cloudAttack=()=>{},readDirection=()=>({x:0,y:0}),drawTrail=()=>[]}){
  const css=document.createElement('link');css.rel='stylesheet';css.href=islandURL('/snow-island.css');document.head.append(css);
  const overlay=document.createElement('section');overlay.className='snow-island';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Snow Island');
- overlay.innerHTML=`<header><div><small>A NEW BIG ISLAND</small><h2>Snow Island</h2></div><strong data-health></strong><button data-pause>Pause</button><button data-leave data-action-icon="home">Go home</button></header><div class="snow-boss" hidden><b>Snow King</b><progress max="30" value="30"></progress><span></span></div><canvas tabindex="0" role="img" aria-label="Snow Island map. Click to walk. Click a monster to attack."></canvas><div class="snow-hint" role="status" aria-live="polite"></div><footer><span data-region>Snow Camp</span><button data-gate hidden>Enter Ice Hall</button><button data-attack>Attack · Space</button></footer><div class="snow-result" hidden role="dialog" aria-modal="true" aria-label="Snow Island result"><article><div class="snow-boss-picture"></div><small>SNOW ISLAND</small><h2></h2><p></p><button data-again>Keep exploring</button><button data-home data-action-icon="home">Go home</button></article></div>`;
+ overlay.innerHTML=`<header><div><small>A NEW BIG ISLAND</small><h2>Snow Island</h2><b data-load-percent hidden aria-live="off"></b></div><strong data-health></strong><button data-pause>Pause</button><button data-leave data-action-icon="home">Go home</button></header><div class="snow-boss" hidden><b>Snow King</b><progress max="30" value="30"></progress><span></span></div><canvas tabindex="0" role="img" aria-label="Snow Island map. Click to walk. Click a monster to attack."></canvas><div class="snow-hint" role="status" aria-live="polite"></div><footer><span data-region>Snow Camp</span><button data-gate hidden>Enter Ice Hall</button><button data-attack>Attack · Space</button></footer><div class="snow-result" hidden role="dialog" aria-modal="true" aria-label="Snow Island result"><article><div class="snow-boss-picture"></div><small>SNOW ISLAND</small><h2></h2><p></p><button data-again>Keep exploring</button><button data-home data-action-icon="home">Go home</button></article></div>`;
  document.body.append(overlay);const canvas=overlay.querySelector('canvas'),c=canvas.getContext('2d'),rig=sharedHero||createAdventureRig(),keys=new Set(),jump=createJumpMotion(),art={},loadErrors=new Set();
  const heroHitFeedback=createHeroHitFeedback(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const health=overlay.querySelector('[data-health]'),hint=overlay.querySelector('.snow-hint'),bossHud=overlay.querySelector('.snow-boss'),result=overlay.querySelector('.snow-result');
@@ -74,13 +74,16 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  let cloudDirection=null,cloudPaintedHero=null,cloudPaintedEnemies=null,cloudClock=0,cloudSwing=null,confirmedStrikeStart=null,nextSwingAt=0;
  function previewSwing(actor){
   const now=performance.now();
-  if(!open||!ready||!run||run.hp<=0||now<nextSwingAt||cloudSwing?.until>now)return;
+  if(!open||!ready||paused||changingHall||!result.hidden||!run||run.hp<=0||now<nextSwingAt)return;
   const weapon=currentWeapon(getState());
-  if(actor&&(run.cooldown>0||Math.hypot(actor.x-run.hero.x,actor.y-run.hero.y)>weapon.range||!caveSight(run.hero,actor,run.layout)))return;
+  // Already-paced local input must not wait for a second (possibly stale)
+  // cooldown from the server. Hits and HP still come only from its snapshot.
+  if(actor&&(Math.hypot(actor.x-run.hero.x,actor.y-run.hero.y)>weapon.range||!caveSight(run.hero,actor,run.layout)))return;
   const facing=cloudPaintedHero||run;
   const aim=attackAim(run.hero,actor,facing.facing,facing.face);
-  nextSwingAt=now+weapon.cooldown*1000;
-  cloudSwing={aim,weapon,until:now+ONLINE_GROUND_SWING_SECONDS*1000,predictedAt:actor?run.clock:undefined};
+  nextSwingAt=now+Math.max(220,(weapon.cooldown||.5)*1000);
+  cloudSwing={aim,weapon,until:now+ONLINE_GROUND_SWING_SECONDS*1000,predictedAt:actor?run.clock:undefined,sounded:true};
+  sounds.play(weaponCue(weapon,'release'));
  }
  function syncCloudSwing(now){
   const strike=run.strike;
@@ -116,6 +119,19 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
   }).catch(()=>{loadErrors.add(id);lastFailure.set(id,performance.now());return null;}).finally(()=>pictures.delete(id));
   pictures.set(id,job);return job;
  }
+ const loadLabel=overlay.querySelector('[data-load-percent]');
+ function showLoadPercent(value){loadLabel.hidden=false;loadLabel.textContent=value+'%';}
+ function visitArtwork(scene,connected,current){
+  const ids=snowEntryArtwork(scene).filter(id=>!connected||!id.endsWith('-walk'));
+  let finished=0;
+  showLoadPercent(0);
+  const tracked=async id=>{
+   const image=await load(id);
+   if(image&&open&&current===visit&&!loadLabel.hidden)showLoadPercent(Math.round(90*++finished/ids.length));
+   return image;
+  };
+  return connected?loadConnectedSnowArtwork(scene,tracked):Promise.all(ids.map(tracked)).then(items=>items.every(Boolean));
+ }
  function warmScene(scene){return Promise.all(snowEntryArtwork(scene).map(id=>load(id))).then(items=>items.every(Boolean));}
  function prefetch(ids,limit=Infinity){
   const now=performance.now();
@@ -133,9 +149,9 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
   const current=visit,started=performance.now(),next=inHall()?outsideRun:newSnowHallRun(run.hp,run.maxHp);
   changingHall=true;keys.clear();
   if(!inHall()&&snowEntryArtwork(next).some(id=>!art[id]))say('Getting Ice Hall ready…',60);
-  const loaded=inHall()||await warmScene(next);
+  const loaded=inHall()||await visitArtwork(next,false,current);
   if(!open||visit!==current)return;
-  changingHall=false;
+  changingHall=false;loadLabel.hidden=true;
   if(!loaded){say('Ice Hall could not load. Tap Enter Ice Hall to try again.');last=performance.now();return;}
   syncRunHeroHealth(run,getState());
   if(inHall()){const hp=run.hp,maxHp=run.maxHp;configureRun(outsideRun);outsideRun=null;run.maxHp=maxHp;run.hp=Math.min(maxHp,hp);say('Back at Ice Gate. Your island is unchanged.');}
@@ -153,7 +169,7 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
   const current=++visit,started=performance.now();onOpen();open=true;paused=false;ready=false;changingHall=false;nextPrefetch=0;run=null;keys.clear();jump.reset();effects=[];outsideRun=null;
   if(preview){for(const key of ['snowPreparation','snowPerformance','snowView','snowTerrain','snowTransition'])delete canvas.dataset[key];}
   overlay.hidden=false;result.hidden=true;overlay.querySelector('[data-pause]').textContent='Pause';entrance.setAttribute('aria-expanded','true');overlay.querySelector('h2').textContent='Snow Island';bossHud.querySelector('b').textContent='Snow King';
-  retry.hidden=true;retry.disabled=true;bossHud.hidden=true;health.textContent=`♥ ${Math.max(1,getState().hp)} / ${maxHeroHp(getState())}`;canvas.dataset.snowLoadStatus='loading';
+  retry.hidden=true;retry.disabled=true;bossHud.hidden=true;health.textContent=`♥ ${Math.max(1,getState().hp)} / ${maxHeroHp(getState())}`;canvas.dataset.snowLoadStatus='loading';showLoadPercent(0);
   say('Loading Snow Island… Your save is safe.',60);resize();canvas.focus();
   // Show loading before work, and never let enemies attack a decoding hero.
   await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
@@ -167,14 +183,14 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
   if(stress==='snow-lake'){run.hero={x:41,y:26};run.guard=()=>true;}
   if(stress==='snow-motion'){run.hero={x:24,y:29};run.guard=()=>true;for(const [i,e] of run.enemies.entries()){e.home={x:24+(i%5)*1.5,y:31+Math.floor(i/5)*1.5};e.x=e.home.x;e.y=e.home.y;e.memory=5;}}
   draw();
-  const prepared=await prepareSnowVisit({loadArt:()=>warmScene(run),cancelled:()=>!open||visit!==current,prepareBody:async()=>{
+  const prepared=await prepareSnowVisit({loadArt:()=>visitArtwork(run,false,current),cancelled:()=>!open||visit!==current,prepareBody:async()=>{
    await new Promise(resolve=>setTimeout(resolve,0));prepareSnowCoastRaster(coast||hallCoast,art.cliff);
    return await prepareRig(rig,rareArmorLoadout(getState()),getState().weapon||'practice',()=>!open||visit!==current);
   }});
   const loaded=prepared.loaded;
   if(!open||visit!==current)return false;
-  if(!loaded||!prepared.ready){canvas.dataset.snowLoadStatus='failed';canvas.dataset.snowLoadErrors=JSON.stringify({reason:prepared.reason,pictures:[...loadErrors]});retry.hidden=false;retry.disabled=false;say('Snow Island could not load. Tap Try loading again, or Go home. Your save is safe.',60);draw();return false;}
-  canvas.dataset.snowLoadStatus='ready';delete canvas.dataset.snowLoadErrors;
+  if(!loaded||!prepared.ready){canvas.dataset.snowLoadStatus='failed';loadLabel.hidden=true;canvas.dataset.snowLoadErrors=JSON.stringify({reason:prepared.reason,pictures:[...loadErrors]});retry.hidden=false;retry.disabled=false;say('Snow Island could not load. Tap Try loading again, or Go home. Your save is safe.',60);draw();return false;}
+  canvas.dataset.snowLoadStatus='ready';loadLabel.hidden=true;delete canvas.dataset.snowLoadErrors;
   getState().snowIsland=normalizeSnowProgress(getState().snowIsland);getState().snowIsland.visited=true;save();
   saveAt=0;campHeal=0;wasBoss=false;ready=true;
   // Warm the actual viewport once behind loading. Keep preparation timings
@@ -248,7 +264,8 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  if(preview){canvas.dataset.snowTerrain=JSON.stringify(terrainView.stats());canvas.dataset.snowTarget=run.target||'';}
  if(preview)canvas.dataset.snowGait=JSON.stringify(run.enemies.filter(e=>e.hp>0).map(e=>({id:e.id,kind:e.kind,moving:e.moving,walk:e.walk,facing:e.facing,pose:snowMotionFrame(e,run.clock)})));
  const sceneDecor=inHall()?hallDecor:decor;
- const objects=sceneDecor.map(d=>({depth:d.x+d.y,draw:()=>{const p=point(d.x,d.y);if(p.x>-260&&p.x<W+260&&p.y>-50&&p.y<H+300)scenery(d,p);}}));
+ const objects=[];
+ for(const d of sceneDecor){const p=point(d.x,d.y);if(p.x>-260&&p.x<W+260&&p.y>-50&&p.y<H+300)objects.push({depth:d.x+d.y,draw:()=>scenery(d,p)});}
  if(!inHall()){
   const christmasTree=christmasTreeActor(snowChristmasTree,c,point,point(run.hero.x,run.hero.y),z,W,H);
   if(christmasTree)objects.push(christmasTree);
@@ -297,7 +314,7 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
   const dt=last?Math.min(.05,(ms-last)/1000):0;last=ms;
   cloudClock=Math.max(cloudClock,Math.min(run.clock+.25,cloudClock+dt),run.clock-.2);
   // Decode optional snow art one sheet at a time while movement is active.
-  if(ms>=nextPrefetch){nextPrefetch=ms+350;prefetch(snowApproachArtwork(run),1);}
+  if(ms>=nextPrefetch&&!run.strike&&!(cloudSwing?.until>ms)){nextPrefetch=ms+350;prefetch(snowApproachArtwork(run),1);}
   const confirmed=run;
   const pace=(run.moveSpeed||ISLAND_WALK_SPEED)*snowTravelPace(run.strike);
   const hero=cloudHeroMotion.step(readDirection(),cloudDirection,ms,pace);
@@ -351,17 +368,17 @@ function frame(ms){if(!open)return;if(document.documentElement.dataset.parentSes
   gate.hidden=true;
   const attackButton=overlay.querySelector('[data-attack]');attackButton.disabled=true;
   health.textContent=`♥ ${run.hp} / ${run.maxHp}`;
-  canvas.dataset.snowLoadStatus='loading';
+  canvas.dataset.snowLoadStatus='loading';showLoadPercent(0);
   say(hall?'Getting Ice Hall ready…':'Loading Snow Island… Your save is safe.');
   resize();draw();canvas.focus();
-  const loaded=await loadConnectedSnowArtwork(run,load);
+  const loaded=await visitArtwork(run,true,current);
   if(current!==visit||!open)return;
   if(!loaded){
-   canvas.dataset.snowLoadStatus='failed';retry.hidden=false;retry.disabled=false;
+   canvas.dataset.snowLoadStatus='failed';loadLabel.hidden=true;retry.hidden=false;retry.disabled=false;
    say(`${name} could not load. Tap Try loading again, or Go home. Your save is safe.`);
    draw();return;
   }
-  ready=true;canvas.dataset.snowLoadStatus='ready';attackButton.disabled=false;
+  ready=true;canvas.dataset.snowLoadStatus='ready';loadLabel.hidden=true;attackButton.disabled=false;
   // Give the first few steps to the player before decoding optional motion.
   nextPrefetch=performance.now()+2500;
   say(hall?'Ice Hall. Follow the lights. Find the Ice Guard.':'Snow Camp is safe. Follow the blue path. Find Ice Wolf and Snow King.');

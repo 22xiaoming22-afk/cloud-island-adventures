@@ -2,6 +2,7 @@
 
 
 import {UiText} from "@/modules/UI/GameIcon";
+import {EstimatedLoadPercent} from "@/modules/UI/AdventureLoading";
 import dynamic from "next/dynamic";
 import type { SharedRoomProps } from "./catalog";
 
@@ -11,7 +12,7 @@ export type { RoomAvatar, RoomAccessory, RoomAccessorySlot, RoomDecoration, Room
 
 const Room25D = dynamic(() => import("./Room25D"), {
   ssr: false,
-  loading: () => <main className="sanctuary-loading"><span className="sanctuary-seal"><UiText text={"☯"}/></span><h1>Opening your sanctuary…</h1><p>A quiet home above the clouds.</p></main>,
+  loading: () => <main className="sanctuary-loading"><span className="sanctuary-seal"><UiText text={"☯"}/></span><h1>Opening your sanctuary…</h1><EstimatedLoadPercent limit={20}/></main>,
 });
 
 export function SharedRoom(props: SharedRoomProps) { return <Room25D {...props} />; }

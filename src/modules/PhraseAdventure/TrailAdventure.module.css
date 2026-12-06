@@ -52,3 +52,8 @@
 .spellChoices{grid-template-columns:repeat(3,minmax(0,1fr));max-width:255px;margin:9px 0}
 .spellChoices button{padding:6px}
 .panel .practiceBack{margin:14px 0 0 8px;min-height:44px;padding:6px 12px;border:1px solid #82765c;border-radius:10px;background:transparent}
+
+.panel{
+ background-image:var(--ui-stone-background,none);
+ border-color:var(--ui-stone-gold,#817557);
+}

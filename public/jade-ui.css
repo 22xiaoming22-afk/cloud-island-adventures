@@ -58,3 +58,51 @@ button[data-action-icon="replay"]{--action-mask:url("data:image/svg+xml,%3Csvg x
 button[data-action-icon="next"]{--action-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m-5-5 5 5-5 5'/%3E%3C/svg%3E")}
 button[data-action-icon="done"]{--action-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4 10-10'/%3E%3C/svg%3E")}
 .trail-review-bottom button[data-action-icon]::before{margin-inline-end:0}
+
+/* The stone finish belongs to the outer panel. Keep controls and artwork on plain surfaces. */
+html[data-game-theme="ink-jade"]{
+ --ui-stone-veins:
+  radial-gradient(ellipse 120% 88% at 112% -15%,transparent 67%,#b4c4ab14 72%,#e4e1cb38 73%,#839d8f16 74%,transparent 80%),
+  radial-gradient(ellipse 110% 100% at -23% 115%,transparent 72%,#769f9230 76%,#c5d0bc2e 77%,transparent 79%,#89a7951f 81%,transparent 84%);
+ --ui-stone-polish:linear-gradient(148deg,#344138,#26322e 55%,#202725);
+ --ui-stone-background:linear-gradient(122deg,#1d282944,transparent 38%,#1d282936 66%,transparent),var(--ui-stone-veins),var(--ui-stone-polish);
+ --ui-stone-soft:linear-gradient(125deg,#16202054,#1a20222e 55%,#10171966),var(--ui-stone-background);
+ --ui-stone-card:linear-gradient(155deg,#343a33,#292f2c);
+ --ui-stone-gold:#ac9569;
+}
+
+html[data-game-theme="ink-jade"] :is(
+ .game-sidebar .workspace-panel > .island-map-guide[open],
+ .game-sidebar .workspace-panel > .cloudhaven-room-gear,
+ .game-sidebar .workspace-panel > .realm-rewards,
+ dialog.quest-board,dialog.world-build-confirm,dialog.cloud-rescue-question,
+ dialog.trail-review-dialog,dialog.homestead-dialog,
+ .realm-overlay>.realm-question,.cave-overlay>.cave-wait,
+ .snow-island .snow-help-panel,.snow-island .snow-result article
+){
+ background-image:var(--ui-stone-background);
+ border-color:var(--ui-stone-gold);
+}
+
+html[data-game-theme="ink-jade"] body>main>.game-sidebar,
+html[data-game-theme="ink-jade"] :is(.cave-overlay,.realm-overlay,.snow-island)[role="dialog"]>header,
+html[data-game-theme="ink-jade"] .sanctuary--storybook :is(.sanctuary-panel,.sanctuary-dock){
+ background-image:var(--ui-stone-soft);
+ border-color:var(--ui-stone-gold);
+}
+
+html[data-game-theme="ink-jade"][data-world-authority="server"].pocket-open main>.game-sidebar{
+ background-image:var(--ui-stone-soft);
+}
+html[data-game-theme="ink-jade"] .sanctuary--storybook .sanctuary-item{
+ background-image:var(--ui-stone-card);
+}
+@media(any-pointer:coarse) and (max-width:1400px){
+ html[data-game-theme="ink-jade"][data-world-authority="server"] :is(.cave-overlay:not(.cave-menu-open),.realm-overlay:not(.realm-menu-open))>header{
+  background-image:none;
+ }
+ html[data-game-theme="ink-jade"][data-world-authority="server"] :is(.cave-overlay.cave-menu-open,.realm-overlay.realm-menu-open)>header{
+  background-image:var(--ui-stone-soft);
+  border-color:var(--ui-stone-gold);
+ }
+}

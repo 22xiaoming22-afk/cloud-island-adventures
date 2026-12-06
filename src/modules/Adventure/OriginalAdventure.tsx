@@ -83,7 +83,7 @@ function LocalAdventure({initialScreen='home'}:{initialScreen?:'home'|'room'|'ph
 
 
   const changeSettings = (settings: Settings) => updateSave({ ...save, settings });
-  if(!ready)return <main className="game-shell" aria-busy="true"><p>Getting your adventure ready…</p></main>;
+  if(!ready)return <AdventureLoading/>;
   const player=normalizePlayerProfile(save.player);
   if((!player||editingHero)&&screen!=='settings'&&screen!=='dashboard')return <PlayerSetup slot={activeSlot} onBack={player?()=>setEditingHero(false):undefined} onHelp={()=>setScreen('settings')} onComplete={(slot,next)=>{selectSaveSlot(slot);loadedSlotRef.current=slot;setActiveSlot(slot);setRawSave(next);setEditingHero(false);setScreen(initialScreen);}}/>;
   if (screen === "home") return <main className="game-shell adventure-home-screen"><ForestDecor /><AdventureHome chinese={save.settings.chineseAssistance===true} onChineseChange={value=>changeSettings({...save.settings,chineseAssistance:value})} speakingAllowed={speakingAllowed} playerName={player?.name} onGo={setScreen} onSpiritRoom={goRoom} /></main>;

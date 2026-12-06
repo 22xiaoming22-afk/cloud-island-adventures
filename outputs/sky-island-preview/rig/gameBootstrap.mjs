@@ -5,7 +5,7 @@ import {adventureArtwork} from './decodedArtwork.mjs';
 import {islandMetrics,slowLoadMs} from './opsMetrics.mjs';
 // Keep one island entrance visible while Auth, the cloud save and art prepare.
 const entrance=document.createElement('div');entrance.className='entry-screen';entrance.id='island-opening';entrance.setAttribute('role','status');
-entrance.innerHTML='<div class="entry-scroll"><small>SKYSPRIG · 雲島</small><strong>Opening island…</strong><progress aria-label="Opening island"></progress><span></span><button type="button" hidden>Try again</button></div>';
+entrance.innerHTML='<div class="entry-scroll"><small>SKYSPRIG · 雲島</small><strong>Opening island…</strong><progress aria-label="Opening island" max="100" value="20"></progress><b data-entry-percent aria-live="off">20%</b><span></span><button type="button" hidden>Try again</button></div>';
 document.body.append(entrance);const retryEntrance=entrance.querySelector('button');
 const timedEntry=document.documentElement.dataset.opsInsights==='true'?setTimeout(()=>{
  if(entrance.isConnected&&!document.hidden)islandMetrics().issue('load_slow','island');
@@ -37,4 +37,4 @@ window.addEventListener('error',event=>{if(event.error&&event.filename?.startsWi
 // Reuse the same decoded entry texture; never read or preload account data.
 if(document.documentElement.dataset.parentAccess==='required'&&location.pathname==='/island/'&&!location.search&&!location.hash)
  void adventureArtwork.load(compactEntryArt.ground,10).catch(()=>{});
-requireParentDevice().then(allowed=>{if(!allowed){entrance.remove();return;}mountSpeakingCoinBalance();waitingFor='Preparing your island.';describe();return import('./jadeBoot.mjs').then(()=>import('../game.mjs'));}).catch(report);
+requireParentDevice().then(allowed=>{if(!allowed){entrance.remove();return;}mountSpeakingCoinBalance();entrance.querySelector('progress').value=35;entrance.querySelector('[data-entry-percent]').textContent='35%';waitingFor='Preparing your island.';describe();return import('./jadeBoot.mjs').then(()=>import('../game.mjs'));}).catch(report);

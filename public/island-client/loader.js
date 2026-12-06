@@ -4,7 +4,13 @@ const panel=document.createElement('div'),brand=document.createElement('small');
 panel.className='entry-scroll';brand.textContent='SKYSPRIG · 雲島';
 const title=document.createElement('strong'),note=document.createElement('span'),again=document.createElement('button');
 title.textContent='Opening island…';again.type='button';again.textContent='Try again';again.hidden=true;
-again.onclick=()=>location.reload();panel.append(brand,title,note,again);cover.append(panel);document.body.append(cover);
+const percent=document.createElement('b');percent.setAttribute('aria-live','off');percent.textContent='≈ 0%';
+const started=performance.now();
+const estimate=setInterval(()=>{
+ const elapsed=performance.now()-started;
+ percent.textContent='≈ '+Math.floor(20*elapsed/(elapsed+3000))+'%';
+},500);
+again.onclick=()=>location.reload();panel.append(brand,title,percent,note,again);cover.append(panel);document.body.append(cover);
 const timer=setTimeout(()=>{note.textContent='Downloading the island. You can wait or try again.';again.hidden=false;},12000);
 // Loading as a script separates transport errors from errors in the running
 // game. Never replay authentication, gameplay or save operations on a JS error.
@@ -18,7 +24,7 @@ async function open(){
  if(document.documentElement.dataset.islandBoot==='started')cover.remove();
  else{title.textContent='The island could not start.';note.textContent='Your save has not been reset.';again.hidden=false;}}
  catch{title.textContent='The island download was interrupted.';note.textContent='Check your connection and try again. Your save has not been reset.';again.hidden=false;}
- finally{clearTimeout(timer);}
+ finally{clearTimeout(timer);clearInterval(estimate);percent.hidden=true;}
 }
 if(document.documentElement.dataset.parentAccess==='required')void open();
-else{clearTimeout(timer);title.textContent='Please open the island from the game.';again.hidden=false;}
+else{clearTimeout(timer);clearInterval(estimate);percent.hidden=true;title.textContent='Please open the island from the game.';again.hidden=false;}
