@@ -62,9 +62,9 @@
   ],
   "generators": {
     "outputs/sky-island-preview/cave/snowIsland.mjs": "ed6198d9c88d5621ff3c9d16d38e6568a4286db8f9d0e88e20d48303532c3fe1",
-    "outputs/sky-island-preview/game.mjs": "e5e2fe3e324b423ac751900415b37df849b0588754c2ec6191352665d2eb3a13",
+    "outputs/sky-island-preview/game.mjs": "c9da5f91f62c174e8cd238be6f67d160b8b93646f886f4911b19008e919abf36",
     "outputs/sky-island-preview/homestead-ui.mjs": "0c43508fd007a0180cf765e2c1865070f67a6abcbef011fb757a4ed7d7413c1e",
-    "outputs/sky-island-preview/layout.mjs": "38524597ebbe87d0cb33950aca699f321740dddc6562f223ad2928af0b2f4ab6",
+    "outputs/sky-island-preview/layout.mjs": "736b9d12d316105a77bb4040ce97e16281187cdc1d8b16e9a92f8f83e2f598a6",
     "outputs/sky-island-preview/rig/adventureMotion.mjs": "fc3ff787f0a19f0a85b10128ff19469bfb9d8c3da23c88390145371eeba440f0",
     "outputs/sky-island-preview/rig/adventureRig.mjs": "a843ddd19446b20b2843106e5778ebebf36df813fe60b64edb0012fb1b1b28af",
     "outputs/sky-island-preview/rig/audioLibrary.mjs": "329feec8c7cc7ae6d4c58405a6185e5a39b9e2b3b5a92f018009c4edda9953cd",

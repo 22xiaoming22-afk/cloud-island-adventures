@@ -21,7 +21,7 @@ export function mountConnectionNotice({document:doc=globalThis.document,window:w
   text.textContent=status==='replaced'?'Your adventure is open somewhere else.':
    status==='inactive'||status==='device-blocked'?'Ask a grown-up to check your game access.':'Ask a grown-up to sign in again.';
  }
- function queue(){
+ function queue(immediate=false){
   if(disposed||notice.hidden||terminal||busy||timer!==null)return;
   button.hidden=attempts<delays.length;
   if(!available()){
@@ -30,7 +30,7 @@ export function mountConnectionNotice({document:doc=globalThis.document,window:w
   }
   if(attempts>=delays.length){text.textContent=signIn?'Could not check your sign-in. Try again.':'Could not reconnect. Try again.';return;}
   text.textContent=statusText();
-  timer=schedule(()=>{timer=null;void run();},delays[attempts]);
+  timer=schedule(()=>{timer=null;void run();},immediate?0:delays[attempts]);
  }
  async function run(){
   if(disposed||notice.hidden||terminal||busy||!available())return;
@@ -45,7 +45,7 @@ export function mountConnectionNotice({document:doc=globalThis.document,window:w
   // Auth events during our own check must not create an extra socket.
   queueMicrotask(()=>{if(disposed||notice.hidden||terminal||busy||!available())return;
    if(recovered&&attempts>=delays.length)attempts=0;
-   queue();
+   queue(recovered);
   });
  }
  const online=()=>resume(true);

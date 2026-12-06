@@ -87,6 +87,9 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
   const meaning=document.createElement('span');meaning.textContent=homeChinese(!!claimCloud,getWorld().backpack?.slot||'1')&&catalog.words[word].zh?' · '+catalog.words[word].zh:'';
   card.append(label,meaning);card.hidden=false;
  }
+ function pickupFeedback(en,zh){
+  return homeChinese(!!claimCloud,getWorld().backpack?.slot||'1')?en+' · '+zh:en;
+ }
  function playCurrent(){if(question)void voice.play((retried||result)?catalog.words[question.word].audio:question.audio);}
  function present(row,autoplay){
   question=row;retried=pickup?.retried===true;result=null;
@@ -105,7 +108,7 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
  function offer(row,autoplay,pile=null,claim=null,plan=null){
   if(!row||dialog.open)return;
   const ctx=getContext();if(!ctx.active||!ctx.safe||!ctx.idle)return;
-  prepare();round=freshRound();pickup=pile;claimPickup=claim;night=ctx.night===true;if(!pickup)state.next=state.elapsed+timing.first;
+  delete next.dataset.retryWord;prepare();round=freshRound();pickup=pile;claimPickup=claim;night=ctx.night===true;if(!pickup)state.next=state.elapsed+timing.first;
   setBadge('hidden');invitation=newReviewInvitation();lastCandidate=null;openVersion++;
   dialog.showModal();
   if(pickup?.kind==='chest'&&!pickup.plan){
@@ -139,10 +142,12 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
   result=recordTrailReview(state,row,word,{retried,night,pickup:!!pickup});if(!result)return;
   if(!result.done){retried=true;if(pickup)pickup.retried=true;}
   for(const option of choices.children){option.dataset.picked=String(option.dataset.word===word);option.dataset.correct=String(result.correct&&option.dataset.word===row.word);}
-  if(result.correct)showWord(row.word);
+  if(result.correct&&(!pickup||pickup.kind==='chest'))showWord(row.word);
   if(!result.done)void voice.play(row.audio);else playCurrent();
   if(!result.done){if(!row.intro&&!wasRetried)onPractice(row.word,'miss');feedback.textContent='Listen again and try another picture.';return;}
   busy=true;for(const option of choices.children)option.disabled=true;close.disabled=true;
+  const materialPickup=pickup&&pickup.kind!=='chest';
+  if(materialPickup)feedback.textContent=pickupFeedback('Got it! Saving…','答對了！儲存中…');
   const finishedChest=pickup?.kind==='chest'&&pickup.index===pickup.plan.length-1;
   const rewards=pickup?.kind==='chest'?(finishedChest?[{resource:'wood',amount:5},{resource:'stone',amount:5}]:[]):pickup?[pickupReward(pickup,retried)]:result.reward?[result.reward]:[];
   let credits=claimCloud?'':rewards.map(reward=>{
@@ -155,6 +160,11 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
   if(stamp!==openVersion||world!==getWorld())return;
   if(saved===false){
    state=world.trailReview=prior;world.hp=oldHp;world.materials=materials;retried=wasRetried;result=null;
+   if(materialPickup){
+    feedback.textContent=pickupFeedback('Correct! The pickup could not be confirmed.','答對了！暫時無法確認領取結果。');
+    next.textContent=pickupFeedback('Retry pickup','重試領取');next.hidden=false;
+    next.dataset.retryWord=word;return;
+   }
    for(const option of choices.children)option.disabled=false;
    feedback.textContent='Not saved yet. Tap the picture again.';return;
   }
@@ -180,6 +190,9 @@ export function mountTrailReview({getWorld,getExposure,getContext,locate,prepare
  }
  listen.onclick=playCurrent;close.onclick=end;dialog.oncancel=event=>{event.preventDefault();end();};
  next.onclick=()=>{
+  if(next.dataset.retryWord&&!busy){
+   const word=next.dataset.retryWord;delete next.dataset.retryWord;next.hidden=true;void answer(word);return;
+  }
   if(pendingPlan&&pickup){pickup.plan=pendingPlan;pickup.index=0;pendingPlan=null;present(pickup.plan[0],true);return;}
   if(!result?.done||busy)return;
   if(pickup){advancePickup();return;}

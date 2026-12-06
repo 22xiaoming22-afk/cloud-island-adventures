@@ -6,7 +6,8 @@ import WebSocket from 'ws';
 import {randomUUID} from 'node:crypto';
 import {attachWorldSocket} from '../src/modules/ServerProgress/world-socket.mjs';
 import {openLiveWorld} from '../src/modules/ServerProgress/world-live.mjs';
-import {freshServerWorld} from '../src/modules/ServerProgress/world-engine.mjs';
+import {freshServerWorld,applyWorldIntent} from '../src/modules/ServerProgress/world-engine.mjs';
+import {CAVES} from '../outputs/sky-island-preview/cave/caveContent.mjs';
 import {packWorld} from '../src/modules/ServerProgress/world-service.mjs';
 import {createLiveWorldClient} from '../outputs/sky-island-preview/rig/liveWorldClient.mjs';
 const uid='11111111-1111-4111-8111-111111111111',sid='22222222-2222-4222-8222-222222222222';
@@ -28,6 +29,24 @@ test('live browser client applies full and delta frames, keeping acceptance sepa
  const first=await c.submit({kind:'step',x:1,y:0});assert.equal(first.saved,false);assert.equal(first.snapshot.island.world.hero.x,8);
  f.setTime(1800);const second=await c.submit({kind:'step',x:1,y:0});assert.equal(second.snapshot.island.world.hero.x,9);assert.equal(second.sequence,2);
  await f.actor().flush();await new Promise(r=>setTimeout(r,10));assert.equal(c.current().saved,true);assert.equal(c.current().durableSequence,2);
+});
+test('ordinary cave accepts turn and stop during a pending attack and does not replay either after reconnect',async t=>{
+ const base=freshServerWorld(1000),def=CAVES[0];base.state.hero={x:def.x,y:def.y};
+ const initial=applyWorldIntent(base,{kind:'cave_enter',id:def.id},1000).next;
+ const f=await fixture(t,{initial}),client=f.client(),start=await client.refresh();
+ assert.equal(client.caveDirection(1,0),false);
+ client.presence(true);assert.equal(client.snowDirection(1,0),false);
+ const seen=[];client.subscribe(frame=>seen.push(frame.snapshot.cave?.input));
+ const attack=client.submit({kind:'cave_attack',target:initial.cave.run.enemies[0].id});
+ for(const [x,y] of [[1,0],[0,1],[0,0]])assert.equal(client.caveDirection(x,y),true);
+ await attack;
+ await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('missing stop')),500);
+  const check=()=>{if(client.current().sequence<start.sequence+4)return;clearTimeout(timer);off();resolve();};
+  const off=client.subscribe(check);check();
+ });
+ assert.deepEqual(seen.slice(-3),[{x:1,y:0},{x:0,y:1},null]);
+ await f.actor().flush();const restored=await client.refresh();
+ assert.notEqual(restored.epoch,start.epoch);assert.equal(restored.sequence,0);assert.equal(restored.snapshot.cave.input,null);
 });
 test('snow accepts a turn and stop before the first receipt and keeps later actions ordered',async t=>{
  const initial=freshServerWorld(1000);

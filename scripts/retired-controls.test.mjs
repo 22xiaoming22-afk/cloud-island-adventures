@@ -54,7 +54,7 @@ test('offline and hidden tabs wait; foreground events deduplicate against an act
  f.win.navigator.onLine=false;f.n.show();assert.equal(f.scheduled.size,0);assert.match(f.label.textContent,/Waiting/);
  f.doc.hidden=true;f.win.navigator.onLine=true;f.win.dispatchEvent(new Event('online'));await tick();assert.equal(f.scheduled.size,0);
  f.doc.hidden=false;f.doc.dispatchEvent(new Event('visibilitychange'));f.session('allowed');await tick();
- await f.advance(350);f.session('allowed');f.win.dispatchEvent(new Event('online'));await tick();
+ await f.advance(0);f.session('allowed');f.win.dispatchEvent(new Event('online'));await tick();
  assert.equal(calls,1);assert.equal(f.scheduled.size,0);assert.equal(f.button.disabled,true);
  f.n.destroy();finish(true);await tick();assert.equal(f.n.element.removed,true);assert.equal(f.scheduled.size,0);
 });

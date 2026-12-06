@@ -20,8 +20,22 @@ export function shouldBlockPlayCallout(event,coarse){
 export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  const media=matchMedia('(any-pointer: coarse)');
  const root=document.documentElement,menu=document.createElement('button');
- menu.className='island-pocket-menu';menu.type='button';menu.textContent='Menu';menu.setAttribute('aria-expanded','false');document.body.append(menu);
- function setMenu(open){root.classList.toggle('pocket-open',open);menu.textContent=open?'Back to island':'Menu';menu.setAttribute('aria-expanded',String(open));suspend();window.scrollTo(0,0);layout();}
+ const sidebar=document.querySelector('main > aside');
+ const map=document.querySelector('#world');
+ if(sidebar)sidebar.id='island-game-menu';
+ menu.className='island-pocket-menu';menu.type='button';menu.textContent='Menu';
+ menu.setAttribute('aria-expanded','false');if(sidebar)menu.setAttribute('aria-controls',sidebar.id);
+ document.body.append(menu);
+ function setMenu(open){
+  root.classList.toggle('pocket-open',open);
+  menu.textContent=open?'← Island':'Menu';
+  menu.setAttribute('aria-label',open?'Back to island':'Menu');
+  menu.setAttribute('aria-expanded',String(open));
+  if(map)map.inert=open;
+  if(open&&sidebar)sidebar.scrollTop=0;
+  suspend();
+  layout();
+ }
  menu.onclick=()=>setMenu(!root.classList.contains('pocket-open'));
  const hud=document.createElement('div');hud.className='touch-pilot';hud.hidden=true;
  hud.innerHTML='<button type="button" class="pilot-stick" aria-label="Drag to move"><span aria-hidden="true">✥</span><b>Move</b></button><button type="button" class="pilot-hit" aria-label="Attack a creature">Attack</button>';
@@ -88,5 +102,5 @@ export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  window.addEventListener('blur',suspend);window.addEventListener('pagehide',suspend);window.addEventListener('resize',layout);
  for(const event of ['contextmenu','selectstart'])document.addEventListener(event,suppressTouchMenu,true);
  document.addEventListener('visibilitychange',reset);media.addEventListener('change',schedule);schedule();
- return ()=>{clearInterval(timer);suspend();for(const [type,handler] of gestureEvents)window.removeEventListener(type,handler,true);media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);window.removeEventListener('resize',layout);for(const event of ['contextmenu','selectstart'])document.removeEventListener(event,suppressTouchMenu,true);document.removeEventListener('visibilitychange',reset);hud.remove();menu.remove();root.classList.remove('pocket-open');};
+ return ()=>{clearInterval(timer);suspend();for(const [type,handler] of gestureEvents)window.removeEventListener(type,handler,true);media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);window.removeEventListener('resize',layout);for(const event of ['contextmenu','selectstart'])document.removeEventListener(event,suppressTouchMenu,true);document.removeEventListener('visibilitychange',reset);if(map)map.inert=false;hud.remove();menu.remove();root.classList.remove('pocket-open');};
 }

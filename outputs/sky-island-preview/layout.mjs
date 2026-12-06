@@ -47,7 +47,7 @@ new MutationObserver(()=>{if(document.querySelector('#build').getAttribute('aria
  if(taskLevels.length){const drawer=document.createElement('details'),summary=document.createElement('summary');drawer.className='parent-story-levels';summary.textContent='Story levels';drawer.append(summary,...taskLevels);panes.get('settings').append(drawer);}
  // Keep optional controls reachable without covering the playfield.
  queueMicrotask(()=>{const audioControls=[...header.children].filter(e=>e.id==='sound-toggle'||e.matches('input[type=range]')||e.tagName==='BUTTON'&&e.textContent.startsWith('Music:'));
- if(audioControls.length){const drawer=document.createElement('details');drawer.className='audio-drawer';const summary=document.createElement('summary');summary.textContent='Audio';const controls=document.createElement('div');controls.className='audio-options';controls.append(...audioControls);drawer.append(summary,controls);header.append(drawer);}});
+ if(audioControls.length){const drawer=document.createElement('details');drawer.className='audio-drawer';const summary=document.createElement('summary');summary.textContent='Audio';summary.setAttribute('aria-label','Audio');const controls=document.createElement('div');controls.className='audio-options';controls.append(...audioControls);drawer.append(summary,controls);header.append(drawer);}});
  const caves=[...panes.get('adventure').querySelectorAll('.cave-panel:not(.island-task)')].filter(panel=>!panel.querySelector('[data-talk]'));
  if(caves.length){
   const drawer=document.createElement('details');drawer.className='optional-activity cave-directory';const summary=document.createElement('summary');iconLabel(summary,'mountain','Caves');caves[0].before(drawer);drawer.append(summary,...caves);

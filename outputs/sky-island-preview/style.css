@@ -1246,13 +1246,45 @@ html:not(.pocket-open) body:not(.island-house-open) .stage:has(>#world[data-entr
  html[data-world-authority=server]:has(#world[data-entry-state=ready]) .island-pocket-menu{display:block!important;position:fixed;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:35;min-height:44px;padding:6px 16px;background:#202426;color:#fff9ec;border:1px solid #b79b69;border-radius:14px;font-size:17px}
  html[data-world-authority=server]:not(.pocket-open) body>header,
  html[data-world-authority=server]:not(.pocket-open) main>aside,
- html[data-world-authority=server]:not(.pocket-open) .stage>:is(.scene-top,.map-label,.child-symbol-key,.quest-stage-guide),
- html[data-world-authority=server]:not(.pocket-open) .stage>.bottom:not(:has(#build[aria-pressed=true])){display:none!important}
- html[data-world-authority=server]:not(.pocket-open) body>main{display:block;padding:0!important;min-height:0!important;margin:0!important;width:100%}
- html[data-world-authority=server]:not(.pocket-open) main>.stage{height:100dvh!important;min-height:0!important;width:100%;border-radius:0}
- html[data-world-authority=server]:not(.pocket-open) .stage #toast{top:max(60px,env(safe-area-inset-top))!important;bottom:auto!important;max-width:calc(100% - 32px)!important;pointer-events:none}
- html[data-world-authority=server].pocket-open body{padding-top:60px}
- html[data-world-authority=server].pocket-open .stage #attack{display:none!important}
+ html[data-world-authority=server] .stage>:is(.map-label,.quest-stage-guide),
+ html[data-world-authority=server] .stage>.bottom:not(:has(#build[aria-pressed=true])),
+ html[data-world-authority=server] .stage>.scene-top>:not(.night-shortcut){display:none!important}
+ html[data-world-authority=server] body>main{display:block;padding:0!important;min-height:0!important;margin:0!important;width:100%}
+ html[data-world-authority=server] main>.stage{height:100dvh!important;min-height:0!important;width:100%;border-radius:0}
+ html[data-world-authority=server] .stage>.scene-top{top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:auto}
+ html[data-world-authority=server] .stage .night-shortcut{padding:6px 10px;font-size:14px;min-height:44px}
+ html[data-world-authority=server] .stage>.child-symbol-key{
+  bottom:calc(104px + env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right))!important;
+  padding:0 8px;
+ }
+ html[data-world-authority=server] .stage>.child-symbol-key>summary{display:flex;align-items:center;min-height:44px}
+ html[data-world-authority=server] .stage>.child-symbol-key:not([open])>summary{justify-content:center;min-width:28px;font-size:0}
+ html[data-world-authority=server] .stage>.child-symbol-key:not([open])>summary::before{content:'?';font-size:18px}
+ html[data-world-authority=server] .stage #toast{
+  top:calc(max(8px,env(safe-area-inset-top)) + 52px)!important;bottom:auto!important;
+  left:max(10px,env(safe-area-inset-left));transform:none;
+  max-width:min(32rem,calc(100% - 150px))!important;padding:5px 8px;font-size:14px;pointer-events:none
+ }
+ html[data-world-authority=server] .stage #toast>button{min-width:44px;min-height:44px;padding:4px}
+ html[data-world-authority=server].pocket-open body{overflow:hidden}
+ html[data-world-authority=server].pocket-open{--pocket-bar:calc(58px + env(safe-area-inset-top))}
+ html[data-world-authority=server].pocket-open .island-pocket-menu{
+  top:calc(7px + env(safe-area-inset-top));width:83px;height:44px;padding:0;white-space:nowrap;font-size:14px!important;
+  display:flex!important;align-items:center;justify-content:center;line-height:1;
+ }
+ html[data-world-authority=server].pocket-open main>.game-sidebar{
+  position:fixed;inset:var(--pocket-bar) 0 0;z-index:32;display:block;
+  width:auto;min-width:0;height:auto;max-height:none;margin:0;
+  padding:0 max(14px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  overflow:auto;overscroll-behavior:contain;background:#202426;
+ }
+ html[data-world-authority=server].pocket-open .game-sidebar>.sidebar-heading{display:none}
+ html[data-world-authority=server].pocket-open .game-sidebar>.workspace-tabs{
+  position:sticky;top:0;gap:6px;padding:10px 0;margin:0 0 12px;background:#202426;
+ }
+ html[data-world-authority=server].pocket-open .game-sidebar .workspace-tabs button{min-height:62px;padding:5px 4px;white-space:normal}
+ html[data-world-authority=server].pocket-open .game-sidebar .workspace-tabs button img{width:29px;height:29px;margin:0}
+ html[data-world-authority=server].pocket-open .game-sidebar .workspace-tabs .nav-name{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
 }
 main>aside>.resources{position:static;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 main>aside>.resources>span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;font-size:16px}
@@ -1425,3 +1457,44 @@ body.inside-homestead .stage>.house-stair-target:not([hidden]){
  font:bold 21px/1 system-ui;text-shadow:0 1px 3px #171717,1px 0 2px #171717;cursor:pointer
 }
 .stage .house-stair-target button:focus-visible{outline:2px solid #ffe09a;border-radius:6px}
+
+@media(any-pointer:coarse) and (max-width:1400px){
+ html[data-game-theme="ink-jade"][data-world-authority=server].pocket-open body>header.island-masthead{
+  position:fixed;inset:0 0 auto;z-index:33;min-height:0;height:var(--pocket-bar);
+  gap:6px;padding:env(safe-area-inset-top) calc(99px + env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));
+ }
+ html[data-game-theme="ink-jade"][data-world-authority=server].pocket-open .island-masthead>.brand{flex:1 1 auto;gap:6px}
+ html[data-game-theme="ink-jade"][data-world-authority=server].pocket-open .island-masthead :is(.world-command-bar,.audio-drawer){flex:0 0 44px}
+
+ html[data-game-theme="ink-jade"][data-world-authority=server].pocket-open .island-masthead .island-masthead-mark{width:32px;height:32px}
+ html[data-game-theme="ink-jade"][data-world-authority=server].pocket-open .island-masthead .island-masthead-title{
+  font-size:clamp(17px,4.6vw,24px);overflow:hidden;text-overflow:ellipsis
+ }
+ html[data-game-theme="ink-jade"][data-world-authority=server].pocket-open .island-masthead :is(.island-preview-badge,.world-command-bar>button){display:none}
+ html[data-game-theme="ink-jade"][data-world-authority=server].pocket-open .island-masthead :is(.preview-home,.audio-drawer>summary,.world-command-bar>a){
+  width:44px;padding:0;font-size:0;gap:0;
+ }
+ html[data-game-theme="ink-jade"][data-world-authority=server].pocket-open .island-masthead .preview-home>span{display:none}
+ html[data-game-theme="ink-jade"][data-world-authority=server].pocket-open .island-masthead .audio-options{
+  position:fixed;top:var(--pocket-bar);right:max(10px,env(safe-area-inset-right));left:auto;
+  max-width:calc(100vw - 20px);
+ }
+}
+.game-sidebar .workspace-panel > :is(.realm-rewards,.cloudhaven-room-gear){padding:12px}
+.realm-gear-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.realm-gear-card{
+ display:grid;grid-template-columns:clamp(58px,16vw,80px) minmax(0,1fr);align-items:center;width:100%;
+ gap:12px;padding:10px;border:1px solid #a48e65;border-radius:12px;background:#fffbee;color:#243c34;
+}
+.realm-gear-card img{display:block;width:100%;height:96px;object-fit:contain}
+.realm-gear-card strong{font-size:16px;line-height:1.3}
+.realm-gear-card p{margin:4px 0 8px;font-size:13px}
+.realm-gear-card button,.cloudhaven-room-gear .room-gear-link{min-height:44px}
+html[data-game-theme="ink-jade"] .realm-gear-card{background:#2b3132;color:#fff8e9}
+html[data-game-theme="ink-jade"] .realm-gear-card p{color:#ded8ca}
+html[data-game-theme="ink-jade"] .realm-gear-card button:disabled{opacity:1;color:#e5dac4;background:#353938}
+.cloudhaven-room-gear .room-gear-link{
+ display:inline-flex;align-items:center;padding:7px 12px;border:1px solid #ab9669;border-radius:10px;
+ color:#284c43;background:#fffbee;font-weight:700;text-decoration:none;
+}
+html[data-game-theme="ink-jade"] .cloudhaven-room-gear .room-gear-link{background:#263933;color:#fff0cf}

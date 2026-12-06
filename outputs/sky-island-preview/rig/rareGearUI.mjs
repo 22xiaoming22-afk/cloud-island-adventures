@@ -1,3 +1,4 @@
+import {appURL} from './siteRuntime.mjs';
 import {REALMS,REALM_GEAR,normalizeRareGear} from './realmState.mjs';
 import {actionPose,jointPoint,HAND_ANCHORS,POSE_CENTERS,walkingFrame} from './adventureMotion.mjs';
 export function rareGrip(p,size,id,facing,clock,attack,moving=false,walk=0,hurt=0,idleSide=false,realFace=null,rearHand=null){const side=facing==='front'?false:idleSide||moving,pose=actionPose(clock,moving,attack,hurt,id,side);if(rearHand&&facing==='back')return{x:p.x+(rearHand.x-POSE_CENTERS[0])*size/560,y:p.y+(rearHand.y-512)*size/560,mirror:1,angle:-.48+pose.bladeRotation};if(moving&&!pose.active&&!pose.hurt)pose.frame=walkingFrame(walk);if(!moving&&!pose.active&&!pose.hurt&&idleSide)pose.frame=2;if(facing==='front'&&!pose.active&&!pose.hurt)pose.frame=0;const hand=jointPoint(HAND_ANCHORS[pose.frame],pose),face=realFace??(facing==='left'?-1:1),mirror=pose.frame>=2||pose.active?-face:1;return{x:p.x+(hand.x-POSE_CENTERS[pose.frame])*mirror*size/560,y:p.y+(hand.y-(pose.frame>=3?493:512))*size/560,mirror,angle:(facing==='front'?-.27:-.46)+pose.bladeRotation};}
@@ -50,4 +51,69 @@ export function drawFlyingSword(c,p,size,heading){
  // Rigid mount rotation about the rider's feet, not about the tip or hilt.
  c.drawImage(im,frame.x,0,frame.w,im.naturalHeight,-w/2,-h/2,w,h);c.restore();
 }
-export function mountRareGear({getState,onEquip}){const card=document.createElement('section');card.className='save-panel backpack-panel realm-rewards';card.innerHTML='<small>YOUR FINDS</small><h3>🎁 Special finds</h3><p>Find a new sword or armor.</p><div></div>';document.querySelector('aside').prepend(card);const stats=document.createElement('details');stats.className='save-panel parent-gear-stats';const statsTitle=document.createElement('summary');statsTitle.textContent='Special gear numbers · For parents';stats.append(statsTitle);for(const g of REALM_GEAR){const row=document.createElement('p');row.textContent=g.name+': '+g.description;stats.append(row);}document.querySelector('aside').append(stats);let last='';return function update(){const s=getState();s.rareGear=normalizeRareGear(s.rareGear);const key=JSON.stringify([s.rareGear.owned,s.rareGear.armor,s.weapon]);if(key===last)return;last=key;const list=card.querySelector('div');list.replaceChildren();for(const g of REALM_GEAR){const owned=s.rareGear.owned.includes(g.id),item=document.createElement('article');item.style.cssText='display:grid;grid-template-columns:64px 1fr;gap:8px;margin:10px 0;padding:10px;background:#fffbee;border:1px solid #d4c28b;border-radius:12px';const im=document.createElement('img');im.loading='lazy';im.src=g.image;im.alt=g.name;im.style.cssText='width:64px;height:92px;object-fit:contain';const info=document.createElement('div'),name=document.createElement('strong'),desc=document.createElement('p'),button=document.createElement('button');name.textContent=g.name;desc.textContent=owned?(g.type==='armor'?'🛡️ Helps keep you safe.':'⚔️ Helps you hit harder.'):'Find it in '+(REALMS.find(r=>r.id===g.source)?.name||'a new place')+'.';desc.style.fontSize='12px';const equipped=g.type==='armor'?s.rareGear.armor===g.id:s.weapon===g.id;button.textContent=!owned?'Not found':equipped?(g.type==='armor'?'Take off':'✓ Using'):g.type==='armor'?'Wear':'Use';button.disabled=!owned||equipped&&g.type==='weapon';button.dataset.realmGear=g.id;button.dataset.wear=String(!equipped);button.onclick=()=>onEquip(g.id);info.append(name,desc,button);item.append(im,info);list.append(item);}};}
+export function mountRareGear({getState,onEquip,online=false}){
+ const sidebar=document.querySelector('aside');
+ const card=document.createElement('section');
+ card.className='save-panel backpack-panel realm-rewards';
+ card.innerHTML='<h3>🎁 Special finds</h3><p>Gear you can find while exploring.</p><div class="realm-gear-list"></div>';
+ sidebar.prepend(card);
+ const list=card.querySelector('.realm-gear-list');
+ if(online){
+  const room=document.createElement('section');
+  room.className='save-panel backpack-panel cloudhaven-room-gear';
+  room.innerHTML='<h3>🎒 My Room gear</h3><p>Open My Room to see your other equipment and change what you wear.</p>';
+  const link=document.createElement('a');
+  link.href=appURL('/room');
+  link.className='room-gear-link';
+  link.textContent='Go to My Room';
+  room.append(link);
+  sidebar.prepend(room);
+ }
+ const stats=document.createElement('details');
+ stats.className='save-panel parent-gear-stats';
+ const statsTitle=document.createElement('summary');
+ statsTitle.textContent='Special gear numbers · For parents';
+ stats.append(statsTitle);
+ for(const g of REALM_GEAR){
+  const row=document.createElement('p');
+  row.textContent=g.name+': '+g.description;
+  stats.append(row);
+ }
+ sidebar.append(stats);
+ let last='';
+ return function update(){
+  const s=getState();
+  s.rareGear=normalizeRareGear(s.rareGear);
+  const {owned,armor}=s.rareGear;
+  const key=JSON.stringify([owned,armor,s.weapon]);
+  if(key===last)return;
+  last=key;
+  list.replaceChildren();
+  for(const g of REALM_GEAR){
+   const found=owned.includes(g.id),isArmor=g.type==='armor';
+   const item=document.createElement('article');
+   item.className='realm-gear-card';
+   const im=document.createElement('img');
+   im.loading='lazy';
+   im.decoding='async';
+   im.src=g.image;
+   im.alt='';
+   im.width=80;
+   im.height=100;
+   const info=document.createElement('div'),name=document.createElement('strong');
+   const desc=document.createElement('p'),button=document.createElement('button');
+   name.textContent=g.name;
+   desc.textContent=found?(isArmor?'🛡️ Helps keep you safe.':'⚔️ Helps you hit harder.'):'Find it in '+(REALMS.find(r=>r.id===g.source)?.name||'a new place')+'.';
+   const equipped=isArmor?armor===g.id:s.weapon===g.id;
+   button.type='button';
+   button.textContent=!found?'Not found':equipped?(isArmor?'Take off':'✓ Using'):isArmor?'Wear':'Use';
+   button.disabled=!found||equipped&&!isArmor;
+   button.dataset.realmGear=g.id;
+   button.dataset.wear=String(!equipped);
+   button.onclick=()=>onEquip(g.id);
+   info.append(name,desc,button);
+   item.append(im,info);
+   list.append(item);
+  }
+ };
+}

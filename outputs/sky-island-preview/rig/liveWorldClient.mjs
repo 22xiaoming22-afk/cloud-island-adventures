@@ -78,18 +78,20 @@ export function createLiveWorldClient({accountId,url,Socket=WebSocket,guard=()=>
   ws.addEventListener('error',()=>disconnect(ws,'unavailable'));
   return promise;
  }
- return {live:true,connected,background,current:()=>value?structuredClone(value):null,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);},onFailure(fn){failures.add(fn);return ()=>failures.delete(fn);},presence,
   // Direction changes travel in packet order. A late receipt must not hold
   // the stop or turn behind it. State frames still carry the accepted pose.
-  snowDirection(x,y){
+  function caveDirection(x,y){
    guard();
-   if(!connected()||away||!playing||!value.snapshot.cave?.snow||(pending&&pending.kind!=='cave_attack')||snowReceipts.size>=8)return false;
+   const scene=value?.snapshot.cave;
+   if(!connected()||away||!playing||!scene||scene.realm||(pending&&pending.kind!=='cave_attack')||snowReceipts.size>=8)return false;
    const ws=socket,n=++intent;
    snowReceipts.set(n,setTimeout(()=>disconnect(ws,'unavailable'),timeoutMs));
    try{ws.send(JSON.stringify({type:'command',value:{intent:n,requestId:makeId(),command:{kind:'cave_input',x,y}}}));}
    catch{disconnect(ws,'unavailable');return false;}
    return true;
-  },
+  }
+ return {live:true,connected,background,current:()=>value?structuredClone(value):null,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);},onFailure(fn){failures.add(fn);return ()=>failures.delete(fn);},presence,
+  caveDirection,snowDirection:(x,y)=>!!value?.snapshot.cave?.snow&&caveDirection(x,y),
   confirm(sequence){
    if(closed||!value||socket?.readyState!==1)return Promise.reject(error('unavailable'));
    if(!integer(sequence)||sequence>value.sequence)return Promise.reject(error('invalid_response'));

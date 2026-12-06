@@ -40,12 +40,14 @@ export function mountConnectedTrail({canvas,scope,view,go,send,notify,locate,pau
   claimCloud:async ({word,choice,pileId,plan,reward})=>{
    if(!account||scope()!==account||!context().safe)return {ok:false};
    if(!pileId&&(!reward||(view().trailFinds?.active??0)<(view().trailFinds?.nextReview??300)))return {ok:true};
+   const owner=account,scene=where();
+   const current=()=>scope()===owner&&where()===scene&&context().safe;
    const question=view().trailFinds?.question;
    if(question?.pileId!==pileId||question.words[question.index]!==word){
-    if(!await send({kind:'trail_begin',words:plan.slice(plan.indexOf(word)),pileId}))return {ok:false};
+    if(!await send({kind:'trail_begin',words:plan.slice(plan.indexOf(word)),pileId},current))return {ok:false};
    }
    const before={hp:reviewWorld.hp,...reviewWorld.materials};
-   if(!await send({kind:'trail_answer',word,choice,pileId}))return {ok:false};
+   if(!await send({kind:'trail_answer',word,choice,pileId},current))return {ok:false};
    const after={hp:view().state.hp,...view().state.materials};
    return {ok:true,credit:['hp','wood','stone','apple'].map(k=>{const n=(after[k]??0)-(before[k]??0);return n>0?'+'+n+' '+(k==='hp'?'heart':k):'';}).filter(Boolean).join(' · ')};
   }
