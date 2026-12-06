@@ -26,9 +26,11 @@ export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  const hud=document.createElement('div');hud.className='touch-pilot';hud.hidden=true;
  hud.innerHTML='<button type="button" class="pilot-stick" aria-label="Drag to move"><span aria-hidden="true">✥</span><b>Move</b></button><button type="button" class="pilot-hit" aria-label="Attack a creature">Attack</button>';
  const [stick,hit]=hud.children,knob=stick.firstElementChild;
- let pointer=null,axes=[0,0],owner=null,sceneId=null,timer=0;
+ let pointer=null,pointerType='',axes=[0,0],owner=null,sceneId=null,timer=0;
  function steer(x,y){if(axes[0]!==x||axes[1]!==y){axes=[x,y];move(x,y);}}
- function stop(){const id=pointer;pointer=null;if(id!==null&&stick.hasPointerCapture(id))stick.releasePointerCapture(id);steer(0,0);knob.style.transform='';}
+ function stop(){const id=pointer;pointer=null;pointerType='';steer(0,0);knob.style.transform='';
+  try{if(id!==null&&stick.hasPointerCapture(id))stick.releasePointerCapture(id);}catch{/* Already cancelled by the browser. */}
+ }
  function layout(){
   const active=media.matches&&!document.hidden?scene():null;
   const menuOpen=root.classList.contains('pocket-open');
@@ -52,9 +54,25 @@ export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
   const factor=Math.min(1,18/(Math.hypot(x,y)||1));
   knob.style.transform='translate('+x*factor+'px,'+y*factor+'px)';steer(...stickAxes(x,y,r));
  }
- stick.onpointerdown=e=>{if(pointer!==null||!scene()||e.button!==0)return;e.preventDefault();pointer=e.pointerId;stick.setPointerCapture(pointer);track(e);};
- stick.onpointermove=track;
- stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(pointer===e.pointerId)stop();};
+ stick.onpointerdown=e=>{
+  if(!scene()||e.button!==0)return;
+  if(pointer!==null){
+   // A fresh primary contact means the previous finger is no longer down.
+   if(!e.isPrimary)return;
+   stop();
+  }
+  e.preventDefault();pointer=e.pointerId;pointerType=e.pointerType;
+  try{stick.setPointerCapture(pointer);}catch{/* Window listeners still track the thumb. */}
+  track(e);
+ };
+ const endPointer=e=>{if(e.pointerId===pointer)stop();};
+ const reconcileTouches=e=>{
+  // touches includes the other fingers still down, even if Attack was the one released.
+  if(pointerType==='touch'&&!Array.from(e.touches).some(t=>stick.contains(t.target)))stop();
+ };
+ stick.onlostpointercapture=endPointer;
+ const gestureEvents=[['pointermove',track],['pointerup',endPointer],['pointercancel',endPointer],['touchend',reconcileTouches],['touchcancel',reconcileTouches]];
+ for(const [type,handler] of gestureEvents)window.addEventListener(type,handler,{capture:true,passive:true});
  // Cloud input captures click on window. Use pointerdown for the touch button,
  // and accept detail=0 clicks separately for keyboard / assistive activation.
  hit.onpointerdown=e=>{if(e.button===0&&scene()){e.preventDefault();attack();}};
@@ -70,5 +88,5 @@ export function mountTouchPilot({scene,move,attack,cancel=()=>{}}){
  window.addEventListener('blur',suspend);window.addEventListener('pagehide',suspend);window.addEventListener('resize',layout);
  for(const event of ['contextmenu','selectstart'])document.addEventListener(event,suppressTouchMenu,true);
  document.addEventListener('visibilitychange',reset);media.addEventListener('change',schedule);schedule();
- return ()=>{clearInterval(timer);suspend();media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);window.removeEventListener('resize',layout);for(const event of ['contextmenu','selectstart'])document.removeEventListener(event,suppressTouchMenu,true);document.removeEventListener('visibilitychange',reset);hud.remove();menu.remove();root.classList.remove('pocket-open');};
+ return ()=>{clearInterval(timer);suspend();for(const [type,handler] of gestureEvents)window.removeEventListener(type,handler,true);media.removeEventListener('change',schedule);window.removeEventListener('blur',suspend);window.removeEventListener('pagehide',suspend);window.removeEventListener('resize',layout);for(const event of ['contextmenu','selectstart'])document.removeEventListener(event,suppressTouchMenu,true);document.removeEventListener('visibilitychange',reset);hud.remove();menu.remove();root.classList.remove('pocket-open');};
 }

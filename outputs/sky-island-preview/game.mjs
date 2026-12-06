@@ -505,7 +505,21 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coastContours=islandContours(terrain,land);
 const point=(x,y,z=0)=>({x:ox+(x-y)*35*zoom,y:oy+(x+y)*18*zoom-z*zoom});
 const tileAt=(x,y)=>{const a=(x-ox)/(35*zoom),b=(y-oy)/(18*zoom);return{x:Math.round((a+b)/2),y:Math.round((b-a)/2)};};
-function resize(){const r=canvas.getBoundingClientRect();W=r.width;H=r.height;const d=renderRatio(devicePixelRatio,matchMedia('(pointer:coarse)').matches,W,H),width=Math.round(W*d),height=Math.round(H*d);if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;ctx.setTransform(d,0,0,d,0,0);zoom=islandViewportZoom(window.innerWidth);ox=W*.5-(camera.x-camera.y)*35*zoom;oy=H*.57-(camera.x+camera.y)*18*zoom;}
+// Assigning canvas.width/height erases every pixel. While the island is paused
+// a menu/toolbar resize must keep the last frame, not leave an empty map.
+let viewportDirty=true;
+function resize(){viewportDirty=true;}
+function prepareMapFrame(){
+ if(!viewportDirty)return true;
+ const r=canvas.getBoundingClientRect();
+ if(r.width<1||r.height<1)return false;
+ W=r.width;H=r.height;
+ const d=renderRatio(devicePixelRatio,matchMedia('(pointer:coarse)').matches,W,H),width=Math.round(W*d),height=Math.round(H*d);
+ if(canvas.width!==width)canvas.width=width;
+ if(canvas.height!==height)canvas.height=height;
+ zoom=islandViewportZoom(window.innerWidth);ox=W*.5-(camera.x-camera.y)*35*zoom;oy=H*.57-(camera.x+camera.y)*18*zoom;
+ viewportDirty=false;return true;
+}
 new ResizeObserver(resize).observe(canvas);
 window.addEventListener('resize',resize);
 function message(text){const seconds=hintDuration(text);toastUntil=clock+seconds;setHintText($('toast'),text);$('toast').dataset.hintSeconds=String(seconds);$('toast').style.opacity='1';}
@@ -752,7 +766,7 @@ function cachedGround(){
 }
 const caveArtBounds={left:300,right:300,above:450,below:140};
 const caveSearchBounds={left:300+70*CAVE_ENTRANCE_SEARCH_RADIUS,right:300+70*CAVE_ENTRANCE_SEARCH_RADIUS,above:450+36*CAVE_ENTRANCE_SEARCH_RADIUS,below:140+36*CAVE_ENTRANCE_SEARCH_RADIUS};
-function render(){heroHitPosition=null;followerHitPosition=null;enemyHits.clear();const renderStart=perfEnabled?performance.now():0;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);drawSkyBackdrop(ctx,W,H);
+function render(){if(!prepareMapFrame())return;heroHitPosition=null;followerHitPosition=null;enemyHits.clear();const renderStart=perfEnabled?performance.now():0;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);drawSkyBackdrop(ctx,W,H);
  if(perfEnabled)frameActorCost=[];
  drawSkyDistance(ctx,art.skyIsland,W,H,clock,reduced,camera);
  const center=point(7.5,7);ellipse(center.x+25*zoom,center.y+128*zoom,330*zoom,121*zoom,'#557d7020');

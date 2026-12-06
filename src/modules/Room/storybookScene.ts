@@ -180,5 +180,5 @@ export function createSanctuary(host: HTMLDivElement, onZone: (zone: SanctuaryZo
     animation=requestAnimationFrame(tick);
   }
   animation=requestAnimationFrame(tick);
-  return { ready, appearance, room, playerName, decorationPreview, focus(zone: SanctuaryZone) { currentZone=zone;zoom(zone === "hero"); }, zoom, dispose() { disposed = true; decorationObserver.disconnect(); sprite.dispose(); movingFriend?.dispose(); cancelAnimationFrame(animation); stage.removeEventListener("pointermove", move); stage.removeEventListener("pointerleave", reset); stage.remove(); } };
+  return { ready, appearance, room, playerName, decorationPreview, focus(zone: SanctuaryZone) { currentZone=zone; }, zoom, dispose() { disposed = true; decorationObserver.disconnect(); sprite.dispose(); movingFriend?.dispose(); cancelAnimationFrame(animation); stage.removeEventListener("pointermove", move); stage.removeEventListener("pointerleave", reset); stage.remove(); } };
 }

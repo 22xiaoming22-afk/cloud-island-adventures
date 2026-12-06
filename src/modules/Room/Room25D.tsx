@@ -121,7 +121,7 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   useEffect(() => {
     selectZone.current = value => {
       if(actionPending.current)return;
-      setZone(value); setRoomWordNotice(null); if (["overview", "furniture", "friends"].includes(value)) setEquipmentPreview({}); setPreviewTheme(null); setDecorPreview(null); setCloseUp(false);
+      setZone(value); setRoomWordNotice(null); if (["overview", "furniture", "friends"].includes(value)) setEquipmentPreview({}); setPreviewTheme(null); setDecorPreview(null);
       setFilter(value === "wardrobe" ? "outfits" : value === "weapons" ? "hand" : "all");
       controller.current?.focus(value); sound.current?.chime("tap");
     };
@@ -150,13 +150,15 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
   },[stopVoice]);
 
   const tell = (text: string, purchase = false) => { setNotice(text); sound.current?.chime(purchase ? "buy" : "wear"); };
+  // Equipping and previewing are appearance changes, never camera commands.
+  useEffect(() => { controller.current?.zoom(closeUp); }, [closeUp, attempt]);
   async function commit(action:ConfirmableAction,success='',purchase=false){
     if(actionPending.current)return false;
     actionPending.current=true;setPending(true);setNotice('Saving…');
     try{return await confirmAction(action,tell,success,purchase);}
     finally{actionPending.current=false;setPending(false);}
   }
-  const doPreview = (id: string) => { setEquipmentPreview(current => toggleEquipmentPreview(current, id)); setCloseUp(false); controller.current?.focus("hero"); sound.current?.chime("tap"); };
+  const doPreview = (id: string) => { setEquipmentPreview(current => toggleEquipmentPreview(current, id)); sound.current?.chime("tap"); };
   const open = (value: SanctuaryZone) => selectZone.current(value);
   const gearItems = ROOM_ACCESSORIES.filter(item => {
     if (!showGear || !isReleasedGear(item.id,item.slot)) return false;
@@ -203,20 +205,22 @@ export default function Room25D({ room, playerName, companions, coins, onBack, o
         {(decorPreview || previewTheme) && <div className="room-preview-badge" role="status">Preview only · not saved</div>}
         {!loading && !error && <>
           <div className="sanctuary-location"><span><UiText text={"☯"}/></span><div><strong>{previewId ? "Trying it on" : "Make yourself at home"}</strong><small>{previewId ? "Preview only · your saved outfit is safe" : "Tap your hero or explore the room"}</small></div></div>
-          <div className="sanctuary-hero-label"><small>{previewId ? "PREVIEW" : "YOUR HERO"}</small><strong>{avatar.name}</strong>{previewId && <button onClick={() => setEquipmentPreview({})}>End preview</button>}</div>
+          <div className="sanctuary-view-tools">
+          <div className="sanctuary-hero-label" data-preview={previewId}><small>{previewId ? "PREVIEW" : "YOUR HERO"}</small><strong>{avatar.name}</strong>{previewId && <button onClick={() => setEquipmentPreview({})}>End preview</button>}</div>
           <div className="sanctuary-camera" aria-label="Camera controls">
-            <button aria-pressed={closeUp} onClick={() => { controller.current?.zoom(!closeUp); setCloseUp(!closeUp); }}>{closeUp ? "Full view" : "Look closer"}</button>
-            <button onClick={() => { setCloseUp(false); controller.current?.focus(panelOpen ? "hero" : "overview"); }}>Reset view</button>
+            <button aria-label={closeUp ? "Full view" : "Look closer"} aria-pressed={closeUp} onClick={() => setCloseUp(value => !value)}><svg className="room-camera-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6"/>{!closeUp&&<path d="M10 7v6"/>}</svg><span>{closeUp ? "Full view" : "Look closer"}</span></button>
+            <button aria-label="Reset view" onClick={() => setCloseUp(false)}><svg className="room-camera-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>Reset view</span></button>
           </div>
-          <button className="sanctuary-backpack" onClick={() => open("hero")} aria-label="Open backpack">♧ <span>Backpack</span></button>
+          <button className="sanctuary-backpack" onClick={() => open("hero")} aria-label="Open backpack"><UiText text={"🎒"}/> <span>Backpack</span></button>
           {friend&&!panelOpen&&!closeUp&&<button type="button" className={lesson.invite} onClick={startQuest}>Help {friend.name}</button>}
+          </div>
         </>}
         {(loading || error) && <div className="sanctuary-loading" role={error ? "alert" : "status"}><span className="sanctuary-seal"><UiText text={"☯"}/></span><h2>{error ? "Your sanctuary could not open" : "Opening your sanctuary…"}</h2><p>{error ? "Please try again, or return to the main menu." : "Preparing your hero, clothes, and room."}</p>{error && <button onClick={() => { setError(false); setLoading(true); setAttempt(value => value + 1); }}>Try again</button>}</div>}
       </section>
       {panelOpen && <aside className="sanctuary-panel" aria-label={heading} aria-busy={pending} inert={pending}>
         <header><div><small>{zone === "shop" ? "THE TRAVELLER’S CHEST" : "JADE SANCTUARY"}</small><h2>{heading}</h2></div><button ref={closeButton} aria-label="Close panel" onClick={() => open("overview")}>×</button></header>
         <p className="sanctuary-panel-hint">{zone === "hero" ? "Wear your favourites. Changes save automatically." : ZONES.find(item => item.id === zone)?.hint}</p>
-        {zone === "shop" && <div className="sanctuary-filters" aria-label="Shop departments">{(["gear", "rooms", "furniture", "toys"] as const).map(value => <button key={value} aria-pressed={shopSection === value} className={shopSection === value ? "active" : ""} onClick={() => { if (shopSection !== value && panelScroll.current) panelScroll.current.scrollTop = 0; setShopSection(value); setDecorPreview(null); setPreviewTheme(null); setEquipmentPreview({}); setCloseUp(false); controller.current?.focus("shop"); }}>{({gear:"Clothes & gear",rooms:"Rooms",furniture:"Furniture",toys:"Floor toys"})[value]}</button>)}</div>}
+        {zone === "shop" && <div className="sanctuary-filters" aria-label="Shop departments">{(["gear", "rooms", "furniture", "toys"] as const).map(value => <button key={value} aria-pressed={shopSection === value} className={shopSection === value ? "active" : ""} onClick={() => { if (shopSection !== value && panelScroll.current) panelScroll.current.scrollTop = 0; setShopSection(value); setDecorPreview(null); setPreviewTheme(null); setEquipmentPreview({}); controller.current?.focus("shop"); }}>{({gear:"Clothes & gear",rooms:"Rooms",furniture:"Furniture",toys:"Floor toys"})[value]}</button>)}</div>}
         {showGear && ["shop", "hero", "accessories"].includes(zone) && <div className="sanctuary-filters" aria-label="Equipment category">{(["all", ...(zone !== "accessories" ? ["outfits"] : []), "head", ...(zone !== "accessories" ? ["hand"] : [])] as ("all" | "outfits" | RoomAccessorySlot)[]).map(value => <button key={value} className={filter === value ? "active" : ""} onClick={() => setFilter(value)}>{value === "all" ? "All" : value === "outfits" ? "Outfits" : slotNames[value]}</button>)}</div>}
         <div className="sanctuary-panel-scroll" ref={panelScroll}>
           {(zone === "furniture" || (zone === "shop" && shopSection === "rooms")) && <section className="storybook-background-shop" aria-label="Room backgrounds"><h3>Empty rooms · decorate them your way</h3>{ROOM_BACKGROUNDS.map((item,index) => {

@@ -62,7 +62,7 @@
   ],
   "generators": {
     "outputs/sky-island-preview/cave/snowIsland.mjs": "ed6198d9c88d5621ff3c9d16d38e6568a4286db8f9d0e88e20d48303532c3fe1",
-    "outputs/sky-island-preview/game.mjs": "f6c1f80bf9598eccab8ff5ddb974265beb50c5260186f717345c23b09c92763c",
+    "outputs/sky-island-preview/game.mjs": "e5e2fe3e324b423ac751900415b37df849b0588754c2ec6191352665d2eb3a13",
     "outputs/sky-island-preview/homestead-ui.mjs": "0c43508fd007a0180cf765e2c1865070f67a6abcbef011fb757a4ed7d7413c1e",
     "outputs/sky-island-preview/layout.mjs": "38524597ebbe87d0cb33950aca699f321740dddc6562f223ad2928af0b2f4ab6",
     "outputs/sky-island-preview/rig/adventureMotion.mjs": "fc3ff787f0a19f0a85b10128ff19469bfb9d8c3da23c88390145371eeba440f0",
@@ -100,7 +100,7 @@
     "src/modules/Cultivation/storySpiritSources.ts": "de53ec7fcf0d79d027e9ea635007809e15f4fa4962dcee73c5a9ac909a6dae13",
     "src/modules/PhraseAdventure/StoryTrailAdventure.tsx": "b6df1f8cdb2383c54dedd14f87666aca337bf690ee96679b6241aebd53197ff5",
     "src/modules/PhraseAdventure/storyTrail.mjs": "2432f0bebee0d85782fe14135c5471d78d1bdbab1baeb3f755a7f255daac16a6",
-    "src/modules/Room/Room25D.tsx": "e7a53af6c80e7af5ae2ea9fb2bb04592e2987bda756c831d92e4c629013f7784",
+    "src/modules/Room/Room25D.tsx": "32189466fbe96afd6891d48ae0740bc2c403a4d27816be5a6cbbbd9e6ef7399e",
     "src/modules/Room/adventureMotion.ts": "3d33ca48c478a48e89b0b5b4da5655419373acd7b5b411f0dfc25c3731b55aa1",
     "src/modules/Room/adventureRig.ts": "7653ea1a3c4c77838f56db379a110db949ef50b5ace9583220bbf91dd39d6597",
     "src/modules/Room/authoredCombat.ts": "0b9eb52e155bf22f7beaba28ae84eb8c18c565a28cd5c4bcfde12854242a4486",

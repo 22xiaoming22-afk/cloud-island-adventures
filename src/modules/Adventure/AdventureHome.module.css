@@ -306,7 +306,11 @@
 .parentMenu div { justify-content: flex-start; }
 @media (max-width: 680px) {
     .trailFeature { grid-template-columns: minmax(0,1fr); min-height: 0; }
-    .trailPicture { grid-column: 1; aspect-ratio: 2.45; background-image: url('/assets/cultivation/mission-scenes/turn-v2/lantern-lit-exit.webp'); }
+    .trailPicture {
+        grid-column: 1;
+        aspect-ratio: 5 / 4;
+        background: url('/assets/cultivation/mission-scenes/turn-v2/lantern-lit-exit.webp') center 52% / cover no-repeat;
+    }
     .trailCopy { grid-row: 2; padding: 17px; }
     .trailAction { margin-top: 12px; }
     .otherAdventures { margin-top: 18px; }

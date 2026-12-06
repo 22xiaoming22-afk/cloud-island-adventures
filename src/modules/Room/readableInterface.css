@@ -186,3 +186,60 @@ html[data-game-theme="ink-jade"] .sanctuary-hero-label strong {
   border-radius: 8px;
   padding: 0 8px;
 }
+
+/* Desktop keeps its overlaid controls. Portrait phones reserve a real row
+   outside the artwork so controls never compete with the hero or nameplate. */
+.sanctuary-view-tools { display: contents; }
+.sanctuary .sanctuary-backpack .game-art-icon { display: inline-block; vertical-align: middle; }
+.room-camera-icon { display: none; }
+@media (max-width: 600px) and (orientation: portrait) {
+  html[data-game-theme="ink-jade"] .sanctuary { height: 100dvh; min-height: 0; }
+  .sanctuary .sanctuary-topbar { flex: none; gap: 8px; padding: 5px 10px; }
+  .sanctuary .sanctuary-title { min-width: 0; }
+  .sanctuary .sanctuary-title h1 { margin: 0; font-size: 17px; line-height: 1.18; }
+  .sanctuary .sanctuary-title small, .sanctuary .sanctuary-location,
+  .sanctuary .sanctuary-hero-label[data-preview=false],
+  .sanctuary .sanctuary-dock > p { display: none; }
+  .sanctuary .sanctuary-topbar button { min-width: 44px; min-height: 44px; }
+  .sanctuary .sanctuary-view { display: flex; flex-direction: column; min-height: 0; }
+  .sanctuary .sanctuary-canvas { position: relative; inset: auto; flex: 1; min-height: 0; }
+  .sanctuary .sanctuary-view-tools {
+    /* Reserve two text lines even before a bilingual preview action appears. */
+    flex: 0 0 max(58px,3.65rem); display: flex; align-items: center; gap: 4px;
+    padding: 4px 8px; background: #232529; border-top: 1px solid #89765077;
+  }
+  .sanctuary .sanctuary-view-tools > * {
+    position: static; inset: auto; transform: none; min-width: 0;
+  }
+  .sanctuary .sanctuary-view-tools > button,
+  .sanctuary .sanctuary-view-tools .sanctuary-hero-label button {
+    min-height: 44px; padding: 4px 8px; font-size: 14px; white-space: normal;
+  }
+  .sanctuary .sanctuary-view-tools .sanctuary-backpack { min-width: 44px; }
+  .sanctuary .sanctuary-backpack .game-art-icon { width: 22px; height: 22px; }
+  .sanctuary .sanctuary-view-tools .sanctuary-hero-label,
+  .sanctuary .sanctuary-view-tools .sanctuary-camera {
+    gap: 4px; padding: 0; border: 0; background: none; backdrop-filter: none;
+  }
+  .sanctuary .sanctuary-view-tools .sanctuary-hero-label small,
+  .sanctuary .sanctuary-view-tools .sanctuary-hero-label strong,
+  .sanctuary .sanctuary-camera button > span { display: none; }
+  .sanctuary .sanctuary-camera { flex: none; order: 1; margin-left: auto; }
+  .sanctuary .sanctuary-backpack { flex: none; order: 2; }
+  html[data-game-theme="ink-jade"] .sanctuary .sanctuary-camera button {
+    display: grid; place-items: center; min-height: 44px; width: 44px; padding: 0;
+  }
+  .sanctuary .room-camera-icon { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  html[data-game-theme="ink-jade"] .sanctuary .sanctuary-dock { padding: 4px 8px max(4px,env(safe-area-inset-bottom)); }
+  html[data-game-theme="ink-jade"] .sanctuary .sanctuary-dock nav { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+  html[data-game-theme="ink-jade"] .sanctuary .sanctuary-dock button { min-height: 44px; flex-flow: row nowrap; gap: 4px; padding: 3px; font-size: 13px; }
+  html[data-game-theme="ink-jade"] .sanctuary .sanctuary-dock .game-art-icon { width: 18px; height: 18px; flex-basis: 18px; }
+  .sanctuary--equipment-panel .sanctuary-workspace { grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); }
+  html[data-game-theme="ink-jade"] .sanctuary--equipment-panel .sanctuary-panel { padding: 4px 10px 0; }
+  .sanctuary--equipment-panel .sanctuary-panel-hint { display: none; }
+  html[data-game-theme="ink-jade"] .sanctuary .sanctuary-item { grid-template-columns: 62px minmax(0,1fr); gap: 10px; padding: 8px; margin-bottom: 8px; }
+  html[data-game-theme="ink-jade"] .sanctuary .sanctuary-item > :is(img:not(.sanctuary-decoration-preview),.outfit-thumbnail) { width: 62px; height: 86px; object-fit: contain; }
+  html[data-game-theme="ink-jade"] .sanctuary .sanctuary-item h3 { font-size: 17px; }
+  html[data-game-theme="ink-jade"] .sanctuary .sanctuary-item p { font-size: 14px; margin: 2px 0 6px; }
+  html[data-game-theme="ink-jade"] .sanctuary .sanctuary-item-actions button { min-height: 44px; padding: 5px 10px; font-size: 14px; }
+}

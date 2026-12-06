@@ -144,6 +144,10 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
    if(cmd.kind==='attack'&&['cooldown','out_of_range','unknown_target','protected'].includes(e.code)&&hero&&hero.x===motion.base().x&&hero.y===motion.base().y){
     show(known,!!motion.pending());if(e.code!=='cooldown')message(friendly[e.code]);return false;
    }
+   if(hero&&e.code==='unknown_target'&&(cmd.kind==='attack'||movement&&cmd.strike)){
+    // Reconcile rejected movement, but don't release a thumb that is still down.
+    show(known);message(friendly[e.code]);return false;
+   }
    if(known&&((movement&&e.code==='blocked')||(cmd.kind==='cave_enter'&&cmd.id==='snow-island'&&['cooldown','out_of_range'].includes(e.code)))&&retrySnowTrip()){
     show(known);
     return false;
@@ -253,6 +257,8 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
    else{clearSelection();message('Choose a home or tap a building.');}
    return;
   }
+  // A second finger on the map must not queue auto-walk behind a held joystick.
+  if(thumb.x||thumb.y)return;
   snowTrip=null;
   const entrance=arrival(e);if(entrance){walkToEntrance(entrance);return;}
   if(!actor&&world().tiles.get(p.x+','+p.y)?.garden){void walk(p,{kind:'harvest_garden',x:p.x,y:p.y});return;}
@@ -428,6 +434,9 @@ export function mountWorldInput({client,canvas,reviewBlocking=()=>false,ready,wo
    if(!busy&&swingTarget){const action=swingTarget;swingTarget=null;if(swingScene===sceneKey()){void send(action);return;}}
    if(world().homestead?.location?.kind==='house')return;
    if(!current&&!flying&&!build){
+    if(after?.kind==='attack'&&!world().objects.some(o=>o.id===after.target&&isLiveIslandObject(o))){
+     route=[];after=null;selectGroundTarget(null);
+    }
     if(queuedSwing&&!busy){queuedSwing=null;key({key:' ',target:canvas,preventDefault(){},stopImmediatePropagation(){}});}
     if(snowTrip?.replan&&!busy&&!motion.pending()){
      const action={kind:'cave_enter',id:'snow-island'};
