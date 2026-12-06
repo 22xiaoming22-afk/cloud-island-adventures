@@ -11,18 +11,18 @@ export function mountConnectionNotice({document:doc=globalThis.document,window:w
  const text=doc.createElement('p'),button=doc.createElement('button');
  text.setAttribute('role','status');button.type='button';button.textContent='Reconnect';
  notice.append(text,button);doc.body.append(notice);
- let busy=false,disposed=false,timer=null,attempts=0,generation=0,terminal=null,conflict=false,signIn=false;
+ let busy=false,disposed=false,timer=null,attempts=0,generation=0,terminal=null,conflict=false,signIn=false,saving=false;
  const statusText=()=>signIn?'Checking your sign-in…':conflict?'Syncing your adventure…':'Reconnecting…';
  const available=()=>!doc.hidden&&win?.navigator?.onLine!==false;
  function stopTimer(){if(timer!==null)cancel(timer);timer=null;}
- function clear(){generation++;stopTimer();notice.hidden=true;terminal=null;conflict=false;signIn=false;attempts=0;}
+ function clear(){generation++;stopTimer();notice.hidden=true;saving=false;terminal=null;conflict=false;signIn=false;attempts=0;}
  function block(status){generation++;stopTimer();terminal=status;
   button.hidden=true;
   text.textContent=status==='replaced'?'Your adventure is open somewhere else.':
    status==='inactive'||status==='device-blocked'?'Ask a grown-up to check your game access.':'Ask a grown-up to sign in again.';
  }
  function queue(immediate=false){
-  if(disposed||notice.hidden||terminal||busy||timer!==null)return;
+  if(disposed||saving||notice.hidden||terminal||busy||timer!==null)return;
   button.hidden=attempts<delays.length;
   if(!available()){
    if(!doc.hidden)text.textContent='Waiting for your internet connection…';
@@ -57,7 +57,7 @@ export function mountConnectionNotice({document:doc=globalThis.document,window:w
  };
  win?.addEventListener?.('online',online);win?.addEventListener?.('offline',offline);
  doc.addEventListener?.('visibilitychange',visibility);doc.addEventListener?.('parent-session-state',session);
- return {show(error){if(disposed)return;notice.hidden=false;
+ return {saving(){if(disposed||terminal)return;saving=true;stopTimer();notice.hidden=false;button.hidden=true;text.textContent='Saving your adventure…';},show(error){if(disposed)return;saving=false;notice.hidden=false;
   const status=terminalError(error);if(status){if(!terminal)block(status);return;}
   signIn=error?.code==='session_check';button.textContent=signIn?'Try again':'Reconnect';
   conflict ||= error?.code==='conflict';if(available())text.textContent=statusText();queue();

@@ -11,11 +11,12 @@ import {CAVES} from '../outputs/sky-island-preview/cave/caveContent.mjs';
 import {packWorld} from '../src/modules/ServerProgress/world-service.mjs';
 import {createLiveWorldClient} from '../outputs/sky-island-preview/rig/liveWorldClient.mjs';
 const uid='11111111-1111-4111-8111-111111111111',sid='22222222-2222-4222-8222-222222222222';
-async function fixture(t,{initial=freshServerWorld(1000),guard}={}){
+async function fixture(t,{initial=freshServerWorld(1000),guard,beforeCheckpoint}={}){
  const server=http.createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
  let now=1000,actor;const row={revision:1,roomRevision:1,room:{},snapshot:packWorld(initial),nowMs:now};
  const transport=attachWorldSocket(server,{origin,clock:()=>now,tickMs:100000,authorize:async()=>({accountId:uid,sessionId:sid,expiresAt:1000000}),createActor:async(identity,onEvent)=>{
   actor=await openLiveWorld({...identity,onEvent,clock:()=>now,io:{load:async()=>structuredClone(row),commit:async(id,base,room,command,snapshot)=>{
+   if(command.kind==='live_checkpoint')await beforeCheckpoint?.();
    if(row.revision!==base)return {error:'conflict'};row.revision++;row.snapshot=structuredClone(snapshot);return {ok:true,replayed:false,revision:row.revision};
   }}});return actor;
  }});
@@ -37,6 +38,15 @@ test('ordinary cave accepts turn and stop during a pending attack and does not r
  assert.equal(client.caveDirection(1,0),false);
  client.presence(true);assert.equal(client.snowDirection(1,0),false);
  const seen=[];client.subscribe(frame=>seen.push(frame.snapshot.cave?.input));
+ // A state frame precedes its input receipt on the socket. Refresh is only
+ // valid once the final stop receipt has arrived, including on a busy runner.
+ const stopReceipt=new Promise(resolve=>{
+  const socket=f.sockets[0],onMessage=raw=>{
+   const message=JSON.parse(raw);
+   if(message.type==='ack'&&message.intent===4){socket.off('message',onMessage);resolve();}
+  };
+  socket.on('message',onMessage);
+ });
  const attack=client.submit({kind:'cave_attack',target:initial.cave.run.enemies[0].id});
  for(const [x,y] of [[1,0],[0,1],[0,0]])assert.equal(client.caveDirection(x,y),true);
  await attack;
@@ -45,7 +55,7 @@ test('ordinary cave accepts turn and stop during a pending attack and does not r
   const off=client.subscribe(check);check();
  });
  assert.deepEqual(seen.slice(-3),[{x:1,y:0},{x:0,y:1},null]);
- await f.actor().flush();const restored=await client.refresh();
+ await stopReceipt;await f.actor().flush();const restored=await client.refresh();
  assert.notEqual(restored.epoch,start.epoch);assert.equal(restored.sequence,0);assert.equal(restored.snapshot.cave.input,null);
 });
 test('snow accepts a turn and stop before the first receipt and keeps later actions ordered',async t=>{
@@ -76,6 +86,35 @@ test('snow does not wait for an attack receipt to turn or release the direction'
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(f.actor().current().sequence,start.sequence+3);
  assert.equal(f.actor().current().snapshot.cave.input,null);
+});
+test('snow holds the same connection through a late checkpoint and drops inputs during the pause',async t=>{
+ const initial=freshServerWorld(1000),run=newSnowRun();
+ initial.cave={id:'snow-island',snow:true,hall:false,run,input:null};
+ let release;
+ const delayed=new Promise(resolve=>{release=resolve;});
+ const f=await fixture(t,{initial,beforeCheckpoint:()=>delayed});
+ const client=f.client(),start=await client.refresh();
+ const signals=[];client.onFailure(e=>signals.push(e.code));
+ client.presence(true);f.setTime(1400);
+ await client.submit({kind:'cave_input',x:1,y:0});
+ const firstWrite=f.actor().flush();
+ await client.submit({kind:'cave_input',x:0,y:1});
+ f.setTime(6500);
+ const swing=client.submit({kind:'cave_attack',target:run.enemies[0].id});
+ assert.equal(client.snowDirection(-1,0),true);
+ await assert.rejects(swing,{code:'checkpoint_wait'});
+ assert.equal(client.waitingForSave(),true);
+ assert.equal(client.snowDirection(1,0),false);
+ await assert.rejects(client.submit({kind:'cave_attack',target:run.enemies[0].id}),{code:'checkpoint_wait'});
+ release();await firstWrite;
+ assert.equal(f.actor().current().saved,false);
+ await f.actor().flush();
+ for(let i=0;i<50&&client.waitingForSave();i++)await new Promise(r=>setTimeout(r,10));
+ assert.equal(client.waitingForSave(),false);assert.equal(client.connected(),true);
+ assert.deepEqual(signals,['checkpoint_wait']);assert.equal(f.sockets.length,1);
+ const after=await client.submit({kind:'cave_input',x:0,y:-1});
+ assert.equal(after.epoch,start.epoch);assert.equal(after.sequence,3);
+ assert.deepEqual(after.snapshot.cave.input,{x:0,y:-1});
 });
 test('a client cannot accept a different account and cannot continue after close',async t=>{
  const f=await fixture(t),c=f.client('33333333-3333-4333-8333-333333333333');await assert.rejects(c.refresh(),{code:'invalid_response'});c.close();

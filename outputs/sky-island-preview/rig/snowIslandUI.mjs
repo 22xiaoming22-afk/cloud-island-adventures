@@ -161,7 +161,12 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  gate.onclick=switchHall;
  const point=(x,y,height=0)=>({x:ox+(x-y)*43*z,y:oy+(x+y)*23*z-height*z});
  function toTile(x,y){const a=(x-ox)/(43*z),b=(y-oy)/(23*z);return{x:(a+b)/2,y:(b-a)/2};}
- function resize(){pausePainting.invalidate();if(!open)return;const b=canvas.getBoundingClientRect(),d=renderRatio(devicePixelRatio,matchMedia('(pointer:coarse)').matches,b.width,b.height);W=b.width;H=b.height;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);c.setTransform(d,0,0,d,0,0);z=Math.max(.7,Math.min(1.25,W/1100));}
+ function resize(){pausePainting.invalidate();if(!open)return;const b=canvas.getBoundingClientRect(),d=renderRatio(devicePixelRatio,matchMedia('(pointer:coarse)').matches,b.width,b.height);if(!b.width||!b.height)return;
+  const width=Math.round(b.width*d),height=Math.round(b.height*d);
+  if(W===b.width&&H===b.height&&canvas.width===width&&canvas.height===height)return;
+  W=b.width;H=b.height;if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
+  c.setTransform(d,0,0,d,0,0);z=Math.max(.7,Math.min(1.25,W/1100));
+  if(ready&&run)draw();}
  new ResizeObserver(resize).observe(canvas);
  function say(text,seconds=7){setHintText(hint,text);hintUntil=(run?.clock||0)+Math.max(seconds,hintDuration(text));}
  async function enter(){

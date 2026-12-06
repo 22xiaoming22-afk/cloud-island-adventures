@@ -38,9 +38,10 @@ export async function openLiveWorld({accountId,sessionId,io,clock=Date.now,makeI
  }
  function stop(code){phase='stopped';active=false;clearControls(world);lastError=code;publish({type:'stopped',error:code});}
  function checkClock(){const value=clock();if(!Number.isSafeInteger(value)||value<now){stop('invalid_clock');throw err('invalid_clock');}now=value;return value;}
- function check(){checkClock();if(closing||phase==='stopped')throw err(lastError||'closed');
-  if(dirtySince!==null&&now-dirtySince>=maxUnsavedMs){phase='saving';active=false;clearControls(world);}
-  if(phase!=='active')throw err('save_pending');
+ function pauseForCheckpoint(){
+  if(phase!=='active'||dirtySince===null||now-dirtySince<maxUnsavedMs)return;
+  phase='saving';active=false;clearControls(world);
+  publish({type:'save_pending',error:'save_timeout'});
  }
  function changed(next){world=next;sequence++;dirtySince??=now;publish({type:'state',value:envelope()});}
  async function persist(){
@@ -70,7 +71,7 @@ export async function openLiveWorld({accountId,sessionId,io,clock=Date.now,makeI
      if(confirmed.revision!==result.revision||confirmed.snapshot?.live?.epoch!==epoch||confirmed.snapshot.live.sequence!==write.sequence||![row.roomRevision,row.roomRevision+1].includes(confirmed.roomRevision)){stop('conflict');return;}
      row.roomRevision=confirmed.roomRevision;reward=null;
     }
-    revision=result.revision;durableSequence=write.sequence;pending=null;lastSaved=clock();retryAt=0;lastError=null;
+    revision=result.revision;durableSequence=write.sequence;pending=null;lastSaved=write.capturedAt;retryAt=0;lastError=null;
     dirtySince=sequence===durableSequence?null:write.capturedAt;
     // If play had to pause, checkpoint the remaining accepted actions before
     // resuming. Do not reset the unsaved deadline on a partially caught-up save.
@@ -82,16 +83,25 @@ export async function openLiveWorld({accountId,sessionId,io,clock=Date.now,makeI
   return inFlight;
  }
  function accept(packet){
-  check();
+  checkClock();if(closing||phase==='stopped')throw err(lastError||'closed');
+  pauseForCheckpoint();
   if(!packet||Object.keys(packet).length!==3||!uuid(packet.requestId)||!Number.isSafeInteger(packet.intent)||packet.intent<1||!packet.command||typeof packet.command!=='object'||Array.isArray(packet.command)||Buffer.byteLength(JSON.stringify(packet))>1024)throw err('invalid_command');
   const previous=receipts.get(packet.intent),signature=JSON.stringify(packet);
   if(previous){if(previous.signature!==signature)throw err('request_reused');return {...previous.result,replayed:true};}
   if(packet.intent!==lastIntent+1)throw err('intent_out_of_order');
   if(requestIds.has(packet.requestId))throw err('request_reused');
-  if(!active||background)throw err('world_paused');
+  // Snow can pipeline turns alongside an attack. Reject each in-flight input
+  // by intent so the stream stays ordered across a slow checkpoint.
+  const waiting=phase==='saving'&&world.cave?.snow;
+  if(!waiting&&phase!=='active')throw err('save_pending');
+  const idleSnow=world.cave?.snow&&!active&&!background;
+  if(!waiting&&!idleSnow&&(!active||background))throw err('world_paused');
   // Continuous movement/control has its own deadline; an attack packet does not
   // renew a stale held direction after a tab switch or lost connection.
-  const result=applyWorldIntent(world,packet.command,now,{liveClock:true});
+  let result;
+  if(waiting)result={ok:false,reason:'checkpoint_wait'};
+  else if(idleSnow)result={ok:false,reason:'world_paused'};
+  else result=applyWorldIntent(world,packet.command,now,{liveClock:true});
   lastIntent=packet.intent;
   let answer;
   if(result.ok){if(['cave_input','flight_input'].includes(packet.command.kind))lastInput=now;changed(result.next);
@@ -122,7 +132,7 @@ export async function openLiveWorld({accountId,sessionId,io,clock=Date.now,makeI
  }
  function tick(){
   checkClock();if(closing||phase==='stopped')return;
-  if(dirtySince!==null&&now-dirtySince>=maxUnsavedMs){if(phase!=='saving')publish({type:'save_pending',error:'save_timeout'});phase='saving';active=false;clearControls(world);}
+  pauseForCheckpoint();
   if(!background&&now-lastPulse>3000){active=false;clearControls(world);}
   if(active&&phase==='active'&&now-world.last>=200){
    // Snow and flight can hold a direction through a delayed command receipt.
