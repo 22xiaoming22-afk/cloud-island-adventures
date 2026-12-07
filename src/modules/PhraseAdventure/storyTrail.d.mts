@@ -1,7 +1,7 @@
 export type StoryWord={zh:string;en:string;image:string};
 export type StoryBeat={word:string;text:string;gap:string;zh:string;prompt?:string};
 export type StoryQuestion={id:string;stage:number;instruction?:string;beat:StoryBeat;choices:{id:string;word:string;image?:string}[];answer:string;listeningSentence?:{text:string;zh:string}};
-export type StoryLevel={id:string;level:number;bridge:boolean;readingHelp:boolean;title:string;zh:string;intro:string;opening:string;beats:StoryBeat[];questions:StoryQuestion[];image:string};
+export type StoryLevel={id:string;level:number;bridge:boolean;readingHelp:boolean;title:string;zh:string;intro:string;opening:string;openingZh:string;beats:StoryBeat[];questions:StoryQuestion[];image:string};
 export const storyWords:Record<string,StoryWord>;
 export const storyStages:readonly (readonly [string,string])[];
 export const storyLevels:readonly StoryLevel[];

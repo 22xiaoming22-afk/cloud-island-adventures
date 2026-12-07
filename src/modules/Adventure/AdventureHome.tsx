@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {useSyncExternalStore} from 'react';
+import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {practiceMode,selectPracticeMode,subscribePracticeMode} from '../../../outputs/sky-island-preview/rig/practiceMode.mjs';
 import styles from "./AdventureHome.module.css";
 import {bilingual,ChineseHintsSwitch} from "./ChineseHints";
@@ -11,28 +11,35 @@ function PortalLabel({title,description,zhTitle,zhDescription,chinese}:{title:st
   return <span className={styles.menuCopy}><span><strong>{bilingual(chinese,title,zhTitle)}</strong><small>{bilingual(chinese,description,zhDescription)}</small></span><span className={styles.menuArrow} aria-hidden="true">→</span></span>;
 }
 
-export function AdventureHome({ onGo, onSpiritRoom,playerName,accountId,directIsland=false,speakingAllowed=false,chinese=false,onChineseChange }: { onGo: (screen: Destination) => void; onSpiritRoom: () => void;playerName?:string;accountId?:string;directIsland?:boolean;speakingAllowed?:boolean;chinese?:boolean;onChineseChange?:(next:boolean)=>void }) {
+export function AdventureHome({ onGo, onSpiritRoom,playerName,returning=false,accountId,directIsland=false,speakingAllowed=false,chinese=false,onChineseChange }: { onGo: (screen: Destination) => void; onSpiritRoom: () => void;playerName?:string;returning?:boolean;accountId?:string;directIsland?:boolean;speakingAllowed?:boolean;chinese?:boolean;onChineseChange?:(next:boolean)=>void }) {
   const t=(en:string,zh:string)=>bilingual(chinese,en,zh);
   const label=(en:string,zh:string)=>chinese?en+' · '+zh:en;
   const mode=useSyncExternalStore(subscribePracticeMode,()=>practiceMode(speakingAllowed,undefined,accountId),()=>'phrases' as const);
   const oral=speakingAllowed&&mode==='speaking';
+  const voice=useRef<HTMLAudioElement|null>(null);
+  const [voiceError,setVoiceError]=useState(false);
+  useEffect(()=>{const quiet=()=>{if(document.hidden)voice.current?.pause();};document.addEventListener('visibilitychange',quiet);return()=>{voice.current?.pause();document.removeEventListener('visibilitychange',quiet);};},[]);
+  function guide(lang:'zh'|'en'){
+    voice.current?.pause();setVoiceError(false);
+    const clip=new Audio(lang==='zh'?'/assets/cultivation/first-steps-v1/start-zh.mp3':'/assets/cultivation/first-steps-v1/start-en.mp3');voice.current=clip;
+    void clip.play().catch(()=>{if(voice.current===clip)setVoiceError(true);});
+  }
   return <section className={styles.card} aria-label="Main menu">
     <header className={styles.heading}>
-      <p>{t('A WORLD ABOVE THE CLOUDS','雲上的冒險世界')}</p>
-      <h1>Skysprig</h1>
-      {playerName&&<p>{t('Welcome, '+playerName+'.','歡迎回來，'+playerName+'。')}</p>}
-      <p>{t('Help a spirit. Bring a friend home.','幫助靈獸，帶朋友回家。')}</p>
+      <h1>Skysprig</h1>{playerName&&<small>{playerName}</small>}
     </header>
-    {onChineseChange&&<div className={styles.modeSwitch}><ChineseHintsSwitch enabled={chinese} onChange={onChineseChange}/></div>}
     <button type="button" className={`${styles.menuPortal} ${styles.trailFeature}`} onClick={()=>onGo('phrases')} aria-label={label('Lantern Trail · Phrase Adventure','燈籠小徑')}>
       <span className={styles.trailPicture} aria-hidden="true" />
       <span className={styles.trailCopy}>
-        <span className={styles.trailEyebrow}>{t('STORY ADVENTURE','故事冒險')}</span>
         <strong>Lantern Trail</strong>{chinese&&<span className={styles.trailChinese} lang="zh-Hant">燈籠小徑</span>}
-        <small>{t('50 stories, from first words to short sentences.','50 個故事，從生活單字學到短句。')}</small>
-        <span className={styles.trailAction}>{t('Explore stories','開始探索')} <span aria-hidden="true">→</span></span>
+        <span className={styles.trailAction}><b aria-hidden="true">➜</b> {returning?t('Continue','繼續冒險'):t('Play','開始冒險')}</span>
       </span>
     </button>
+    <div className={styles.voiceChoices} aria-label="Guide voice">
+      <button onClick={()=>guide('zh')} aria-label="聽中文指引">🔊 中文</button>
+      <button onClick={()=>guide('en')} aria-label="Hear the English guide">🔊 English</button>
+      {voiceError&&<small role="status">{t('Tap Play to start.','點箭頭開始。')}</small>}
+    </div>
     <section className={styles.otherAdventures} aria-labelledby="more-places-title">
       <h2 id="more-places-title">{t('More places to explore','更多冒險地點')}</h2>
       <div className={styles.placeGrid}>
@@ -62,6 +69,7 @@ export function AdventureHome({ onGo, onSpiritRoom,playerName,accountId,directIs
         </button>
       </div>
     </section>}
+    {onChineseChange&&<details className={styles.languageOptions}><summary>{t('Language','語言')}</summary><ChineseHintsSwitch enabled={chinese} onChange={onChineseChange}/></details>}
     <footer className={styles.footer}>
       <button type="button" onClick={() => onGo("settings")}>{t('Settings','設定')}</button>
       <details className={styles.parentMenu}>

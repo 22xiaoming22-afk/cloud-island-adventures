@@ -20,8 +20,9 @@ export async function PlayerLogin({searchParams}:Props){
 
 export async function ParentSignup({searchParams}:Props){
  const [access,params]=await Promise.all([getParentAccess(),parentPageParams(searchParams)]);
- const setupIntro=playerLoginConfigured()?'每個玩家帳號使用一個不同的家長信箱。請先驗證成年家長自己的信箱，再確認家長聲明即可開始遊戲。登入帳號名稱可在帳號設定中補填。':'每個玩家帳號使用一個不同的家長信箱。請先驗證成年家長自己的信箱，再確認家長聲明即可開始遊戲。登入時使用家長信箱。';
- return <ParentScreen title="建立玩家帳號（家長協助）" intro={setupIntro} message={params.message}><p>收到驗證信後，請在提出申請的同一台裝置、同一個瀏覽器使用者設定檔中開啟最新的郵件連結。登入帳號名稱與人物暱稱不同，請勿使用孩子真名。</p>{!access.configured?<ServiceNotReady/>:<ParentForm action="signup" next={params.next}><ParentEmail/><ParentPassword fresh/><ParentConsent/><ParentSubmit>建立帳號並寄送驗證信</ParentSubmit></ParentForm>}<ParentLinks><Link prefetch={false} href="/login">已有帳號，前往登入</Link><Link prefetch={false} href="/parents/check-email">查看郵件驗證說明</Link><Link prefetch={false} href="/">返回首頁</Link></ParentLinks></ParentScreen>;
+ const emailHelp='請使用成年家長的電子郵件註冊。同一個信箱只能註冊一個玩家帳號。請先驗證信箱，再確認家長聲明，即可開始遊戲。';
+ const loginHelp=playerLoginConfigured()?'登入帳號名稱可在帳號設定中補填。':'登入時請使用家長信箱。';
+ return <ParentScreen title="建立玩家帳號（家長協助）" intro={emailHelp+loginHelp} message={params.message}><p>收到驗證信後，請在提出申請的同一台裝置、同一個瀏覽器使用者設定檔中開啟最新的郵件連結。登入帳號名稱與人物暱稱不同，請勿使用孩子真名。</p>{!access.configured?<ServiceNotReady/>:<ParentForm action="signup" next={params.next}><ParentEmail/><ParentPassword fresh/><ParentConsent/><ParentSubmit>建立帳號並寄送驗證信</ParentSubmit></ParentForm>}<ParentLinks><Link prefetch={false} href="/login">已有帳號，前往登入</Link><Link prefetch={false} href="/parents/check-email">查看郵件驗證說明</Link><Link prefetch={false} href="/">返回首頁</Link></ParentLinks></ParentScreen>;
 }
 
 export async function ParentRecover({searchParams}:Props){

@@ -4,7 +4,7 @@ import lifeAudio from '../PhraseAdventure/storyTrailLifeAudio.json' with {type:'
 import {roomToyQuizCue,ROOM_TOY_QUIZ_WORDS} from './roomItemSpeech.mjs';
 
 type FindPrompt={kind:'find';target:string;text:string;audio:string;trail?:true};
-type PlacePrompt={kind:'place';item:'lamp';target:'table'|'bed'|'chair';text:string;audio:string};
+type PlacePrompt={kind:'place';item:'lamp';target:'table'|'bed'|'chair';text:string;audio:string;result:readonly [string,string]};
 type Prompt=FindPrompt|PlacePrompt;
 type Question=Prompt&{options:string[]};
 const classic=['chair','bed','table','lamp'] as const;
@@ -18,9 +18,9 @@ const find:FindPrompt[]=[
  ...ROOM_TOY_QUIZ_WORDS.map<FindPrompt>(word=>{const cue=roomToyQuizCue(word);return {kind:'find',target:word,text:cue.text,audio:cue.url};}),
 ];
 const place:PlacePrompt[]=[
- {kind:'place',item:'lamp',target:'table',text:'Put the lamp on the table.',audio:'/assets/room/room-item-audio-marin-v1/lamp-on-table.wav'},
- {kind:'place',item:'lamp',target:'bed',text:'Put the lamp beside the bed.',audio:'/assets/room/room-item-audio-marin-v1/lamp-beside-bed.wav'},
- {kind:'place',item:'lamp',target:'chair',text:'Put the lamp beside the chair.',audio:'/assets/room/room-item-audio-marin-v1/lamp-beside-chair.wav'},
+ {kind:'place',item:'lamp',target:'table',text:'Put the lamp on the table.',audio:'/assets/room/room-item-audio-marin-v1/lamp-on-table.wav',result:['The lamp goes on the table.','桌燈要放在桌上。']},
+ {kind:'place',item:'lamp',target:'bed',text:'Put the lamp beside the bed.',audio:'/assets/room/room-item-audio-marin-v1/lamp-beside-bed.wav',result:['The lamp goes beside the bed.','桌燈要放在床邊。']},
+ {kind:'place',item:'lamp',target:'chair',text:'Put the lamp beside the chair.',audio:'/assets/room/room-item-audio-marin-v1/lamp-beside-chair.wav',result:['The lamp goes beside the chair.','桌燈要放在椅子旁。']},
 ];
 
 export const roomQuestAudio=[...find,...place].map(prompt=>prompt.audio);
@@ -38,8 +38,7 @@ export function roomQuest(visit:number,learned:readonly string[]=[]):[Question,Q
  const move=place[moveOrder[visit%moveOrder.length]];
  const question=(prompt:Prompt,offset:number):Question=>{
   const options:string[]=[prompt.target];
-  if(prompt.kind==='place')options.push(prompt.item);
-  const distractors=(prompt.kind==='find'?review?[...new Set([...reviewWords,...words])]:words:classic).filter(word=>!options.includes(word));
+  const distractors=(prompt.kind==='place'?classic.filter(word=>word!==prompt.item):review?[...new Set([...reviewWords,...words])]:words).filter(word=>word!==prompt.target);
   while(options.length<3){options.push(...distractors.splice((visit+offset)%distractors.length,1));}
   const shift=(visit+offset+Math.floor(visit/find.length))%options.length;
   return {...prompt,options:[...options.slice(shift),...options.slice(0,shift)]};

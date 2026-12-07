@@ -1,12 +1,16 @@
 # Cloud Island Adventures
 
-原創 Sky Palace、Cloudhaven 與 My Room 的私人原始碼，供本機遊玩及後續開發。已提供同網址網路預覽模式與家長登入／邀請碼程式，但實際環境設定與驗收仍待完成，尚不是可直接對外營運的完整服務。
+Skysprig／雲島冒險記是私人原始碼專案，包含 Cloudhaven 空島、燈籠小徑、My Room 與 Sky Palace 原型。孩子透過探索、協助靈寵和建造完成英文任務。程式使用 Next.js、React、TypeScript 及 Node.js 島嶼服務。
 
-本遊戲以冒險、協助精靈與建造為核心；英文自然融入任務。主要程式使用 Next.js、React 與 TypeScript。Cloudhaven 另由一個本機 Node.js 服務提供。
+正式測試站與候選版本見 [CURRENT_STATUS.md](CURRENT_STATUS.md)。本文後段保留舊本機／預覽模式的設定和隱私邊界。線上帳號式進度和舊備份的差異以 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) 及對應程式為準。
+
+## AI 與開發者接手
+
+先讀 [AGENTS.md](AGENTS.md) 和 [HANDOFF.md](HANDOFF.md)，再依 [架構](ARCHITECTURE.md) 與 [系統文件](system-docs/README.md) 找任務入口。跨工具與多 AI 的分工、測試和維護流程見 [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md)。近期上線日期見 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 本機啟動
 
-這個儲存庫現在是獨立遊戲的固定開發專案。日後只修改同一份資料夾，不再從舊專案重新匯出；舊來源、金鑰與孩子進度不會自動搬入。
+此 repo 是獨立遊戲的固定來源。並行工作請按交接規則使用指定 worktree；舊來源、金鑰與孩子進度保持隔離。
 
 安裝依賴後執行一次 `npm run setup:local`，啟用此專案專用的 Git 上傳前檢查，不會修改全域 Git 設定。
 
@@ -61,15 +65,21 @@ SEO 的搜尋標題、社群分享與索引邊界見 [SEO.md](SEO.md)。目前�
 | `/island/` | 受保護的空島入口 |
 | `/account` | 登入及邀請資格管理，不載入遊戲進度 |
 
-舊 `/parents`、登入／註冊／復原書籤保留安全轉址。內部 `/parents/actions`、`/parents/session` 與兩條 `/auth/confirm?flow=...` 驗證信回呼不搬動。自訂帳號名稱登入尚未實作；短網址不代表帳號、邀請寄送、雲端存檔或兒童線上口說已具備公開營運條件。
+舊 `/parents`、登入／註冊／復原書籤保留安全轉址。內部 `/parents/actions`、`/parents/session` 與兩條 `/auth/confirm?flow=...` 驗證信回呼不搬動。自訂帳號名稱的來源與啟用條件見 [PLAYER-LOGIN.md](PLAYER-LOGIN.md)。
 
-## 家長登入與邀請碼
+## 測試入口
+
+- 完整檢查使用 `npm run check`，包含 repo 私密資料掃描、測試、ESLint、型別、素材稽核和建置。
+- 專項驗證可從 `node --test scripts/lantern-trail.test.mjs` 或 `node --test scripts/seo.test.mjs` 開始。其他測試入口依 [系統文件](system-docs/README.md) 選擇。
+- UI 測試使用本機、合成存檔與獨立瀏覽器。授權及未覆蓋項目見 [開發規範](DEVELOPMENT_RULES.md)。
+
+## 舊預覽的家長登入與邀請碼
 
 來源已實作家長 email／密碼註冊、信箱確認、登入、復原密碼、邀請碼啟用及登出。孩子不需要提供自己的 email；公開頁只提供通用登入、註冊與密碼協助，不列出固定玩家或測試帳號。登入層不會自動上傳孩子資料；另外的手動雲端存檔功能見下方。
 
 東京 Supabase 已套用正式資料庫 migration 並儲存兩條本機 Auth 回呼。仍須由家長親自在本機設定三個 server-only 環境欄位，完成真實 email／登入／邀請碼驗收；尚不可宣稱帳號服務已上線。已驗證項目、啟用步驟與限制見 [PARENT-ACCESS.md](PARENT-ACCESS.md)。
 
-## 尚未具備公開營運條件
+## 舊預覽紀錄與公開營運待核對項
 
 - 家長登入與邀請碼來源、東京資料庫及本機 Auth 回呼已完成；實際伺服器環境、正式網域回呼、郵件供應商限制及真實使用者流程仍須設定與驗證。私人儲存庫、資料庫驗收或離線測試通過，都不等於已開放帳號服務。
 - 網路模式已有同源 `/island/` 路由和嚴格 Origin 檢查；舊本機雙埠模式仍保留。正式 HTTPS、網域、主機及負載能力仍須部署時設定與驗證，尚未公開部署。
@@ -77,7 +87,7 @@ SEO 的搜尋標題、社群分享與索引邊界見 [SEO.md](SEO.md)。目前�
 - 涉及兒童語音前，必須另行確認服務帳戶／專案設定、Realtime 的資料處理與保留條件、ZDR 適用性、家長同意及適用規範。本副本沒有核實或承諾兒童語音符合 ZDR；未確認前不應開放外部兒童語音使用。
 - 這份來源副本不等同正式部署、資安稽核、商業／素材權利清查或兒童使用者驗收。
 
-## 存檔與隱私
+## 舊本機存檔與隱私相容
 
 三個孩子存檔及 Parent Test 保存在各自瀏覽器的本機儲存空間；島嶼快照使用瀏覽器 IndexedDB。家長帳號不會自動提供孩子雲端存檔或跨裝置同步，改用新的網域或同源模式也不會自動移轉既有島嶼進度；舊雙埠存檔保留不動。新模式的背包／獎勵一次性橋接只在同一瀏覽器的 IndexedDB 中交換，不將暱稱、存檔或學習紀錄放進伺服器共享票券。
 

@@ -37,6 +37,7 @@ const delivery=fs.existsSync(deliveryFile)?JSON.parse(fs.readFileSync(deliveryFi
 // is managed by cloud storage. No runtime asset needs an external URL.
 const assets=assetRoot?path.resolve(assetRoot):localAssets;
 const allowed=new Set(Object.values(islandEntranceWebP));
+allowed.add('/assets/cultivation/first-steps-v1/snow-zh.mp3');
 for(const word of Object.values(trailCatalog.words)){allowed.add(word.image);allowed.add(word.audio.url);}
 allowed.add('/assets/room/cloudhaven-audio/audio-v2.sources.json');
 allowed.add('/assets/room/decorations/woodland-loft-home-v3.webp');

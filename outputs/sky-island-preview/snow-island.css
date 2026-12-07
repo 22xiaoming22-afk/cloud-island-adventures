@@ -85,3 +85,10 @@ html[data-game-theme="ink-jade"] .snow-island [data-health]{background:#233f47;c
 @media(any-pointer:coarse) and (min-width:620px) and (min-height:450px){
  .snow-island:has(>.touch-pilot:not([hidden]))>.snow-hint{margin-bottom:144px}
 }
+@media(max-width:600px){
+ html:has(.snow-island:not([hidden])),body:has(.snow-island:not([hidden])){min-width:0;overflow:hidden}
+ .snow-island:not([hidden]){width:100dvw;height:100dvh;min-width:0;box-sizing:border-box;grid-template-columns:minmax(0,1fr)}
+ .snow-island>canvas{min-width:0;max-width:100%}
+ .snow-island .snow-hint.child-readable-hint{gap:5px;padding:6px 8px;max-inline-size:calc(100dvw - 16px)}
+ .snow-island .snow-hint.child-readable-hint>button{padding:4px;min-width:44px;min-height:44px}
+}

@@ -125,6 +125,14 @@ test('retired named page sources contain redirect-only compatibility, not a hidd
  }
 });
 
+test('signup explains the email limit in both sign-in modes',async()=>{
+ for(const usernames of [true,false]){
+  const html=await fixture(undefined,{usernames}).render('src/app/signup/page.tsx');
+  assert.match(html,/請使用成年家長的電子郵件註冊。同一個信箱只能註冊一個玩家帳號。/);
+  assert.match(html,usernames?/登入帳號名稱可在帳號設定中補填。/:/登入時請使用家長信箱。/);
+ }
+});
+
 test('signup and recovery still identify parent-operated verification and preserve same-browser PKCE guidance',async()=>{
  const signup=await fixture().render('src/app/signup/page.tsx'),recover=await fixture().render('src/app/forgot-password/page.tsx');
  for(const html of [signup,recover]){
@@ -136,6 +144,17 @@ test('signup and recovery still identify parent-operated verification and preser
  assert.match(recover,/不會透露帳號是否存在/);assert.doesNotMatch(recover,/type="password"/);
 });
 
+test('account screens keep one short privacy reminder and link to the full policy outside the form',async()=>{
+ for(const route of publicPages.slice(1)){
+  const html=await fixture().render(route);
+  const footer=html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+  assert.ok(footer,route);
+  assert.match(footer,/不用填孩子的真名、生日或信箱。/);
+  assert.match(footer,/<a href="\/privacy">隱私說明<\/a>/);
+  assert.doesNotMatch(footer,/雲端存檔|里程碑|口說歷程/);
+  assert.ok(html.indexOf('</form>')<html.indexOf('<footer'));
+ }
+});
 test('remaining public account modules transpile without JSX syntax errors',()=>{
  for(const file of publicSourceFiles()){
   const output=ts.transpileModule(fs.readFileSync(file,'utf8'),{fileName:file,reportDiagnostics:true,compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}});

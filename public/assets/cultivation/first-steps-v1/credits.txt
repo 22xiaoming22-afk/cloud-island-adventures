@@ -1,0 +1,8 @@
+SkySprig first steps — AI-generated guide voice. OpenAI gpt-4o-mini-tts, Coral.
+English / Traditional Chinese. Guidance only; no microphone or recorded player speech.
+start-en: Tap the big arrow to start a story.
+start-zh: 點大箭頭，就能開始故事囉。
+words-en: Tap a picture to hear its word. Tap the arrow to start the story.
+words-zh: 點圖片，聽聽它的英文。想開始故事，就點箭頭。
+snow-zh: 沿著藍色的點點走，就能走出營地囉。
+Snow English reuses the existing “Follow the blue path.” clip from speech-mini-v1.

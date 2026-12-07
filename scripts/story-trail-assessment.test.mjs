@@ -46,7 +46,7 @@ function fixture(progress,chinese=true,phonicsSaveKey,storage=new Map()){
  }});
  const render=()=>{state=ref=0;return module.exports.StoryTrailAdventure({progress,chinese,phonicsSaveKey,onProgress:next=>{progress=next;},onBack:()=>{}});};
  const button=(tree,predicate)=>nodes(tree,node=>node.type==='button'&&predicate(node))[0];
- return {render,played,rates,activity,finishAudio(){currentAudio?.onended?.();},async click(predicate){const selected=button(render(),predicate);assert.ok(selected);await selected.props.onClick();}};
+ return {render,played,rates,activity,progress:()=>progress,finishAudio(){currentAudio?.onended?.();},async click(predicate){const selected=button(render(),predicate);assert.ok(selected);await selected.props.onClick();}};
 }
 
 function nodes(tree,predicate){
@@ -65,6 +65,54 @@ const speakers=tree=>nodes(tree,n=>n.props?.className==='linePlay');
 const choice=(tree,index)=>nodes(tree,n=>n.props?.['data-answer-choice']===true)[index];
 const hasReview=tree=>nodes(tree,n=>n.props?.className==='answerReview').length>0;
 const ready=trail.storyLevels.find(level=>level.title==='Ready for School');
+
+test('story introductions show a translation of the opening when Chinese hints are on',async()=>{
+ const entries=[
+  ['A Picnic for Cloud Fox','Cloud Fox has a picnic.','雲狐去野餐。'],
+  ['Ready for School','We are ready for school.','我們準備好去上學了。'],
+ ];
+ for(const [title,opening,translation] of entries)for(const chinese of [true,false]){
+  const f=fixture(undefined,chinese);
+  await f.click(caption(title));
+  const tree=f.render();
+  const screen=words(tree);
+  assert.ok(speakers(tree).some(button=>button.props['aria-label']==='Listen: '+opening));
+  assert.equal(screen.includes(translation),chinese);
+  assert.ok(!screen.includes(trail.storyLevels.find(level=>level.title===title).intro));
+ }
+ assert.ok(trail.storyLevels.every(level=>level.openingZh?.trim()));
+});
+
+test('each cloze has an earlier picture-word lesson for its target and a recorded full sentence',()=>{
+ for(const chapter of trail.storyLevels){
+  const taught=new Set();
+  for(const row of chapter.questions){
+   const kind=trail.storyQuestionMode(chapter.id,row.stage);
+   if(kind===1)taught.add(row.beat.word);
+   if(kind!==2)continue;
+   assert.ok(taught.has(row.beat.word),row.id);
+   assert.equal(chapter.questions.filter(q=>trail.storyQuestionMode(chapter.id,q.stage)===2&&q.beat.word===row.beat.word).length,1,row.id);
+  }
+ }
+});
+
+test('a correct picture answer models the later cloze sentence, which stays hidden until the blank is filled',async()=>{
+ const chapter=trail.storyById.get('story-trail-4');
+ const model='Take an umbrella.';
+ for(const position of [6,11]){
+  const row=chapter.questions[position];let progress;
+  for(const done of chapter.questions.slice(0,position))progress=content.recordPhraseAnswer(progress,done.id,done.answer);
+  const f=fixture(progress,false);
+  await f.click(caption('Small sentences'));await f.click(caption(chapter.title));
+  assert.ok(!words(f.render()).includes(model));
+  await choice(f.render(),row.choices.findIndex(c=>c.id!==row.answer)).props.onClick();
+  assert.ok(!words(f.render()).includes(model));assert.equal(f.played.length,0);
+  await choice(f.render(),row.choices.findIndex(c=>c.id===row.answer)).props.onClick();
+  assert.ok(words(f.render()).includes(model));assert.equal(f.played.length,1);
+  await f.click(n=>n.props['aria-label']==='Hear the sentence again');
+  assert.equal(f.played.length,2);assert.equal(f.played[0],f.played[1]);
+ }
+});
 
 test('both the Lantern Trail map and active story report the Lantern Trail area',async()=>{
  const f=fixture();
@@ -96,7 +144,7 @@ test('active chapter hides vocabulary and answer recordings until the finish, in
  const f=fixture();
  const open=()=>f.click(caption(ready.title));
  await open();
- assert.equal(speakers(f.render()).filter(n=>n.props['aria-label']==='Listen: backpack').length,1);
+ assert.equal(nodes(f.render(),n=>n.type==='button'&&n.props['aria-label']==='Listen: backpack').length,1);
  await f.click(caption('Start the story'));
  for(const [i,row] of ready.questions.entries()){
   const kind=trail.storyQuestionMode(ready.id,row.stage),expected=kind===1?0:1;
@@ -115,7 +163,7 @@ test('active chapter hides vocabulary and answer recordings until the finish, in
   await f.click(caption(i===19?'Finish the story':'Next'));
   if(i===9){assert.ok(!hasReview(f.render()));await f.click(caption('Continue the story'));}
  }
- await f.click(caption('Skip story'));
+ await f.click(caption('Skip review'));
  const review=nodes(f.render(),n=>n.props?.className==='answerReview')[0];
  assert.ok(review);
  assert.equal(nodes(review,n=>n.type==='li').length,20);
@@ -124,6 +172,74 @@ test('active chapter hides vocabulary and answer recordings until the finish, in
  await f.click(caption('Play again'));await f.click(caption('Start the story'));
  await f.click(caption('Story map'));await open();
  assert.doesNotMatch(words(f.render()),/Start the story|Meet five words/);
+});
+
+test('previous question reviews confirmed answers without changing progress or the current attempt',async()=>{
+ const f=fixture(),previous=caption('Previous question'),next=caption('Next');
+ await f.click(caption(ready.title));
+ await f.click(caption('Start the story'));
+ assert.equal(nodes(f.render(),node=>node.type==='button'&&previous(node)).length,0);
+ for(const row of ready.questions.slice(0,2)){
+  await choice(f.render(),Number(row.answer)-1).props.onClick();
+  await f.click(next);
+ }
+ const current=ready.questions[2];
+ const wrongIndex=Number(current.answer)%3;
+ await choice(f.render(),wrongIndex).props.onClick();
+ const saved=f.progress();
+ await f.click(previous);
+ const reviewed=f.render();
+ assert.match(words(reviewed),/2 \/ 10/);
+ const confirmed=choice(reviewed,Number(ready.questions[1].answer)-1);
+ assert.equal(confirmed.props.disabled,true);
+ assert.equal(confirmed.props['data-result'],'yes');
+ await confirmed.props.onClick();
+ await f.click(previous);
+ assert.match(words(f.render()),/1 \/ 10/);
+ await f.click(next);
+ await f.click(next);
+ assert.match(words(f.render()),/3 \/ 10/);
+ assert.equal(choice(f.render(),wrongIndex).props['data-result'],'retry');
+ await f.click(previous);
+ await f.click(caption('Story map'));
+ await f.click(caption(ready.title));
+ assert.match(words(f.render()),/3 \/ 10/);
+ assert.equal(f.progress(),saved);
+});
+
+test('checkpoint lets the player review question ten and continue at eleven',async()=>{
+ const saved=ready.questions.slice(0,9).reduce((progress,row)=>content.recordPhraseAnswer(progress,row.id,row.answer),undefined);
+ const f=fixture(saved),lastListening=ready.questions[9];
+ await f.click(caption(ready.title));
+ await choice(f.render(),Number(lastListening.answer)-1).props.onClick();
+ await f.click(caption('Next'));
+ assert.match(words(f.render()),/You finished 10 listening questions/);
+ await f.click(caption('Previous question'));
+ assert.match(words(f.render()),/10 \/ 10/);
+ await f.click(caption('Next'));
+ assert.equal(choice(f.render(),0).props.disabled,false);
+ assert.doesNotMatch(words(f.render()),/You finished 10 listening questions/);
+});
+
+test('completed chapters label vocabulary review, sentence review and stories by what is played',async()=>{
+ const cases=[
+  ['story-trail-1','Listen to the words again','Listen to the words','Skip review'],
+  ['story-trail-32','Listen to the sentences again','Listen to the sentences','Skip review'],
+  ['story-trail-4','Listen to the story','Story time','Skip story','Small sentences'],
+  ['story-trail-38','Listen to the sentences again','Listen to the sentences','Skip review','Find the clues'],
+ ];
+ for(const [id,replay,title,skip,group] of cases){
+  const chapter=trail.storyById.get(id);
+  const progress=chapter.questions.reduce((saved,row)=>content.recordPhraseAnswer(saved,row.id,row.answer),undefined);
+  const f=fixture(progress);
+  if(group)await f.click(caption(group));
+  await f.click(caption(replay));
+  const heading=nodes(f.render(),node=>node.type==='h2')[0];
+  assert.equal(words(heading),title);
+  await f.click(caption(skip));
+  assert.match(words(f.render()),/Story complete/);
+  assert.equal(f.progress(),progress);
+ }
 });
 
 test('resuming saved questions does not reopen the in-progress vocabulary',async()=>{
@@ -398,6 +514,36 @@ test('new stories stay selectable and only the existing bridge stories show thei
   }
  }
  assert.deepEqual(visited,trail.storyLevels.map(story=>story.id));
+});
+
+test('each clue story teaches its reading pattern once before the exercise, including a mid-block resume',async()=>{
+ for(const [id,firstLine] of [['story-trail-38','Put a seed in the soil.'],['story-trail-39','I am thirsty.'],['story-trail-40','The book is on the table.']]){
+  const c=trail.storyById.get(id),p=progressFor([[c,12]]),f=fixture(p);
+  await f.click(caption('Find the clues'));await f.click(caption(c.title));
+  assert.match(words(f.render()),/Listen to an example/);
+  assert.ok(words(f.render()).includes(firstLine));assert.ok(f.played[0]);assert.equal(choice(f.render(),0),undefined);
+  await f.click(caption('Try it'));assert.equal(f.progress(),p);
+  await choice(f.render(),c.questions[12].choices.findIndex(option=>option.id===c.questions[12].answer)).props.onClick();await f.click(caption('Next'));
+  assert.ok(choice(f.render(),0));assert.doesNotMatch(words(f.render()),/Listen to an example/);
+ }
+});
+
+test('resumed cloze can hear its exact five sentences and return to the same unanswered question',async()=>{
+ for(const id of ['story-trail-4','story-trail-30']){
+  const c=trail.storyById.get(id),p=progressFor([[c,12]]),f=fixture(p,false);
+  await f.click(caption(id==='story-trail-4'?'Small sentences':'Lantern stories'));await f.click(caption(c.title));
+  await f.click(caption('Review these sentences first'));
+  const rows=c.questions.filter(q=>trail.storyQuestionMode(c.id,q.stage)===2);
+  for(const [i,q] of rows.entries()){
+   assert.ok(words(f.render()).includes(q.beat.text));assert.equal(choice(f.render(),0),undefined);
+   assert.equal(f.played.length,i+1);
+   if(i<rows.length-1)await f.click(caption('Next sentence'));
+  }
+  await f.click(caption('Back to my question'));assert.equal(f.progress(),p);
+  assert.match(words(f.render()),/3 \/ 5/);
+  assert.ok(!choice(f.render(),0).props.disabled);
+  assert.ok(nodes(f.render(),n=>n.type?.name==='WordText'&&n.props.text===c.questions[12].beat.gap).length);
+ }
 });
 
 test('resuming question 38-17 and replaying its second clue use the new standalone recording',async()=>{

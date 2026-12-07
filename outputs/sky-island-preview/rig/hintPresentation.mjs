@@ -1,5 +1,5 @@
 import {gameIconURL} from './gameIcons.mjs';
-import {prepareHintNarration,hasHintNarration,playHintNarration,stopHintNarration} from './hintNarration.mjs';
+import {prepareHintNarration,hasHintNarration,playHintNarration,stopHintNarration,playSnowGuideChinese} from './hintNarration.mjs';
 export const HINT_MIN_SECONDS = 16;
 export const HINT_MAX_SECONDS = 32;
 export const HINT_IMPORTANT_SECONDS = 24;
@@ -104,6 +104,10 @@ export function setHintText(element, text) {
    }
    if(view.playing)stopHintNarration();
    view.text=childHint(next);view.source=next;view.copy.textContent=view.text;view.picture.textContent=hintPicture(next);
+   if(element.matches('.snow-hint')&&view.text==='Follow the blue path.'){
+    if(!view.zh){const btn=document.createElement('button');btn.type='button';btn.textContent='中文';btn.setAttribute('aria-label','聽中文指引');btn.onclick=()=>{if(view.zhPlaying){stopHintNarration();return;}playSnowGuideChinese(state=>{view.zhPlaying=state==='playing';btn.textContent=view.zhPlaying?'■':'中文';btn.title=state==='error'?'請再點一次':'聽中文指引';});};view.zh=btn;element.append(btn);}
+    view.zh.hidden=false;
+   }else if(view.zh){if(view.zhPlaying)stopHintNarration();view.zh.hidden=true;}
    view.playing=false;view.read.textContent='🔊';view.read.disabled=true;
    if(guide){guide.last.textContent=view.text;guide.read=view.read;guide.replay.disabled=true;}
    const expected=view.text;void prepareHintNarration().then(()=>{

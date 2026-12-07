@@ -58,7 +58,12 @@ test('room guests rotate both instructions and correct answer positions',()=>{
   for(const q of [find,move]){
    assert.equal(new Set(q.options).size,3);
    assert.ok(q.options.includes(q.target));
-   if(q.kind==='place')assert.ok(q.options.includes(q.item));
+   if(q.kind==='place'){
+    assert.deepEqual([...q.options].sort(),['bed','chair','table']);
+    assert.ok(!q.options.includes(q.item));
+    assert.match(q.result[0],new RegExp('the '+q.target+'\\.$'));
+    assert.ok(q.result[1]);
+   }
   }
  }
  for(const step of [0,1])assert.equal(new Set(visits.map(pair=>pair[step].options.indexOf(pair[step].target))).size,3);

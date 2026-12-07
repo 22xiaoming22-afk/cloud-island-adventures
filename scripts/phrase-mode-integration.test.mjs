@@ -41,7 +41,7 @@ test('first phrase answer persists when the existing playable legacy snapshot ha
 test('normal game home opens sentence practice for everyone and never advertises oral starter to ordinary accounts',()=>{
  const f=fixture(),Home=f.load('src/modules/Adventure/AdventureHome.tsx').AdventureHome;
  const ordinary=renderToStaticMarkup(React.createElement(Home,{onGo(){},onSpiritRoom(){}}));
- assert.match(ordinary,/Phrase Adventure/);assert.match(ordinary,/50 stories/);assert.doesNotMatch(ordinary,/No microphone|path=start|Speaking mode|口說模式|nicolas|\bGM\b/);
+ assert.match(ordinary,/Phrase Adventure/);assert.match(ordinary,/Hear the English guide/);assert.doesNotMatch(ordinary,/50 stories|No microphone|path=start|Speaking mode|口說模式|nicolas|\bGM\b/);
  assert.doesNotMatch(ordinary,/role="switch"|Speaking Adventure|口說冒險/);
  assert.match(ordinary,/Lantern Trail[\s\S]*More places to explore[\s\S]*Cloudhaven[\s\S]*My Room/);
  assert.doesNotMatch(ordinary,/First time playing|Speaking Mode Starter Guide/);

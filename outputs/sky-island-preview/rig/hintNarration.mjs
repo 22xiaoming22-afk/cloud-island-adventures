@@ -5,6 +5,12 @@ export const isHintNarrationActive=()=>narrating;
 export function prepareHintNarration(){return ready||=loadFixedSpeech(HINT_VOICE_MANIFEST);}
 export function hasHintNarration(text){return !!matchFixedSpeech(text);}
 export function stopHintNarration(){generation++;narrating=false;stop?.();stop=null;listener?.('ready');listener=null;}
+export function playSnowGuideChinese(onState){
+ stopHintNarration();const token=generation,clip=new Audio('/assets/cultivation/first-steps-v1/snow-zh.mp3');
+ const end=state=>{if(token===generation){stopHintNarration();onState(state);}};
+ stop=()=>clip.pause();listener=onState;narrating=true;clip.onended=()=>end('ready');
+ onState('playing');void clip.play().catch(()=>end('error'));
+}
 export async function playHintNarration(text,onState=()=>{}){
  stopHintNarration();const token=generation;listener=onState;onState('loading');await prepareHintNarration();
  if(token!==generation)return;

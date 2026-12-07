@@ -10,7 +10,7 @@
 .controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .pictures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0}
 .pictures button{display:grid;justify-items:center;align-content:end;position:relative;min-width:0;padding:5px;overflow:hidden}
-.pictures button[data-picked=true]{border-color:#fff2bf;background:#556b4a}
+.questItem{display:block;width:auto;height:76px;object-fit:contain;margin:10px auto 0}
 .pictures button[data-solved=true]{outline:3px solid #92e9bb;background:#315c47}
 .pictures img{width:100%;height:clamp(55px,15vw,115px);object-fit:contain;pointer-events:none}
 .feedback{min-height:1.4em;color:#b5efd1}

@@ -15,6 +15,7 @@ import {rareArmorLoadout,rareDamage,rareGuard} from './snowIslandWear.mjs';
 import {currentWeapon} from '../equipment.mjs';
 import {drawEnemyHealth} from './enemyHealth.mjs';
 import {hintDuration,setHintText} from './hintPresentation.mjs';
+import {stopHintNarration} from './hintNarration.mjs';
 import {drawTargetRing} from './ribbonCombat.mjs';
 import {drawSpell,drawGroundSwingTrace} from './spellArt.mjs';
 import {drawRareEquipment} from './rareGearUI.mjs';
@@ -202,10 +203,10 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
   // separate and visible; do not claim they are playable FPS samples.
   draw();telemetry=performanceSession();last=performance.now();
   if(preview)canvas.dataset.snowPreparation=JSON.stringify({milliseconds:+(last-started).toFixed(1),rig:prepared,cachedCoasts:coasts.size});
-  say('Snow Camp is safe. Follow the blue path. Find Ice Wolf and Snow King.',10);animation.start();return true;
+  say('Follow the blue path.',10);animation.start();return true;
  }
- function closeCloudScene(){open=false;ready=false;visit++;animation.stop();resetCloudMotion();keys.clear();overlay.hidden=true;entrance.setAttribute('aria-expanded','false');}
- function leave(defeated=false){if(!open)return;if(cloudSend){void cloudSend({kind:'cave_leave'});return;}syncRunHeroHealth(run,getState());const wasReady=ready;open=false;visit++;animation.stop();keys.clear();jump.reset();if(run&&wasReady&&!defeated)getState().hp=Math.max(1,run.hp);overlay.hidden=true;entrance.setAttribute('aria-expanded','false');onClose(defeated);const committed=run&&wasReady?save():true;void Promise.resolve(committed).then(ok=>notify(preview?'Back home. Preview only. Nothing was saved.':ok===false?'Could not save. Keep this page open and export a backup.':defeated?'Cloud Fox brought you home. Your bag is safe.':wasReady?'Back on your island. Your Snow Island progress is saved.':'Back home. Your island is unchanged.'));}
+ function closeCloudScene(){stopHintNarration();open=false;ready=false;visit++;animation.stop();resetCloudMotion();keys.clear();overlay.hidden=true;entrance.setAttribute('aria-expanded','false');}
+ function leave(defeated=false){if(!open)return;stopHintNarration();if(cloudSend){void cloudSend({kind:'cave_leave'});return;}syncRunHeroHealth(run,getState());const wasReady=ready;open=false;visit++;animation.stop();keys.clear();jump.reset();if(run&&wasReady&&!defeated)getState().hp=Math.max(1,run.hp);overlay.hidden=true;entrance.setAttribute('aria-expanded','false');onClose(defeated);const committed=run&&wasReady?save():true;void Promise.resolve(committed).then(ok=>notify(preview?'Back home. Preview only. Nothing was saved.':ok===false?'Could not save. Keep this page open and export a backup.':defeated?'Cloud Fox brought you home. Your bag is safe.':wasReady?'Back on your island. Your Snow Island progress is saved.':'Back home. Your island is unchanged.'));}
  function pause(){if(cloudSend)return;if(result.hidden&&!changingHall){paused=!paused;keys.clear();overlay.querySelector('[data-pause]').textContent=paused?'Resume':'Pause';canvas.focus();}}
  overlay.querySelector('[data-pause]').onclick=pause;overlay.querySelector('[data-leave]').onclick=()=>leave();overlay.querySelector('[data-home]').onclick=()=>leave();
  overlay.querySelector('[data-again]').onclick=()=>{result.hidden=true;paused=false;canvas.focus();};
@@ -266,6 +267,11 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  function draw(confirmedHero=run.hero,pose=run,aim=run.strike?.aim){const visualClock=cloudSend?cloudClock:run.clock;const heroSize=heroDrawSize(getWorldScale()),heroScale=heroSize/198;const center=point(run.hero.x,run.hero.y);ox+=W/2-center.x;oy+=H*.58-center.y;c.clearRect(0,0,W,H);const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,inHall()?'#263f60':'#8eabc2');sky.addColorStop(.6,inHall()?'#52758c':'#b0c4d2');sky.addColorStop(1,inHall()?'#243d59':'#829fb9');c.fillStyle=sky;c.fillRect(0,0,W,H);
  if(!ready){label(canvas.dataset.snowLoadStatus==='failed'?'Tap Try loading again.':inHall()?'Ice Hall is loading…':'Snow Island is loading…',W/2,H/2);return;}
  terrainView.draw(c,{key:run.layout,width:W,height:H,z,ratio:canvas.width/W,project:point,paint:drawTerrain});
+ // Static chevrons point away from camp, including with reduced motion.
+ if(!inHall()&&Math.hypot(confirmedHero.x-SNOW_START.x,confirmedHero.y-SNOW_START.y)<5){
+  const a=point(SNOW_START.x,SNOW_START.y),b=point(snowMainTrail[1].x,snowMainTrail[1].y);
+  for(let i=1;i<=3;i++){const t=.07*i;c.save();c.translate(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));c.lineJoin='round';c.lineCap='round';c.beginPath();c.moveTo(-5*z,-5*z);c.lineTo(2*z,0);c.lineTo(-5*z,5*z);c.strokeStyle='#146a93';c.lineWidth=6*z;c.stroke();c.strokeStyle='#d6ffff';c.lineWidth=2.5*z;c.stroke();c.restore();}
+ }
  if(preview){canvas.dataset.snowTerrain=JSON.stringify(terrainView.stats());canvas.dataset.snowTarget=run.target||'';}
  if(preview)canvas.dataset.snowGait=JSON.stringify(run.enemies.filter(e=>e.hp>0).map(e=>({id:e.id,kind:e.kind,moving:e.moving,walk:e.walk,facing:e.facing,pose:snowMotionFrame(e,run.clock)})));
  const sceneDecor=inHall()?hallDecor:decor;
@@ -289,7 +295,7 @@ export function mountSnowIsland({getState,save,notify,sounds,onOpen,onClose,onDe
  c.fillStyle=inHall()?'#ffffffbc':'#dce8ef80';for(let i=0;i<38;i++){const x=(i*137+Math.sin(visualClock*.25+i)*20+visualClock*(inHall()?1:8))%W,y=(i*89+visualClock*(inHall()?1:9+i%5))%H;c.beginPath();c.arc(x,y,1+i%2,0,Math.PI*2);c.fill();}
  heroHitFeedback.draw(c,heroHud,heroSize,performance.now()/1000,{reduced:reduced.matches,width:W,height:H});
  minimap();const hearts=`♥ ${run.hp} / ${run.maxHp}`;if(health.textContent!==hearts)health.textContent=hearts;const king=run.enemies.find(e=>e.boss),near=king&&king.hp>0&&Math.hypot(king.x-run.hero.x,king.y-run.hero.y)<12;if(bossHud.hidden===Boolean(near))bossHud.hidden=!near;if(near){if(bossProgress.max!==king.maxHp)bossProgress.max=king.maxHp;if(bossProgress.value!==king.hp)bossProgress.value=king.hp;const hp=`${king.hp} / ${king.maxHp}`;if(bossHP.textContent!==hp)bossHP.textContent=hp;}if(near&&!wasBoss)say((inHall()?'Ice Guard!':'Snow King!')+' Step out of the red circle.',8);wasBoss=near;
- const region=SNOW_REGIONS.reduce((a,b)=>Math.hypot(a.x-run.hero.x,a.y-run.hero.y)<Math.hypot(b.x-run.hero.x,b.y-run.hero.y)?a:b);const place=inHall()?'Ice Hall':region.name;if(regionLabel.textContent!==place)regionLabel.textContent=place;const gatePoint=inHall()?SNOW_HALL_START:SNOW_ICE_GATE,nearGate=Math.hypot(confirmedHero.x-gatePoint.x,confirmedHero.y-gatePoint.y)<3;if(gate.hidden===nearGate)gate.hidden=!nearGate;const gateText=inHall()?'Leave Ice Hall':'Enter Ice Hall';if(gate.textContent!==gateText){gate.textContent=gateText;if(inHall())gate.dataset.actionIcon='exit';else delete gate.dataset.actionIcon;}if(nearGate){const p=point(gatePoint.x,gatePoint.y);label(inHall()?'Exit':'! Enter Ice Hall',p.x,p.y-36*z,'#695326');}if(run.clock>hintUntil)setHintText(hint,paused?'Paused. Tap Resume.':'Follow the blue path. ⚔ Tap a monster to fight.');
+ const region=SNOW_REGIONS.reduce((a,b)=>Math.hypot(a.x-run.hero.x,a.y-run.hero.y)<Math.hypot(b.x-run.hero.x,b.y-run.hero.y)?a:b);const place=inHall()?'Ice Hall':region.name;if(regionLabel.textContent!==place)regionLabel.textContent=place;const gatePoint=inHall()?SNOW_HALL_START:SNOW_ICE_GATE,nearGate=Math.hypot(confirmedHero.x-gatePoint.x,confirmedHero.y-gatePoint.y)<3;if(gate.hidden===nearGate)gate.hidden=!nearGate;const gateText=inHall()?'Leave Ice Hall':'Enter Ice Hall';if(gate.textContent!==gateText){gate.textContent=gateText;if(inHall())gate.dataset.actionIcon='exit';else delete gate.dataset.actionIcon;}if(nearGate){const p=point(gatePoint.x,gatePoint.y);label(inHall()?'Exit':'! Enter Ice Hall',p.x,p.y-36*z,'#695326');}if(run.clock>hintUntil)setHintText(hint,paused?'Paused. Tap Resume.':inHall()?'Ice Hall. Follow the lights. Find the Ice Guard.':run.enemies.some(e=>e.hp>0&&Math.hypot(e.x-run.hero.x,e.y-run.hero.y)<4)?'Follow the blue path. ⚔ Tap a monster to fight.':'Follow the blue path.');
  if(preview)canvas.dataset.snowView=JSON.stringify({hero:{tile:{...run.hero},hp:run.hp,maxHp:run.maxHp,size:heroSize,scale:heroScale,...point(run.hero.x,run.hero.y)},floor:run.layout.tiles.length,ready,artwork:Object.keys(art).sort(),errors:[...loadErrors],monsters:run.enemies.map(e=>({id:e.id,kind:e.kind,name:snowCreature(e.kind).name,hp:e.hp,maxHp:e.maxHp,tile:{x:e.x,y:e.y},...point(e.x,e.y)}))});
  }
  let minimapLayout,minimapLayer;
@@ -386,7 +392,7 @@ function frame(ms){if(!open)return;if(document.documentElement.dataset.parentSes
   ready=true;canvas.dataset.snowLoadStatus='ready';loadLabel.hidden=true;attackButton.disabled=false;
   // Give the first few steps to the player before decoding optional motion.
   nextPrefetch=performance.now()+2500;
-  say(hall?'Ice Hall. Follow the lights. Find the Ice Guard.':'Snow Camp is safe. Follow the blue path. Find Ice Wolf and Snow King.');
+  say(hall?'Ice Hall. Follow the lights. Find the Ice Guard.':'Follow the blue path.');
   draw();animation.start();
  }
  function gateAt(x,y,project,scale){const p=project(SNOW_GATE.x,SNOW_GATE.y);return Math.abs(x-p.x)<78*scale&&y>p.y-170*scale&&y<p.y+38*scale;}
